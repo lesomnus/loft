@@ -9,13 +9,11 @@ import (
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
 	clilogin "github.com/lesomnus/loft/internal/ent/clilogin"
-	holder "github.com/lesomnus/loft/internal/ent/holder"
 	party "github.com/lesomnus/loft/internal/ent/party"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
 	session "github.com/lesomnus/loft/internal/ent/session"
 	signinfailure "github.com/lesomnus/loft/internal/ent/signinfailure"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -40,11 +38,14 @@ type PartyServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewPartyServiceServer(db *ent.Client, opts ...Option) loft.PartyServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return PartyServiceServer{Store: s.Store}
 }
@@ -189,7 +190,7 @@ func (st PartyServiceServer) create(ctx context.Context, req *loft.PartyAddReque
 	q.SetPhone(req.GetPhone())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -198,7 +199,10 @@ func (st PartyServiceServer) create(ctx context.Context, req *loft.PartyAddReque
 }
 
 func (s PartyServiceServer) Add(ctx context.Context, req *loft.PartyAddRequest) (*loft.Party, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -213,7 +217,7 @@ func (s PartyServiceServer) Add(ctx context.Context, req *loft.PartyAddRequest) 
 	}
 
 	var stored *ent.Party
-	if snapshotOptions(s.Rec, loft.PartyService_Add_FullMethodName).Value {
+	if s.images(loft.PartyService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -239,10 +243,11 @@ func (s PartyServiceServer) Add(ctx context.Context, req *loft.PartyAddRequest) 
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.PartyService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.Party",
+		By:     loft.PartyService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -296,7 +301,9 @@ func (s PartyServiceServer) Get(ctx context.Context, req *loft.PartyGetRequest) 
 	}
 
 	q := s.Db.Party.Query().Where(p)
-	PartySelectInit(q, req.GetSelect())
+	if err := PartySelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -358,31 +365,61 @@ func PartySelectedFields(m *loft.PartySelect) []string {
 	return vs
 }
 
-func PartySelect(q *ent.PartyQuery, m *loft.PartySelect) {
+// PartySelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func PartySelect(ctx context.Context, scope Scope, q *ent.PartyQuery, m *loft.PartySelect) error {
 	if !m.GetAll() {
 		fields := PartySelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasHolder() {
+		p, err := HolderNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithHolder(func(q *ent.HolderQuery) {
-			q.Where(holder.DateErasedIsNil())
-			HolderSelect(q, m.GetHolder())
+			if p != nil {
+				q.Where(p)
+			}
+			err = HolderSelect(ctx, scope, q, m.GetHolder())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func PartySelectInit(q *ent.PartyQuery, m *loft.PartySelect) {
+// PartySelectInit is [PartySelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func PartySelectInit(ctx context.Context, scope Scope, q *ent.PartyQuery, m *loft.PartySelect) error {
 	if m != nil {
-		PartySelect(q, m)
+		return PartySelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s PartyServiceServer) Patch(ctx context.Context, req *loft.PartyPatchRequest) (*loft.Party, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(partyOrmEntity, req.ProtoReflect(), func(ed graph.Edge, ref protoreflect.Message) (protoreflect.Value, error) {
 		switch ed.Number() {
 		case 10:
@@ -441,13 +478,6 @@ var partyOrmEntity = ormpatch.MustEntityOf(loft.File_loft_org_proto, "Party")
 var partyPatchColumns = entpatch.Columns{
 	1: party.FieldId, 2: party.TenantColumn, 5: party.FieldName, 6: party.FieldDesc, 7: party.FieldLabels, 8: party.FieldKind, 9: party.FieldParentId, 10: party.HolderColumn, 11: party.FieldEmail, 12: party.FieldPhone, 13: party.FieldDateUpdated, 14: party.FieldDateErased, 15: party.FieldDateCreated, 16: party.FieldCode}
 
-func (s PartyServiceServer) Apply(ctx context.Context, req *loft.PartyApplyRequest) (*loft.Party, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.PartyService_Apply_FullMethodName)
-}
-
 func (s PartyServiceServer) apply(ctx context.Context, ref *loft.PartyRef, doc *patchpb.Patch, by string) (*loft.Party, error) {
 	plan := &ormpatch.Plan{Entity: partyOrmEntity}
 	if doc != nil {
@@ -459,6 +489,14 @@ func (s PartyServiceServer) apply(ctx context.Context, ref *loft.PartyRef, doc *
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, partyPatchColumns, s.Db.Dialect())
@@ -469,7 +507,7 @@ func (s PartyServiceServer) apply(ctx context.Context, ref *loft.PartyRef, doc *
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -490,7 +528,7 @@ func (s PartyServiceServer) apply(ctx context.Context, ref *loft.PartyRef, doc *
 	}
 
 	var previous *loft.Party
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -559,7 +597,8 @@ func (s PartyServiceServer) apply(ctx context.Context, ref *loft.PartyRef, doc *
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Party",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -576,6 +615,9 @@ func (s PartyServiceServer) apply(ctx context.Context, ref *loft.PartyRef, doc *
 }
 
 func (s PartyServiceServer) Erase(ctx context.Context, req *loft.PartyRef) (*loft.PartyEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := PartyPick(req)
 	if err != nil {
 		return nil, err
@@ -585,7 +627,7 @@ func (s PartyServiceServer) Erase(ctx context.Context, req *loft.PartyRef) (*lof
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -596,8 +638,8 @@ func (s PartyServiceServer) Erase(ctx context.Context, req *loft.PartyRef) (*lof
 
 	var k any
 	var previous *loft.Party
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.PartyService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.PartyService_Erase_FullMethodName)
 		var v *ent.Party
 		var err error
 		if images.Previous {
@@ -628,7 +670,8 @@ func (s PartyServiceServer) Erase(ctx context.Context, req *loft.PartyRef) (*lof
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Party",
 			By:       loft.PartyService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -697,11 +740,14 @@ type SessionServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewSessionServiceServer(db *ent.Client, opts ...Option) loft.SessionServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return SessionServiceServer{Store: s.Store}
 }
@@ -756,11 +802,14 @@ type CliLoginServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewCliLoginServiceServer(db *ent.Client, opts ...Option) loft.CliLoginServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return CliLoginServiceServer{Store: s.Store}
 }
@@ -815,11 +864,14 @@ type SignInFailureServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewSignInFailureServiceServer(db *ent.Client, opts ...Option) loft.SignInFailureServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return SignInFailureServiceServer{Store: s.Store}
 }

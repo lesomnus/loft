@@ -22,7 +22,6 @@ const (
 	CustodyService_Add_FullMethodName               = "/loft.CustodyService/Add"
 	CustodyService_Get_FullMethodName               = "/loft.CustodyService/Get"
 	CustodyService_Patch_FullMethodName             = "/loft.CustodyService/Patch"
-	CustodyService_Apply_FullMethodName             = "/loft.CustodyService/Apply"
 	CustodyService_Erase_FullMethodName             = "/loft.CustodyService/Erase"
 	CustodyService_List_FullMethodName              = "/loft.CustodyService/List"
 	CustodyService_Watch_FullMethodName             = "/loft.CustodyService/Watch"
@@ -43,23 +42,29 @@ type CustodyServiceClient interface {
 	Get(ctx context.Context, in *CustodyGetRequest, opts ...grpc.CallOption) (*Custody, error)
 	// Patch updates an existing Custody
 	Patch(ctx context.Context, in *CustodyPatchRequest, opts ...grpc.CallOption) (*Custody, error)
-	// Apply applies a patch document to an existing Custody
-	Apply(ctx context.Context, in *CustodyApplyRequest, opts ...grpc.CallOption) (*Custody, error)
 	// Erase deletes a Custody
 	Erase(ctx context.Context, in *CustodyRef, opts ...grpc.CallOption) (*CustodyEraseResponse, error)
 	// List reads Custodys a page at a time.
 	List(ctx context.Context, in *CustodyListRequest, opts ...grpc.CallOption) (*CustodyListResponse, error)
 	// Watch the Custodys this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(ctx context.Context, in *CustodyWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[CustodyWatchResponse], error)
 	// Acknowledge is the receiver saying they have it.
 	Acknowledge(ctx context.Context, in *CustodyAcknowledgeRequest, opts ...grpc.CallOption) (*Custody, error)
@@ -111,16 +116,6 @@ func (c *custodyServiceClient) Patch(ctx context.Context, in *CustodyPatchReques
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Custody)
 	err := c.cc.Invoke(ctx, CustodyService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *custodyServiceClient) Apply(ctx context.Context, in *CustodyApplyRequest, opts ...grpc.CallOption) (*Custody, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Custody)
-	err := c.cc.Invoke(ctx, CustodyService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -226,23 +221,29 @@ type CustodyServiceServer interface {
 	Get(context.Context, *CustodyGetRequest) (*Custody, error)
 	// Patch updates an existing Custody
 	Patch(context.Context, *CustodyPatchRequest) (*Custody, error)
-	// Apply applies a patch document to an existing Custody
-	Apply(context.Context, *CustodyApplyRequest) (*Custody, error)
 	// Erase deletes a Custody
 	Erase(context.Context, *CustodyRef) (*CustodyEraseResponse, error)
 	// List reads Custodys a page at a time.
 	List(context.Context, *CustodyListRequest) (*CustodyListResponse, error)
 	// Watch the Custodys this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(*CustodyWatchRequest, grpc.ServerStreamingServer[CustodyWatchResponse]) error
 	// Acknowledge is the receiver saying they have it.
 	Acknowledge(context.Context, *CustodyAcknowledgeRequest) (*Custody, error)
@@ -278,9 +279,6 @@ func (UnimplementedCustodyServiceServer) Get(context.Context, *CustodyGetRequest
 }
 func (UnimplementedCustodyServiceServer) Patch(context.Context, *CustodyPatchRequest) (*Custody, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedCustodyServiceServer) Apply(context.Context, *CustodyApplyRequest) (*Custody, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedCustodyServiceServer) Erase(context.Context, *CustodyRef) (*CustodyEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -377,24 +375,6 @@ func _CustodyService_Patch_Handler(srv interface{}, ctx context.Context, dec fun
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(CustodyServiceServer).Patch(ctx, req.(*CustodyPatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _CustodyService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CustodyApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(CustodyServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: CustodyService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CustodyServiceServer).Apply(ctx, req.(*CustodyApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -556,10 +536,6 @@ var CustodyService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _CustodyService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _CustodyService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _CustodyService_Erase_Handler,
 		},
@@ -602,7 +578,6 @@ const (
 	CustodyLineService_Add_FullMethodName   = "/loft.CustodyLineService/Add"
 	CustodyLineService_Get_FullMethodName   = "/loft.CustodyLineService/Get"
 	CustodyLineService_Patch_FullMethodName = "/loft.CustodyLineService/Patch"
-	CustodyLineService_Apply_FullMethodName = "/loft.CustodyLineService/Apply"
 	CustodyLineService_Erase_FullMethodName = "/loft.CustodyLineService/Erase"
 	CustodyLineService_List_FullMethodName  = "/loft.CustodyLineService/List"
 )
@@ -617,8 +592,6 @@ type CustodyLineServiceClient interface {
 	Get(ctx context.Context, in *CustodyLineGetRequest, opts ...grpc.CallOption) (*CustodyLine, error)
 	// Patch updates an existing CustodyLine
 	Patch(ctx context.Context, in *CustodyLinePatchRequest, opts ...grpc.CallOption) (*CustodyLine, error)
-	// Apply applies a patch document to an existing CustodyLine
-	Apply(ctx context.Context, in *CustodyLineApplyRequest, opts ...grpc.CallOption) (*CustodyLine, error)
 	// Erase deletes a CustodyLine
 	Erase(ctx context.Context, in *CustodyLineRef, opts ...grpc.CallOption) (*CustodyLineEraseResponse, error)
 	// List reads CustodyLines a page at a time.
@@ -663,16 +636,6 @@ func (c *custodyLineServiceClient) Patch(ctx context.Context, in *CustodyLinePat
 	return out, nil
 }
 
-func (c *custodyLineServiceClient) Apply(ctx context.Context, in *CustodyLineApplyRequest, opts ...grpc.CallOption) (*CustodyLine, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CustodyLine)
-	err := c.cc.Invoke(ctx, CustodyLineService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *custodyLineServiceClient) Erase(ctx context.Context, in *CustodyLineRef, opts ...grpc.CallOption) (*CustodyLineEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CustodyLineEraseResponse)
@@ -703,8 +666,6 @@ type CustodyLineServiceServer interface {
 	Get(context.Context, *CustodyLineGetRequest) (*CustodyLine, error)
 	// Patch updates an existing CustodyLine
 	Patch(context.Context, *CustodyLinePatchRequest) (*CustodyLine, error)
-	// Apply applies a patch document to an existing CustodyLine
-	Apply(context.Context, *CustodyLineApplyRequest) (*CustodyLine, error)
 	// Erase deletes a CustodyLine
 	Erase(context.Context, *CustodyLineRef) (*CustodyLineEraseResponse, error)
 	// List reads CustodyLines a page at a time.
@@ -727,9 +688,6 @@ func (UnimplementedCustodyLineServiceServer) Get(context.Context, *CustodyLineGe
 }
 func (UnimplementedCustodyLineServiceServer) Patch(context.Context, *CustodyLinePatchRequest) (*CustodyLine, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedCustodyLineServiceServer) Apply(context.Context, *CustodyLineApplyRequest) (*CustodyLine, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedCustodyLineServiceServer) Erase(context.Context, *CustodyLineRef) (*CustodyLineEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -812,24 +770,6 @@ func _CustodyLineService_Patch_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CustodyLineService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CustodyLineApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(CustodyLineServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: CustodyLineService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CustodyLineServiceServer).Apply(ctx, req.(*CustodyLineApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _CustodyLineService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CustodyLineRef)
 	if err := dec(in); err != nil {
@@ -884,10 +824,6 @@ var CustodyLineService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _CustodyLineService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _CustodyLineService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

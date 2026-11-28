@@ -13,8 +13,9 @@
 //   - **What may be given at all** ([Grantable]): every method a role Loft
 //     ships names. One no such role names is refused before roster is asked,
 //     whatever a role at roster says -- a pattern like `/loft.*/*`, which the
-//     tenant's administrators hold so that they can bind Loft's roles
-//     (roster's `app install --administer`), covers the generated writes of
+//     people named to administer Loft hold so that they can bind Loft's roles
+//     (`loft-everything`, roster's `app install --serves` and
+//     `--administer`), covers the generated writes of
 //     the rows only the domain layer writes too: the history rows, the
 //     events, the allocations and the rest have generated Add, Patch and Erase
 //     like everything else, and the domain layer writes them from behind the

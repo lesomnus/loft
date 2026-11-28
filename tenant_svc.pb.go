@@ -7,7 +7,7 @@
 package loft
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -2377,99 +2377,6 @@ func (b0 TenantPatchRequest_builder) Build() *TenantPatchRequest {
 	return m0
 }
 
-type TenantApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *TenantRef             `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *TenantApplyRequest) Reset() {
-	*x = TenantApplyRequest{}
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *TenantApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*TenantApplyRequest) ProtoMessage() {}
-
-func (x *TenantApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *TenantApplyRequest) GetRef() *TenantRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *TenantApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *TenantApplyRequest) SetRef(v *TenantRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *TenantApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *TenantApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *TenantApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *TenantApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *TenantApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type TenantApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *TenantRef
-	Patch *patchpb.Patch
-}
-
-func (b0 TenantApplyRequest_builder) Build() *TenantApplyRequest {
-	m0 := &TenantApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type TenantEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -2481,7 +2388,7 @@ type TenantEraseResponse struct {
 
 func (x *TenantEraseResponse) Reset() {
 	*x = TenantEraseResponse{}
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[6]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2493,7 +2400,7 @@ func (x *TenantEraseResponse) String() string {
 func (*TenantEraseResponse) ProtoMessage() {}
 
 func (x *TenantEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[6]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2556,13 +2463,14 @@ type TenantListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *TenantSelect          `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *TenantListRequest) Reset() {
 	*x = TenantListRequest{}
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[7]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2574,7 +2482,7 @@ func (x *TenantListRequest) String() string {
 func (*TenantListRequest) ProtoMessage() {}
 
 func (x *TenantListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[7]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2615,6 +2523,13 @@ func (x *TenantListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *TenantListRequest) GetSelect() *TenantSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *TenantListRequest) SetFilters(v []*TenantFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -2629,6 +2544,21 @@ func (x *TenantListRequest) SetAfter(v string) {
 
 func (x *TenantListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *TenantListRequest) SetSelect(v *TenantSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *TenantListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *TenantListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type TenantListRequest_builder struct {
@@ -2651,6 +2581,15 @@ type TenantListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *TenantSelect
 }
 
 func (b0 TenantListRequest_builder) Build() *TenantListRequest {
@@ -2661,6 +2600,7 @@ func (b0 TenantListRequest_builder) Build() *TenantListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -2674,7 +2614,7 @@ type TenantListResponse struct {
 
 func (x *TenantListResponse) Reset() {
 	*x = TenantListResponse{}
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[8]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2686,7 +2626,7 @@ func (x *TenantListResponse) String() string {
 func (*TenantListResponse) ProtoMessage() {}
 
 func (x *TenantListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[8]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2753,7 +2693,7 @@ type TenantFilter struct {
 
 func (x *TenantFilter) Reset() {
 	*x = TenantFilter{}
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[9]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2765,7 +2705,7 @@ func (x *TenantFilter) String() string {
 func (*TenantFilter) ProtoMessage() {}
 
 func (x *TenantFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[9]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2823,7 +2763,7 @@ type TenantCloseRequest struct {
 
 func (x *TenantCloseRequest) Reset() {
 	*x = TenantCloseRequest{}
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[10]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2835,7 +2775,7 @@ func (x *TenantCloseRequest) String() string {
 func (*TenantCloseRequest) ProtoMessage() {}
 
 func (x *TenantCloseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[10]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2917,7 +2857,7 @@ type TenantRestoreRequest struct {
 
 func (x *TenantRestoreRequest) Reset() {
 	*x = TenantRestoreRequest{}
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[11]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2929,7 +2869,7 @@ func (x *TenantRestoreRequest) String() string {
 func (*TenantRestoreRequest) ProtoMessage() {}
 
 func (x *TenantRestoreRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[11]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2994,7 +2934,7 @@ type TenantConfigureRequest struct {
 
 func (x *TenantConfigureRequest) Reset() {
 	*x = TenantConfigureRequest{}
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[12]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3006,7 +2946,7 @@ func (x *TenantConfigureRequest) String() string {
 func (*TenantConfigureRequest) ProtoMessage() {}
 
 func (x *TenantConfigureRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[12]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3289,7 +3229,7 @@ type TenantPreviewRequest struct {
 
 func (x *TenantPreviewRequest) Reset() {
 	*x = TenantPreviewRequest{}
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[13]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3301,7 +3241,7 @@ func (x *TenantPreviewRequest) String() string {
 func (*TenantPreviewRequest) ProtoMessage() {}
 
 func (x *TenantPreviewRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[13]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3425,7 +3365,7 @@ type TenantPreviewResponse struct {
 
 func (x *TenantPreviewResponse) Reset() {
 	*x = TenantPreviewResponse{}
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[14]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3437,7 +3377,7 @@ func (x *TenantPreviewResponse) String() string {
 func (*TenantPreviewResponse) ProtoMessage() {}
 
 func (x *TenantPreviewResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[14]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3626,7 +3566,7 @@ type TenantExportRequest struct {
 
 func (x *TenantExportRequest) Reset() {
 	*x = TenantExportRequest{}
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[15]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3638,7 +3578,7 @@ func (x *TenantExportRequest) String() string {
 func (*TenantExportRequest) ProtoMessage() {}
 
 func (x *TenantExportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[15]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3700,7 +3640,7 @@ type TenantExportResponse struct {
 
 func (x *TenantExportResponse) Reset() {
 	*x = TenantExportResponse{}
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[16]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3712,7 +3652,7 @@ func (x *TenantExportResponse) String() string {
 func (*TenantExportResponse) ProtoMessage() {}
 
 func (x *TenantExportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[16]
+	mi := &file_loft_payday_tenant_svc_g_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3781,9 +3721,9 @@ var File_loft_payday_tenant_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_payday_tenant_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1eloft/payday/tenant_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18loft/payday/tenant.proto\x1a\x11patch/patch.proto\"\xea\a\n" +
-	"\x10TenantAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12\x1b\n" +
+	"\x1eloft/payday/tenant_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18loft/payday/tenant.proto\x1a\torm.proto\"\xf2\a\n" +
+	"\x10TenantAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12\x1b\n" +
 	"\x05alias\x18\x04 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05alias\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12:\n" +
@@ -3811,9 +3751,9 @@ const file_loft_payday_tenant_svc_g_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"a\n" +
 	"\x10TenantGetRequest\x12!\n" +
 	"\x03ref\x18\x01 \x01(\v2\x0f.loft.TenantRefR\x03ref\x12*\n" +
-	"\x06select\x18\x02 \x01(\v2\x12.loft.TenantSelectR\x06select\"<\n" +
-	"\tTenantRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x12\x16\n" +
+	"\x06select\x18\x02 \x01(\v2\x12.loft.TenantSelectR\x06select\"D\n" +
+	"\tTenantRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x12\x16\n" +
 	"\x05alias\x18\x04 \x01(\tH\x00R\x05aliasB\x05\n" +
 	"\x03key\"\xfd\x05\n" +
 	"\fTenantSelect\x12\x10\n" +
@@ -3872,17 +3812,15 @@ const file_loft_payday_tenant_svc_g_proto_rawDesc = "" +
 	"\rroles_release\x182 \x01(\rR\frolesRelease\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"[\n" +
-	"\x12TenantApplyRequest\x12!\n" +
-	"\x03ref\x18\x01 \x01(\v2\x0f.loft.TenantRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"-\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"-\n" +
 	"\x13TenantEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x9a\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xc6\x01\n" +
 	"\x11TenantListRequest\x12,\n" +
 	"\afilters\x18\x01 \x03(\v2\x12.loft.TenantFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"S\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12*\n" +
+	"\x06select\x18\x06 \x01(\v2\x12.loft.TenantSelectR\x06select\"S\n" +
 	"\x12TenantListResponse\x12\"\n" +
 	"\x05items\x18\x01 \x03(\v2\f.loft.TenantR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"1\n" +
@@ -3927,12 +3865,11 @@ const file_loft_payday_tenant_svc_g_proto_rawDesc = "" +
 	"\x14TenantExportResponse\x12\x19\n" +
 	"\x04data\x18\x01 \x01(\fB\x05\xaa\x01\x02\b\x02R\x04data\x12\x19\n" +
 	"\x04name\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12(\n" +
-	"\fcontent_type\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\vcontentType2\xe1\x04\n" +
+	"\fcontent_type\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\vcontentType2\xb0\x04\n" +
 	"\rTenantService\x12+\n" +
 	"\x03Add\x12\x16.loft.TenantAddRequest\x1a\f.loft.Tenant\x12+\n" +
 	"\x03Get\x12\x16.loft.TenantGetRequest\x1a\f.loft.Tenant\x12/\n" +
-	"\x05Patch\x12\x18.loft.TenantPatchRequest\x1a\f.loft.Tenant\x12/\n" +
-	"\x05Apply\x12\x18.loft.TenantApplyRequest\x1a\f.loft.Tenant\x123\n" +
+	"\x05Patch\x12\x18.loft.TenantPatchRequest\x1a\f.loft.Tenant\x123\n" +
 	"\x05Erase\x12\x0f.loft.TenantRef\x1a\x19.loft.TenantEraseResponse\x129\n" +
 	"\x04List\x12\x17.loft.TenantListRequest\x1a\x18.loft.TenantListResponse\x12/\n" +
 	"\x05Close\x12\x18.loft.TenantCloseRequest\x1a\f.loft.Tenant\x123\n" +
@@ -3941,88 +3878,83 @@ const file_loft_payday_tenant_svc_g_proto_rawDesc = "" +
 	"\aPreview\x12\x1a.loft.TenantPreviewRequest\x1a\x1b.loft.TenantPreviewResponse\x12A\n" +
 	"\x06Export\x12\x19.loft.TenantExportRequest\x1a\x1a.loft.TenantExportResponse0\x01B\x1aZ\x18github.com/lesomnus/loftb\beditionsp\xe8\a"
 
-var file_loft_payday_tenant_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_loft_payday_tenant_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_loft_payday_tenant_svc_g_proto_goTypes = []any{
 	(*TenantAddRequest)(nil),       // 0: loft.TenantAddRequest
 	(*TenantGetRequest)(nil),       // 1: loft.TenantGetRequest
 	(*TenantRef)(nil),              // 2: loft.TenantRef
 	(*TenantSelect)(nil),           // 3: loft.TenantSelect
 	(*TenantPatchRequest)(nil),     // 4: loft.TenantPatchRequest
-	(*TenantApplyRequest)(nil),     // 5: loft.TenantApplyRequest
-	(*TenantEraseResponse)(nil),    // 6: loft.TenantEraseResponse
-	(*TenantListRequest)(nil),      // 7: loft.TenantListRequest
-	(*TenantListResponse)(nil),     // 8: loft.TenantListResponse
-	(*TenantFilter)(nil),           // 9: loft.TenantFilter
-	(*TenantCloseRequest)(nil),     // 10: loft.TenantCloseRequest
-	(*TenantRestoreRequest)(nil),   // 11: loft.TenantRestoreRequest
-	(*TenantConfigureRequest)(nil), // 12: loft.TenantConfigureRequest
-	(*TenantPreviewRequest)(nil),   // 13: loft.TenantPreviewRequest
-	(*TenantPreviewResponse)(nil),  // 14: loft.TenantPreviewResponse
-	(*TenantExportRequest)(nil),    // 15: loft.TenantExportRequest
-	(*TenantExportResponse)(nil),   // 16: loft.TenantExportResponse
-	nil,                            // 17: loft.TenantAddRequest.LabelsEntry
-	nil,                            // 18: loft.TenantPatchRequest.LabelsEntry
-	nil,                            // 19: loft.TenantPreviewResponse.KeepTakesEntry
-	(*timestamppb.Timestamp)(nil),  // 20: google.protobuf.Timestamp
-	(*patchpb.Patch)(nil),          // 21: patch.Patch
-	(*Tenant)(nil),                 // 22: loft.Tenant
+	(*TenantEraseResponse)(nil),    // 5: loft.TenantEraseResponse
+	(*TenantListRequest)(nil),      // 6: loft.TenantListRequest
+	(*TenantListResponse)(nil),     // 7: loft.TenantListResponse
+	(*TenantFilter)(nil),           // 8: loft.TenantFilter
+	(*TenantCloseRequest)(nil),     // 9: loft.TenantCloseRequest
+	(*TenantRestoreRequest)(nil),   // 10: loft.TenantRestoreRequest
+	(*TenantConfigureRequest)(nil), // 11: loft.TenantConfigureRequest
+	(*TenantPreviewRequest)(nil),   // 12: loft.TenantPreviewRequest
+	(*TenantPreviewResponse)(nil),  // 13: loft.TenantPreviewResponse
+	(*TenantExportRequest)(nil),    // 14: loft.TenantExportRequest
+	(*TenantExportResponse)(nil),   // 15: loft.TenantExportResponse
+	nil,                            // 16: loft.TenantAddRequest.LabelsEntry
+	nil,                            // 17: loft.TenantPatchRequest.LabelsEntry
+	nil,                            // 18: loft.TenantPreviewResponse.KeepTakesEntry
+	(*timestamppb.Timestamp)(nil),  // 19: google.protobuf.Timestamp
+	(*Tenant)(nil),                 // 20: loft.Tenant
 }
 var file_loft_payday_tenant_svc_g_proto_depIdxs = []int32{
-	17, // 0: loft.TenantAddRequest.labels:type_name -> loft.TenantAddRequest.LabelsEntry
-	20, // 1: loft.TenantAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	20, // 2: loft.TenantAddRequest.date_closed:type_name -> google.protobuf.Timestamp
-	20, // 3: loft.TenantAddRequest.date_destroy:type_name -> google.protobuf.Timestamp
-	20, // 4: loft.TenantAddRequest.date_keep_shortened:type_name -> google.protobuf.Timestamp
-	20, // 5: loft.TenantAddRequest.date_access_keep_shortened:type_name -> google.protobuf.Timestamp
+	16, // 0: loft.TenantAddRequest.labels:type_name -> loft.TenantAddRequest.LabelsEntry
+	19, // 1: loft.TenantAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	19, // 2: loft.TenantAddRequest.date_closed:type_name -> google.protobuf.Timestamp
+	19, // 3: loft.TenantAddRequest.date_destroy:type_name -> google.protobuf.Timestamp
+	19, // 4: loft.TenantAddRequest.date_keep_shortened:type_name -> google.protobuf.Timestamp
+	19, // 5: loft.TenantAddRequest.date_access_keep_shortened:type_name -> google.protobuf.Timestamp
 	2,  // 6: loft.TenantGetRequest.ref:type_name -> loft.TenantRef
 	3,  // 7: loft.TenantGetRequest.select:type_name -> loft.TenantSelect
 	2,  // 8: loft.TenantPatchRequest.ref:type_name -> loft.TenantRef
-	18, // 9: loft.TenantPatchRequest.labels:type_name -> loft.TenantPatchRequest.LabelsEntry
-	20, // 10: loft.TenantPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	20, // 11: loft.TenantPatchRequest.date_closed:type_name -> google.protobuf.Timestamp
-	20, // 12: loft.TenantPatchRequest.date_destroy:type_name -> google.protobuf.Timestamp
-	20, // 13: loft.TenantPatchRequest.date_keep_shortened:type_name -> google.protobuf.Timestamp
-	20, // 14: loft.TenantPatchRequest.date_access_keep_shortened:type_name -> google.protobuf.Timestamp
-	2,  // 15: loft.TenantApplyRequest.ref:type_name -> loft.TenantRef
-	21, // 16: loft.TenantApplyRequest.patch:type_name -> patch.Patch
-	9,  // 17: loft.TenantListRequest.filters:type_name -> loft.TenantFilter
-	22, // 18: loft.TenantListResponse.items:type_name -> loft.Tenant
-	2,  // 19: loft.TenantFilter.ref:type_name -> loft.TenantRef
-	2,  // 20: loft.TenantCloseRequest.ref:type_name -> loft.TenantRef
-	2,  // 21: loft.TenantRestoreRequest.ref:type_name -> loft.TenantRef
-	2,  // 22: loft.TenantConfigureRequest.ref:type_name -> loft.TenantRef
-	2,  // 23: loft.TenantPreviewRequest.ref:type_name -> loft.TenantRef
-	20, // 24: loft.TenantPreviewResponse.date_keep_effective:type_name -> google.protobuf.Timestamp
-	19, // 25: loft.TenantPreviewResponse.keep_takes:type_name -> loft.TenantPreviewResponse.KeepTakesEntry
-	20, // 26: loft.TenantPreviewResponse.date_access_keep_effective:type_name -> google.protobuf.Timestamp
-	2,  // 27: loft.TenantExportRequest.ref:type_name -> loft.TenantRef
-	0,  // 28: loft.TenantService.Add:input_type -> loft.TenantAddRequest
-	1,  // 29: loft.TenantService.Get:input_type -> loft.TenantGetRequest
-	4,  // 30: loft.TenantService.Patch:input_type -> loft.TenantPatchRequest
-	5,  // 31: loft.TenantService.Apply:input_type -> loft.TenantApplyRequest
-	2,  // 32: loft.TenantService.Erase:input_type -> loft.TenantRef
-	7,  // 33: loft.TenantService.List:input_type -> loft.TenantListRequest
-	10, // 34: loft.TenantService.Close:input_type -> loft.TenantCloseRequest
-	11, // 35: loft.TenantService.Restore:input_type -> loft.TenantRestoreRequest
-	12, // 36: loft.TenantService.Configure:input_type -> loft.TenantConfigureRequest
-	13, // 37: loft.TenantService.Preview:input_type -> loft.TenantPreviewRequest
-	15, // 38: loft.TenantService.Export:input_type -> loft.TenantExportRequest
-	22, // 39: loft.TenantService.Add:output_type -> loft.Tenant
-	22, // 40: loft.TenantService.Get:output_type -> loft.Tenant
-	22, // 41: loft.TenantService.Patch:output_type -> loft.Tenant
-	22, // 42: loft.TenantService.Apply:output_type -> loft.Tenant
-	6,  // 43: loft.TenantService.Erase:output_type -> loft.TenantEraseResponse
-	8,  // 44: loft.TenantService.List:output_type -> loft.TenantListResponse
-	22, // 45: loft.TenantService.Close:output_type -> loft.Tenant
-	22, // 46: loft.TenantService.Restore:output_type -> loft.Tenant
-	22, // 47: loft.TenantService.Configure:output_type -> loft.Tenant
-	14, // 48: loft.TenantService.Preview:output_type -> loft.TenantPreviewResponse
-	16, // 49: loft.TenantService.Export:output_type -> loft.TenantExportResponse
-	39, // [39:50] is the sub-list for method output_type
-	28, // [28:39] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	17, // 9: loft.TenantPatchRequest.labels:type_name -> loft.TenantPatchRequest.LabelsEntry
+	19, // 10: loft.TenantPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	19, // 11: loft.TenantPatchRequest.date_closed:type_name -> google.protobuf.Timestamp
+	19, // 12: loft.TenantPatchRequest.date_destroy:type_name -> google.protobuf.Timestamp
+	19, // 13: loft.TenantPatchRequest.date_keep_shortened:type_name -> google.protobuf.Timestamp
+	19, // 14: loft.TenantPatchRequest.date_access_keep_shortened:type_name -> google.protobuf.Timestamp
+	8,  // 15: loft.TenantListRequest.filters:type_name -> loft.TenantFilter
+	3,  // 16: loft.TenantListRequest.select:type_name -> loft.TenantSelect
+	20, // 17: loft.TenantListResponse.items:type_name -> loft.Tenant
+	2,  // 18: loft.TenantFilter.ref:type_name -> loft.TenantRef
+	2,  // 19: loft.TenantCloseRequest.ref:type_name -> loft.TenantRef
+	2,  // 20: loft.TenantRestoreRequest.ref:type_name -> loft.TenantRef
+	2,  // 21: loft.TenantConfigureRequest.ref:type_name -> loft.TenantRef
+	2,  // 22: loft.TenantPreviewRequest.ref:type_name -> loft.TenantRef
+	19, // 23: loft.TenantPreviewResponse.date_keep_effective:type_name -> google.protobuf.Timestamp
+	18, // 24: loft.TenantPreviewResponse.keep_takes:type_name -> loft.TenantPreviewResponse.KeepTakesEntry
+	19, // 25: loft.TenantPreviewResponse.date_access_keep_effective:type_name -> google.protobuf.Timestamp
+	2,  // 26: loft.TenantExportRequest.ref:type_name -> loft.TenantRef
+	0,  // 27: loft.TenantService.Add:input_type -> loft.TenantAddRequest
+	1,  // 28: loft.TenantService.Get:input_type -> loft.TenantGetRequest
+	4,  // 29: loft.TenantService.Patch:input_type -> loft.TenantPatchRequest
+	2,  // 30: loft.TenantService.Erase:input_type -> loft.TenantRef
+	6,  // 31: loft.TenantService.List:input_type -> loft.TenantListRequest
+	9,  // 32: loft.TenantService.Close:input_type -> loft.TenantCloseRequest
+	10, // 33: loft.TenantService.Restore:input_type -> loft.TenantRestoreRequest
+	11, // 34: loft.TenantService.Configure:input_type -> loft.TenantConfigureRequest
+	12, // 35: loft.TenantService.Preview:input_type -> loft.TenantPreviewRequest
+	14, // 36: loft.TenantService.Export:input_type -> loft.TenantExportRequest
+	20, // 37: loft.TenantService.Add:output_type -> loft.Tenant
+	20, // 38: loft.TenantService.Get:output_type -> loft.Tenant
+	20, // 39: loft.TenantService.Patch:output_type -> loft.Tenant
+	5,  // 40: loft.TenantService.Erase:output_type -> loft.TenantEraseResponse
+	7,  // 41: loft.TenantService.List:output_type -> loft.TenantListResponse
+	20, // 42: loft.TenantService.Close:output_type -> loft.Tenant
+	20, // 43: loft.TenantService.Restore:output_type -> loft.Tenant
+	20, // 44: loft.TenantService.Configure:output_type -> loft.Tenant
+	13, // 45: loft.TenantService.Preview:output_type -> loft.TenantPreviewResponse
+	15, // 46: loft.TenantService.Export:output_type -> loft.TenantExportResponse
+	37, // [37:47] is the sub-list for method output_type
+	27, // [27:37] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_loft_payday_tenant_svc_g_proto_init() }
@@ -4041,7 +3973,7 @@ func file_loft_payday_tenant_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_payday_tenant_svc_g_proto_rawDesc), len(file_loft_payday_tenant_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   20,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

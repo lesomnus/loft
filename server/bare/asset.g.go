@@ -9,16 +9,12 @@ import (
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
 	asset "github.com/lesomnus/loft/internal/ent/asset"
-	assettype "github.com/lesomnus/loft/internal/ent/assettype"
 	attachment "github.com/lesomnus/loft/internal/ent/attachment"
-	itemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
 	label "github.com/lesomnus/loft/internal/ent/label"
-	party "github.com/lesomnus/loft/internal/ent/party"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
 	tagcounter "github.com/lesomnus/loft/internal/ent/tagcounter"
 	treelock "github.com/lesomnus/loft/internal/ent/treelock"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -43,11 +39,14 @@ type AssetServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewAssetServiceServer(db *ent.Client, opts ...Option) loft.AssetServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return AssetServiceServer{Store: s.Store}
 }
@@ -223,7 +222,7 @@ func (st AssetServiceServer) create(ctx context.Context, req *loft.AssetAddReque
 	q.SetSerial(req.GetSerial())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -252,17 +251,20 @@ func (st AssetServiceServer) create(ctx context.Context, req *loft.AssetAddReque
 		q.SetAttributes(u)
 	}
 	if req.HasDateAcquired() {
-		q.SetDateAcquired(req.GetDateAcquired().AsTime())
+		q.SetDateAcquired(written(req.GetDateAcquired().AsTime()))
 	}
 	if req.HasDateDisposed() {
-		q.SetDateDisposed(req.GetDateDisposed().AsTime())
+		q.SetDateDisposed(written(req.GetDateDisposed().AsTime()))
 	}
 	q.SetContentVersion(req.GetContentVersion())
 	return q, ds, nil
 }
 
 func (s AssetServiceServer) Add(ctx context.Context, req *loft.AssetAddRequest) (*loft.Asset, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -277,7 +279,7 @@ func (s AssetServiceServer) Add(ctx context.Context, req *loft.AssetAddRequest) 
 	}
 
 	var stored *ent.Asset
-	if snapshotOptions(s.Rec, loft.AssetService_Add_FullMethodName).Value {
+	if s.images(loft.AssetService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -303,10 +305,11 @@ func (s AssetServiceServer) Add(ctx context.Context, req *loft.AssetAddRequest) 
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.AssetService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.Asset",
+		By:     loft.AssetService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -334,6 +337,9 @@ const assetAddManyRows = 500
 // is written. A refusal by the database is the whole statement's, and does
 // not say which row it was about.
 func (s AssetServiceServer) AddMany(ctx context.Context, req *loft.AssetAddManyRequest) (*loft.AssetAddManyResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	items := req.GetItems()
 	if len(items) > AssetAddManyMax {
 		return nil, status.Errorf(codes.InvalidArgument, "items: at most %d in one call, and there are %d", AssetAddManyMax, len(items))
@@ -342,7 +348,7 @@ func (s AssetServiceServer) AddMany(ctx context.Context, req *loft.AssetAddManyR
 		return loft.AssetAddManyResponse_builder{}.Build(), nil
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -351,7 +357,7 @@ func (s AssetServiceServer) AddMany(ctx context.Context, req *loft.AssetAddManyR
 	st := s
 	st.Db = tx.Db
 
-	images := snapshotOptions(s.Rec, loft.AssetService_AddMany_FullMethodName).Value
+	images := s.images(loft.AssetService_AddMany_FullMethodName).Value
 	qs := make([]*ent.AssetCreate, len(items))
 	dss := make([][]func(v *loft.Asset), len(items))
 	stored := make([]*ent.Asset, len(items))
@@ -395,10 +401,11 @@ func (s AssetServiceServer) AddMany(ctx context.Context, req *loft.AssetAddManyR
 			if stored[i] != nil {
 				value = s.image(stored[i].Proto())
 			}
-			if err := record(ctx, s.Rec, st.Db, Change{
-				By:    loft.AssetService_AddMany_FullMethodName,
-				Key:   u.Id,
-				Value: value,
+			if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+				Entity: "loft.Asset",
+				By:     loft.AssetService_AddMany_FullMethodName,
+				Key:    u.Id,
+				Value:  value,
 			}); err != nil {
 				return nil, err
 			}
@@ -484,7 +491,9 @@ func (s AssetServiceServer) Get(ctx context.Context, req *loft.AssetGetRequest) 
 	}
 
 	q := s.Db.Asset.Query().Where(p)
-	AssetSelectInit(q, req.GetSelect())
+	if err := AssetSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -567,43 +576,91 @@ func AssetSelectedFields(m *loft.AssetSelect) []string {
 	return vs
 }
 
-func AssetSelect(q *ent.AssetQuery, m *loft.AssetSelect) {
+// AssetSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func AssetSelect(ctx context.Context, scope Scope, q *ent.AssetQuery, m *loft.AssetSelect) error {
 	if !m.GetAll() {
 		fields := AssetSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasType() {
+		p, err := AssetTypeNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithType(func(q *ent.AssetTypeQuery) {
-			q.Where(assettype.DateErasedIsNil())
-			AssetTypeSelect(q, m.GetType())
+			if p != nil {
+				q.Where(p)
+			}
+			err = AssetTypeSelect(ctx, scope, q, m.GetType())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasModel() {
+		p, err := ItemModelNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithModel(func(q *ent.ItemModelQuery) {
-			q.Where(itemmodel.DateErasedIsNil())
-			ItemModelSelect(q, m.GetModel())
+			if p != nil {
+				q.Where(p)
+			}
+			err = ItemModelSelect(ctx, scope, q, m.GetModel())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasCustodian() {
+		p, err := PartyNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithCustodian(func(q *ent.PartyQuery) {
-			q.Where(party.DateErasedIsNil())
-			PartySelect(q, m.GetCustodian())
+			if p != nil {
+				q.Where(p)
+			}
+			err = PartySelect(ctx, scope, q, m.GetCustodian())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func AssetSelectInit(q *ent.AssetQuery, m *loft.AssetSelect) {
+// AssetSelectInit is [AssetSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func AssetSelectInit(ctx context.Context, scope Scope, q *ent.AssetQuery, m *loft.AssetSelect) error {
 	if m != nil {
-		AssetSelect(q, m)
+		return AssetSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s AssetServiceServer) Patch(ctx context.Context, req *loft.AssetPatchRequest) (*loft.Asset, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(assetOrmEntity, req.ProtoReflect(), func(ed graph.Edge, ref protoreflect.Message) (protoreflect.Value, error) {
 		switch ed.Number() {
 		case 9:
@@ -674,13 +731,6 @@ var assetOrmEntity = ormpatch.MustEntityOf(loft.File_loft_asset_proto, "Asset")
 var assetPatchColumns = entpatch.Columns{
 	1: asset.FieldId, 2: asset.TenantColumn, 5: asset.FieldName, 6: asset.FieldDesc, 7: asset.FieldLabels, 8: asset.FieldKind, 9: asset.TypeColumn, 10: asset.ModelColumn, 11: asset.FieldTag, 12: asset.FieldSerial, 13: asset.FieldDateUpdated, 14: asset.FieldDateErased, 15: asset.FieldDateCreated, 16: asset.FieldStatus, 17: asset.FieldCondition, 18: asset.FieldParentId, 19: asset.FieldPlacementMode, 20: asset.FieldSlot, 21: asset.CustodianColumn, 22: asset.FieldAttributes, 23: asset.FieldDateAcquired, 24: asset.FieldDateDisposed, 25: asset.FieldContentVersion}
 
-func (s AssetServiceServer) Apply(ctx context.Context, req *loft.AssetApplyRequest) (*loft.Asset, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.AssetService_Apply_FullMethodName)
-}
-
 func (s AssetServiceServer) apply(ctx context.Context, ref *loft.AssetRef, doc *patchpb.Patch, by string) (*loft.Asset, error) {
 	plan := &ormpatch.Plan{Entity: assetOrmEntity}
 	if doc != nil {
@@ -692,6 +742,14 @@ func (s AssetServiceServer) apply(ctx context.Context, ref *loft.AssetRef, doc *
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 14, 15, 23, 24:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, assetPatchColumns, s.Db.Dialect())
@@ -702,7 +760,7 @@ func (s AssetServiceServer) apply(ctx context.Context, ref *loft.AssetRef, doc *
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -723,7 +781,7 @@ func (s AssetServiceServer) apply(ctx context.Context, ref *loft.AssetRef, doc *
 	}
 
 	var previous *loft.Asset
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -792,7 +850,8 @@ func (s AssetServiceServer) apply(ctx context.Context, ref *loft.AssetRef, doc *
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Asset",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -809,6 +868,9 @@ func (s AssetServiceServer) apply(ctx context.Context, ref *loft.AssetRef, doc *
 }
 
 func (s AssetServiceServer) Erase(ctx context.Context, req *loft.AssetRef) (*loft.AssetEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := AssetPick(req)
 	if err != nil {
 		return nil, err
@@ -818,7 +880,7 @@ func (s AssetServiceServer) Erase(ctx context.Context, req *loft.AssetRef) (*lof
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -829,8 +891,8 @@ func (s AssetServiceServer) Erase(ctx context.Context, req *loft.AssetRef) (*lof
 
 	var k any
 	var previous *loft.Asset
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.AssetService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.AssetService_Erase_FullMethodName)
 		var v *ent.Asset
 		var err error
 		if images.Previous {
@@ -861,7 +923,8 @@ func (s AssetServiceServer) Erase(ctx context.Context, req *loft.AssetRef) (*lof
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Asset",
 			By:       loft.AssetService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -931,11 +994,14 @@ type TreeLockServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewTreeLockServiceServer(db *ent.Client, opts ...Option) loft.TreeLockServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return TreeLockServiceServer{Store: s.Store}
 }
@@ -986,11 +1052,14 @@ type TagCounterServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewTagCounterServiceServer(db *ent.Client, opts ...Option) loft.TagCounterServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return TagCounterServiceServer{Store: s.Store}
 }
@@ -1041,11 +1110,14 @@ type LabelServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewLabelServiceServer(db *ent.Client, opts ...Option) loft.LabelServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return LabelServiceServer{Store: s.Store}
 }
@@ -1158,14 +1230,14 @@ func (st LabelServiceServer) create(ctx context.Context, req *loft.LabelAddReque
 	}
 	q.SetState(req.GetState())
 	if req.HasDateBound() {
-		q.SetDateBound(req.GetDateBound().AsTime())
+		q.SetDateBound(written(req.GetDateBound().AsTime()))
 	}
 	if req.HasDatePrinted() {
-		q.SetDatePrinted(req.GetDatePrinted().AsTime())
+		q.SetDatePrinted(written(req.GetDatePrinted().AsTime()))
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -1177,7 +1249,10 @@ func (st LabelServiceServer) create(ctx context.Context, req *loft.LabelAddReque
 }
 
 func (s LabelServiceServer) Add(ctx context.Context, req *loft.LabelAddRequest) (*loft.Label, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1192,7 +1267,7 @@ func (s LabelServiceServer) Add(ctx context.Context, req *loft.LabelAddRequest) 
 	}
 
 	var stored *ent.Label
-	if snapshotOptions(s.Rec, loft.LabelService_Add_FullMethodName).Value {
+	if s.images(loft.LabelService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -1218,10 +1293,11 @@ func (s LabelServiceServer) Add(ctx context.Context, req *loft.LabelAddRequest) 
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.LabelService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.Label",
+		By:     loft.LabelService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -1275,7 +1351,9 @@ func (s LabelServiceServer) Get(ctx context.Context, req *loft.LabelGetRequest) 
 	}
 
 	q := s.Db.Label.Query().Where(p)
-	LabelSelectInit(q, req.GetSelect())
+	if err := LabelSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -1331,25 +1409,46 @@ func LabelSelectedFields(m *loft.LabelSelect) []string {
 	return vs
 }
 
-func LabelSelect(q *ent.LabelQuery, m *loft.LabelSelect) {
+// LabelSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func LabelSelect(ctx context.Context, scope Scope, q *ent.LabelQuery, m *loft.LabelSelect) error {
 	if !m.GetAll() {
 		fields := LabelSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func LabelSelectInit(q *ent.LabelQuery, m *loft.LabelSelect) {
+// LabelSelectInit is [LabelSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func LabelSelectInit(ctx context.Context, scope Scope, q *ent.LabelQuery, m *loft.LabelSelect) error {
 	if m != nil {
-		LabelSelect(q, m)
+		return LabelSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s LabelServiceServer) Patch(ctx context.Context, req *loft.LabelPatchRequest) (*loft.Label, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(labelOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -1398,13 +1497,6 @@ var labelOrmEntity = ormpatch.MustEntityOf(loft.File_loft_asset_proto, "Label")
 var labelPatchColumns = entpatch.Columns{
 	1: label.FieldId, 2: label.TenantColumn, 9: label.FieldSubjectId, 10: label.FieldState, 11: label.FieldDateBound, 12: label.FieldDatePrinted, 13: label.FieldDateUpdated, 14: label.FieldDateErased, 15: label.FieldDateCreated, 16: label.FieldBatch, 17: label.FieldCode}
 
-func (s LabelServiceServer) Apply(ctx context.Context, req *loft.LabelApplyRequest) (*loft.Label, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.LabelService_Apply_FullMethodName)
-}
-
 func (s LabelServiceServer) apply(ctx context.Context, ref *loft.LabelRef, doc *patchpb.Patch, by string) (*loft.Label, error) {
 	plan := &ormpatch.Plan{Entity: labelOrmEntity}
 	if doc != nil {
@@ -1416,6 +1508,14 @@ func (s LabelServiceServer) apply(ctx context.Context, ref *loft.LabelRef, doc *
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 11, 12, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, labelPatchColumns, s.Db.Dialect())
@@ -1426,7 +1526,7 @@ func (s LabelServiceServer) apply(ctx context.Context, ref *loft.LabelRef, doc *
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1447,7 +1547,7 @@ func (s LabelServiceServer) apply(ctx context.Context, ref *loft.LabelRef, doc *
 	}
 
 	var previous *loft.Label
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -1516,7 +1616,8 @@ func (s LabelServiceServer) apply(ctx context.Context, ref *loft.LabelRef, doc *
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Label",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -1533,6 +1634,9 @@ func (s LabelServiceServer) apply(ctx context.Context, ref *loft.LabelRef, doc *
 }
 
 func (s LabelServiceServer) Erase(ctx context.Context, req *loft.LabelRef) (*loft.LabelEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := LabelPick(req)
 	if err != nil {
 		return nil, err
@@ -1542,7 +1646,7 @@ func (s LabelServiceServer) Erase(ctx context.Context, req *loft.LabelRef) (*lof
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1553,8 +1657,8 @@ func (s LabelServiceServer) Erase(ctx context.Context, req *loft.LabelRef) (*lof
 
 	var k any
 	var previous *loft.Label
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.LabelService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.LabelService_Erase_FullMethodName)
 		var v *ent.Label
 		var err error
 		if images.Previous {
@@ -1585,7 +1689,8 @@ func (s LabelServiceServer) Erase(ctx context.Context, req *loft.LabelRef) (*lof
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Label",
 			By:       loft.LabelService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -1647,11 +1752,14 @@ type AttachmentServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewAttachmentServiceServer(db *ent.Client, opts ...Option) loft.AttachmentServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return AttachmentServiceServer{Store: s.Store}
 }
@@ -1767,7 +1875,7 @@ func (st AttachmentServiceServer) create(ctx context.Context, req *loft.Attachme
 	q.SetSha256(req.GetSha256())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -1775,7 +1883,10 @@ func (st AttachmentServiceServer) create(ctx context.Context, req *loft.Attachme
 }
 
 func (s AttachmentServiceServer) Add(ctx context.Context, req *loft.AttachmentAddRequest) (*loft.Attachment, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1790,7 +1901,7 @@ func (s AttachmentServiceServer) Add(ctx context.Context, req *loft.AttachmentAd
 	}
 
 	var stored *ent.Attachment
-	if snapshotOptions(s.Rec, loft.AttachmentService_Add_FullMethodName).Value {
+	if s.images(loft.AttachmentService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -1816,10 +1927,11 @@ func (s AttachmentServiceServer) Add(ctx context.Context, req *loft.AttachmentAd
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.AttachmentService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.Attachment",
+		By:     loft.AttachmentService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -1873,7 +1985,9 @@ func (s AttachmentServiceServer) Get(ctx context.Context, req *loft.AttachmentGe
 	}
 
 	q := s.Db.Attachment.Query().Where(p)
-	AttachmentSelectInit(q, req.GetSelect())
+	if err := AttachmentSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -1929,25 +2043,46 @@ func AttachmentSelectedFields(m *loft.AttachmentSelect) []string {
 	return vs
 }
 
-func AttachmentSelect(q *ent.AttachmentQuery, m *loft.AttachmentSelect) {
+// AttachmentSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func AttachmentSelect(ctx context.Context, scope Scope, q *ent.AttachmentQuery, m *loft.AttachmentSelect) error {
 	if !m.GetAll() {
 		fields := AttachmentSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func AttachmentSelectInit(q *ent.AttachmentQuery, m *loft.AttachmentSelect) {
+// AttachmentSelectInit is [AttachmentSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func AttachmentSelectInit(ctx context.Context, scope Scope, q *ent.AttachmentQuery, m *loft.AttachmentSelect) error {
 	if m != nil {
-		AttachmentSelect(q, m)
+		return AttachmentSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s AttachmentServiceServer) Patch(ctx context.Context, req *loft.AttachmentPatchRequest) (*loft.Attachment, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(attachmentOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -1996,13 +2131,6 @@ var attachmentOrmEntity = ormpatch.MustEntityOf(loft.File_loft_asset_proto, "Att
 var attachmentPatchColumns = entpatch.Columns{
 	1: attachment.FieldId, 2: attachment.TenantColumn, 5: attachment.FieldName, 8: attachment.FieldSubjectId, 9: attachment.FieldObjectKey, 10: attachment.FieldSizeBytes, 11: attachment.FieldContentType, 12: attachment.FieldSha256, 13: attachment.FieldDateUpdated, 14: attachment.FieldDateErased, 15: attachment.FieldDateCreated}
 
-func (s AttachmentServiceServer) Apply(ctx context.Context, req *loft.AttachmentApplyRequest) (*loft.Attachment, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.AttachmentService_Apply_FullMethodName)
-}
-
 func (s AttachmentServiceServer) apply(ctx context.Context, ref *loft.AttachmentRef, doc *patchpb.Patch, by string) (*loft.Attachment, error) {
 	plan := &ormpatch.Plan{Entity: attachmentOrmEntity}
 	if doc != nil {
@@ -2014,6 +2142,14 @@ func (s AttachmentServiceServer) apply(ctx context.Context, ref *loft.Attachment
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, attachmentPatchColumns, s.Db.Dialect())
@@ -2024,7 +2160,7 @@ func (s AttachmentServiceServer) apply(ctx context.Context, ref *loft.Attachment
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -2045,7 +2181,7 @@ func (s AttachmentServiceServer) apply(ctx context.Context, ref *loft.Attachment
 	}
 
 	var previous *loft.Attachment
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -2114,7 +2250,8 @@ func (s AttachmentServiceServer) apply(ctx context.Context, ref *loft.Attachment
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Attachment",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -2131,6 +2268,9 @@ func (s AttachmentServiceServer) apply(ctx context.Context, ref *loft.Attachment
 }
 
 func (s AttachmentServiceServer) Erase(ctx context.Context, req *loft.AttachmentRef) (*loft.AttachmentEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := AttachmentPick(req)
 	if err != nil {
 		return nil, err
@@ -2140,7 +2280,7 @@ func (s AttachmentServiceServer) Erase(ctx context.Context, req *loft.Attachment
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -2151,8 +2291,8 @@ func (s AttachmentServiceServer) Erase(ctx context.Context, req *loft.Attachment
 
 	var k any
 	var previous *loft.Attachment
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.AttachmentService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.AttachmentService_Erase_FullMethodName)
 		var v *ent.Attachment
 		var err error
 		if images.Previous {
@@ -2183,7 +2323,8 @@ func (s AttachmentServiceServer) Erase(ctx context.Context, req *loft.Attachment
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Attachment",
 			By:       loft.AttachmentService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,

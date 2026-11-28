@@ -8,15 +8,11 @@ import (
 	errors "errors"
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
-	asset "github.com/lesomnus/loft/internal/ent/asset"
-	itemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
-	party "github.com/lesomnus/loft/internal/ent/party"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
 	purchase "github.com/lesomnus/loft/internal/ent/purchase"
 	purchaseline "github.com/lesomnus/loft/internal/ent/purchaseline"
 	workorder "github.com/lesomnus/loft/internal/ent/workorder"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -41,11 +37,14 @@ type WorkOrderServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewWorkOrderServiceServer(db *ent.Client, opts ...Option) loft.WorkOrderServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return WorkOrderServiceServer{Store: s.Store}
 }
@@ -190,14 +189,14 @@ func (st WorkOrderServiceServer) create(ctx context.Context, req *loft.WorkOrder
 	q.SetKind(req.GetKind())
 	q.SetStatus(req.GetStatus())
 	if req.HasDateStart() {
-		q.SetDateStart(req.GetDateStart().AsTime())
+		q.SetDateStart(written(req.GetDateStart().AsTime()))
 	}
 	if req.HasDateEnd() {
-		q.SetDateEnd(req.GetDateEnd().AsTime())
+		q.SetDateEnd(written(req.GetDateEnd().AsTime()))
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -214,7 +213,7 @@ func (st WorkOrderServiceServer) create(ctx context.Context, req *loft.WorkOrder
 	q.SetCost(req.GetCost())
 	q.SetCurrency(req.GetCurrency())
 	if req.HasDateCompleted() {
-		q.SetDateCompleted(req.GetDateCompleted().AsTime())
+		q.SetDateCompleted(written(req.GetDateCompleted().AsTime()))
 	}
 	q.SetBlocking(req.GetBlocking())
 	q.SetEveryDays(req.GetEveryDays())
@@ -222,7 +221,10 @@ func (st WorkOrderServiceServer) create(ctx context.Context, req *loft.WorkOrder
 }
 
 func (s WorkOrderServiceServer) Add(ctx context.Context, req *loft.WorkOrderAddRequest) (*loft.WorkOrder, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -237,7 +239,7 @@ func (s WorkOrderServiceServer) Add(ctx context.Context, req *loft.WorkOrderAddR
 	}
 
 	var stored *ent.WorkOrder
-	if snapshotOptions(s.Rec, loft.WorkOrderService_Add_FullMethodName).Value {
+	if s.images(loft.WorkOrderService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -263,10 +265,11 @@ func (s WorkOrderServiceServer) Add(ctx context.Context, req *loft.WorkOrderAddR
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.WorkOrderService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.WorkOrder",
+		By:     loft.WorkOrderService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -320,7 +323,9 @@ func (s WorkOrderServiceServer) Get(ctx context.Context, req *loft.WorkOrderGetR
 	}
 
 	q := s.Db.WorkOrder.Query().Where(p)
-	WorkOrderSelectInit(q, req.GetSelect())
+	if err := WorkOrderSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -391,37 +396,76 @@ func WorkOrderSelectedFields(m *loft.WorkOrderSelect) []string {
 	return vs
 }
 
-func WorkOrderSelect(q *ent.WorkOrderQuery, m *loft.WorkOrderSelect) {
+// WorkOrderSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func WorkOrderSelect(ctx context.Context, scope Scope, q *ent.WorkOrderQuery, m *loft.WorkOrderSelect) error {
 	if !m.GetAll() {
 		fields := WorkOrderSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasAsset() {
+		p, err := AssetNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithAsset(func(q *ent.AssetQuery) {
-			q.Where(asset.DateErasedIsNil())
-			AssetSelect(q, m.GetAsset())
+			if p != nil {
+				q.Where(p)
+			}
+			err = AssetSelect(ctx, scope, q, m.GetAsset())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasVendor() {
+		p, err := PartyNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithVendor(func(q *ent.PartyQuery) {
-			q.Where(party.DateErasedIsNil())
-			PartySelect(q, m.GetVendor())
+			if p != nil {
+				q.Where(p)
+			}
+			err = PartySelect(ctx, scope, q, m.GetVendor())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func WorkOrderSelectInit(q *ent.WorkOrderQuery, m *loft.WorkOrderSelect) {
+// WorkOrderSelectInit is [WorkOrderSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func WorkOrderSelectInit(ctx context.Context, scope Scope, q *ent.WorkOrderQuery, m *loft.WorkOrderSelect) error {
 	if m != nil {
-		WorkOrderSelect(q, m)
+		return WorkOrderSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s WorkOrderServiceServer) Patch(ctx context.Context, req *loft.WorkOrderPatchRequest) (*loft.WorkOrder, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(workOrderOrmEntity, req.ProtoReflect(), func(ed graph.Edge, ref protoreflect.Message) (protoreflect.Value, error) {
 		switch ed.Number() {
 		case 16:
@@ -480,13 +524,6 @@ var workOrderOrmEntity = ormpatch.MustEntityOf(loft.File_loft_work_proto, "WorkO
 var workOrderPatchColumns = entpatch.Columns{
 	1: workorder.FieldId, 2: workorder.TenantColumn, 5: workorder.FieldName, 6: workorder.FieldDesc, 8: workorder.AssetColumn, 9: workorder.FieldKind, 10: workorder.FieldStatus, 11: workorder.FieldDateStart, 12: workorder.FieldDateEnd, 13: workorder.FieldDateUpdated, 14: workorder.FieldDateErased, 15: workorder.FieldDateCreated, 16: workorder.VendorColumn, 17: workorder.FieldCost, 18: workorder.FieldCurrency, 19: workorder.FieldDateCompleted, 20: workorder.FieldBlocking, 21: workorder.FieldEveryDays}
 
-func (s WorkOrderServiceServer) Apply(ctx context.Context, req *loft.WorkOrderApplyRequest) (*loft.WorkOrder, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.WorkOrderService_Apply_FullMethodName)
-}
-
 func (s WorkOrderServiceServer) apply(ctx context.Context, ref *loft.WorkOrderRef, doc *patchpb.Patch, by string) (*loft.WorkOrder, error) {
 	plan := &ormpatch.Plan{Entity: workOrderOrmEntity}
 	if doc != nil {
@@ -498,6 +535,14 @@ func (s WorkOrderServiceServer) apply(ctx context.Context, ref *loft.WorkOrderRe
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 11, 12, 13, 14, 15, 19:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, workOrderPatchColumns, s.Db.Dialect())
@@ -508,7 +553,7 @@ func (s WorkOrderServiceServer) apply(ctx context.Context, ref *loft.WorkOrderRe
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -529,7 +574,7 @@ func (s WorkOrderServiceServer) apply(ctx context.Context, ref *loft.WorkOrderRe
 	}
 
 	var previous *loft.WorkOrder
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -598,7 +643,8 @@ func (s WorkOrderServiceServer) apply(ctx context.Context, ref *loft.WorkOrderRe
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.WorkOrder",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -615,6 +661,9 @@ func (s WorkOrderServiceServer) apply(ctx context.Context, ref *loft.WorkOrderRe
 }
 
 func (s WorkOrderServiceServer) Erase(ctx context.Context, req *loft.WorkOrderRef) (*loft.WorkOrderEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := WorkOrderPick(req)
 	if err != nil {
 		return nil, err
@@ -624,7 +673,7 @@ func (s WorkOrderServiceServer) Erase(ctx context.Context, req *loft.WorkOrderRe
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -635,8 +684,8 @@ func (s WorkOrderServiceServer) Erase(ctx context.Context, req *loft.WorkOrderRe
 
 	var k any
 	var previous *loft.WorkOrder
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.WorkOrderService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.WorkOrderService_Erase_FullMethodName)
 		var v *ent.WorkOrder
 		var err error
 		if images.Previous {
@@ -667,7 +716,8 @@ func (s WorkOrderServiceServer) Erase(ctx context.Context, req *loft.WorkOrderRe
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.WorkOrder",
 			By:       loft.WorkOrderService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -727,11 +777,14 @@ type PurchaseServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewPurchaseServiceServer(db *ent.Client, opts ...Option) loft.PurchaseServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return PurchaseServiceServer{Store: s.Store}
 }
@@ -864,16 +917,16 @@ func (st PurchaseServiceServer) create(ctx context.Context, req *loft.PurchaseAd
 	q.SetReference(req.GetReference())
 	q.SetStatus(req.GetStatus())
 	if req.HasDateOrdered() {
-		q.SetDateOrdered(req.GetDateOrdered().AsTime())
+		q.SetDateOrdered(written(req.GetDateOrdered().AsTime()))
 	} else {
 		q.SetDateOrdered(st.now())
 	}
 	if req.HasDateReceived() {
-		q.SetDateReceived(req.GetDateReceived().AsTime())
+		q.SetDateReceived(written(req.GetDateReceived().AsTime()))
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -883,7 +936,10 @@ func (st PurchaseServiceServer) create(ctx context.Context, req *loft.PurchaseAd
 }
 
 func (s PurchaseServiceServer) Add(ctx context.Context, req *loft.PurchaseAddRequest) (*loft.Purchase, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -898,7 +954,7 @@ func (s PurchaseServiceServer) Add(ctx context.Context, req *loft.PurchaseAddReq
 	}
 
 	var stored *ent.Purchase
-	if snapshotOptions(s.Rec, loft.PurchaseService_Add_FullMethodName).Value {
+	if s.images(loft.PurchaseService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -924,10 +980,11 @@ func (s PurchaseServiceServer) Add(ctx context.Context, req *loft.PurchaseAddReq
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.PurchaseService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.Purchase",
+		By:     loft.PurchaseService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -981,7 +1038,9 @@ func (s PurchaseServiceServer) Get(ctx context.Context, req *loft.PurchaseGetReq
 	}
 
 	q := s.Db.Purchase.Query().Where(p)
-	PurchaseSelectInit(q, req.GetSelect())
+	if err := PurchaseSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -1043,31 +1102,61 @@ func PurchaseSelectedFields(m *loft.PurchaseSelect) []string {
 	return vs
 }
 
-func PurchaseSelect(q *ent.PurchaseQuery, m *loft.PurchaseSelect) {
+// PurchaseSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func PurchaseSelect(ctx context.Context, scope Scope, q *ent.PurchaseQuery, m *loft.PurchaseSelect) error {
 	if !m.GetAll() {
 		fields := PurchaseSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasVendor() {
+		p, err := PartyNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithVendor(func(q *ent.PartyQuery) {
-			q.Where(party.DateErasedIsNil())
-			PartySelect(q, m.GetVendor())
+			if p != nil {
+				q.Where(p)
+			}
+			err = PartySelect(ctx, scope, q, m.GetVendor())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func PurchaseSelectInit(q *ent.PurchaseQuery, m *loft.PurchaseSelect) {
+// PurchaseSelectInit is [PurchaseSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func PurchaseSelectInit(ctx context.Context, scope Scope, q *ent.PurchaseQuery, m *loft.PurchaseSelect) error {
 	if m != nil {
-		PurchaseSelect(q, m)
+		return PurchaseSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s PurchaseServiceServer) Patch(ctx context.Context, req *loft.PurchasePatchRequest) (*loft.Purchase, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(purchaseOrmEntity, req.ProtoReflect(), func(ed graph.Edge, ref protoreflect.Message) (protoreflect.Value, error) {
 		switch ed.Number() {
 		case 8:
@@ -1126,13 +1215,6 @@ var purchaseOrmEntity = ormpatch.MustEntityOf(loft.File_loft_work_proto, "Purcha
 var purchasePatchColumns = entpatch.Columns{
 	1: purchase.FieldId, 2: purchase.TenantColumn, 5: purchase.FieldName, 6: purchase.FieldDesc, 8: purchase.VendorColumn, 9: purchase.FieldReference, 10: purchase.FieldStatus, 11: purchase.FieldDateOrdered, 12: purchase.FieldDateReceived, 13: purchase.FieldDateUpdated, 14: purchase.FieldDateErased, 15: purchase.FieldDateCreated, 16: purchase.FieldCurrency, 17: purchase.FieldTotal}
 
-func (s PurchaseServiceServer) Apply(ctx context.Context, req *loft.PurchaseApplyRequest) (*loft.Purchase, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.PurchaseService_Apply_FullMethodName)
-}
-
 func (s PurchaseServiceServer) apply(ctx context.Context, ref *loft.PurchaseRef, doc *patchpb.Patch, by string) (*loft.Purchase, error) {
 	plan := &ormpatch.Plan{Entity: purchaseOrmEntity}
 	if doc != nil {
@@ -1144,6 +1226,14 @@ func (s PurchaseServiceServer) apply(ctx context.Context, ref *loft.PurchaseRef,
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 11, 12, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, purchasePatchColumns, s.Db.Dialect())
@@ -1154,7 +1244,7 @@ func (s PurchaseServiceServer) apply(ctx context.Context, ref *loft.PurchaseRef,
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1175,7 +1265,7 @@ func (s PurchaseServiceServer) apply(ctx context.Context, ref *loft.PurchaseRef,
 	}
 
 	var previous *loft.Purchase
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -1244,7 +1334,8 @@ func (s PurchaseServiceServer) apply(ctx context.Context, ref *loft.PurchaseRef,
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Purchase",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -1261,6 +1352,9 @@ func (s PurchaseServiceServer) apply(ctx context.Context, ref *loft.PurchaseRef,
 }
 
 func (s PurchaseServiceServer) Erase(ctx context.Context, req *loft.PurchaseRef) (*loft.PurchaseEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := PurchasePick(req)
 	if err != nil {
 		return nil, err
@@ -1270,7 +1364,7 @@ func (s PurchaseServiceServer) Erase(ctx context.Context, req *loft.PurchaseRef)
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1281,8 +1375,8 @@ func (s PurchaseServiceServer) Erase(ctx context.Context, req *loft.PurchaseRef)
 
 	var k any
 	var previous *loft.Purchase
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.PurchaseService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.PurchaseService_Erase_FullMethodName)
 		var v *ent.Purchase
 		var err error
 		if images.Previous {
@@ -1313,7 +1407,8 @@ func (s PurchaseServiceServer) Erase(ctx context.Context, req *loft.PurchaseRef)
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Purchase",
 			By:       loft.PurchaseService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -1373,11 +1468,14 @@ type PurchaseLineServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewPurchaseLineServiceServer(db *ent.Client, opts ...Option) loft.PurchaseLineServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return PurchaseLineServiceServer{Store: s.Store}
 }
@@ -1529,7 +1627,7 @@ func (st PurchaseLineServiceServer) create(ctx context.Context, req *loft.Purcha
 	q.SetReceivedQuantity(req.GetReceivedQuantity())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -1538,7 +1636,10 @@ func (st PurchaseLineServiceServer) create(ctx context.Context, req *loft.Purcha
 }
 
 func (s PurchaseLineServiceServer) Add(ctx context.Context, req *loft.PurchaseLineAddRequest) (*loft.PurchaseLine, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1553,7 +1654,7 @@ func (s PurchaseLineServiceServer) Add(ctx context.Context, req *loft.PurchaseLi
 	}
 
 	var stored *ent.PurchaseLine
-	if snapshotOptions(s.Rec, loft.PurchaseLineService_Add_FullMethodName).Value {
+	if s.images(loft.PurchaseLineService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -1579,10 +1680,11 @@ func (s PurchaseLineServiceServer) Add(ctx context.Context, req *loft.PurchaseLi
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.PurchaseLineService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.PurchaseLine",
+		By:     loft.PurchaseLineService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -1636,7 +1738,9 @@ func (s PurchaseLineServiceServer) Get(ctx context.Context, req *loft.PurchaseLi
 	}
 
 	q := s.Db.PurchaseLine.Query().Where(p)
-	PurchaseLineSelectInit(q, req.GetSelect())
+	if err := PurchaseLineSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -1686,37 +1790,76 @@ func PurchaseLineSelectedFields(m *loft.PurchaseLineSelect) []string {
 	return vs
 }
 
-func PurchaseLineSelect(q *ent.PurchaseLineQuery, m *loft.PurchaseLineSelect) {
+// PurchaseLineSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func PurchaseLineSelect(ctx context.Context, scope Scope, q *ent.PurchaseLineQuery, m *loft.PurchaseLineSelect) error {
 	if !m.GetAll() {
 		fields := PurchaseLineSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasPurchase() {
+		p, err := PurchaseNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithPurchase(func(q *ent.PurchaseQuery) {
-			q.Where(purchase.DateErasedIsNil())
-			PurchaseSelect(q, m.GetPurchase())
+			if p != nil {
+				q.Where(p)
+			}
+			err = PurchaseSelect(ctx, scope, q, m.GetPurchase())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasModel() {
+		p, err := ItemModelNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithModel(func(q *ent.ItemModelQuery) {
-			q.Where(itemmodel.DateErasedIsNil())
-			ItemModelSelect(q, m.GetModel())
+			if p != nil {
+				q.Where(p)
+			}
+			err = ItemModelSelect(ctx, scope, q, m.GetModel())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func PurchaseLineSelectInit(q *ent.PurchaseLineQuery, m *loft.PurchaseLineSelect) {
+// PurchaseLineSelectInit is [PurchaseLineSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func PurchaseLineSelectInit(ctx context.Context, scope Scope, q *ent.PurchaseLineQuery, m *loft.PurchaseLineSelect) error {
 	if m != nil {
-		PurchaseLineSelect(q, m)
+		return PurchaseLineSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s PurchaseLineServiceServer) Patch(ctx context.Context, req *loft.PurchaseLinePatchRequest) (*loft.PurchaseLine, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(purchaseLineOrmEntity, req.ProtoReflect(), func(ed graph.Edge, ref protoreflect.Message) (protoreflect.Value, error) {
 		switch ed.Number() {
 		case 9:
@@ -1775,13 +1918,6 @@ var purchaseLineOrmEntity = ormpatch.MustEntityOf(loft.File_loft_work_proto, "Pu
 var purchaseLinePatchColumns = entpatch.Columns{
 	1: purchaseline.FieldId, 2: purchaseline.TenantColumn, 6: purchaseline.FieldDesc, 8: purchaseline.PurchaseColumn, 9: purchaseline.ModelColumn, 10: purchaseline.FieldQuantity, 11: purchaseline.FieldUnitCost, 12: purchaseline.FieldReceivedQuantity, 13: purchaseline.FieldDateUpdated, 15: purchaseline.FieldDateCreated, 16: purchaseline.FieldReceiveAs}
 
-func (s PurchaseLineServiceServer) Apply(ctx context.Context, req *loft.PurchaseLineApplyRequest) (*loft.PurchaseLine, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.PurchaseLineService_Apply_FullMethodName)
-}
-
 func (s PurchaseLineServiceServer) apply(ctx context.Context, ref *loft.PurchaseLineRef, doc *patchpb.Patch, by string) (*loft.PurchaseLine, error) {
 	plan := &ormpatch.Plan{Entity: purchaseLineOrmEntity}
 	if doc != nil {
@@ -1793,6 +1929,14 @@ func (s PurchaseLineServiceServer) apply(ctx context.Context, ref *loft.Purchase
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, purchaseLinePatchColumns, s.Db.Dialect())
@@ -1803,7 +1947,7 @@ func (s PurchaseLineServiceServer) apply(ctx context.Context, ref *loft.Purchase
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1824,7 +1968,7 @@ func (s PurchaseLineServiceServer) apply(ctx context.Context, ref *loft.Purchase
 	}
 
 	var previous *loft.PurchaseLine
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -1893,7 +2037,8 @@ func (s PurchaseLineServiceServer) apply(ctx context.Context, ref *loft.Purchase
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.PurchaseLine",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -1910,6 +2055,9 @@ func (s PurchaseLineServiceServer) apply(ctx context.Context, ref *loft.Purchase
 }
 
 func (s PurchaseLineServiceServer) Erase(ctx context.Context, req *loft.PurchaseLineRef) (*loft.PurchaseLineEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := PurchaseLinePick(req)
 	if err != nil {
 		return nil, err
@@ -1919,7 +2067,7 @@ func (s PurchaseLineServiceServer) Erase(ctx context.Context, req *loft.Purchase
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1930,8 +2078,8 @@ func (s PurchaseLineServiceServer) Erase(ctx context.Context, req *loft.Purchase
 
 	var k any
 	var previous *loft.PurchaseLine
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.PurchaseLineService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.PurchaseLineService_Erase_FullMethodName)
 		var v *ent.PurchaseLine
 		var err error
 		if images.Previous {
@@ -1956,10 +2104,14 @@ func (s PurchaseLineServiceServer) Erase(ctx context.Context, req *loft.Purchase
 	tx.Writing()
 	n, err := st.Db.PurchaseLine.Delete().Where(p).Exec(ctx)
 	if err != nil {
+		if err, ok := err.(*ent.ConstraintError); ok && sqlgraph.IsForeignKeyConstraintError(err) {
+			return nil, status.Error(codes.FailedPrecondition, "PurchaseLine is still named by another row and cannot be erased")
+		}
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.PurchaseLine",
 			By:       loft.PurchaseLineService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,

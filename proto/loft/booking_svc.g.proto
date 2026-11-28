@@ -6,7 +6,7 @@ import "loft/asset_svc.g.proto";
 import "loft/booking.proto";
 import "loft/org_svc.g.proto";
 import "loft/payday/tenant_svc.g.proto";
-import "patch/patch.proto";
+import "orm.proto";
 
 option go_package = "github.com/lesomnus/loft";
 
@@ -17,23 +17,29 @@ service BookableService {
   rpc Get(BookableGetRequest) returns (Bookable);
   // Patch updates an existing Bookable
   rpc Patch(BookablePatchRequest) returns (Bookable);
-  // Apply applies a patch document to an existing Bookable
-  rpc Apply(BookableApplyRequest) returns (Bookable);
   // Erase deletes a Bookable
   rpc Erase(BookableRef) returns (BookableEraseResponse);
   // List reads Bookables a page at a time.
   rpc List(BookableListRequest) returns (BookableListResponse);
   // Watch the Bookables this caller may see, as they are now and as they change.
   //
-  // What arrives is **state and never a delta**, so a client converges rather
-  // than replays: it keeps what it was last told about a row and replaces it.
-  // An event it did not receive is one it does not need, since the next one
-  // about that row carries the whole of it.
+  // What arrives is **state and never a delta**: an item is the whole of a row
+  // as this caller's Get reads it when the item is sent, and a client replaces
+  // what it held of that row. An item is sent when a write touches a row the
+  // stream is about, so a row erased, or taken out of this caller's sight by a
+  // write, arrives with no value. A row that leaves this caller's sight with no
+  // write to it -- what they may see changed, not the row -- is not said, and a
+  // client goes on holding it for as long as the stream is open.
+  //
+  // A stream that cannot keep up is ended, and is not let skip: an open stream
+  // has missed nothing. One that ended has, and asking again is how it is put
+  // right, since the first message of the new one is everything that matches
+  // then; a row that stopped matching in between is in no message of either.
   //
   // The first message is everything that matches right now, so a client does
   // not have to List first and race the subscription. A row may arrive twice --
   // once in that first message and once as a change that happened while it was
-  // being read -- and that is harmless for the same reason.
+  // being read -- and that is harmless, since each is the whole row.
   rpc Watch(BookableWatchRequest) returns (stream BookableWatchResponse);
   rpc Update(BookableUpdateRequest) returns (Bookable);
   // Availability answers when resources are taken between two moments.
@@ -56,23 +62,29 @@ service ReservationService {
   rpc Get(ReservationGetRequest) returns (Reservation);
   // Patch updates an existing Reservation
   rpc Patch(ReservationPatchRequest) returns (Reservation);
-  // Apply applies a patch document to an existing Reservation
-  rpc Apply(ReservationApplyRequest) returns (Reservation);
   // Erase deletes a Reservation
   rpc Erase(ReservationRef) returns (ReservationEraseResponse);
   // List reads Reservations a page at a time.
   rpc List(ReservationListRequest) returns (ReservationListResponse);
   // Watch the Reservations this caller may see, as they are now and as they change.
   //
-  // What arrives is **state and never a delta**, so a client converges rather
-  // than replays: it keeps what it was last told about a row and replaces it.
-  // An event it did not receive is one it does not need, since the next one
-  // about that row carries the whole of it.
+  // What arrives is **state and never a delta**: an item is the whole of a row
+  // as this caller's Get reads it when the item is sent, and a client replaces
+  // what it held of that row. An item is sent when a write touches a row the
+  // stream is about, so a row erased, or taken out of this caller's sight by a
+  // write, arrives with no value. A row that leaves this caller's sight with no
+  // write to it -- what they may see changed, not the row -- is not said, and a
+  // client goes on holding it for as long as the stream is open.
+  //
+  // A stream that cannot keep up is ended, and is not let skip: an open stream
+  // has missed nothing. One that ended has, and asking again is how it is put
+  // right, since the first message of the new one is everything that matches
+  // then; a row that stopped matching in between is in no message of either.
   //
   // The first message is everything that matches right now, so a client does
   // not have to List first and race the subscription. A row may arrive twice --
   // once in that first message and once as a change that happened while it was
-  // being read -- and that is harmless for the same reason.
+  // being read -- and that is harmless, since each is the whole row.
   rpc Watch(ReservationWatchRequest) returns (stream ReservationWatchResponse);
   // Confirm turns a hold into a request or a confirmed reservation.
   rpc Confirm(ReservationDecideRequest) returns (Reservation);
@@ -103,8 +115,6 @@ service ReservationItemService {
   rpc Get(ReservationItemGetRequest) returns (ReservationItem);
   // Patch updates an existing ReservationItem
   rpc Patch(ReservationItemPatchRequest) returns (ReservationItem);
-  // Apply applies a patch document to an existing ReservationItem
-  rpc Apply(ReservationItemApplyRequest) returns (ReservationItem);
   // Erase deletes a ReservationItem
   rpc Erase(ReservationItemRef) returns (ReservationItemEraseResponse);
   // List reads ReservationItems a page at a time.
@@ -118,8 +128,6 @@ service AllocationService {
   rpc Get(AllocationGetRequest) returns (Allocation);
   // Patch updates an existing Allocation
   rpc Patch(AllocationPatchRequest) returns (Allocation);
-  // Apply applies a patch document to an existing Allocation
-  rpc Apply(AllocationApplyRequest) returns (Allocation);
   // Erase deletes a Allocation
   rpc Erase(AllocationRef) returns (AllocationEraseResponse);
   // List reads Allocations a page at a time.
@@ -127,7 +135,7 @@ service AllocationService {
 }
 
 message BookableAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   AssetRef asset = 8;
   string timezone = 9 [features.field_presence = IMPLICIT];
@@ -152,7 +160,7 @@ message BookableGetRequest {
 
 message BookableRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
     BookableRefByAsset asset = 8;
   }
 }
@@ -217,11 +225,6 @@ message BookablePatchRequest {
   bool enabled = 46;
 }
 
-message BookableApplyRequest {
-  BookableRef ref = 1;
-  patch.Patch patch = 2;
-}
-
 message BookableEraseResponse {
   // Erased is whether this call is the one that erased the row.
   //
@@ -252,6 +255,16 @@ message BookableListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  BookableSelect select = 6;
 }
 
 message BookableListResponse {
@@ -275,13 +288,15 @@ message BookableFilter {
 }
 
 message BookableWatchRequest {
-  // Which rows to watch, in the same words List takes them: what is watched is
-  // what that list would answer with, now and afterwards.
+  // Which rows to watch, each named by its filter's ref. A filter that names
+  // no row is refused, though List takes it: what a stream is about is the
+  // rows its filters name, resolved once when it opens, and not what a List
+  // of the same filters would answer later. The first message is that List's
+  // answer now.
   //
-  // Required, and bounded the way a List is -- for a heavier reason. A list
-  // runs its filters once; a watch runs them again for every write that touches
-  // the entity, for as long as the stream is open. A watch with no filters is
-  // the whole table, forever, which is the one shape that has no cap at all.
+  // Required, and bounded as a List's filters are. A watch with no filters
+  // would be the whole table, forever, which is the one shape that has no cap
+  // at all.
   repeated BookableFilter filters = 1;
 
   // Skip what is there now and send only what changes from here.
@@ -302,7 +317,7 @@ message BookableWatchItem {
   bytes id = 1;
 
   // The row as it is now, and **absent when it is no longer one this caller may
-  // see**: erased, or moved out of the filters this stream named.
+  // see** as a write to it left it: erased, or out of this caller's sight.
   //
   // Absence is the whole of how a removal is said. There is no flag for it, and
   // there is deliberately no way to tell those two apart -- a stream that
@@ -310,7 +325,8 @@ message BookableWatchItem {
   // about rows that stopped being theirs, which is the thing the wall is for.
   //
   // It is only ever said about a row this stream has already carried. One that
-  // never matched is not news.
+  // never matched is not news. And only of a row a write touched: a row that
+  // left this caller's sight because what they may see changed is not said.
   Bookable value = 2;
 
   // The RPC that changed it, by the name gRPC knows it by. It is what the
@@ -409,20 +425,20 @@ message BookableUsageRow {
 }
 
 message ReservationAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   string name = 5 [features.field_presence = IMPLICIT];
   string desc = 6 [features.field_presence = IMPLICIT];
   PartyRef party = 8;
-  bytes requested_by = 9;
+  bytes requested_by = 9 [(orm.field) = {type: TYPE_UUID}];
   string status = 10 [features.field_presence = IMPLICIT];
   google.protobuf.Timestamp date_start = 11;
   google.protobuf.Timestamp date_end = 12;
   google.protobuf.Timestamp date_created = 15;
   google.protobuf.Timestamp date_expires = 16;
   string rrule = 17 [features.field_presence = IMPLICIT];
-  bytes series_id = 18;
-  bytes decided_by = 19;
+  bytes series_id = 18 [(orm.field) = {type: TYPE_UUID}];
+  bytes decided_by = 19 [(orm.field) = {type: TYPE_UUID}];
   google.protobuf.Timestamp date_checked_in = 20;
   repeated ReservationItemSpec items = 100;
   // Hold only: take the time for a few minutes while the rest is decided.
@@ -448,7 +464,7 @@ message ReservationGetRequest {
 
 message ReservationRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -476,7 +492,7 @@ message ReservationPatchRequest {
   ReservationRef ref = 1;
   string name = 10;
   string desc = 12;
-  bytes requested_by = 18;
+  bytes requested_by = 18 [(orm.field) = {type: TYPE_UUID}];
   // Clear requested_by instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
@@ -506,13 +522,13 @@ message ReservationPatchRequest {
   // outright: setting both this and date_expires clears.
   bool date_expires_null = 33;
   string rrule = 34;
-  bytes series_id = 36;
+  bytes series_id = 36 [(orm.field) = {type: TYPE_UUID}];
   // Clear series_id instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and series_id clears.
   bool series_id_null = 37;
-  bytes decided_by = 38;
+  bytes decided_by = 38 [(orm.field) = {type: TYPE_UUID}];
   // Clear decided_by instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
@@ -524,11 +540,6 @@ message ReservationPatchRequest {
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and date_checked_in clears.
   bool date_checked_in_null = 41;
-}
-
-message ReservationApplyRequest {
-  ReservationRef ref = 1;
-  patch.Patch patch = 2;
 }
 
 message ReservationEraseResponse {
@@ -561,6 +572,16 @@ message ReservationListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  ReservationSelect select = 6;
 }
 
 message ReservationListResponse {
@@ -580,17 +601,19 @@ message ReservationFilter {
   ReservationRef ref = 1;
   PartyRef party = 2;
   string status = 3;
-  bytes series_id = 4;
+  bytes series_id = 4 [(orm.field) = {type: TYPE_UUID}];
 }
 
 message ReservationWatchRequest {
-  // Which rows to watch, in the same words List takes them: what is watched is
-  // what that list would answer with, now and afterwards.
+  // Which rows to watch, each named by its filter's ref. A filter that names
+  // no row is refused, though List takes it: what a stream is about is the
+  // rows its filters name, resolved once when it opens, and not what a List
+  // of the same filters would answer later. The first message is that List's
+  // answer now.
   //
-  // Required, and bounded the way a List is -- for a heavier reason. A list
-  // runs its filters once; a watch runs them again for every write that touches
-  // the entity, for as long as the stream is open. A watch with no filters is
-  // the whole table, forever, which is the one shape that has no cap at all.
+  // Required, and bounded as a List's filters are. A watch with no filters
+  // would be the whole table, forever, which is the one shape that has no cap
+  // at all.
   repeated ReservationFilter filters = 1;
 
   // Skip what is there now and send only what changes from here.
@@ -611,7 +634,7 @@ message ReservationWatchItem {
   bytes id = 1;
 
   // The row as it is now, and **absent when it is no longer one this caller may
-  // see**: erased, or moved out of the filters this stream named.
+  // see** as a write to it left it: erased, or out of this caller's sight.
   //
   // Absence is the whole of how a removal is said. There is no flag for it, and
   // there is deliberately no way to tell those two apart -- a stream that
@@ -619,7 +642,8 @@ message ReservationWatchItem {
   // about rows that stopped being theirs, which is the thing the wall is for.
   //
   // It is only ever said about a row this stream has already carried. One that
-  // never matched is not news.
+  // never matched is not news. And only of a row a write touched: a row that
+  // left this caller's sight because what they may see changed is not said.
   Reservation value = 2;
 
   // The RPC that changed it, by the name gRPC knows it by. It is what the
@@ -783,7 +807,7 @@ message PoolPickup {
 }
 
 message ReservationItemAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   ReservationRef reservation = 8;
   AssetRef resource = 9;
@@ -798,7 +822,7 @@ message ReservationItemGetRequest {
 
 message ReservationItemRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -831,11 +855,6 @@ message ReservationItemPatchRequest {
   bool date_updated_force = 27;
 }
 
-message ReservationItemApplyRequest {
-  ReservationItemRef ref = 1;
-  patch.Patch patch = 2;
-}
-
 message ReservationItemEraseResponse {
   // Erased is whether this call is the one that erased the row.
   //
@@ -866,6 +885,16 @@ message ReservationItemListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  ReservationItemSelect select = 6;
 }
 
 message ReservationItemListResponse {
@@ -888,11 +917,11 @@ message ReservationItemFilter {
 }
 
 message AllocationAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   AssetRef resource = 8;
   string kind = 9 [features.field_presence = IMPLICIT];
-  bytes ref_id = 10;
+  bytes ref_id = 10 [(orm.field) = {type: TYPE_UUID}];
   google.protobuf.Timestamp date_start = 11;
   google.protobuf.Timestamp date_end = 12;
   google.protobuf.Timestamp date_created = 15;
@@ -908,7 +937,7 @@ message AllocationGetRequest {
 
 message AllocationRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -930,7 +959,7 @@ message AllocationSelect {
 message AllocationPatchRequest {
   AllocationRef ref = 1;
   string kind = 18;
-  bytes ref_id = 20;
+  bytes ref_id = 20 [(orm.field) = {type: TYPE_UUID}];
   // Clear ref_id instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
@@ -955,11 +984,6 @@ message AllocationPatchRequest {
   bool blocking = 32;
   bool exclusive = 34;
   uint32 units = 36;
-}
-
-message AllocationApplyRequest {
-  AllocationRef ref = 1;
-  patch.Patch patch = 2;
 }
 
 message AllocationEraseResponse {
@@ -992,6 +1016,16 @@ message AllocationListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  AllocationSelect select = 6;
 }
 
 message AllocationListResponse {
@@ -1010,6 +1044,6 @@ message AllocationListResponse {
 message AllocationFilter {
   AllocationRef ref = 1;
   AssetRef resource = 2;
-  bytes ref_id = 3;
+  bytes ref_id = 3 [(orm.field) = {type: TYPE_UUID}];
   string kind = 4;
 }

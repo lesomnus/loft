@@ -53,7 +53,7 @@ message InventoryCount {
   uint64 findings_version = 17;
 
   option (orm.message) = {
-    rpc: {crud: true}
+    rpc: {add: {}, get: {}, patch: {}, erase: {}}
     indexes: [
       {
         name: "page"
@@ -126,7 +126,7 @@ message CountFinding {
   google.protobuf.Timestamp date_resolved = 20 [(orm.field) = {nullable: true}];
 
   option (orm.message) = {
-    rpc: {crud: true}
+    rpc: {add: {}, get: {}, patch: {}, erase: {}}
     indexes: [
       {
         name: "page"

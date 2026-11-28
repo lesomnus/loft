@@ -7,7 +7,7 @@
 package loft
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1320,99 +1320,6 @@ func (b0 HolderPatchRequest_builder) Build() *HolderPatchRequest {
 	return m0
 }
 
-type HolderApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *HolderRef             `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *HolderApplyRequest) Reset() {
-	*x = HolderApplyRequest{}
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *HolderApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*HolderApplyRequest) ProtoMessage() {}
-
-func (x *HolderApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *HolderApplyRequest) GetRef() *HolderRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *HolderApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *HolderApplyRequest) SetRef(v *HolderRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *HolderApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *HolderApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *HolderApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *HolderApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *HolderApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type HolderApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *HolderRef
-	Patch *patchpb.Patch
-}
-
-func (b0 HolderApplyRequest_builder) Build() *HolderApplyRequest {
-	m0 := &HolderApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type HolderEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -1424,7 +1331,7 @@ type HolderEraseResponse struct {
 
 func (x *HolderEraseResponse) Reset() {
 	*x = HolderEraseResponse{}
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[7]
+	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1436,7 +1343,7 @@ func (x *HolderEraseResponse) String() string {
 func (*HolderEraseResponse) ProtoMessage() {}
 
 func (x *HolderEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[7]
+	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1499,13 +1406,14 @@ type HolderListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *HolderSelect          `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *HolderListRequest) Reset() {
 	*x = HolderListRequest{}
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[8]
+	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1517,7 +1425,7 @@ func (x *HolderListRequest) String() string {
 func (*HolderListRequest) ProtoMessage() {}
 
 func (x *HolderListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[8]
+	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1558,6 +1466,13 @@ func (x *HolderListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *HolderListRequest) GetSelect() *HolderSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *HolderListRequest) SetFilters(v []*HolderFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1572,6 +1487,21 @@ func (x *HolderListRequest) SetAfter(v string) {
 
 func (x *HolderListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *HolderListRequest) SetSelect(v *HolderSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *HolderListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *HolderListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type HolderListRequest_builder struct {
@@ -1594,6 +1524,15 @@ type HolderListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *HolderSelect
 }
 
 func (b0 HolderListRequest_builder) Build() *HolderListRequest {
@@ -1604,6 +1543,7 @@ func (b0 HolderListRequest_builder) Build() *HolderListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1617,7 +1557,7 @@ type HolderListResponse struct {
 
 func (x *HolderListResponse) Reset() {
 	*x = HolderListResponse{}
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[9]
+	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1629,7 +1569,7 @@ func (x *HolderListResponse) String() string {
 func (*HolderListResponse) ProtoMessage() {}
 
 func (x *HolderListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[9]
+	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1698,7 +1638,7 @@ type HolderFilter struct {
 
 func (x *HolderFilter) Reset() {
 	*x = HolderFilter{}
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[10]
+	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1710,7 +1650,7 @@ func (x *HolderFilter) String() string {
 func (*HolderFilter) ProtoMessage() {}
 
 func (x *HolderFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[10]
+	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1804,7 +1744,7 @@ type HolderWatchRequest struct {
 
 func (x *HolderWatchRequest) Reset() {
 	*x = HolderWatchRequest{}
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[11]
+	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1816,7 +1756,7 @@ func (x *HolderWatchRequest) String() string {
 func (*HolderWatchRequest) ProtoMessage() {}
 
 func (x *HolderWatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[11]
+	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1854,13 +1794,15 @@ func (x *HolderWatchRequest) SetSkipSnapshot(v bool) {
 type HolderWatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Which rows to watch, in the same words List takes them: what is watched is
-	// what that list would answer with, now and afterwards.
+	// Which rows to watch, each named by its filter's ref. A filter that names
+	// no row is refused, though List takes it: what a stream is about is the
+	// rows its filters name, resolved once when it opens, and not what a List
+	// of the same filters would answer later. The first message is that List's
+	// answer now.
 	//
-	// Required, and bounded the way a List is -- for a heavier reason. A list
-	// runs its filters once; a watch runs them again for every write that touches
-	// the entity, for as long as the stream is open. A watch with no filters is
-	// the whole table, forever, which is the one shape that has no cap at all.
+	// Required, and bounded as a List's filters are. A watch with no filters
+	// would be the whole table, forever, which is the one shape that has no cap
+	// at all.
 	Filters []*HolderFilter
 	// Skip what is there now and send only what changes from here.
 	//
@@ -1888,7 +1830,7 @@ type HolderWatchResponse struct {
 
 func (x *HolderWatchResponse) Reset() {
 	*x = HolderWatchResponse{}
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[12]
+	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1900,7 +1842,7 @@ func (x *HolderWatchResponse) String() string {
 func (*HolderWatchResponse) ProtoMessage() {}
 
 func (x *HolderWatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[12]
+	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1952,7 +1894,7 @@ type HolderWatchItem struct {
 
 func (x *HolderWatchItem) Reset() {
 	*x = HolderWatchItem{}
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[13]
+	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1964,7 +1906,7 @@ func (x *HolderWatchItem) String() string {
 func (*HolderWatchItem) ProtoMessage() {}
 
 func (x *HolderWatchItem) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[13]
+	mi := &file_loft_payday_holder_svc_g_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2041,7 +1983,7 @@ type HolderWatchItem_builder struct {
 	// Which row. Always said, since one that is gone still has to be named.
 	Id []byte
 	// The row as it is now, and **absent when it is no longer one this caller may
-	// see**: erased, or moved out of the filters this stream named.
+	// see** as a write to it left it: erased, or out of this caller's sight.
 	//
 	// Absence is the whole of how a removal is said. There is no flag for it, and
 	// there is deliberately no way to tell those two apart -- a stream that
@@ -2049,7 +1991,8 @@ type HolderWatchItem_builder struct {
 	// about rows that stopped being theirs, which is the thing the wall is for.
 	//
 	// It is only ever said about a row this stream has already carried. One that
-	// never matched is not news.
+	// never matched is not news. And only of a row a write touched: a row that
+	// left this caller's sight because what they may see changed is not said.
 	Value *Holder
 	// The RPC that changed it, by the name gRPC knows it by. It is what the
 	// caller of *that* RPC asked for and not the write it became, so an RPC
@@ -2077,9 +2020,9 @@ var File_loft_payday_holder_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_payday_holder_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1eloft/payday/holder_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18loft/payday/holder.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\x11patch/patch.proto\"\xb5\x03\n" +
-	"\x10HolderAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x1eloft/payday/holder_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18loft/payday/holder.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\torm.proto\"\xbd\x03\n" +
+	"\x10HolderAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x1b\n" +
 	"\x05alias\x18\x04 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05alias\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
@@ -2094,9 +2037,9 @@ const file_loft_payday_holder_svc_g_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"a\n" +
 	"\x10HolderGetRequest\x12!\n" +
 	"\x03ref\x18\x01 \x01(\v2\x0f.loft.HolderRefR\x03ref\x12*\n" +
-	"\x06select\x18\x02 \x01(\v2\x12.loft.HolderSelectR\x06select\"Q\n" +
-	"\tHolderRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x12+\n" +
+	"\x06select\x18\x02 \x01(\v2\x12.loft.HolderSelectR\x06select\"Y\n" +
+	"\tHolderRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x12+\n" +
 	"\x04slug\x18\x04 \x01(\v2\x15.loft.HolderRefBySlugH\x00R\x04slugB\x05\n" +
 	"\x03key\"P\n" +
 	"\x0fHolderRefBySlug\x12\x14\n" +
@@ -2130,17 +2073,15 @@ const file_loft_payday_holder_svc_g_proto_rawDesc = "" +
 	"\bmail_off\x18\x16 \x01(\bR\amailOff\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"[\n" +
-	"\x12HolderApplyRequest\x12!\n" +
-	"\x03ref\x18\x01 \x01(\v2\x0f.loft.HolderRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"-\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"-\n" +
 	"\x13HolderEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x9a\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xc6\x01\n" +
 	"\x11HolderListRequest\x12,\n" +
 	"\afilters\x18\x01 \x03(\v2\x12.loft.HolderFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"S\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12*\n" +
+	"\x06select\x18\x06 \x01(\v2\x12.loft.HolderSelectR\x06select\"S\n" +
 	"\x12HolderListResponse\x12\"\n" +
 	"\x05items\x18\x01 \x03(\v2\f.loft.HolderR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xcd\x01\n" +
@@ -2159,17 +2100,16 @@ const file_loft_payday_holder_svc_g_proto_rawDesc = "" +
 	"\x0fHolderWatchItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\fR\x02id\x12\"\n" +
 	"\x05value\x18\x02 \x01(\v2\f.loft.HolderR\x05value\x12\x1d\n" +
-	"\x06action\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x06action2\xfb\x02\n" +
+	"\x06action\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x06action2\xca\x02\n" +
 	"\rHolderService\x12+\n" +
 	"\x03Add\x12\x16.loft.HolderAddRequest\x1a\f.loft.Holder\x12+\n" +
 	"\x03Get\x12\x16.loft.HolderGetRequest\x1a\f.loft.Holder\x12/\n" +
-	"\x05Patch\x12\x18.loft.HolderPatchRequest\x1a\f.loft.Holder\x12/\n" +
-	"\x05Apply\x12\x18.loft.HolderApplyRequest\x1a\f.loft.Holder\x123\n" +
+	"\x05Patch\x12\x18.loft.HolderPatchRequest\x1a\f.loft.Holder\x123\n" +
 	"\x05Erase\x12\x0f.loft.HolderRef\x1a\x19.loft.HolderEraseResponse\x129\n" +
 	"\x04List\x12\x17.loft.HolderListRequest\x1a\x18.loft.HolderListResponse\x12>\n" +
 	"\x05Watch\x12\x18.loft.HolderWatchRequest\x1a\x19.loft.HolderWatchResponse0\x01B\x1aZ\x18github.com/lesomnus/loftb\beditionsp\xe8\a"
 
-var file_loft_payday_holder_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_loft_payday_holder_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_loft_payday_holder_svc_g_proto_goTypes = []any{
 	(*HolderAddRequest)(nil),      // 0: loft.HolderAddRequest
 	(*HolderGetRequest)(nil),      // 1: loft.HolderGetRequest
@@ -2177,66 +2117,61 @@ var file_loft_payday_holder_svc_g_proto_goTypes = []any{
 	(*HolderRefBySlug)(nil),       // 3: loft.HolderRefBySlug
 	(*HolderSelect)(nil),          // 4: loft.HolderSelect
 	(*HolderPatchRequest)(nil),    // 5: loft.HolderPatchRequest
-	(*HolderApplyRequest)(nil),    // 6: loft.HolderApplyRequest
-	(*HolderEraseResponse)(nil),   // 7: loft.HolderEraseResponse
-	(*HolderListRequest)(nil),     // 8: loft.HolderListRequest
-	(*HolderListResponse)(nil),    // 9: loft.HolderListResponse
-	(*HolderFilter)(nil),          // 10: loft.HolderFilter
-	(*HolderWatchRequest)(nil),    // 11: loft.HolderWatchRequest
-	(*HolderWatchResponse)(nil),   // 12: loft.HolderWatchResponse
-	(*HolderWatchItem)(nil),       // 13: loft.HolderWatchItem
-	nil,                           // 14: loft.HolderAddRequest.LabelsEntry
-	nil,                           // 15: loft.HolderPatchRequest.LabelsEntry
-	nil,                           // 16: loft.HolderFilter.LabelsEntry
-	(*TenantRef)(nil),             // 17: loft.TenantRef
-	(*timestamppb.Timestamp)(nil), // 18: google.protobuf.Timestamp
-	(*TenantSelect)(nil),          // 19: loft.TenantSelect
-	(*patchpb.Patch)(nil),         // 20: patch.Patch
-	(*Holder)(nil),                // 21: loft.Holder
+	(*HolderEraseResponse)(nil),   // 6: loft.HolderEraseResponse
+	(*HolderListRequest)(nil),     // 7: loft.HolderListRequest
+	(*HolderListResponse)(nil),    // 8: loft.HolderListResponse
+	(*HolderFilter)(nil),          // 9: loft.HolderFilter
+	(*HolderWatchRequest)(nil),    // 10: loft.HolderWatchRequest
+	(*HolderWatchResponse)(nil),   // 11: loft.HolderWatchResponse
+	(*HolderWatchItem)(nil),       // 12: loft.HolderWatchItem
+	nil,                           // 13: loft.HolderAddRequest.LabelsEntry
+	nil,                           // 14: loft.HolderPatchRequest.LabelsEntry
+	nil,                           // 15: loft.HolderFilter.LabelsEntry
+	(*TenantRef)(nil),             // 16: loft.TenantRef
+	(*timestamppb.Timestamp)(nil), // 17: google.protobuf.Timestamp
+	(*TenantSelect)(nil),          // 18: loft.TenantSelect
+	(*Holder)(nil),                // 19: loft.Holder
 }
 var file_loft_payday_holder_svc_g_proto_depIdxs = []int32{
-	17, // 0: loft.HolderAddRequest.tenant:type_name -> loft.TenantRef
-	14, // 1: loft.HolderAddRequest.labels:type_name -> loft.HolderAddRequest.LabelsEntry
-	18, // 2: loft.HolderAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	18, // 3: loft.HolderAddRequest.date_leaving:type_name -> google.protobuf.Timestamp
+	16, // 0: loft.HolderAddRequest.tenant:type_name -> loft.TenantRef
+	13, // 1: loft.HolderAddRequest.labels:type_name -> loft.HolderAddRequest.LabelsEntry
+	17, // 2: loft.HolderAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	17, // 3: loft.HolderAddRequest.date_leaving:type_name -> google.protobuf.Timestamp
 	2,  // 4: loft.HolderGetRequest.ref:type_name -> loft.HolderRef
 	4,  // 5: loft.HolderGetRequest.select:type_name -> loft.HolderSelect
 	3,  // 6: loft.HolderRef.slug:type_name -> loft.HolderRefBySlug
-	17, // 7: loft.HolderRefBySlug.tenant:type_name -> loft.TenantRef
-	19, // 8: loft.HolderSelect.tenant:type_name -> loft.TenantSelect
+	16, // 7: loft.HolderRefBySlug.tenant:type_name -> loft.TenantRef
+	18, // 8: loft.HolderSelect.tenant:type_name -> loft.TenantSelect
 	2,  // 9: loft.HolderPatchRequest.ref:type_name -> loft.HolderRef
-	15, // 10: loft.HolderPatchRequest.labels:type_name -> loft.HolderPatchRequest.LabelsEntry
-	18, // 11: loft.HolderPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	18, // 12: loft.HolderPatchRequest.date_leaving:type_name -> google.protobuf.Timestamp
-	2,  // 13: loft.HolderApplyRequest.ref:type_name -> loft.HolderRef
-	20, // 14: loft.HolderApplyRequest.patch:type_name -> patch.Patch
-	10, // 15: loft.HolderListRequest.filters:type_name -> loft.HolderFilter
-	21, // 16: loft.HolderListResponse.items:type_name -> loft.Holder
-	2,  // 17: loft.HolderFilter.ref:type_name -> loft.HolderRef
-	17, // 18: loft.HolderFilter.tenant:type_name -> loft.TenantRef
-	16, // 19: loft.HolderFilter.labels:type_name -> loft.HolderFilter.LabelsEntry
-	10, // 20: loft.HolderWatchRequest.filters:type_name -> loft.HolderFilter
-	13, // 21: loft.HolderWatchResponse.items:type_name -> loft.HolderWatchItem
-	21, // 22: loft.HolderWatchItem.value:type_name -> loft.Holder
-	0,  // 23: loft.HolderService.Add:input_type -> loft.HolderAddRequest
-	1,  // 24: loft.HolderService.Get:input_type -> loft.HolderGetRequest
-	5,  // 25: loft.HolderService.Patch:input_type -> loft.HolderPatchRequest
-	6,  // 26: loft.HolderService.Apply:input_type -> loft.HolderApplyRequest
-	2,  // 27: loft.HolderService.Erase:input_type -> loft.HolderRef
-	8,  // 28: loft.HolderService.List:input_type -> loft.HolderListRequest
-	11, // 29: loft.HolderService.Watch:input_type -> loft.HolderWatchRequest
-	21, // 30: loft.HolderService.Add:output_type -> loft.Holder
-	21, // 31: loft.HolderService.Get:output_type -> loft.Holder
-	21, // 32: loft.HolderService.Patch:output_type -> loft.Holder
-	21, // 33: loft.HolderService.Apply:output_type -> loft.Holder
-	7,  // 34: loft.HolderService.Erase:output_type -> loft.HolderEraseResponse
-	9,  // 35: loft.HolderService.List:output_type -> loft.HolderListResponse
-	12, // 36: loft.HolderService.Watch:output_type -> loft.HolderWatchResponse
-	30, // [30:37] is the sub-list for method output_type
-	23, // [23:30] is the sub-list for method input_type
-	23, // [23:23] is the sub-list for extension type_name
-	23, // [23:23] is the sub-list for extension extendee
-	0,  // [0:23] is the sub-list for field type_name
+	14, // 10: loft.HolderPatchRequest.labels:type_name -> loft.HolderPatchRequest.LabelsEntry
+	17, // 11: loft.HolderPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	17, // 12: loft.HolderPatchRequest.date_leaving:type_name -> google.protobuf.Timestamp
+	9,  // 13: loft.HolderListRequest.filters:type_name -> loft.HolderFilter
+	4,  // 14: loft.HolderListRequest.select:type_name -> loft.HolderSelect
+	19, // 15: loft.HolderListResponse.items:type_name -> loft.Holder
+	2,  // 16: loft.HolderFilter.ref:type_name -> loft.HolderRef
+	16, // 17: loft.HolderFilter.tenant:type_name -> loft.TenantRef
+	15, // 18: loft.HolderFilter.labels:type_name -> loft.HolderFilter.LabelsEntry
+	9,  // 19: loft.HolderWatchRequest.filters:type_name -> loft.HolderFilter
+	12, // 20: loft.HolderWatchResponse.items:type_name -> loft.HolderWatchItem
+	19, // 21: loft.HolderWatchItem.value:type_name -> loft.Holder
+	0,  // 22: loft.HolderService.Add:input_type -> loft.HolderAddRequest
+	1,  // 23: loft.HolderService.Get:input_type -> loft.HolderGetRequest
+	5,  // 24: loft.HolderService.Patch:input_type -> loft.HolderPatchRequest
+	2,  // 25: loft.HolderService.Erase:input_type -> loft.HolderRef
+	7,  // 26: loft.HolderService.List:input_type -> loft.HolderListRequest
+	10, // 27: loft.HolderService.Watch:input_type -> loft.HolderWatchRequest
+	19, // 28: loft.HolderService.Add:output_type -> loft.Holder
+	19, // 29: loft.HolderService.Get:output_type -> loft.Holder
+	19, // 30: loft.HolderService.Patch:output_type -> loft.Holder
+	6,  // 31: loft.HolderService.Erase:output_type -> loft.HolderEraseResponse
+	8,  // 32: loft.HolderService.List:output_type -> loft.HolderListResponse
+	11, // 33: loft.HolderService.Watch:output_type -> loft.HolderWatchResponse
+	28, // [28:34] is the sub-list for method output_type
+	22, // [22:28] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_loft_payday_holder_svc_g_proto_init() }
@@ -2256,7 +2191,7 @@ func file_loft_payday_holder_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_payday_holder_svc_g_proto_rawDesc), len(file_loft_payday_holder_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   17,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

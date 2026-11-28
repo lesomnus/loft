@@ -7,7 +7,7 @@
 package loft
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1449,99 +1449,6 @@ func (b0 InventoryCountPatchRequest_builder) Build() *InventoryCountPatchRequest
 	return m0
 }
 
-type InventoryCountApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *InventoryCountRef     `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *InventoryCountApplyRequest) Reset() {
-	*x = InventoryCountApplyRequest{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *InventoryCountApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*InventoryCountApplyRequest) ProtoMessage() {}
-
-func (x *InventoryCountApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *InventoryCountApplyRequest) GetRef() *InventoryCountRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *InventoryCountApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *InventoryCountApplyRequest) SetRef(v *InventoryCountRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *InventoryCountApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *InventoryCountApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *InventoryCountApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *InventoryCountApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *InventoryCountApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type InventoryCountApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *InventoryCountRef
-	Patch *patchpb.Patch
-}
-
-func (b0 InventoryCountApplyRequest_builder) Build() *InventoryCountApplyRequest {
-	m0 := &InventoryCountApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type InventoryCountEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -1553,7 +1460,7 @@ type InventoryCountEraseResponse struct {
 
 func (x *InventoryCountEraseResponse) Reset() {
 	*x = InventoryCountEraseResponse{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[6]
+	mi := &file_loft_count_svc_g_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1565,7 +1472,7 @@ func (x *InventoryCountEraseResponse) String() string {
 func (*InventoryCountEraseResponse) ProtoMessage() {}
 
 func (x *InventoryCountEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[6]
+	mi := &file_loft_count_svc_g_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1628,13 +1535,14 @@ type InventoryCountListRequest struct {
 	xxx_hidden_Size    int32                    `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                   `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                     `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *InventoryCountSelect    `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *InventoryCountListRequest) Reset() {
 	*x = InventoryCountListRequest{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[7]
+	mi := &file_loft_count_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1646,7 +1554,7 @@ func (x *InventoryCountListRequest) String() string {
 func (*InventoryCountListRequest) ProtoMessage() {}
 
 func (x *InventoryCountListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[7]
+	mi := &file_loft_count_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1687,6 +1595,13 @@ func (x *InventoryCountListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *InventoryCountListRequest) GetSelect() *InventoryCountSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *InventoryCountListRequest) SetFilters(v []*InventoryCountFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1701,6 +1616,21 @@ func (x *InventoryCountListRequest) SetAfter(v string) {
 
 func (x *InventoryCountListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *InventoryCountListRequest) SetSelect(v *InventoryCountSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *InventoryCountListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *InventoryCountListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type InventoryCountListRequest_builder struct {
@@ -1723,6 +1653,15 @@ type InventoryCountListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *InventoryCountSelect
 }
 
 func (b0 InventoryCountListRequest_builder) Build() *InventoryCountListRequest {
@@ -1733,6 +1672,7 @@ func (b0 InventoryCountListRequest_builder) Build() *InventoryCountListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1746,7 +1686,7 @@ type InventoryCountListResponse struct {
 
 func (x *InventoryCountListResponse) Reset() {
 	*x = InventoryCountListResponse{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[8]
+	mi := &file_loft_count_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1758,7 +1698,7 @@ func (x *InventoryCountListResponse) String() string {
 func (*InventoryCountListResponse) ProtoMessage() {}
 
 func (x *InventoryCountListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[8]
+	mi := &file_loft_count_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1829,7 +1769,7 @@ type InventoryCountFilter struct {
 
 func (x *InventoryCountFilter) Reset() {
 	*x = InventoryCountFilter{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[9]
+	mi := &file_loft_count_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1841,7 +1781,7 @@ func (x *InventoryCountFilter) String() string {
 func (*InventoryCountFilter) ProtoMessage() {}
 
 func (x *InventoryCountFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[9]
+	mi := &file_loft_count_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1954,7 +1894,7 @@ type InventoryCountWatchRequest struct {
 
 func (x *InventoryCountWatchRequest) Reset() {
 	*x = InventoryCountWatchRequest{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[10]
+	mi := &file_loft_count_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1966,7 +1906,7 @@ func (x *InventoryCountWatchRequest) String() string {
 func (*InventoryCountWatchRequest) ProtoMessage() {}
 
 func (x *InventoryCountWatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[10]
+	mi := &file_loft_count_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2004,13 +1944,15 @@ func (x *InventoryCountWatchRequest) SetSkipSnapshot(v bool) {
 type InventoryCountWatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Which rows to watch, in the same words List takes them: what is watched is
-	// what that list would answer with, now and afterwards.
+	// Which rows to watch, each named by its filter's ref. A filter that names
+	// no row is refused, though List takes it: what a stream is about is the
+	// rows its filters name, resolved once when it opens, and not what a List
+	// of the same filters would answer later. The first message is that List's
+	// answer now.
 	//
-	// Required, and bounded the way a List is -- for a heavier reason. A list
-	// runs its filters once; a watch runs them again for every write that touches
-	// the entity, for as long as the stream is open. A watch with no filters is
-	// the whole table, forever, which is the one shape that has no cap at all.
+	// Required, and bounded as a List's filters are. A watch with no filters
+	// would be the whole table, forever, which is the one shape that has no cap
+	// at all.
 	Filters []*InventoryCountFilter
 	// Skip what is there now and send only what changes from here.
 	//
@@ -2038,7 +1980,7 @@ type InventoryCountWatchResponse struct {
 
 func (x *InventoryCountWatchResponse) Reset() {
 	*x = InventoryCountWatchResponse{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[11]
+	mi := &file_loft_count_svc_g_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2050,7 +1992,7 @@ func (x *InventoryCountWatchResponse) String() string {
 func (*InventoryCountWatchResponse) ProtoMessage() {}
 
 func (x *InventoryCountWatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[11]
+	mi := &file_loft_count_svc_g_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2102,7 +2044,7 @@ type InventoryCountWatchItem struct {
 
 func (x *InventoryCountWatchItem) Reset() {
 	*x = InventoryCountWatchItem{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[12]
+	mi := &file_loft_count_svc_g_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2114,7 +2056,7 @@ func (x *InventoryCountWatchItem) String() string {
 func (*InventoryCountWatchItem) ProtoMessage() {}
 
 func (x *InventoryCountWatchItem) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[12]
+	mi := &file_loft_count_svc_g_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2191,7 +2133,7 @@ type InventoryCountWatchItem_builder struct {
 	// Which row. Always said, since one that is gone still has to be named.
 	Id []byte
 	// The row as it is now, and **absent when it is no longer one this caller may
-	// see**: erased, or moved out of the filters this stream named.
+	// see** as a write to it left it: erased, or out of this caller's sight.
 	//
 	// Absence is the whole of how a removal is said. There is no flag for it, and
 	// there is deliberately no way to tell those two apart -- a stream that
@@ -2199,7 +2141,8 @@ type InventoryCountWatchItem_builder struct {
 	// about rows that stopped being theirs, which is the thing the wall is for.
 	//
 	// It is only ever said about a row this stream has already carried. One that
-	// never matched is not news.
+	// never matched is not news. And only of a row a write touched: a row that
+	// left this caller's sight because what they may see changed is not said.
 	Value *InventoryCount
 	// The RPC that changed it, by the name gRPC knows it by. It is what the
 	// caller of *that* RPC asked for and not the write it became, so an RPC
@@ -2238,7 +2181,7 @@ type InventoryCountScanRequest struct {
 
 func (x *InventoryCountScanRequest) Reset() {
 	*x = InventoryCountScanRequest{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[13]
+	mi := &file_loft_count_svc_g_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2250,7 +2193,7 @@ func (x *InventoryCountScanRequest) String() string {
 func (*InventoryCountScanRequest) ProtoMessage() {}
 
 func (x *InventoryCountScanRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[13]
+	mi := &file_loft_count_svc_g_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2422,7 +2365,7 @@ type InventoryCountReconcileRequest struct {
 
 func (x *InventoryCountReconcileRequest) Reset() {
 	*x = InventoryCountReconcileRequest{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[14]
+	mi := &file_loft_count_svc_g_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2434,7 +2377,7 @@ func (x *InventoryCountReconcileRequest) String() string {
 func (*InventoryCountReconcileRequest) ProtoMessage() {}
 
 func (x *InventoryCountReconcileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[14]
+	mi := &file_loft_count_svc_g_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2493,7 +2436,7 @@ type InventoryCountReconcileResponse struct {
 
 func (x *InventoryCountReconcileResponse) Reset() {
 	*x = InventoryCountReconcileResponse{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[15]
+	mi := &file_loft_count_svc_g_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2505,7 +2448,7 @@ func (x *InventoryCountReconcileResponse) String() string {
 func (*InventoryCountReconcileResponse) ProtoMessage() {}
 
 func (x *InventoryCountReconcileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[15]
+	mi := &file_loft_count_svc_g_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2592,7 +2535,7 @@ type InventoryCountResolveRequest struct {
 
 func (x *InventoryCountResolveRequest) Reset() {
 	*x = InventoryCountResolveRequest{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[16]
+	mi := &file_loft_count_svc_g_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2604,7 +2547,7 @@ func (x *InventoryCountResolveRequest) String() string {
 func (*InventoryCountResolveRequest) ProtoMessage() {}
 
 func (x *InventoryCountResolveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[16]
+	mi := &file_loft_count_svc_g_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2704,7 +2647,7 @@ type CountFindingRef struct {
 
 func (x *CountFindingRef) Reset() {
 	*x = CountFindingRef{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[17]
+	mi := &file_loft_count_svc_g_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2716,7 +2659,7 @@ func (x *CountFindingRef) String() string {
 func (*CountFindingRef) ProtoMessage() {}
 
 func (x *CountFindingRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[17]
+	mi := &file_loft_count_svc_g_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2804,7 +2747,7 @@ func (b0 CountFindingRef_builder) Build() *CountFindingRef {
 type case_CountFindingRef_Key protoreflect.FieldNumber
 
 func (x case_CountFindingRef_Key) String() string {
-	md := file_loft_count_svc_g_proto_msgTypes[17].Descriptor()
+	md := file_loft_count_svc_g_proto_msgTypes[16].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -2830,7 +2773,7 @@ type InventoryCountCloseRequest struct {
 
 func (x *InventoryCountCloseRequest) Reset() {
 	*x = InventoryCountCloseRequest{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[18]
+	mi := &file_loft_count_svc_g_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2842,7 +2785,7 @@ func (x *InventoryCountCloseRequest) String() string {
 func (*InventoryCountCloseRequest) ProtoMessage() {}
 
 func (x *InventoryCountCloseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[18]
+	mi := &file_loft_count_svc_g_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2899,7 +2842,7 @@ type InventoryCountResultsRequest struct {
 
 func (x *InventoryCountResultsRequest) Reset() {
 	*x = InventoryCountResultsRequest{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[19]
+	mi := &file_loft_count_svc_g_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2911,7 +2854,7 @@ func (x *InventoryCountResultsRequest) String() string {
 func (*InventoryCountResultsRequest) ProtoMessage() {}
 
 func (x *InventoryCountResultsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[19]
+	mi := &file_loft_count_svc_g_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2995,7 +2938,7 @@ type InventoryCountResultsResponse struct {
 
 func (x *InventoryCountResultsResponse) Reset() {
 	*x = InventoryCountResultsResponse{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[20]
+	mi := &file_loft_count_svc_g_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3007,7 +2950,7 @@ func (x *InventoryCountResultsResponse) String() string {
 func (*InventoryCountResultsResponse) ProtoMessage() {}
 
 func (x *InventoryCountResultsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[20]
+	mi := &file_loft_count_svc_g_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3120,7 +3063,7 @@ type InventoryCountResult struct {
 
 func (x *InventoryCountResult) Reset() {
 	*x = InventoryCountResult{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[21]
+	mi := &file_loft_count_svc_g_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3132,7 +3075,7 @@ func (x *InventoryCountResult) String() string {
 func (*InventoryCountResult) ProtoMessage() {}
 
 func (x *InventoryCountResult) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[21]
+	mi := &file_loft_count_svc_g_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3408,7 +3351,7 @@ type CountFindingAddRequest struct {
 
 func (x *CountFindingAddRequest) Reset() {
 	*x = CountFindingAddRequest{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[22]
+	mi := &file_loft_count_svc_g_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3420,7 +3363,7 @@ func (x *CountFindingAddRequest) String() string {
 func (*CountFindingAddRequest) ProtoMessage() {}
 
 func (x *CountFindingAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[22]
+	mi := &file_loft_count_svc_g_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3796,7 +3739,7 @@ type CountFindingGetRequest struct {
 
 func (x *CountFindingGetRequest) Reset() {
 	*x = CountFindingGetRequest{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[23]
+	mi := &file_loft_count_svc_g_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3808,7 +3751,7 @@ func (x *CountFindingGetRequest) String() string {
 func (*CountFindingGetRequest) ProtoMessage() {}
 
 func (x *CountFindingGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[23]
+	mi := &file_loft_count_svc_g_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3904,7 +3847,7 @@ type CountFindingSelect struct {
 
 func (x *CountFindingSelect) Reset() {
 	*x = CountFindingSelect{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[24]
+	mi := &file_loft_count_svc_g_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3916,7 +3859,7 @@ func (x *CountFindingSelect) String() string {
 func (*CountFindingSelect) ProtoMessage() {}
 
 func (x *CountFindingSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[24]
+	mi := &file_loft_count_svc_g_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4386,7 +4329,7 @@ type CountFindingPatchRequest struct {
 
 func (x *CountFindingPatchRequest) Reset() {
 	*x = CountFindingPatchRequest{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[25]
+	mi := &file_loft_count_svc_g_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4398,7 +4341,7 @@ func (x *CountFindingPatchRequest) String() string {
 func (*CountFindingPatchRequest) ProtoMessage() {}
 
 func (x *CountFindingPatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[25]
+	mi := &file_loft_count_svc_g_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4947,99 +4890,6 @@ func (b0 CountFindingPatchRequest_builder) Build() *CountFindingPatchRequest {
 	return m0
 }
 
-type CountFindingApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *CountFindingRef       `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *CountFindingApplyRequest) Reset() {
-	*x = CountFindingApplyRequest{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[26]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CountFindingApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CountFindingApplyRequest) ProtoMessage() {}
-
-func (x *CountFindingApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[26]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *CountFindingApplyRequest) GetRef() *CountFindingRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *CountFindingApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *CountFindingApplyRequest) SetRef(v *CountFindingRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *CountFindingApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *CountFindingApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *CountFindingApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *CountFindingApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *CountFindingApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type CountFindingApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *CountFindingRef
-	Patch *patchpb.Patch
-}
-
-func (b0 CountFindingApplyRequest_builder) Build() *CountFindingApplyRequest {
-	m0 := &CountFindingApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type CountFindingEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -5051,7 +4901,7 @@ type CountFindingEraseResponse struct {
 
 func (x *CountFindingEraseResponse) Reset() {
 	*x = CountFindingEraseResponse{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[27]
+	mi := &file_loft_count_svc_g_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5063,7 +4913,7 @@ func (x *CountFindingEraseResponse) String() string {
 func (*CountFindingEraseResponse) ProtoMessage() {}
 
 func (x *CountFindingEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[27]
+	mi := &file_loft_count_svc_g_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5126,13 +4976,14 @@ type CountFindingListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *CountFindingSelect    `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *CountFindingListRequest) Reset() {
 	*x = CountFindingListRequest{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[28]
+	mi := &file_loft_count_svc_g_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5144,7 +4995,7 @@ func (x *CountFindingListRequest) String() string {
 func (*CountFindingListRequest) ProtoMessage() {}
 
 func (x *CountFindingListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[28]
+	mi := &file_loft_count_svc_g_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5185,6 +5036,13 @@ func (x *CountFindingListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *CountFindingListRequest) GetSelect() *CountFindingSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *CountFindingListRequest) SetFilters(v []*CountFindingFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -5199,6 +5057,21 @@ func (x *CountFindingListRequest) SetAfter(v string) {
 
 func (x *CountFindingListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *CountFindingListRequest) SetSelect(v *CountFindingSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *CountFindingListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *CountFindingListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type CountFindingListRequest_builder struct {
@@ -5221,6 +5094,15 @@ type CountFindingListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *CountFindingSelect
 }
 
 func (b0 CountFindingListRequest_builder) Build() *CountFindingListRequest {
@@ -5231,6 +5113,7 @@ func (b0 CountFindingListRequest_builder) Build() *CountFindingListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -5244,7 +5127,7 @@ type CountFindingListResponse struct {
 
 func (x *CountFindingListResponse) Reset() {
 	*x = CountFindingListResponse{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[29]
+	mi := &file_loft_count_svc_g_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5256,7 +5139,7 @@ func (x *CountFindingListResponse) String() string {
 func (*CountFindingListResponse) ProtoMessage() {}
 
 func (x *CountFindingListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[29]
+	mi := &file_loft_count_svc_g_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5329,7 +5212,7 @@ type CountFindingFilter struct {
 
 func (x *CountFindingFilter) Reset() {
 	*x = CountFindingFilter{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[30]
+	mi := &file_loft_count_svc_g_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5341,7 +5224,7 @@ func (x *CountFindingFilter) String() string {
 func (*CountFindingFilter) ProtoMessage() {}
 
 func (x *CountFindingFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[30]
+	mi := &file_loft_count_svc_g_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5510,7 +5393,7 @@ type CountFindingWatchRequest struct {
 
 func (x *CountFindingWatchRequest) Reset() {
 	*x = CountFindingWatchRequest{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[31]
+	mi := &file_loft_count_svc_g_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5522,7 +5405,7 @@ func (x *CountFindingWatchRequest) String() string {
 func (*CountFindingWatchRequest) ProtoMessage() {}
 
 func (x *CountFindingWatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[31]
+	mi := &file_loft_count_svc_g_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5560,13 +5443,15 @@ func (x *CountFindingWatchRequest) SetSkipSnapshot(v bool) {
 type CountFindingWatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Which rows to watch, in the same words List takes them: what is watched is
-	// what that list would answer with, now and afterwards.
+	// Which rows to watch, each named by its filter's ref. A filter that names
+	// no row is refused, though List takes it: what a stream is about is the
+	// rows its filters name, resolved once when it opens, and not what a List
+	// of the same filters would answer later. The first message is that List's
+	// answer now.
 	//
-	// Required, and bounded the way a List is -- for a heavier reason. A list
-	// runs its filters once; a watch runs them again for every write that touches
-	// the entity, for as long as the stream is open. A watch with no filters is
-	// the whole table, forever, which is the one shape that has no cap at all.
+	// Required, and bounded as a List's filters are. A watch with no filters
+	// would be the whole table, forever, which is the one shape that has no cap
+	// at all.
 	Filters []*CountFindingFilter
 	// Skip what is there now and send only what changes from here.
 	//
@@ -5594,7 +5479,7 @@ type CountFindingWatchResponse struct {
 
 func (x *CountFindingWatchResponse) Reset() {
 	*x = CountFindingWatchResponse{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[32]
+	mi := &file_loft_count_svc_g_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5606,7 +5491,7 @@ func (x *CountFindingWatchResponse) String() string {
 func (*CountFindingWatchResponse) ProtoMessage() {}
 
 func (x *CountFindingWatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[32]
+	mi := &file_loft_count_svc_g_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5658,7 +5543,7 @@ type CountFindingWatchItem struct {
 
 func (x *CountFindingWatchItem) Reset() {
 	*x = CountFindingWatchItem{}
-	mi := &file_loft_count_svc_g_proto_msgTypes[33]
+	mi := &file_loft_count_svc_g_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5670,7 +5555,7 @@ func (x *CountFindingWatchItem) String() string {
 func (*CountFindingWatchItem) ProtoMessage() {}
 
 func (x *CountFindingWatchItem) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_count_svc_g_proto_msgTypes[33]
+	mi := &file_loft_count_svc_g_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5747,7 +5632,7 @@ type CountFindingWatchItem_builder struct {
 	// Which row. Always said, since one that is gone still has to be named.
 	Id []byte
 	// The row as it is now, and **absent when it is no longer one this caller may
-	// see**: erased, or moved out of the filters this stream named.
+	// see** as a write to it left it: erased, or out of this caller's sight.
 	//
 	// Absence is the whole of how a removal is said. There is no flag for it, and
 	// there is deliberately no way to tell those two apart -- a stream that
@@ -5755,7 +5640,8 @@ type CountFindingWatchItem_builder struct {
 	// about rows that stopped being theirs, which is the thing the wall is for.
 	//
 	// It is only ever said about a row this stream has already carried. One that
-	// never matched is not news.
+	// never matched is not news. And only of a row a write touched: a row that
+	// left this caller's sight because what they may see changed is not said.
 	Value *CountFinding
 	// The RPC that changed it, by the name gRPC knows it by. It is what the
 	// caller of *that* RPC asked for and not the write it became, so an RPC
@@ -5783,9 +5669,9 @@ var File_loft_count_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_count_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x16loft/count_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16loft/asset_svc.g.proto\x1a\x10loft/count.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\x11patch/patch.proto\"\x84\x04\n" +
-	"\x18InventoryCountAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x16loft/count_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16loft/asset_svc.g.proto\x1a\x10loft/count.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\torm.proto\"\x94\x04\n" +
+	"\x18InventoryCountAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12$\n" +
@@ -5794,17 +5680,17 @@ const file_loft_count_svc_g_proto_rawDesc = "" +
 	"\fdate_started\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\vdateStarted\x12;\n" +
 	"\vdate_closed\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"dateClosed\x12\x1d\n" +
+	"dateClosed\x12%\n" +
 	"\n" +
-	"started_by\x18\f \x01(\fR\tstartedBy\x12=\n" +
+	"started_by\x18\f \x01(\fB\x06\xea\x82\x16\x02\x10@R\tstartedBy\x12=\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x12(\n" +
 	"\fself_service\x18\x10 \x01(\bB\x05\xaa\x01\x02\b\x02R\vselfService\x120\n" +
 	"\x10findings_version\x18\x11 \x01(\x04B\x05\xaa\x01\x02\b\x02R\x0ffindingsVersion\"y\n" +
 	"\x18InventoryCountGetRequest\x12)\n" +
 	"\x03ref\x18\x01 \x01(\v2\x17.loft.InventoryCountRefR\x03ref\x122\n" +
-	"\x06select\x18\x02 \x01(\v2\x1a.loft.InventoryCountSelectR\x06select\",\n" +
-	"\x11InventoryCountRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x1a.loft.InventoryCountSelectR\x06select\"4\n" +
+	"\x11InventoryCountRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xd5\x03\n" +
 	"\x14InventoryCountSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -5824,7 +5710,7 @@ const file_loft_count_svc_g_proto_rawDesc = "" +
 	"dateErased\x12!\n" +
 	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\x12!\n" +
 	"\fself_service\x18\x10 \x01(\bR\vselfService\x12)\n" +
-	"\x10findings_version\x18\x11 \x01(\bR\x0ffindingsVersion\"\xaf\x04\n" +
+	"\x10findings_version\x18\x11 \x01(\bR\x0ffindingsVersion\"\xb7\x04\n" +
 	"\x1aInventoryCountPatchRequest\x12)\n" +
 	"\x03ref\x18\x01 \x01(\v2\x17.loft.InventoryCountRefR\x03ref\x12\x12\n" +
 	"\x04name\x18\n" +
@@ -5834,24 +5720,22 @@ const file_loft_count_svc_g_proto_rawDesc = "" +
 	"\fdate_started\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\vdateStarted\x12;\n" +
 	"\vdate_closed\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"dateClosed\x12(\n" +
-	"\x10date_closed_null\x18\x17 \x01(\bR\x0edateClosedNull\x12\x1d\n" +
+	"\x10date_closed_null\x18\x17 \x01(\bR\x0edateClosedNull\x12%\n" +
 	"\n" +
-	"started_by\x18\x18 \x01(\fR\tstartedBy\x12&\n" +
+	"started_by\x18\x18 \x01(\fB\x06\xea\x82\x16\x02\x10@R\tstartedBy\x12&\n" +
 	"\x0fstarted_by_null\x18\x19 \x01(\bR\rstartedByNull\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
 	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12!\n" +
 	"\fself_service\x18  \x01(\bR\vselfService\x12)\n" +
-	"\x10findings_version\x18\" \x01(\x04R\x0ffindingsVersion\"k\n" +
-	"\x1aInventoryCountApplyRequest\x12)\n" +
-	"\x03ref\x18\x01 \x01(\v2\x17.loft.InventoryCountRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"5\n" +
+	"\x10findings_version\x18\" \x01(\x04R\x0ffindingsVersion\"5\n" +
 	"\x1bInventoryCountEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xaa\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xde\x01\n" +
 	"\x19InventoryCountListRequest\x124\n" +
 	"\afilters\x18\x01 \x03(\v2\x1a.loft.InventoryCountFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"c\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x122\n" +
+	"\x06select\x18\x06 \x01(\v2\x1a.loft.InventoryCountSelectR\x06select\"c\n" +
 	"\x1aInventoryCountListResponse\x12*\n" +
 	"\x05items\x18\x01 \x03(\v2\x14.loft.InventoryCountR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x7f\n" +
@@ -5889,9 +5773,9 @@ const file_loft_count_svc_g_proto_rawDesc = "" +
 	"resolution\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\n" +
 	"resolution\x12\x1d\n" +
 	"\x06reason\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x06reason\x12$\n" +
-	"\x05leave\x18\x04 \x03(\v2\x0e.loft.AssetRefR\x05leave\"*\n" +
-	"\x0fCountFindingRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x05leave\x18\x04 \x03(\v2\x0e.loft.AssetRefR\x05leave\"2\n" +
+	"\x0fCountFindingRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"G\n" +
 	"\x1aInventoryCountCloseRequest\x12)\n" +
 	"\x03ref\x18\x01 \x01(\v2\x17.loft.InventoryCountRefR\x03ref\"\x8c\x01\n" +
@@ -5920,21 +5804,21 @@ const file_loft_count_svc_g_proto_rawDesc = "" +
 	"\x05moved\x18\f \x01(\rB\x05\xaa\x01\x02\b\x02R\x05moved\x12\x19\n" +
 	"\x04lost\x18\r \x01(\rB\x05\xaa\x01\x02\b\x02R\x04lost\x12\x1f\n" +
 	"\aignored\x18\x0e \x01(\rB\x05\xaa\x01\x02\b\x02R\aignored\x12#\n" +
-	"\tunsettled\x18\x0f \x01(\rB\x05\xaa\x01\x02\b\x02R\tunsettled\"\xd4\x04\n" +
-	"\x16CountFindingAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\tunsettled\x18\x0f \x01(\rB\x05\xaa\x01\x02\b\x02R\tunsettled\"\xfc\x04\n" +
+	"\x16CountFindingAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12-\n" +
 	"\x05count\x18\b \x01(\v2\x17.loft.InventoryCountRefR\x05count\x12$\n" +
-	"\x05asset\x18\t \x01(\v2\x0e.loft.AssetRefR\x05asset\x12\x19\n" +
+	"\x05asset\x18\t \x01(\v2\x0e.loft.AssetRefR\x05asset\x12!\n" +
 	"\blabel_id\x18\n" +
-	" \x01(\fR\alabelId\x12\x19\n" +
-	"\x04kind\x18\v \x01(\tB\x05\xaa\x01\x02\b\x02R\x04kind\x12,\n" +
-	"\x12observed_parent_id\x18\f \x01(\fR\x10observedParentId\x12=\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x12,\n" +
-	"\x12expected_parent_id\x18\x10 \x01(\fR\x10expectedParentId\x127\n" +
-	"\tdate_seen\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\bdateSeen\x12\x1f\n" +
-	"\vrecorded_by\x18\x12 \x01(\fR\n" +
+	" \x01(\fB\x06\xea\x82\x16\x02\x10@R\alabelId\x12\x19\n" +
+	"\x04kind\x18\v \x01(\tB\x05\xaa\x01\x02\b\x02R\x04kind\x124\n" +
+	"\x12observed_parent_id\x18\f \x01(\fB\x06\xea\x82\x16\x02\x10@R\x10observedParentId\x12=\n" +
+	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x124\n" +
+	"\x12expected_parent_id\x18\x10 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x10expectedParentId\x127\n" +
+	"\tdate_seen\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\bdateSeen\x12'\n" +
+	"\vrecorded_by\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\n" +
 	"recordedBy\x12%\n" +
 	"\n" +
 	"resolution\x18\x13 \x01(\tB\x05\xaa\x01\x02\b\x02R\n" +
@@ -5962,38 +5846,36 @@ const file_loft_count_svc_g_proto_rawDesc = "" +
 	"\n" +
 	"resolution\x18\x13 \x01(\bR\n" +
 	"resolution\x12#\n" +
-	"\rdate_resolved\x18\x14 \x01(\bR\fdateResolved\"\xf4\x05\n" +
+	"\rdate_resolved\x18\x14 \x01(\bR\fdateResolved\"\x94\x06\n" +
 	"\x18CountFindingPatchRequest\x12'\n" +
 	"\x03ref\x18\x01 \x01(\v2\x15.loft.CountFindingRefR\x03ref\x12\x12\n" +
-	"\x04desc\x18\f \x01(\tR\x04desc\x12\x19\n" +
-	"\blabel_id\x18\x14 \x01(\fR\alabelId\x12\"\n" +
+	"\x04desc\x18\f \x01(\tR\x04desc\x12!\n" +
+	"\blabel_id\x18\x14 \x01(\fB\x06\xea\x82\x16\x02\x10@R\alabelId\x12\"\n" +
 	"\rlabel_id_null\x18\x15 \x01(\bR\vlabelIdNull\x12\x12\n" +
-	"\x04kind\x18\x16 \x01(\tR\x04kind\x12,\n" +
-	"\x12observed_parent_id\x18\x18 \x01(\fR\x10observedParentId\x125\n" +
+	"\x04kind\x18\x16 \x01(\tR\x04kind\x124\n" +
+	"\x12observed_parent_id\x18\x18 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x10observedParentId\x125\n" +
 	"\x17observed_parent_id_null\x18\x19 \x01(\bR\x14observedParentIdNull\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12,\n" +
-	"\x12expected_parent_id\x18  \x01(\fR\x10expectedParentId\x125\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x124\n" +
+	"\x12expected_parent_id\x18  \x01(\fB\x06\xea\x82\x16\x02\x10@R\x10expectedParentId\x125\n" +
 	"\x17expected_parent_id_null\x18! \x01(\bR\x14expectedParentIdNull\x127\n" +
-	"\tdate_seen\x18\" \x01(\v2\x1a.google.protobuf.TimestampR\bdateSeen\x12\x1f\n" +
-	"\vrecorded_by\x18$ \x01(\fR\n" +
+	"\tdate_seen\x18\" \x01(\v2\x1a.google.protobuf.TimestampR\bdateSeen\x12'\n" +
+	"\vrecorded_by\x18$ \x01(\fB\x06\xea\x82\x16\x02\x10@R\n" +
 	"recordedBy\x12(\n" +
 	"\x10recorded_by_null\x18% \x01(\bR\x0erecordedByNull\x12\x1e\n" +
 	"\n" +
 	"resolution\x18& \x01(\tR\n" +
 	"resolution\x12?\n" +
 	"\rdate_resolved\x18( \x01(\v2\x1a.google.protobuf.TimestampR\fdateResolved\x12,\n" +
-	"\x12date_resolved_null\x18) \x01(\bR\x10dateResolvedNull\"g\n" +
-	"\x18CountFindingApplyRequest\x12'\n" +
-	"\x03ref\x18\x01 \x01(\v2\x15.loft.CountFindingRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"3\n" +
+	"\x12date_resolved_null\x18) \x01(\bR\x10dateResolvedNull\"3\n" +
 	"\x19CountFindingEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa6\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xd8\x01\n" +
 	"\x17CountFindingListRequest\x122\n" +
 	"\afilters\x18\x01 \x03(\v2\x18.loft.CountFindingFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"_\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x120\n" +
+	"\x06select\x18\x06 \x01(\v2\x18.loft.CountFindingSelectR\x06select\"_\n" +
 	"\x18CountFindingListResponse\x12(\n" +
 	"\x05items\x18\x01 \x03(\v2\x12.loft.CountFindingR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xc6\x01\n" +
@@ -6013,12 +5895,11 @@ const file_loft_count_svc_g_proto_rawDesc = "" +
 	"\x15CountFindingWatchItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\fR\x02id\x12(\n" +
 	"\x05value\x18\x02 \x01(\v2\x12.loft.CountFindingR\x05value\x12\x1d\n" +
-	"\x06action\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x06action2\xb2\a\n" +
+	"\x06action\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x06action2\xf1\x06\n" +
 	"\x15InventoryCountService\x12;\n" +
 	"\x03Add\x12\x1e.loft.InventoryCountAddRequest\x1a\x14.loft.InventoryCount\x12;\n" +
 	"\x03Get\x12\x1e.loft.InventoryCountGetRequest\x1a\x14.loft.InventoryCount\x12?\n" +
-	"\x05Patch\x12 .loft.InventoryCountPatchRequest\x1a\x14.loft.InventoryCount\x12?\n" +
-	"\x05Apply\x12 .loft.InventoryCountApplyRequest\x1a\x14.loft.InventoryCount\x12C\n" +
+	"\x05Patch\x12 .loft.InventoryCountPatchRequest\x1a\x14.loft.InventoryCount\x12C\n" +
 	"\x05Erase\x12\x17.loft.InventoryCountRef\x1a!.loft.InventoryCountEraseResponse\x12I\n" +
 	"\x04List\x12\x1f.loft.InventoryCountListRequest\x1a .loft.InventoryCountListResponse\x12N\n" +
 	"\x05Watch\x12 .loft.InventoryCountWatchRequest\x1a!.loft.InventoryCountWatchResponse0\x01\x12;\n" +
@@ -6027,170 +5908,160 @@ const file_loft_count_svc_g_proto_rawDesc = "" +
 	"\aResolve\x12\".loft.InventoryCountResolveRequest\x1a\x12.loft.CountFinding\x12?\n" +
 	"\x05Close\x12 .loft.InventoryCountCloseRequest\x1a\x14.loft.InventoryCount\x12R\n" +
 	"\aResults\x12\".loft.InventoryCountResultsRequest\x1a#.loft.InventoryCountResultsResponse\x12N\n" +
-	"\rExportResults\x12\".loft.InventoryCountResultsRequest\x1a\x19.loft.AssetExportResponse2\xd5\x03\n" +
+	"\rExportResults\x12\".loft.InventoryCountResultsRequest\x1a\x19.loft.AssetExportResponse2\x98\x03\n" +
 	"\x13CountFindingService\x127\n" +
 	"\x03Add\x12\x1c.loft.CountFindingAddRequest\x1a\x12.loft.CountFinding\x127\n" +
 	"\x03Get\x12\x1c.loft.CountFindingGetRequest\x1a\x12.loft.CountFinding\x12;\n" +
-	"\x05Patch\x12\x1e.loft.CountFindingPatchRequest\x1a\x12.loft.CountFinding\x12;\n" +
-	"\x05Apply\x12\x1e.loft.CountFindingApplyRequest\x1a\x12.loft.CountFinding\x12?\n" +
+	"\x05Patch\x12\x1e.loft.CountFindingPatchRequest\x1a\x12.loft.CountFinding\x12?\n" +
 	"\x05Erase\x12\x15.loft.CountFindingRef\x1a\x1f.loft.CountFindingEraseResponse\x12E\n" +
 	"\x04List\x12\x1d.loft.CountFindingListRequest\x1a\x1e.loft.CountFindingListResponse\x12J\n" +
 	"\x05Watch\x12\x1e.loft.CountFindingWatchRequest\x1a\x1f.loft.CountFindingWatchResponse0\x01B\x1aZ\x18github.com/lesomnus/loftb\beditionsp\xe8\a"
 
-var file_loft_count_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_loft_count_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
 var file_loft_count_svc_g_proto_goTypes = []any{
 	(*InventoryCountAddRequest)(nil),        // 0: loft.InventoryCountAddRequest
 	(*InventoryCountGetRequest)(nil),        // 1: loft.InventoryCountGetRequest
 	(*InventoryCountRef)(nil),               // 2: loft.InventoryCountRef
 	(*InventoryCountSelect)(nil),            // 3: loft.InventoryCountSelect
 	(*InventoryCountPatchRequest)(nil),      // 4: loft.InventoryCountPatchRequest
-	(*InventoryCountApplyRequest)(nil),      // 5: loft.InventoryCountApplyRequest
-	(*InventoryCountEraseResponse)(nil),     // 6: loft.InventoryCountEraseResponse
-	(*InventoryCountListRequest)(nil),       // 7: loft.InventoryCountListRequest
-	(*InventoryCountListResponse)(nil),      // 8: loft.InventoryCountListResponse
-	(*InventoryCountFilter)(nil),            // 9: loft.InventoryCountFilter
-	(*InventoryCountWatchRequest)(nil),      // 10: loft.InventoryCountWatchRequest
-	(*InventoryCountWatchResponse)(nil),     // 11: loft.InventoryCountWatchResponse
-	(*InventoryCountWatchItem)(nil),         // 12: loft.InventoryCountWatchItem
-	(*InventoryCountScanRequest)(nil),       // 13: loft.InventoryCountScanRequest
-	(*InventoryCountReconcileRequest)(nil),  // 14: loft.InventoryCountReconcileRequest
-	(*InventoryCountReconcileResponse)(nil), // 15: loft.InventoryCountReconcileResponse
-	(*InventoryCountResolveRequest)(nil),    // 16: loft.InventoryCountResolveRequest
-	(*CountFindingRef)(nil),                 // 17: loft.CountFindingRef
-	(*InventoryCountCloseRequest)(nil),      // 18: loft.InventoryCountCloseRequest
-	(*InventoryCountResultsRequest)(nil),    // 19: loft.InventoryCountResultsRequest
-	(*InventoryCountResultsResponse)(nil),   // 20: loft.InventoryCountResultsResponse
-	(*InventoryCountResult)(nil),            // 21: loft.InventoryCountResult
-	(*CountFindingAddRequest)(nil),          // 22: loft.CountFindingAddRequest
-	(*CountFindingGetRequest)(nil),          // 23: loft.CountFindingGetRequest
-	(*CountFindingSelect)(nil),              // 24: loft.CountFindingSelect
-	(*CountFindingPatchRequest)(nil),        // 25: loft.CountFindingPatchRequest
-	(*CountFindingApplyRequest)(nil),        // 26: loft.CountFindingApplyRequest
-	(*CountFindingEraseResponse)(nil),       // 27: loft.CountFindingEraseResponse
-	(*CountFindingListRequest)(nil),         // 28: loft.CountFindingListRequest
-	(*CountFindingListResponse)(nil),        // 29: loft.CountFindingListResponse
-	(*CountFindingFilter)(nil),              // 30: loft.CountFindingFilter
-	(*CountFindingWatchRequest)(nil),        // 31: loft.CountFindingWatchRequest
-	(*CountFindingWatchResponse)(nil),       // 32: loft.CountFindingWatchResponse
-	(*CountFindingWatchItem)(nil),           // 33: loft.CountFindingWatchItem
-	(*TenantRef)(nil),                       // 34: loft.TenantRef
-	(*AssetRef)(nil),                        // 35: loft.AssetRef
-	(*timestamppb.Timestamp)(nil),           // 36: google.protobuf.Timestamp
-	(*TenantSelect)(nil),                    // 37: loft.TenantSelect
-	(*AssetSelect)(nil),                     // 38: loft.AssetSelect
-	(*patchpb.Patch)(nil),                   // 39: patch.Patch
-	(*InventoryCount)(nil),                  // 40: loft.InventoryCount
-	(*CountFinding)(nil),                    // 41: loft.CountFinding
-	(*AssetExportResponse)(nil),             // 42: loft.AssetExportResponse
+	(*InventoryCountEraseResponse)(nil),     // 5: loft.InventoryCountEraseResponse
+	(*InventoryCountListRequest)(nil),       // 6: loft.InventoryCountListRequest
+	(*InventoryCountListResponse)(nil),      // 7: loft.InventoryCountListResponse
+	(*InventoryCountFilter)(nil),            // 8: loft.InventoryCountFilter
+	(*InventoryCountWatchRequest)(nil),      // 9: loft.InventoryCountWatchRequest
+	(*InventoryCountWatchResponse)(nil),     // 10: loft.InventoryCountWatchResponse
+	(*InventoryCountWatchItem)(nil),         // 11: loft.InventoryCountWatchItem
+	(*InventoryCountScanRequest)(nil),       // 12: loft.InventoryCountScanRequest
+	(*InventoryCountReconcileRequest)(nil),  // 13: loft.InventoryCountReconcileRequest
+	(*InventoryCountReconcileResponse)(nil), // 14: loft.InventoryCountReconcileResponse
+	(*InventoryCountResolveRequest)(nil),    // 15: loft.InventoryCountResolveRequest
+	(*CountFindingRef)(nil),                 // 16: loft.CountFindingRef
+	(*InventoryCountCloseRequest)(nil),      // 17: loft.InventoryCountCloseRequest
+	(*InventoryCountResultsRequest)(nil),    // 18: loft.InventoryCountResultsRequest
+	(*InventoryCountResultsResponse)(nil),   // 19: loft.InventoryCountResultsResponse
+	(*InventoryCountResult)(nil),            // 20: loft.InventoryCountResult
+	(*CountFindingAddRequest)(nil),          // 21: loft.CountFindingAddRequest
+	(*CountFindingGetRequest)(nil),          // 22: loft.CountFindingGetRequest
+	(*CountFindingSelect)(nil),              // 23: loft.CountFindingSelect
+	(*CountFindingPatchRequest)(nil),        // 24: loft.CountFindingPatchRequest
+	(*CountFindingEraseResponse)(nil),       // 25: loft.CountFindingEraseResponse
+	(*CountFindingListRequest)(nil),         // 26: loft.CountFindingListRequest
+	(*CountFindingListResponse)(nil),        // 27: loft.CountFindingListResponse
+	(*CountFindingFilter)(nil),              // 28: loft.CountFindingFilter
+	(*CountFindingWatchRequest)(nil),        // 29: loft.CountFindingWatchRequest
+	(*CountFindingWatchResponse)(nil),       // 30: loft.CountFindingWatchResponse
+	(*CountFindingWatchItem)(nil),           // 31: loft.CountFindingWatchItem
+	(*TenantRef)(nil),                       // 32: loft.TenantRef
+	(*AssetRef)(nil),                        // 33: loft.AssetRef
+	(*timestamppb.Timestamp)(nil),           // 34: google.protobuf.Timestamp
+	(*TenantSelect)(nil),                    // 35: loft.TenantSelect
+	(*AssetSelect)(nil),                     // 36: loft.AssetSelect
+	(*InventoryCount)(nil),                  // 37: loft.InventoryCount
+	(*CountFinding)(nil),                    // 38: loft.CountFinding
+	(*AssetExportResponse)(nil),             // 39: loft.AssetExportResponse
 }
 var file_loft_count_svc_g_proto_depIdxs = []int32{
-	34, // 0: loft.InventoryCountAddRequest.tenant:type_name -> loft.TenantRef
-	35, // 1: loft.InventoryCountAddRequest.scope:type_name -> loft.AssetRef
-	36, // 2: loft.InventoryCountAddRequest.date_started:type_name -> google.protobuf.Timestamp
-	36, // 3: loft.InventoryCountAddRequest.date_closed:type_name -> google.protobuf.Timestamp
-	36, // 4: loft.InventoryCountAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	32, // 0: loft.InventoryCountAddRequest.tenant:type_name -> loft.TenantRef
+	33, // 1: loft.InventoryCountAddRequest.scope:type_name -> loft.AssetRef
+	34, // 2: loft.InventoryCountAddRequest.date_started:type_name -> google.protobuf.Timestamp
+	34, // 3: loft.InventoryCountAddRequest.date_closed:type_name -> google.protobuf.Timestamp
+	34, // 4: loft.InventoryCountAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 5: loft.InventoryCountGetRequest.ref:type_name -> loft.InventoryCountRef
 	3,  // 6: loft.InventoryCountGetRequest.select:type_name -> loft.InventoryCountSelect
-	37, // 7: loft.InventoryCountSelect.tenant:type_name -> loft.TenantSelect
-	38, // 8: loft.InventoryCountSelect.scope:type_name -> loft.AssetSelect
+	35, // 7: loft.InventoryCountSelect.tenant:type_name -> loft.TenantSelect
+	36, // 8: loft.InventoryCountSelect.scope:type_name -> loft.AssetSelect
 	2,  // 9: loft.InventoryCountPatchRequest.ref:type_name -> loft.InventoryCountRef
-	36, // 10: loft.InventoryCountPatchRequest.date_started:type_name -> google.protobuf.Timestamp
-	36, // 11: loft.InventoryCountPatchRequest.date_closed:type_name -> google.protobuf.Timestamp
-	36, // 12: loft.InventoryCountPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 13: loft.InventoryCountApplyRequest.ref:type_name -> loft.InventoryCountRef
-	39, // 14: loft.InventoryCountApplyRequest.patch:type_name -> patch.Patch
-	9,  // 15: loft.InventoryCountListRequest.filters:type_name -> loft.InventoryCountFilter
-	40, // 16: loft.InventoryCountListResponse.items:type_name -> loft.InventoryCount
-	2,  // 17: loft.InventoryCountFilter.ref:type_name -> loft.InventoryCountRef
-	35, // 18: loft.InventoryCountFilter.scope:type_name -> loft.AssetRef
-	9,  // 19: loft.InventoryCountWatchRequest.filters:type_name -> loft.InventoryCountFilter
-	12, // 20: loft.InventoryCountWatchResponse.items:type_name -> loft.InventoryCountWatchItem
-	40, // 21: loft.InventoryCountWatchItem.value:type_name -> loft.InventoryCount
-	2,  // 22: loft.InventoryCountScanRequest.ref:type_name -> loft.InventoryCountRef
-	35, // 23: loft.InventoryCountScanRequest.asset:type_name -> loft.AssetRef
-	35, // 24: loft.InventoryCountScanRequest.at:type_name -> loft.AssetRef
-	36, // 25: loft.InventoryCountScanRequest.date_seen:type_name -> google.protobuf.Timestamp
-	2,  // 26: loft.InventoryCountReconcileRequest.ref:type_name -> loft.InventoryCountRef
-	17, // 27: loft.InventoryCountResolveRequest.ref:type_name -> loft.CountFindingRef
-	35, // 28: loft.InventoryCountResolveRequest.leave:type_name -> loft.AssetRef
-	2,  // 29: loft.InventoryCountCloseRequest.ref:type_name -> loft.InventoryCountRef
-	36, // 30: loft.InventoryCountResultsRequest.date_from:type_name -> google.protobuf.Timestamp
-	36, // 31: loft.InventoryCountResultsRequest.date_to:type_name -> google.protobuf.Timestamp
-	21, // 32: loft.InventoryCountResultsResponse.rows:type_name -> loft.InventoryCountResult
-	36, // 33: loft.InventoryCountResultsResponse.date_from:type_name -> google.protobuf.Timestamp
-	36, // 34: loft.InventoryCountResultsResponse.date_to:type_name -> google.protobuf.Timestamp
-	36, // 35: loft.InventoryCountResult.date_started:type_name -> google.protobuf.Timestamp
-	36, // 36: loft.InventoryCountResult.date_closed:type_name -> google.protobuf.Timestamp
-	34, // 37: loft.CountFindingAddRequest.tenant:type_name -> loft.TenantRef
-	2,  // 38: loft.CountFindingAddRequest.count:type_name -> loft.InventoryCountRef
-	35, // 39: loft.CountFindingAddRequest.asset:type_name -> loft.AssetRef
-	36, // 40: loft.CountFindingAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	36, // 41: loft.CountFindingAddRequest.date_seen:type_name -> google.protobuf.Timestamp
-	36, // 42: loft.CountFindingAddRequest.date_resolved:type_name -> google.protobuf.Timestamp
-	17, // 43: loft.CountFindingGetRequest.ref:type_name -> loft.CountFindingRef
-	24, // 44: loft.CountFindingGetRequest.select:type_name -> loft.CountFindingSelect
-	37, // 45: loft.CountFindingSelect.tenant:type_name -> loft.TenantSelect
-	3,  // 46: loft.CountFindingSelect.count:type_name -> loft.InventoryCountSelect
-	38, // 47: loft.CountFindingSelect.asset:type_name -> loft.AssetSelect
-	17, // 48: loft.CountFindingPatchRequest.ref:type_name -> loft.CountFindingRef
-	36, // 49: loft.CountFindingPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	36, // 50: loft.CountFindingPatchRequest.date_seen:type_name -> google.protobuf.Timestamp
-	36, // 51: loft.CountFindingPatchRequest.date_resolved:type_name -> google.protobuf.Timestamp
-	17, // 52: loft.CountFindingApplyRequest.ref:type_name -> loft.CountFindingRef
-	39, // 53: loft.CountFindingApplyRequest.patch:type_name -> patch.Patch
-	30, // 54: loft.CountFindingListRequest.filters:type_name -> loft.CountFindingFilter
-	41, // 55: loft.CountFindingListResponse.items:type_name -> loft.CountFinding
-	17, // 56: loft.CountFindingFilter.ref:type_name -> loft.CountFindingRef
-	2,  // 57: loft.CountFindingFilter.count:type_name -> loft.InventoryCountRef
-	35, // 58: loft.CountFindingFilter.asset:type_name -> loft.AssetRef
-	30, // 59: loft.CountFindingWatchRequest.filters:type_name -> loft.CountFindingFilter
-	33, // 60: loft.CountFindingWatchResponse.items:type_name -> loft.CountFindingWatchItem
-	41, // 61: loft.CountFindingWatchItem.value:type_name -> loft.CountFinding
-	0,  // 62: loft.InventoryCountService.Add:input_type -> loft.InventoryCountAddRequest
-	1,  // 63: loft.InventoryCountService.Get:input_type -> loft.InventoryCountGetRequest
-	4,  // 64: loft.InventoryCountService.Patch:input_type -> loft.InventoryCountPatchRequest
-	5,  // 65: loft.InventoryCountService.Apply:input_type -> loft.InventoryCountApplyRequest
-	2,  // 66: loft.InventoryCountService.Erase:input_type -> loft.InventoryCountRef
-	7,  // 67: loft.InventoryCountService.List:input_type -> loft.InventoryCountListRequest
-	10, // 68: loft.InventoryCountService.Watch:input_type -> loft.InventoryCountWatchRequest
-	13, // 69: loft.InventoryCountService.Scan:input_type -> loft.InventoryCountScanRequest
-	14, // 70: loft.InventoryCountService.Reconcile:input_type -> loft.InventoryCountReconcileRequest
-	16, // 71: loft.InventoryCountService.Resolve:input_type -> loft.InventoryCountResolveRequest
-	18, // 72: loft.InventoryCountService.Close:input_type -> loft.InventoryCountCloseRequest
-	19, // 73: loft.InventoryCountService.Results:input_type -> loft.InventoryCountResultsRequest
-	19, // 74: loft.InventoryCountService.ExportResults:input_type -> loft.InventoryCountResultsRequest
-	22, // 75: loft.CountFindingService.Add:input_type -> loft.CountFindingAddRequest
-	23, // 76: loft.CountFindingService.Get:input_type -> loft.CountFindingGetRequest
-	25, // 77: loft.CountFindingService.Patch:input_type -> loft.CountFindingPatchRequest
-	26, // 78: loft.CountFindingService.Apply:input_type -> loft.CountFindingApplyRequest
-	17, // 79: loft.CountFindingService.Erase:input_type -> loft.CountFindingRef
-	28, // 80: loft.CountFindingService.List:input_type -> loft.CountFindingListRequest
-	31, // 81: loft.CountFindingService.Watch:input_type -> loft.CountFindingWatchRequest
-	40, // 82: loft.InventoryCountService.Add:output_type -> loft.InventoryCount
-	40, // 83: loft.InventoryCountService.Get:output_type -> loft.InventoryCount
-	40, // 84: loft.InventoryCountService.Patch:output_type -> loft.InventoryCount
-	40, // 85: loft.InventoryCountService.Apply:output_type -> loft.InventoryCount
-	6,  // 86: loft.InventoryCountService.Erase:output_type -> loft.InventoryCountEraseResponse
-	8,  // 87: loft.InventoryCountService.List:output_type -> loft.InventoryCountListResponse
-	11, // 88: loft.InventoryCountService.Watch:output_type -> loft.InventoryCountWatchResponse
-	41, // 89: loft.InventoryCountService.Scan:output_type -> loft.CountFinding
-	15, // 90: loft.InventoryCountService.Reconcile:output_type -> loft.InventoryCountReconcileResponse
-	41, // 91: loft.InventoryCountService.Resolve:output_type -> loft.CountFinding
-	40, // 92: loft.InventoryCountService.Close:output_type -> loft.InventoryCount
-	20, // 93: loft.InventoryCountService.Results:output_type -> loft.InventoryCountResultsResponse
-	42, // 94: loft.InventoryCountService.ExportResults:output_type -> loft.AssetExportResponse
-	41, // 95: loft.CountFindingService.Add:output_type -> loft.CountFinding
-	41, // 96: loft.CountFindingService.Get:output_type -> loft.CountFinding
-	41, // 97: loft.CountFindingService.Patch:output_type -> loft.CountFinding
-	41, // 98: loft.CountFindingService.Apply:output_type -> loft.CountFinding
-	27, // 99: loft.CountFindingService.Erase:output_type -> loft.CountFindingEraseResponse
-	29, // 100: loft.CountFindingService.List:output_type -> loft.CountFindingListResponse
-	32, // 101: loft.CountFindingService.Watch:output_type -> loft.CountFindingWatchResponse
-	82, // [82:102] is the sub-list for method output_type
-	62, // [62:82] is the sub-list for method input_type
-	62, // [62:62] is the sub-list for extension type_name
-	62, // [62:62] is the sub-list for extension extendee
-	0,  // [0:62] is the sub-list for field type_name
+	34, // 10: loft.InventoryCountPatchRequest.date_started:type_name -> google.protobuf.Timestamp
+	34, // 11: loft.InventoryCountPatchRequest.date_closed:type_name -> google.protobuf.Timestamp
+	34, // 12: loft.InventoryCountPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	8,  // 13: loft.InventoryCountListRequest.filters:type_name -> loft.InventoryCountFilter
+	3,  // 14: loft.InventoryCountListRequest.select:type_name -> loft.InventoryCountSelect
+	37, // 15: loft.InventoryCountListResponse.items:type_name -> loft.InventoryCount
+	2,  // 16: loft.InventoryCountFilter.ref:type_name -> loft.InventoryCountRef
+	33, // 17: loft.InventoryCountFilter.scope:type_name -> loft.AssetRef
+	8,  // 18: loft.InventoryCountWatchRequest.filters:type_name -> loft.InventoryCountFilter
+	11, // 19: loft.InventoryCountWatchResponse.items:type_name -> loft.InventoryCountWatchItem
+	37, // 20: loft.InventoryCountWatchItem.value:type_name -> loft.InventoryCount
+	2,  // 21: loft.InventoryCountScanRequest.ref:type_name -> loft.InventoryCountRef
+	33, // 22: loft.InventoryCountScanRequest.asset:type_name -> loft.AssetRef
+	33, // 23: loft.InventoryCountScanRequest.at:type_name -> loft.AssetRef
+	34, // 24: loft.InventoryCountScanRequest.date_seen:type_name -> google.protobuf.Timestamp
+	2,  // 25: loft.InventoryCountReconcileRequest.ref:type_name -> loft.InventoryCountRef
+	16, // 26: loft.InventoryCountResolveRequest.ref:type_name -> loft.CountFindingRef
+	33, // 27: loft.InventoryCountResolveRequest.leave:type_name -> loft.AssetRef
+	2,  // 28: loft.InventoryCountCloseRequest.ref:type_name -> loft.InventoryCountRef
+	34, // 29: loft.InventoryCountResultsRequest.date_from:type_name -> google.protobuf.Timestamp
+	34, // 30: loft.InventoryCountResultsRequest.date_to:type_name -> google.protobuf.Timestamp
+	20, // 31: loft.InventoryCountResultsResponse.rows:type_name -> loft.InventoryCountResult
+	34, // 32: loft.InventoryCountResultsResponse.date_from:type_name -> google.protobuf.Timestamp
+	34, // 33: loft.InventoryCountResultsResponse.date_to:type_name -> google.protobuf.Timestamp
+	34, // 34: loft.InventoryCountResult.date_started:type_name -> google.protobuf.Timestamp
+	34, // 35: loft.InventoryCountResult.date_closed:type_name -> google.protobuf.Timestamp
+	32, // 36: loft.CountFindingAddRequest.tenant:type_name -> loft.TenantRef
+	2,  // 37: loft.CountFindingAddRequest.count:type_name -> loft.InventoryCountRef
+	33, // 38: loft.CountFindingAddRequest.asset:type_name -> loft.AssetRef
+	34, // 39: loft.CountFindingAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	34, // 40: loft.CountFindingAddRequest.date_seen:type_name -> google.protobuf.Timestamp
+	34, // 41: loft.CountFindingAddRequest.date_resolved:type_name -> google.protobuf.Timestamp
+	16, // 42: loft.CountFindingGetRequest.ref:type_name -> loft.CountFindingRef
+	23, // 43: loft.CountFindingGetRequest.select:type_name -> loft.CountFindingSelect
+	35, // 44: loft.CountFindingSelect.tenant:type_name -> loft.TenantSelect
+	3,  // 45: loft.CountFindingSelect.count:type_name -> loft.InventoryCountSelect
+	36, // 46: loft.CountFindingSelect.asset:type_name -> loft.AssetSelect
+	16, // 47: loft.CountFindingPatchRequest.ref:type_name -> loft.CountFindingRef
+	34, // 48: loft.CountFindingPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	34, // 49: loft.CountFindingPatchRequest.date_seen:type_name -> google.protobuf.Timestamp
+	34, // 50: loft.CountFindingPatchRequest.date_resolved:type_name -> google.protobuf.Timestamp
+	28, // 51: loft.CountFindingListRequest.filters:type_name -> loft.CountFindingFilter
+	23, // 52: loft.CountFindingListRequest.select:type_name -> loft.CountFindingSelect
+	38, // 53: loft.CountFindingListResponse.items:type_name -> loft.CountFinding
+	16, // 54: loft.CountFindingFilter.ref:type_name -> loft.CountFindingRef
+	2,  // 55: loft.CountFindingFilter.count:type_name -> loft.InventoryCountRef
+	33, // 56: loft.CountFindingFilter.asset:type_name -> loft.AssetRef
+	28, // 57: loft.CountFindingWatchRequest.filters:type_name -> loft.CountFindingFilter
+	31, // 58: loft.CountFindingWatchResponse.items:type_name -> loft.CountFindingWatchItem
+	38, // 59: loft.CountFindingWatchItem.value:type_name -> loft.CountFinding
+	0,  // 60: loft.InventoryCountService.Add:input_type -> loft.InventoryCountAddRequest
+	1,  // 61: loft.InventoryCountService.Get:input_type -> loft.InventoryCountGetRequest
+	4,  // 62: loft.InventoryCountService.Patch:input_type -> loft.InventoryCountPatchRequest
+	2,  // 63: loft.InventoryCountService.Erase:input_type -> loft.InventoryCountRef
+	6,  // 64: loft.InventoryCountService.List:input_type -> loft.InventoryCountListRequest
+	9,  // 65: loft.InventoryCountService.Watch:input_type -> loft.InventoryCountWatchRequest
+	12, // 66: loft.InventoryCountService.Scan:input_type -> loft.InventoryCountScanRequest
+	13, // 67: loft.InventoryCountService.Reconcile:input_type -> loft.InventoryCountReconcileRequest
+	15, // 68: loft.InventoryCountService.Resolve:input_type -> loft.InventoryCountResolveRequest
+	17, // 69: loft.InventoryCountService.Close:input_type -> loft.InventoryCountCloseRequest
+	18, // 70: loft.InventoryCountService.Results:input_type -> loft.InventoryCountResultsRequest
+	18, // 71: loft.InventoryCountService.ExportResults:input_type -> loft.InventoryCountResultsRequest
+	21, // 72: loft.CountFindingService.Add:input_type -> loft.CountFindingAddRequest
+	22, // 73: loft.CountFindingService.Get:input_type -> loft.CountFindingGetRequest
+	24, // 74: loft.CountFindingService.Patch:input_type -> loft.CountFindingPatchRequest
+	16, // 75: loft.CountFindingService.Erase:input_type -> loft.CountFindingRef
+	26, // 76: loft.CountFindingService.List:input_type -> loft.CountFindingListRequest
+	29, // 77: loft.CountFindingService.Watch:input_type -> loft.CountFindingWatchRequest
+	37, // 78: loft.InventoryCountService.Add:output_type -> loft.InventoryCount
+	37, // 79: loft.InventoryCountService.Get:output_type -> loft.InventoryCount
+	37, // 80: loft.InventoryCountService.Patch:output_type -> loft.InventoryCount
+	5,  // 81: loft.InventoryCountService.Erase:output_type -> loft.InventoryCountEraseResponse
+	7,  // 82: loft.InventoryCountService.List:output_type -> loft.InventoryCountListResponse
+	10, // 83: loft.InventoryCountService.Watch:output_type -> loft.InventoryCountWatchResponse
+	38, // 84: loft.InventoryCountService.Scan:output_type -> loft.CountFinding
+	14, // 85: loft.InventoryCountService.Reconcile:output_type -> loft.InventoryCountReconcileResponse
+	38, // 86: loft.InventoryCountService.Resolve:output_type -> loft.CountFinding
+	37, // 87: loft.InventoryCountService.Close:output_type -> loft.InventoryCount
+	19, // 88: loft.InventoryCountService.Results:output_type -> loft.InventoryCountResultsResponse
+	39, // 89: loft.InventoryCountService.ExportResults:output_type -> loft.AssetExportResponse
+	38, // 90: loft.CountFindingService.Add:output_type -> loft.CountFinding
+	38, // 91: loft.CountFindingService.Get:output_type -> loft.CountFinding
+	38, // 92: loft.CountFindingService.Patch:output_type -> loft.CountFinding
+	25, // 93: loft.CountFindingService.Erase:output_type -> loft.CountFindingEraseResponse
+	27, // 94: loft.CountFindingService.List:output_type -> loft.CountFindingListResponse
+	30, // 95: loft.CountFindingService.Watch:output_type -> loft.CountFindingWatchResponse
+	78, // [78:96] is the sub-list for method output_type
+	60, // [60:78] is the sub-list for method input_type
+	60, // [60:60] is the sub-list for extension type_name
+	60, // [60:60] is the sub-list for extension extendee
+	0,  // [0:60] is the sub-list for field type_name
 }
 
 func init() { file_loft_count_svc_g_proto_init() }
@@ -6204,7 +6075,7 @@ func file_loft_count_svc_g_proto_init() {
 	file_loft_count_svc_g_proto_msgTypes[2].OneofWrappers = []any{
 		(*inventoryCountRef_Id)(nil),
 	}
-	file_loft_count_svc_g_proto_msgTypes[17].OneofWrappers = []any{
+	file_loft_count_svc_g_proto_msgTypes[16].OneofWrappers = []any{
 		(*countFindingRef_Id)(nil),
 	}
 	type x struct{}
@@ -6213,7 +6084,7 @@ func file_loft_count_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_count_svc_g_proto_rawDesc), len(file_loft_count_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   34,
+			NumMessages:   32,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

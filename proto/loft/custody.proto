@@ -62,7 +62,7 @@ message Custody {
   bool overdue_noticed = 20;
 
   option (orm.message) = {
-    rpc: {crud: true}
+    rpc: {add: {}, get: {}, patch: {}, erase: {}}
     indexes: [
       {
         name: "page"
@@ -144,7 +144,7 @@ message CustodyLine {
   string condition_in = 19;
 
   option (orm.message) = {
-    rpc: {crud: true}
+    rpc: {add: {}, get: {}, patch: {}, erase: {}}
     indexes: [
       {
         name: "page"

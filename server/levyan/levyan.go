@@ -73,8 +73,9 @@ type Config struct {
 	Insecure bool `yaml:"insecure"`
 
 	// Tls is how levyan's certificate is checked, and what this deployment
-	// presents to it: the system's roots unless `ca_file` names a CA, a
-	// certificate of its own with `cert_file` and `key_file`, and
+	// presents to it: the system's roots unless `ca` holds a CA, a
+	// certificate of its own in `cert` and `key` -- each a value, the PEM
+	// or `${file:…}`, as payday's are -- and
 	// `server_name` for a certificate the address does not name. It is TLS
 	// whatever `enabled` says, unless Insecure.
 	Tls config.DialConfig `yaml:"tls"`

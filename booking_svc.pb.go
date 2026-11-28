@@ -7,7 +7,7 @@
 package loft
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1792,99 +1792,6 @@ func (b0 BookablePatchRequest_builder) Build() *BookablePatchRequest {
 	return m0
 }
 
-type BookableApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *BookableRef           `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *BookableApplyRequest) Reset() {
-	*x = BookableApplyRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *BookableApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*BookableApplyRequest) ProtoMessage() {}
-
-func (x *BookableApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *BookableApplyRequest) GetRef() *BookableRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *BookableApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *BookableApplyRequest) SetRef(v *BookableRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *BookableApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *BookableApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *BookableApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *BookableApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *BookableApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type BookableApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *BookableRef
-	Patch *patchpb.Patch
-}
-
-func (b0 BookableApplyRequest_builder) Build() *BookableApplyRequest {
-	m0 := &BookableApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type BookableEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -1896,7 +1803,7 @@ type BookableEraseResponse struct {
 
 func (x *BookableEraseResponse) Reset() {
 	*x = BookableEraseResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[7]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1908,7 +1815,7 @@ func (x *BookableEraseResponse) String() string {
 func (*BookableEraseResponse) ProtoMessage() {}
 
 func (x *BookableEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[7]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1971,13 +1878,14 @@ type BookableListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *BookableSelect        `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *BookableListRequest) Reset() {
 	*x = BookableListRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[8]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1989,7 +1897,7 @@ func (x *BookableListRequest) String() string {
 func (*BookableListRequest) ProtoMessage() {}
 
 func (x *BookableListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[8]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2030,6 +1938,13 @@ func (x *BookableListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *BookableListRequest) GetSelect() *BookableSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *BookableListRequest) SetFilters(v []*BookableFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -2044,6 +1959,21 @@ func (x *BookableListRequest) SetAfter(v string) {
 
 func (x *BookableListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *BookableListRequest) SetSelect(v *BookableSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *BookableListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *BookableListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type BookableListRequest_builder struct {
@@ -2066,6 +1996,15 @@ type BookableListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *BookableSelect
 }
 
 func (b0 BookableListRequest_builder) Build() *BookableListRequest {
@@ -2076,6 +2015,7 @@ func (b0 BookableListRequest_builder) Build() *BookableListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -2089,7 +2029,7 @@ type BookableListResponse struct {
 
 func (x *BookableListResponse) Reset() {
 	*x = BookableListResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[9]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2101,7 +2041,7 @@ func (x *BookableListResponse) String() string {
 func (*BookableListResponse) ProtoMessage() {}
 
 func (x *BookableListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[9]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2173,7 +2113,7 @@ type BookableFilter struct {
 
 func (x *BookableFilter) Reset() {
 	*x = BookableFilter{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[10]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2185,7 +2125,7 @@ func (x *BookableFilter) String() string {
 func (*BookableFilter) ProtoMessage() {}
 
 func (x *BookableFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[10]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2327,7 +2267,7 @@ type BookableWatchRequest struct {
 
 func (x *BookableWatchRequest) Reset() {
 	*x = BookableWatchRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[11]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2339,7 +2279,7 @@ func (x *BookableWatchRequest) String() string {
 func (*BookableWatchRequest) ProtoMessage() {}
 
 func (x *BookableWatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[11]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2377,13 +2317,15 @@ func (x *BookableWatchRequest) SetSkipSnapshot(v bool) {
 type BookableWatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Which rows to watch, in the same words List takes them: what is watched is
-	// what that list would answer with, now and afterwards.
+	// Which rows to watch, each named by its filter's ref. A filter that names
+	// no row is refused, though List takes it: what a stream is about is the
+	// rows its filters name, resolved once when it opens, and not what a List
+	// of the same filters would answer later. The first message is that List's
+	// answer now.
 	//
-	// Required, and bounded the way a List is -- for a heavier reason. A list
-	// runs its filters once; a watch runs them again for every write that touches
-	// the entity, for as long as the stream is open. A watch with no filters is
-	// the whole table, forever, which is the one shape that has no cap at all.
+	// Required, and bounded as a List's filters are. A watch with no filters
+	// would be the whole table, forever, which is the one shape that has no cap
+	// at all.
 	Filters []*BookableFilter
 	// Skip what is there now and send only what changes from here.
 	//
@@ -2411,7 +2353,7 @@ type BookableWatchResponse struct {
 
 func (x *BookableWatchResponse) Reset() {
 	*x = BookableWatchResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[12]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2423,7 +2365,7 @@ func (x *BookableWatchResponse) String() string {
 func (*BookableWatchResponse) ProtoMessage() {}
 
 func (x *BookableWatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[12]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2475,7 +2417,7 @@ type BookableWatchItem struct {
 
 func (x *BookableWatchItem) Reset() {
 	*x = BookableWatchItem{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[13]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2487,7 +2429,7 @@ func (x *BookableWatchItem) String() string {
 func (*BookableWatchItem) ProtoMessage() {}
 
 func (x *BookableWatchItem) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[13]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2564,7 +2506,7 @@ type BookableWatchItem_builder struct {
 	// Which row. Always said, since one that is gone still has to be named.
 	Id []byte
 	// The row as it is now, and **absent when it is no longer one this caller may
-	// see**: erased, or moved out of the filters this stream named.
+	// see** as a write to it left it: erased, or out of this caller's sight.
 	//
 	// Absence is the whole of how a removal is said. There is no flag for it, and
 	// there is deliberately no way to tell those two apart -- a stream that
@@ -2572,7 +2514,8 @@ type BookableWatchItem_builder struct {
 	// about rows that stopped being theirs, which is the thing the wall is for.
 	//
 	// It is only ever said about a row this stream has already carried. One that
-	// never matched is not news.
+	// never matched is not news. And only of a row a write touched: a row that
+	// left this caller's sight because what they may see changed is not said.
 	Value *Bookable
 	// The RPC that changed it, by the name gRPC knows it by. It is what the
 	// caller of *that* RPC asked for and not the write it became, so an RPC
@@ -2617,7 +2560,7 @@ type BookableUpdateRequest struct {
 
 func (x *BookableUpdateRequest) Reset() {
 	*x = BookableUpdateRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[14]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2629,7 +2572,7 @@ func (x *BookableUpdateRequest) String() string {
 func (*BookableUpdateRequest) ProtoMessage() {}
 
 func (x *BookableUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[14]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2854,7 +2797,7 @@ type BookableAvailabilityRequest struct {
 
 func (x *BookableAvailabilityRequest) Reset() {
 	*x = BookableAvailabilityRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[15]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2866,7 +2809,7 @@ func (x *BookableAvailabilityRequest) String() string {
 func (*BookableAvailabilityRequest) ProtoMessage() {}
 
 func (x *BookableAvailabilityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[15]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2961,7 +2904,7 @@ type BookableAvailabilityResponse struct {
 
 func (x *BookableAvailabilityResponse) Reset() {
 	*x = BookableAvailabilityResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[16]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2973,7 +2916,7 @@ func (x *BookableAvailabilityResponse) String() string {
 func (*BookableAvailabilityResponse) ProtoMessage() {}
 
 func (x *BookableAvailabilityResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[16]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3027,7 +2970,7 @@ type BusySpan struct {
 
 func (x *BusySpan) Reset() {
 	*x = BusySpan{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[17]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3039,7 +2982,7 @@ func (x *BusySpan) String() string {
 func (*BusySpan) ProtoMessage() {}
 
 func (x *BusySpan) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[17]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3207,7 +3150,7 @@ type BookableUsageRequest struct {
 
 func (x *BookableUsageRequest) Reset() {
 	*x = BookableUsageRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[18]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3219,7 +3162,7 @@ func (x *BookableUsageRequest) String() string {
 func (*BookableUsageRequest) ProtoMessage() {}
 
 func (x *BookableUsageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[18]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3303,7 +3246,7 @@ type BookableUsageResponse struct {
 
 func (x *BookableUsageResponse) Reset() {
 	*x = BookableUsageResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[19]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3315,7 +3258,7 @@ func (x *BookableUsageResponse) String() string {
 func (*BookableUsageResponse) ProtoMessage() {}
 
 func (x *BookableUsageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[19]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3426,7 +3369,7 @@ type BookableUsageRow struct {
 
 func (x *BookableUsageRow) Reset() {
 	*x = BookableUsageRow{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[20]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3438,7 +3381,7 @@ func (x *BookableUsageRow) String() string {
 func (*BookableUsageRow) ProtoMessage() {}
 
 func (x *BookableUsageRow) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[20]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3664,7 +3607,7 @@ type ReservationAddRequest struct {
 
 func (x *ReservationAddRequest) Reset() {
 	*x = ReservationAddRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[21]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3676,7 +3619,7 @@ func (x *ReservationAddRequest) String() string {
 func (*ReservationAddRequest) ProtoMessage() {}
 
 func (x *ReservationAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[21]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4230,7 +4173,7 @@ type ReservationItemSpec struct {
 
 func (x *ReservationItemSpec) Reset() {
 	*x = ReservationItemSpec{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[22]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4242,7 +4185,7 @@ func (x *ReservationItemSpec) String() string {
 func (*ReservationItemSpec) ProtoMessage() {}
 
 func (x *ReservationItemSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[22]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4312,7 +4255,7 @@ type ReservationGetRequest struct {
 
 func (x *ReservationGetRequest) Reset() {
 	*x = ReservationGetRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[23]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4324,7 +4267,7 @@ func (x *ReservationGetRequest) String() string {
 func (*ReservationGetRequest) ProtoMessage() {}
 
 func (x *ReservationGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[23]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4404,7 +4347,7 @@ type ReservationRef struct {
 
 func (x *ReservationRef) Reset() {
 	*x = ReservationRef{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[24]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4416,7 +4359,7 @@ func (x *ReservationRef) String() string {
 func (*ReservationRef) ProtoMessage() {}
 
 func (x *ReservationRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[24]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4504,7 +4447,7 @@ func (b0 ReservationRef_builder) Build() *ReservationRef {
 type case_ReservationRef_Key protoreflect.FieldNumber
 
 func (x case_ReservationRef_Key) String() string {
-	md := file_loft_booking_svc_g_proto_msgTypes[24].Descriptor()
+	md := file_loft_booking_svc_g_proto_msgTypes[23].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -4548,7 +4491,7 @@ type ReservationSelect struct {
 
 func (x *ReservationSelect) Reset() {
 	*x = ReservationSelect{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[25]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4560,7 +4503,7 @@ func (x *ReservationSelect) String() string {
 func (*ReservationSelect) ProtoMessage() {}
 
 func (x *ReservationSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[25]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5095,7 +5038,7 @@ type ReservationPatchRequest struct {
 
 func (x *ReservationPatchRequest) Reset() {
 	*x = ReservationPatchRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[26]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5107,7 +5050,7 @@ func (x *ReservationPatchRequest) String() string {
 func (*ReservationPatchRequest) ProtoMessage() {}
 
 func (x *ReservationPatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[26]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5704,99 +5647,6 @@ func (b0 ReservationPatchRequest_builder) Build() *ReservationPatchRequest {
 	return m0
 }
 
-type ReservationApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *ReservationRef        `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *ReservationApplyRequest) Reset() {
-	*x = ReservationApplyRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[27]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ReservationApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ReservationApplyRequest) ProtoMessage() {}
-
-func (x *ReservationApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[27]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *ReservationApplyRequest) GetRef() *ReservationRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *ReservationApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *ReservationApplyRequest) SetRef(v *ReservationRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *ReservationApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *ReservationApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *ReservationApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *ReservationApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *ReservationApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type ReservationApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *ReservationRef
-	Patch *patchpb.Patch
-}
-
-func (b0 ReservationApplyRequest_builder) Build() *ReservationApplyRequest {
-	m0 := &ReservationApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type ReservationEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -5808,7 +5658,7 @@ type ReservationEraseResponse struct {
 
 func (x *ReservationEraseResponse) Reset() {
 	*x = ReservationEraseResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[28]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5820,7 +5670,7 @@ func (x *ReservationEraseResponse) String() string {
 func (*ReservationEraseResponse) ProtoMessage() {}
 
 func (x *ReservationEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[28]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5883,13 +5733,14 @@ type ReservationListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *ReservationSelect     `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ReservationListRequest) Reset() {
 	*x = ReservationListRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[29]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5901,7 +5752,7 @@ func (x *ReservationListRequest) String() string {
 func (*ReservationListRequest) ProtoMessage() {}
 
 func (x *ReservationListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[29]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5942,6 +5793,13 @@ func (x *ReservationListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *ReservationListRequest) GetSelect() *ReservationSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *ReservationListRequest) SetFilters(v []*ReservationFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -5956,6 +5814,21 @@ func (x *ReservationListRequest) SetAfter(v string) {
 
 func (x *ReservationListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *ReservationListRequest) SetSelect(v *ReservationSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *ReservationListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *ReservationListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type ReservationListRequest_builder struct {
@@ -5978,6 +5851,15 @@ type ReservationListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *ReservationSelect
 }
 
 func (b0 ReservationListRequest_builder) Build() *ReservationListRequest {
@@ -5988,6 +5870,7 @@ func (b0 ReservationListRequest_builder) Build() *ReservationListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -6001,7 +5884,7 @@ type ReservationListResponse struct {
 
 func (x *ReservationListResponse) Reset() {
 	*x = ReservationListResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[30]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6013,7 +5896,7 @@ func (x *ReservationListResponse) String() string {
 func (*ReservationListResponse) ProtoMessage() {}
 
 func (x *ReservationListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[30]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6085,7 +5968,7 @@ type ReservationFilter struct {
 
 func (x *ReservationFilter) Reset() {
 	*x = ReservationFilter{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[31]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6097,7 +5980,7 @@ func (x *ReservationFilter) String() string {
 func (*ReservationFilter) ProtoMessage() {}
 
 func (x *ReservationFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[31]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6242,7 +6125,7 @@ type ReservationWatchRequest struct {
 
 func (x *ReservationWatchRequest) Reset() {
 	*x = ReservationWatchRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[32]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6254,7 +6137,7 @@ func (x *ReservationWatchRequest) String() string {
 func (*ReservationWatchRequest) ProtoMessage() {}
 
 func (x *ReservationWatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[32]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6292,13 +6175,15 @@ func (x *ReservationWatchRequest) SetSkipSnapshot(v bool) {
 type ReservationWatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Which rows to watch, in the same words List takes them: what is watched is
-	// what that list would answer with, now and afterwards.
+	// Which rows to watch, each named by its filter's ref. A filter that names
+	// no row is refused, though List takes it: what a stream is about is the
+	// rows its filters name, resolved once when it opens, and not what a List
+	// of the same filters would answer later. The first message is that List's
+	// answer now.
 	//
-	// Required, and bounded the way a List is -- for a heavier reason. A list
-	// runs its filters once; a watch runs them again for every write that touches
-	// the entity, for as long as the stream is open. A watch with no filters is
-	// the whole table, forever, which is the one shape that has no cap at all.
+	// Required, and bounded as a List's filters are. A watch with no filters
+	// would be the whole table, forever, which is the one shape that has no cap
+	// at all.
 	Filters []*ReservationFilter
 	// Skip what is there now and send only what changes from here.
 	//
@@ -6326,7 +6211,7 @@ type ReservationWatchResponse struct {
 
 func (x *ReservationWatchResponse) Reset() {
 	*x = ReservationWatchResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[33]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6338,7 +6223,7 @@ func (x *ReservationWatchResponse) String() string {
 func (*ReservationWatchResponse) ProtoMessage() {}
 
 func (x *ReservationWatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[33]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6390,7 +6275,7 @@ type ReservationWatchItem struct {
 
 func (x *ReservationWatchItem) Reset() {
 	*x = ReservationWatchItem{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[34]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6402,7 +6287,7 @@ func (x *ReservationWatchItem) String() string {
 func (*ReservationWatchItem) ProtoMessage() {}
 
 func (x *ReservationWatchItem) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[34]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6479,7 +6364,7 @@ type ReservationWatchItem_builder struct {
 	// Which row. Always said, since one that is gone still has to be named.
 	Id []byte
 	// The row as it is now, and **absent when it is no longer one this caller may
-	// see**: erased, or moved out of the filters this stream named.
+	// see** as a write to it left it: erased, or out of this caller's sight.
 	//
 	// Absence is the whole of how a removal is said. There is no flag for it, and
 	// there is deliberately no way to tell those two apart -- a stream that
@@ -6487,7 +6372,8 @@ type ReservationWatchItem_builder struct {
 	// about rows that stopped being theirs, which is the thing the wall is for.
 	//
 	// It is only ever said about a row this stream has already carried. One that
-	// never matched is not news.
+	// never matched is not news. And only of a row a write touched: a row that
+	// left this caller's sight because what they may see changed is not said.
 	Value *Reservation
 	// The RPC that changed it, by the name gRPC knows it by. It is what the
 	// caller of *that* RPC asked for and not the write it became, so an RPC
@@ -6522,7 +6408,7 @@ type ReservationDecideRequest struct {
 
 func (x *ReservationDecideRequest) Reset() {
 	*x = ReservationDecideRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[35]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6534,7 +6420,7 @@ func (x *ReservationDecideRequest) String() string {
 func (*ReservationDecideRequest) ProtoMessage() {}
 
 func (x *ReservationDecideRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[35]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6621,7 +6507,7 @@ type ReservationCalendarRequest struct {
 
 func (x *ReservationCalendarRequest) Reset() {
 	*x = ReservationCalendarRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[36]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6633,7 +6519,7 @@ func (x *ReservationCalendarRequest) String() string {
 func (*ReservationCalendarRequest) ProtoMessage() {}
 
 func (x *ReservationCalendarRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[36]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6756,7 +6642,7 @@ type ReservationCalendarResponse struct {
 
 func (x *ReservationCalendarResponse) Reset() {
 	*x = ReservationCalendarResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[37]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6768,7 +6654,7 @@ func (x *ReservationCalendarResponse) String() string {
 func (*ReservationCalendarResponse) ProtoMessage() {}
 
 func (x *ReservationCalendarResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[37]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6820,7 +6706,7 @@ type CalendarEntry struct {
 
 func (x *CalendarEntry) Reset() {
 	*x = CalendarEntry{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[38]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6832,7 +6718,7 @@ func (x *CalendarEntry) String() string {
 func (*CalendarEntry) ProtoMessage() {}
 
 func (x *CalendarEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[38]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6985,7 +6871,7 @@ type ReservationConflict struct {
 
 func (x *ReservationConflict) Reset() {
 	*x = ReservationConflict{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[39]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6997,7 +6883,7 @@ func (x *ReservationConflict) String() string {
 func (*ReservationConflict) ProtoMessage() {}
 
 func (x *ReservationConflict) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[39]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7180,7 +7066,7 @@ type ReservationOutOfUse struct {
 
 func (x *ReservationOutOfUse) Reset() {
 	*x = ReservationOutOfUse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[40]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7192,7 +7078,7 @@ func (x *ReservationOutOfUse) String() string {
 func (*ReservationOutOfUse) ProtoMessage() {}
 
 func (x *ReservationOutOfUse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[40]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7310,7 +7196,7 @@ type ReservationOut struct {
 
 func (x *ReservationOut) Reset() {
 	*x = ReservationOut{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[41]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7322,7 +7208,7 @@ func (x *ReservationOut) String() string {
 func (*ReservationOut) ProtoMessage() {}
 
 func (x *ReservationOut) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[41]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7468,7 +7354,7 @@ type ReservationTimelineRequest struct {
 
 func (x *ReservationTimelineRequest) Reset() {
 	*x = ReservationTimelineRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[42]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7480,7 +7366,7 @@ func (x *ReservationTimelineRequest) String() string {
 func (*ReservationTimelineRequest) ProtoMessage() {}
 
 func (x *ReservationTimelineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[42]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7536,7 +7422,7 @@ type ReservationTimelineResponse struct {
 
 func (x *ReservationTimelineResponse) Reset() {
 	*x = ReservationTimelineResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[43]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7548,7 +7434,7 @@ func (x *ReservationTimelineResponse) String() string {
 func (*ReservationTimelineResponse) ProtoMessage() {}
 
 func (x *ReservationTimelineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[43]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7600,7 +7486,7 @@ type ReservationPickupRequest struct {
 
 func (x *ReservationPickupRequest) Reset() {
 	*x = ReservationPickupRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[44]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7612,7 +7498,7 @@ func (x *ReservationPickupRequest) String() string {
 func (*ReservationPickupRequest) ProtoMessage() {}
 
 func (x *ReservationPickupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[44]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7668,7 +7554,7 @@ type ReservationPickupResponse struct {
 
 func (x *ReservationPickupResponse) Reset() {
 	*x = ReservationPickupResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[45]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7680,7 +7566,7 @@ func (x *ReservationPickupResponse) String() string {
 func (*ReservationPickupResponse) ProtoMessage() {}
 
 func (x *ReservationPickupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[45]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7733,7 +7619,7 @@ type PoolPickup struct {
 
 func (x *PoolPickup) Reset() {
 	*x = PoolPickup{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[46]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7745,7 +7631,7 @@ func (x *PoolPickup) String() string {
 func (*PoolPickup) ProtoMessage() {}
 
 func (x *PoolPickup) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[46]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7847,7 +7733,7 @@ type ReservationItemAddRequest struct {
 
 func (x *ReservationItemAddRequest) Reset() {
 	*x = ReservationItemAddRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[47]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7859,7 +7745,7 @@ func (x *ReservationItemAddRequest) String() string {
 func (*ReservationItemAddRequest) ProtoMessage() {}
 
 func (x *ReservationItemAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[47]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8033,7 +7919,7 @@ type ReservationItemGetRequest struct {
 
 func (x *ReservationItemGetRequest) Reset() {
 	*x = ReservationItemGetRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[48]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8045,7 +7931,7 @@ func (x *ReservationItemGetRequest) String() string {
 func (*ReservationItemGetRequest) ProtoMessage() {}
 
 func (x *ReservationItemGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[48]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8125,7 +8011,7 @@ type ReservationItemRef struct {
 
 func (x *ReservationItemRef) Reset() {
 	*x = ReservationItemRef{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[49]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8137,7 +8023,7 @@ func (x *ReservationItemRef) String() string {
 func (*ReservationItemRef) ProtoMessage() {}
 
 func (x *ReservationItemRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[49]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8225,7 +8111,7 @@ func (b0 ReservationItemRef_builder) Build() *ReservationItemRef {
 type case_ReservationItemRef_Key protoreflect.FieldNumber
 
 func (x case_ReservationItemRef_Key) String() string {
-	md := file_loft_booking_svc_g_proto_msgTypes[49].Descriptor()
+	md := file_loft_booking_svc_g_proto_msgTypes[47].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -8259,7 +8145,7 @@ type ReservationItemSelect struct {
 
 func (x *ReservationItemSelect) Reset() {
 	*x = ReservationItemSelect{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[50]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8271,7 +8157,7 @@ func (x *ReservationItemSelect) String() string {
 func (*ReservationItemSelect) ProtoMessage() {}
 
 func (x *ReservationItemSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[50]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8496,7 +8382,7 @@ type ReservationItemPatchRequest struct {
 
 func (x *ReservationItemPatchRequest) Reset() {
 	*x = ReservationItemPatchRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[51]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8508,7 +8394,7 @@ func (x *ReservationItemPatchRequest) String() string {
 func (*ReservationItemPatchRequest) ProtoMessage() {}
 
 func (x *ReservationItemPatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[51]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8649,99 +8535,6 @@ func (b0 ReservationItemPatchRequest_builder) Build() *ReservationItemPatchReque
 	return m0
 }
 
-type ReservationItemApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *ReservationItemRef    `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *ReservationItemApplyRequest) Reset() {
-	*x = ReservationItemApplyRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[52]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ReservationItemApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ReservationItemApplyRequest) ProtoMessage() {}
-
-func (x *ReservationItemApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[52]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *ReservationItemApplyRequest) GetRef() *ReservationItemRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *ReservationItemApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *ReservationItemApplyRequest) SetRef(v *ReservationItemRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *ReservationItemApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *ReservationItemApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *ReservationItemApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *ReservationItemApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *ReservationItemApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type ReservationItemApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *ReservationItemRef
-	Patch *patchpb.Patch
-}
-
-func (b0 ReservationItemApplyRequest_builder) Build() *ReservationItemApplyRequest {
-	m0 := &ReservationItemApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type ReservationItemEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -8753,7 +8546,7 @@ type ReservationItemEraseResponse struct {
 
 func (x *ReservationItemEraseResponse) Reset() {
 	*x = ReservationItemEraseResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[53]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8765,7 +8558,7 @@ func (x *ReservationItemEraseResponse) String() string {
 func (*ReservationItemEraseResponse) ProtoMessage() {}
 
 func (x *ReservationItemEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[53]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8828,13 +8621,14 @@ type ReservationItemListRequest struct {
 	xxx_hidden_Size    int32                     `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                    `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                      `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *ReservationItemSelect    `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ReservationItemListRequest) Reset() {
 	*x = ReservationItemListRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[54]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8846,7 +8640,7 @@ func (x *ReservationItemListRequest) String() string {
 func (*ReservationItemListRequest) ProtoMessage() {}
 
 func (x *ReservationItemListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[54]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8887,6 +8681,13 @@ func (x *ReservationItemListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *ReservationItemListRequest) GetSelect() *ReservationItemSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *ReservationItemListRequest) SetFilters(v []*ReservationItemFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -8901,6 +8702,21 @@ func (x *ReservationItemListRequest) SetAfter(v string) {
 
 func (x *ReservationItemListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *ReservationItemListRequest) SetSelect(v *ReservationItemSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *ReservationItemListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *ReservationItemListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type ReservationItemListRequest_builder struct {
@@ -8923,6 +8739,15 @@ type ReservationItemListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *ReservationItemSelect
 }
 
 func (b0 ReservationItemListRequest_builder) Build() *ReservationItemListRequest {
@@ -8933,6 +8758,7 @@ func (b0 ReservationItemListRequest_builder) Build() *ReservationItemListRequest
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -8946,7 +8772,7 @@ type ReservationItemListResponse struct {
 
 func (x *ReservationItemListResponse) Reset() {
 	*x = ReservationItemListResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[55]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8958,7 +8784,7 @@ func (x *ReservationItemListResponse) String() string {
 func (*ReservationItemListResponse) ProtoMessage() {}
 
 func (x *ReservationItemListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[55]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9027,7 +8853,7 @@ type ReservationItemFilter struct {
 
 func (x *ReservationItemFilter) Reset() {
 	*x = ReservationItemFilter{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[56]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9039,7 +8865,7 @@ func (x *ReservationItemFilter) String() string {
 func (*ReservationItemFilter) ProtoMessage() {}
 
 func (x *ReservationItemFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[56]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9155,7 +8981,7 @@ type AllocationAddRequest struct {
 
 func (x *AllocationAddRequest) Reset() {
 	*x = AllocationAddRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[57]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9167,7 +8993,7 @@ func (x *AllocationAddRequest) String() string {
 func (*AllocationAddRequest) ProtoMessage() {}
 
 func (x *AllocationAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[57]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9436,7 +9262,7 @@ type AllocationGetRequest struct {
 
 func (x *AllocationGetRequest) Reset() {
 	*x = AllocationGetRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[58]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9448,7 +9274,7 @@ func (x *AllocationGetRequest) String() string {
 func (*AllocationGetRequest) ProtoMessage() {}
 
 func (x *AllocationGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[58]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9528,7 +9354,7 @@ type AllocationRef struct {
 
 func (x *AllocationRef) Reset() {
 	*x = AllocationRef{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[59]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9540,7 +9366,7 @@ func (x *AllocationRef) String() string {
 func (*AllocationRef) ProtoMessage() {}
 
 func (x *AllocationRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[59]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9628,7 +9454,7 @@ func (b0 AllocationRef_builder) Build() *AllocationRef {
 type case_AllocationRef_Key protoreflect.FieldNumber
 
 func (x case_AllocationRef_Key) String() string {
-	md := file_loft_booking_svc_g_proto_msgTypes[59].Descriptor()
+	md := file_loft_booking_svc_g_proto_msgTypes[56].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -9667,7 +9493,7 @@ type AllocationSelect struct {
 
 func (x *AllocationSelect) Reset() {
 	*x = AllocationSelect{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[60]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9679,7 +9505,7 @@ func (x *AllocationSelect) String() string {
 func (*AllocationSelect) ProtoMessage() {}
 
 func (x *AllocationSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[60]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10061,7 +9887,7 @@ type AllocationPatchRequest struct {
 
 func (x *AllocationPatchRequest) Reset() {
 	*x = AllocationPatchRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[61]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10073,7 +9899,7 @@ func (x *AllocationPatchRequest) String() string {
 func (*AllocationPatchRequest) ProtoMessage() {}
 
 func (x *AllocationPatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[61]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10417,99 +10243,6 @@ func (b0 AllocationPatchRequest_builder) Build() *AllocationPatchRequest {
 	return m0
 }
 
-type AllocationApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *AllocationRef         `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *AllocationApplyRequest) Reset() {
-	*x = AllocationApplyRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[62]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AllocationApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AllocationApplyRequest) ProtoMessage() {}
-
-func (x *AllocationApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[62]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *AllocationApplyRequest) GetRef() *AllocationRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *AllocationApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *AllocationApplyRequest) SetRef(v *AllocationRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *AllocationApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *AllocationApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *AllocationApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *AllocationApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *AllocationApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type AllocationApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *AllocationRef
-	Patch *patchpb.Patch
-}
-
-func (b0 AllocationApplyRequest_builder) Build() *AllocationApplyRequest {
-	m0 := &AllocationApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type AllocationEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -10521,7 +10254,7 @@ type AllocationEraseResponse struct {
 
 func (x *AllocationEraseResponse) Reset() {
 	*x = AllocationEraseResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[63]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10533,7 +10266,7 @@ func (x *AllocationEraseResponse) String() string {
 func (*AllocationEraseResponse) ProtoMessage() {}
 
 func (x *AllocationEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[63]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10596,13 +10329,14 @@ type AllocationListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *AllocationSelect      `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *AllocationListRequest) Reset() {
 	*x = AllocationListRequest{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[64]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10614,7 +10348,7 @@ func (x *AllocationListRequest) String() string {
 func (*AllocationListRequest) ProtoMessage() {}
 
 func (x *AllocationListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[64]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10655,6 +10389,13 @@ func (x *AllocationListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *AllocationListRequest) GetSelect() *AllocationSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *AllocationListRequest) SetFilters(v []*AllocationFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -10669,6 +10410,21 @@ func (x *AllocationListRequest) SetAfter(v string) {
 
 func (x *AllocationListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *AllocationListRequest) SetSelect(v *AllocationSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *AllocationListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *AllocationListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type AllocationListRequest_builder struct {
@@ -10691,6 +10447,15 @@ type AllocationListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *AllocationSelect
 }
 
 func (b0 AllocationListRequest_builder) Build() *AllocationListRequest {
@@ -10701,6 +10466,7 @@ func (b0 AllocationListRequest_builder) Build() *AllocationListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -10714,7 +10480,7 @@ type AllocationListResponse struct {
 
 func (x *AllocationListResponse) Reset() {
 	*x = AllocationListResponse{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[65]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10726,7 +10492,7 @@ func (x *AllocationListResponse) String() string {
 func (*AllocationListResponse) ProtoMessage() {}
 
 func (x *AllocationListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[65]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10798,7 +10564,7 @@ type AllocationFilter struct {
 
 func (x *AllocationFilter) Reset() {
 	*x = AllocationFilter{}
-	mi := &file_loft_booking_svc_g_proto_msgTypes[66]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10810,7 +10576,7 @@ func (x *AllocationFilter) String() string {
 func (*AllocationFilter) ProtoMessage() {}
 
 func (x *AllocationFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_booking_svc_g_proto_msgTypes[66]
+	mi := &file_loft_booking_svc_g_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10949,9 +10715,9 @@ var File_loft_booking_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x18loft/booking_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16loft/asset_svc.g.proto\x1a\x12loft/booking.proto\x1a\x14loft/org_svc.g.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\x11patch/patch.proto\"\x92\x05\n" +
-	"\x12BookableAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x18loft/booking_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16loft/asset_svc.g.proto\x1a\x12loft/booking.proto\x1a\x14loft/org_svc.g.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\torm.proto\"\x9a\x05\n" +
+	"\x12BookableAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12$\n" +
 	"\x05asset\x18\b \x01(\v2\x0e.loft.AssetRefR\x05asset\x12!\n" +
 	"\btimezone\x18\t \x01(\tB\x05\xaa\x01\x02\b\x02R\btimezone\x12(\n" +
@@ -10972,9 +10738,9 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\aenabled\x18\x17 \x01(\bB\x05\xaa\x01\x02\b\x02R\aenabled\"g\n" +
 	"\x12BookableGetRequest\x12#\n" +
 	"\x03ref\x18\x01 \x01(\v2\x11.loft.BookableRefR\x03ref\x12,\n" +
-	"\x06select\x18\x02 \x01(\v2\x14.loft.BookableSelectR\x06select\"X\n" +
-	"\vBookableRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x120\n" +
+	"\x06select\x18\x02 \x01(\v2\x14.loft.BookableSelectR\x06select\"`\n" +
+	"\vBookableRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x120\n" +
 	"\x05asset\x18\b \x01(\v2\x18.loft.BookableRefByAssetH\x00R\x05assetB\x05\n" +
 	"\x03key\":\n" +
 	"\x12BookableRefByAsset\x12$\n" +
@@ -11021,17 +10787,15 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\x05units\x18( \x01(\rR\x05units\x12'\n" +
 	"\x0fexclusive_group\x18* \x01(\tR\x0eexclusiveGroup\x12)\n" +
 	"\x10schedule_version\x18, \x01(\x04R\x0fscheduleVersion\x12\x18\n" +
-	"\aenabled\x18. \x01(\bR\aenabled\"_\n" +
-	"\x14BookableApplyRequest\x12#\n" +
-	"\x03ref\x18\x01 \x01(\v2\x11.loft.BookableRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"/\n" +
+	"\aenabled\x18. \x01(\bR\aenabled\"/\n" +
 	"\x15BookableEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x9e\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xcc\x01\n" +
 	"\x13BookableListRequest\x12.\n" +
 	"\afilters\x18\x01 \x03(\v2\x14.loft.BookableFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"W\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12,\n" +
+	"\x06select\x18\x06 \x01(\v2\x14.loft.BookableSelectR\x06select\"W\n" +
 	"\x14BookableListResponse\x12$\n" +
 	"\x05items\x18\x01 \x03(\v2\x0e.loft.BookableR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x9e\x01\n" +
@@ -11106,14 +10870,14 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	" \x01(\x04B\x05\xaa\x01\x02\b\x02R\vusedMinutes\x12$\n" +
 	"\n" +
 	"handed_out\x18\v \x01(\rB\x05\xaa\x01\x02\b\x02R\thandedOut\x123\n" +
-	"\x12handed_out_minutes\x18\f \x01(\x04B\x05\xaa\x01\x02\b\x02R\x10handedOutMinutes\"\x9c\x06\n" +
-	"\x15ReservationAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x12handed_out_minutes\x18\f \x01(\x04B\x05\xaa\x01\x02\b\x02R\x10handedOutMinutes\"\xbc\x06\n" +
+	"\x15ReservationAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12$\n" +
-	"\x05party\x18\b \x01(\v2\x0e.loft.PartyRefR\x05party\x12!\n" +
-	"\frequested_by\x18\t \x01(\fR\vrequestedBy\x12\x1d\n" +
+	"\x05party\x18\b \x01(\v2\x0e.loft.PartyRefR\x05party\x12)\n" +
+	"\frequested_by\x18\t \x01(\fB\x06\xea\x82\x16\x02\x10@R\vrequestedBy\x12\x1d\n" +
 	"\x06status\x18\n" +
 	" \x01(\tB\x05\xaa\x01\x02\b\x02R\x06status\x129\n" +
 	"\n" +
@@ -11121,10 +10885,10 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\bdate_end\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\adateEnd\x12=\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x12=\n" +
 	"\fdate_expires\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\x12\x1b\n" +
-	"\x05rrule\x18\x11 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05rrule\x12\x1b\n" +
-	"\tseries_id\x18\x12 \x01(\fR\bseriesId\x12\x1d\n" +
+	"\x05rrule\x18\x11 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05rrule\x12#\n" +
+	"\tseries_id\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\bseriesId\x12%\n" +
 	"\n" +
-	"decided_by\x18\x13 \x01(\fR\tdecidedBy\x12B\n" +
+	"decided_by\x18\x13 \x01(\fB\x06\xea\x82\x16\x02\x10@R\tdecidedBy\x12B\n" +
 	"\x0fdate_checked_in\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\rdateCheckedIn\x12/\n" +
 	"\x05items\x18d \x03(\v2\x19.loft.ReservationItemSpecR\x05items\x12\x12\n" +
 	"\x04hold\x18e \x01(\bR\x04hold\x12\x0e\n" +
@@ -11137,9 +10901,9 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\x05units\x18\x02 \x01(\rB\x05\xaa\x01\x02\b\x02R\x05units\"p\n" +
 	"\x15ReservationGetRequest\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.loft.ReservationRefR\x03ref\x12/\n" +
-	"\x06select\x18\x02 \x01(\v2\x17.loft.ReservationSelectR\x06select\")\n" +
-	"\x0eReservationRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x17.loft.ReservationSelectR\x06select\"1\n" +
+	"\x0eReservationRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\x9b\x04\n" +
 	"\x11ReservationSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -11162,13 +10926,13 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\tseries_id\x18\x12 \x01(\bR\bseriesId\x12\x1d\n" +
 	"\n" +
 	"decided_by\x18\x13 \x01(\bR\tdecidedBy\x12&\n" +
-	"\x0fdate_checked_in\x18\x14 \x01(\bR\rdateCheckedIn\"\xaf\x06\n" +
+	"\x0fdate_checked_in\x18\x14 \x01(\bR\rdateCheckedIn\"\xc7\x06\n" +
 	"\x17ReservationPatchRequest\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.loft.ReservationRefR\x03ref\x12\x12\n" +
 	"\x04name\x18\n" +
 	" \x01(\tR\x04name\x12\x12\n" +
-	"\x04desc\x18\f \x01(\tR\x04desc\x12!\n" +
-	"\frequested_by\x18\x12 \x01(\fR\vrequestedBy\x12*\n" +
+	"\x04desc\x18\f \x01(\tR\x04desc\x12)\n" +
+	"\frequested_by\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\vrequestedBy\x12*\n" +
 	"\x11requested_by_null\x18\x13 \x01(\bR\x0frequestedByNull\x12\x16\n" +
 	"\x06status\x18\x14 \x01(\tR\x06status\x129\n" +
 	"\n" +
@@ -11178,32 +10942,30 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12=\n" +
 	"\fdate_expires\x18  \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\x12*\n" +
 	"\x11date_expires_null\x18! \x01(\bR\x0fdateExpiresNull\x12\x14\n" +
-	"\x05rrule\x18\" \x01(\tR\x05rrule\x12\x1b\n" +
-	"\tseries_id\x18$ \x01(\fR\bseriesId\x12$\n" +
-	"\x0eseries_id_null\x18% \x01(\bR\fseriesIdNull\x12\x1d\n" +
+	"\x05rrule\x18\" \x01(\tR\x05rrule\x12#\n" +
+	"\tseries_id\x18$ \x01(\fB\x06\xea\x82\x16\x02\x10@R\bseriesId\x12$\n" +
+	"\x0eseries_id_null\x18% \x01(\bR\fseriesIdNull\x12%\n" +
 	"\n" +
-	"decided_by\x18& \x01(\fR\tdecidedBy\x12&\n" +
+	"decided_by\x18& \x01(\fB\x06\xea\x82\x16\x02\x10@R\tdecidedBy\x12&\n" +
 	"\x0fdecided_by_null\x18' \x01(\bR\rdecidedByNull\x12B\n" +
 	"\x0fdate_checked_in\x18( \x01(\v2\x1a.google.protobuf.TimestampR\rdateCheckedIn\x12/\n" +
-	"\x14date_checked_in_null\x18) \x01(\bR\x11dateCheckedInNull\"e\n" +
-	"\x17ReservationApplyRequest\x12&\n" +
-	"\x03ref\x18\x01 \x01(\v2\x14.loft.ReservationRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"2\n" +
+	"\x14date_checked_in_null\x18) \x01(\bR\x11dateCheckedInNull\"2\n" +
 	"\x18ReservationEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa4\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xd5\x01\n" +
 	"\x16ReservationListRequest\x121\n" +
 	"\afilters\x18\x01 \x03(\v2\x17.loft.ReservationFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"]\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12/\n" +
+	"\x06select\x18\x06 \x01(\v2\x17.loft.ReservationSelectR\x06select\"]\n" +
 	"\x17ReservationListResponse\x12'\n" +
 	"\x05items\x18\x01 \x03(\v2\x11.loft.ReservationR\x05items\x12\x19\n" +
-	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x96\x01\n" +
+	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x9e\x01\n" +
 	"\x11ReservationFilter\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.loft.ReservationRefR\x03ref\x12$\n" +
 	"\x05party\x18\x02 \x01(\v2\x0e.loft.PartyRefR\x05party\x12\x16\n" +
-	"\x06status\x18\x03 \x01(\tR\x06status\x12\x1b\n" +
-	"\tseries_id\x18\x04 \x01(\fR\bseriesId\"x\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\x12#\n" +
+	"\tseries_id\x18\x04 \x01(\fB\x06\xea\x82\x16\x02\x10@R\bseriesId\"x\n" +
 	"\x17ReservationWatchRequest\x121\n" +
 	"\afilters\x18\x01 \x03(\v2\x17.loft.ReservationFilterR\afilters\x12*\n" +
 	"\rskip_snapshot\x18\x02 \x01(\bB\x05\xaa\x01\x02\b\x02R\fskipSnapshot\"L\n" +
@@ -11275,9 +11037,9 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\apool_id\x18\x01 \x01(\fB\x05\xaa\x01\x02\b\x02R\x06poolId\x12\x1b\n" +
 	"\x05units\x18\x02 \x01(\rB\x05\xaa\x01\x02\b\x02R\x05units\x12\x18\n" +
 	"\aoffered\x18\x03 \x03(\fR\aoffered\x12\x16\n" +
-	"\x06others\x18\x04 \x03(\fR\x06others\"\x94\x02\n" +
-	"\x19ReservationItemAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x06others\x18\x04 \x03(\fR\x06others\"\x9c\x02\n" +
+	"\x19ReservationItemAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x126\n" +
 	"\vreservation\x18\b \x01(\v2\x14.loft.ReservationRefR\vreservation\x12*\n" +
 	"\bresource\x18\t \x01(\v2\x0e.loft.AssetRefR\bresource\x12\x1b\n" +
@@ -11286,9 +11048,9 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"|\n" +
 	"\x19ReservationItemGetRequest\x12*\n" +
 	"\x03ref\x18\x01 \x01(\v2\x18.loft.ReservationItemRefR\x03ref\x123\n" +
-	"\x06select\x18\x02 \x01(\v2\x1b.loft.ReservationItemSelectR\x06select\"-\n" +
-	"\x12ReservationItemRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x1b.loft.ReservationItemSelectR\x06select\"5\n" +
+	"\x12ReservationItemRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\x9b\x02\n" +
 	"\x15ReservationItemSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -11303,31 +11065,29 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\x03ref\x18\x01 \x01(\v2\x18.loft.ReservationItemRefR\x03ref\x12\x14\n" +
 	"\x05units\x18\x14 \x01(\rR\x05units\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"m\n" +
-	"\x1bReservationItemApplyRequest\x12*\n" +
-	"\x03ref\x18\x01 \x01(\v2\x18.loft.ReservationItemRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"6\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"6\n" +
 	"\x1cReservationItemEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xac\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xe1\x01\n" +
 	"\x1aReservationItemListRequest\x125\n" +
 	"\afilters\x18\x01 \x03(\v2\x1b.loft.ReservationItemFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"e\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x123\n" +
+	"\x06select\x18\x06 \x01(\v2\x1b.loft.ReservationItemSelectR\x06select\"e\n" +
 	"\x1bReservationItemListResponse\x12+\n" +
 	"\x05items\x18\x01 \x03(\v2\x15.loft.ReservationItemR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xa7\x01\n" +
 	"\x15ReservationItemFilter\x12*\n" +
 	"\x03ref\x18\x01 \x01(\v2\x18.loft.ReservationItemRefR\x03ref\x126\n" +
 	"\vreservation\x18\x02 \x01(\v2\x14.loft.ReservationRefR\vreservation\x12*\n" +
-	"\bresource\x18\x03 \x01(\v2\x0e.loft.AssetRefR\bresource\"\xc3\x03\n" +
-	"\x14AllocationAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\bresource\x18\x03 \x01(\v2\x0e.loft.AssetRefR\bresource\"\xd3\x03\n" +
+	"\x14AllocationAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12*\n" +
 	"\bresource\x18\b \x01(\v2\x0e.loft.AssetRefR\bresource\x12\x19\n" +
-	"\x04kind\x18\t \x01(\tB\x05\xaa\x01\x02\b\x02R\x04kind\x12\x15\n" +
+	"\x04kind\x18\t \x01(\tB\x05\xaa\x01\x02\b\x02R\x04kind\x12\x1d\n" +
 	"\x06ref_id\x18\n" +
-	" \x01(\fR\x05refId\x129\n" +
+	" \x01(\fB\x06\xea\x82\x16\x02\x10@R\x05refId\x129\n" +
 	"\n" +
 	"date_start\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x125\n" +
 	"\bdate_end\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\adateEnd\x12=\n" +
@@ -11337,9 +11097,9 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\x05units\x18\x12 \x01(\rB\x05\xaa\x01\x02\b\x02R\x05units\"m\n" +
 	"\x14AllocationGetRequest\x12%\n" +
 	"\x03ref\x18\x01 \x01(\v2\x13.loft.AllocationRefR\x03ref\x12.\n" +
-	"\x06select\x18\x02 \x01(\v2\x16.loft.AllocationSelectR\x06select\"(\n" +
-	"\rAllocationRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x16.loft.AllocationSelectR\x06select\"0\n" +
+	"\rAllocationRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xfa\x02\n" +
 	"\x10AllocationSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -11355,11 +11115,11 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\x12\x1a\n" +
 	"\bblocking\x18\x10 \x01(\bR\bblocking\x12\x1c\n" +
 	"\texclusive\x18\x11 \x01(\bR\texclusive\x12\x14\n" +
-	"\x05units\x18\x12 \x01(\bR\x05units\"\xb9\x03\n" +
+	"\x05units\x18\x12 \x01(\bR\x05units\"\xc1\x03\n" +
 	"\x16AllocationPatchRequest\x12%\n" +
 	"\x03ref\x18\x01 \x01(\v2\x13.loft.AllocationRefR\x03ref\x12\x12\n" +
-	"\x04kind\x18\x12 \x01(\tR\x04kind\x12\x15\n" +
-	"\x06ref_id\x18\x14 \x01(\fR\x05refId\x12\x1e\n" +
+	"\x04kind\x18\x12 \x01(\tR\x04kind\x12\x1d\n" +
+	"\x06ref_id\x18\x14 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x05refId\x12\x1e\n" +
 	"\vref_id_null\x18\x15 \x01(\bR\trefIdNull\x129\n" +
 	"\n" +
 	"date_start\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x125\n" +
@@ -11368,42 +11128,38 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12\x1a\n" +
 	"\bblocking\x18  \x01(\bR\bblocking\x12\x1c\n" +
 	"\texclusive\x18\" \x01(\bR\texclusive\x12\x14\n" +
-	"\x05units\x18$ \x01(\rR\x05units\"c\n" +
-	"\x16AllocationApplyRequest\x12%\n" +
-	"\x03ref\x18\x01 \x01(\v2\x13.loft.AllocationRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"1\n" +
+	"\x05units\x18$ \x01(\rR\x05units\"1\n" +
 	"\x17AllocationEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa2\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xd2\x01\n" +
 	"\x15AllocationListRequest\x120\n" +
 	"\afilters\x18\x01 \x03(\v2\x16.loft.AllocationFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"[\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12.\n" +
+	"\x06select\x18\x06 \x01(\v2\x16.loft.AllocationSelectR\x06select\"[\n" +
 	"\x16AllocationListResponse\x12&\n" +
 	"\x05items\x18\x01 \x03(\v2\x10.loft.AllocationR\x05items\x12\x19\n" +
-	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x90\x01\n" +
+	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x98\x01\n" +
 	"\x10AllocationFilter\x12%\n" +
 	"\x03ref\x18\x01 \x01(\v2\x13.loft.AllocationRefR\x03ref\x12*\n" +
-	"\bresource\x18\x02 \x01(\v2\x0e.loft.AssetRefR\bresource\x12\x15\n" +
-	"\x06ref_id\x18\x03 \x01(\fR\x05refId\x12\x12\n" +
-	"\x04kind\x18\x04 \x01(\tR\x04kind2\xaf\x05\n" +
+	"\bresource\x18\x02 \x01(\v2\x0e.loft.AssetRefR\bresource\x12\x1d\n" +
+	"\x06ref_id\x18\x03 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x05refId\x12\x12\n" +
+	"\x04kind\x18\x04 \x01(\tR\x04kind2\xfa\x04\n" +
 	"\x0fBookableService\x12/\n" +
 	"\x03Add\x12\x18.loft.BookableAddRequest\x1a\x0e.loft.Bookable\x12/\n" +
 	"\x03Get\x12\x18.loft.BookableGetRequest\x1a\x0e.loft.Bookable\x123\n" +
-	"\x05Patch\x12\x1a.loft.BookablePatchRequest\x1a\x0e.loft.Bookable\x123\n" +
-	"\x05Apply\x12\x1a.loft.BookableApplyRequest\x1a\x0e.loft.Bookable\x127\n" +
+	"\x05Patch\x12\x1a.loft.BookablePatchRequest\x1a\x0e.loft.Bookable\x127\n" +
 	"\x05Erase\x12\x11.loft.BookableRef\x1a\x1b.loft.BookableEraseResponse\x12=\n" +
 	"\x04List\x12\x19.loft.BookableListRequest\x1a\x1a.loft.BookableListResponse\x12B\n" +
 	"\x05Watch\x12\x1a.loft.BookableWatchRequest\x1a\x1b.loft.BookableWatchResponse0\x01\x125\n" +
 	"\x06Update\x12\x1b.loft.BookableUpdateRequest\x1a\x0e.loft.Bookable\x12U\n" +
 	"\fAvailability\x12!.loft.BookableAvailabilityRequest\x1a\".loft.BookableAvailabilityResponse\x12@\n" +
 	"\x05Usage\x12\x1a.loft.BookableUsageRequest\x1a\x1b.loft.BookableUsageResponse\x12D\n" +
-	"\vExportUsage\x12\x1a.loft.BookableUsageRequest\x1a\x19.loft.AssetExportResponse2\xa6\b\n" +
+	"\vExportUsage\x12\x1a.loft.BookableUsageRequest\x1a\x19.loft.AssetExportResponse2\xeb\a\n" +
 	"\x12ReservationService\x125\n" +
 	"\x03Add\x12\x1b.loft.ReservationAddRequest\x1a\x11.loft.Reservation\x125\n" +
 	"\x03Get\x12\x1b.loft.ReservationGetRequest\x1a\x11.loft.Reservation\x129\n" +
-	"\x05Patch\x12\x1d.loft.ReservationPatchRequest\x1a\x11.loft.Reservation\x129\n" +
-	"\x05Apply\x12\x1d.loft.ReservationApplyRequest\x1a\x11.loft.Reservation\x12=\n" +
+	"\x05Patch\x12\x1d.loft.ReservationPatchRequest\x1a\x11.loft.Reservation\x12=\n" +
 	"\x05Erase\x12\x14.loft.ReservationRef\x1a\x1e.loft.ReservationEraseResponse\x12C\n" +
 	"\x04List\x12\x1c.loft.ReservationListRequest\x1a\x1d.loft.ReservationListResponse\x12H\n" +
 	"\x05Watch\x12\x1d.loft.ReservationWatchRequest\x1a\x1e.loft.ReservationWatchResponse0\x01\x12<\n" +
@@ -11415,23 +11171,21 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\bComplete\x12\x1e.loft.ReservationDecideRequest\x1a\x11.loft.Reservation\x12O\n" +
 	"\bCalendar\x12 .loft.ReservationCalendarRequest\x1a!.loft.ReservationCalendarResponse\x12O\n" +
 	"\bTimeline\x12 .loft.ReservationTimelineRequest\x1a!.loft.ReservationTimelineResponse\x12I\n" +
-	"\x06Pickup\x12\x1e.loft.ReservationPickupRequest\x1a\x1f.loft.ReservationPickupResponse2\xb0\x03\n" +
+	"\x06Pickup\x12\x1e.loft.ReservationPickupRequest\x1a\x1f.loft.ReservationPickupResponse2\xed\x02\n" +
 	"\x16ReservationItemService\x12=\n" +
 	"\x03Add\x12\x1f.loft.ReservationItemAddRequest\x1a\x15.loft.ReservationItem\x12=\n" +
 	"\x03Get\x12\x1f.loft.ReservationItemGetRequest\x1a\x15.loft.ReservationItem\x12A\n" +
-	"\x05Patch\x12!.loft.ReservationItemPatchRequest\x1a\x15.loft.ReservationItem\x12A\n" +
-	"\x05Apply\x12!.loft.ReservationItemApplyRequest\x1a\x15.loft.ReservationItem\x12E\n" +
+	"\x05Patch\x12!.loft.ReservationItemPatchRequest\x1a\x15.loft.ReservationItem\x12E\n" +
 	"\x05Erase\x12\x18.loft.ReservationItemRef\x1a\".loft.ReservationItemEraseResponse\x12K\n" +
-	"\x04List\x12 .loft.ReservationItemListRequest\x1a!.loft.ReservationItemListResponse2\xef\x02\n" +
+	"\x04List\x12 .loft.ReservationItemListRequest\x1a!.loft.ReservationItemListResponse2\xb6\x02\n" +
 	"\x11AllocationService\x123\n" +
 	"\x03Add\x12\x1a.loft.AllocationAddRequest\x1a\x10.loft.Allocation\x123\n" +
 	"\x03Get\x12\x1a.loft.AllocationGetRequest\x1a\x10.loft.Allocation\x127\n" +
-	"\x05Patch\x12\x1c.loft.AllocationPatchRequest\x1a\x10.loft.Allocation\x127\n" +
-	"\x05Apply\x12\x1c.loft.AllocationApplyRequest\x1a\x10.loft.Allocation\x12;\n" +
+	"\x05Patch\x12\x1c.loft.AllocationPatchRequest\x1a\x10.loft.Allocation\x12;\n" +
 	"\x05Erase\x12\x13.loft.AllocationRef\x1a\x1d.loft.AllocationEraseResponse\x12A\n" +
 	"\x04List\x12\x1b.loft.AllocationListRequest\x1a\x1c.loft.AllocationListResponseB\x1aZ\x18github.com/lesomnus/loftb\beditionsp\xe8\a"
 
-var file_loft_booking_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 67)
+var file_loft_booking_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 63)
 var file_loft_booking_svc_g_proto_goTypes = []any{
 	(*BookableAddRequest)(nil),           // 0: loft.BookableAddRequest
 	(*BookableGetRequest)(nil),           // 1: loft.BookableGetRequest
@@ -11439,284 +11193,267 @@ var file_loft_booking_svc_g_proto_goTypes = []any{
 	(*BookableRefByAsset)(nil),           // 3: loft.BookableRefByAsset
 	(*BookableSelect)(nil),               // 4: loft.BookableSelect
 	(*BookablePatchRequest)(nil),         // 5: loft.BookablePatchRequest
-	(*BookableApplyRequest)(nil),         // 6: loft.BookableApplyRequest
-	(*BookableEraseResponse)(nil),        // 7: loft.BookableEraseResponse
-	(*BookableListRequest)(nil),          // 8: loft.BookableListRequest
-	(*BookableListResponse)(nil),         // 9: loft.BookableListResponse
-	(*BookableFilter)(nil),               // 10: loft.BookableFilter
-	(*BookableWatchRequest)(nil),         // 11: loft.BookableWatchRequest
-	(*BookableWatchResponse)(nil),        // 12: loft.BookableWatchResponse
-	(*BookableWatchItem)(nil),            // 13: loft.BookableWatchItem
-	(*BookableUpdateRequest)(nil),        // 14: loft.BookableUpdateRequest
-	(*BookableAvailabilityRequest)(nil),  // 15: loft.BookableAvailabilityRequest
-	(*BookableAvailabilityResponse)(nil), // 16: loft.BookableAvailabilityResponse
-	(*BusySpan)(nil),                     // 17: loft.BusySpan
-	(*BookableUsageRequest)(nil),         // 18: loft.BookableUsageRequest
-	(*BookableUsageResponse)(nil),        // 19: loft.BookableUsageResponse
-	(*BookableUsageRow)(nil),             // 20: loft.BookableUsageRow
-	(*ReservationAddRequest)(nil),        // 21: loft.ReservationAddRequest
-	(*ReservationItemSpec)(nil),          // 22: loft.ReservationItemSpec
-	(*ReservationGetRequest)(nil),        // 23: loft.ReservationGetRequest
-	(*ReservationRef)(nil),               // 24: loft.ReservationRef
-	(*ReservationSelect)(nil),            // 25: loft.ReservationSelect
-	(*ReservationPatchRequest)(nil),      // 26: loft.ReservationPatchRequest
-	(*ReservationApplyRequest)(nil),      // 27: loft.ReservationApplyRequest
-	(*ReservationEraseResponse)(nil),     // 28: loft.ReservationEraseResponse
-	(*ReservationListRequest)(nil),       // 29: loft.ReservationListRequest
-	(*ReservationListResponse)(nil),      // 30: loft.ReservationListResponse
-	(*ReservationFilter)(nil),            // 31: loft.ReservationFilter
-	(*ReservationWatchRequest)(nil),      // 32: loft.ReservationWatchRequest
-	(*ReservationWatchResponse)(nil),     // 33: loft.ReservationWatchResponse
-	(*ReservationWatchItem)(nil),         // 34: loft.ReservationWatchItem
-	(*ReservationDecideRequest)(nil),     // 35: loft.ReservationDecideRequest
-	(*ReservationCalendarRequest)(nil),   // 36: loft.ReservationCalendarRequest
-	(*ReservationCalendarResponse)(nil),  // 37: loft.ReservationCalendarResponse
-	(*CalendarEntry)(nil),                // 38: loft.CalendarEntry
-	(*ReservationConflict)(nil),          // 39: loft.ReservationConflict
-	(*ReservationOutOfUse)(nil),          // 40: loft.ReservationOutOfUse
-	(*ReservationOut)(nil),               // 41: loft.ReservationOut
-	(*ReservationTimelineRequest)(nil),   // 42: loft.ReservationTimelineRequest
-	(*ReservationTimelineResponse)(nil),  // 43: loft.ReservationTimelineResponse
-	(*ReservationPickupRequest)(nil),     // 44: loft.ReservationPickupRequest
-	(*ReservationPickupResponse)(nil),    // 45: loft.ReservationPickupResponse
-	(*PoolPickup)(nil),                   // 46: loft.PoolPickup
-	(*ReservationItemAddRequest)(nil),    // 47: loft.ReservationItemAddRequest
-	(*ReservationItemGetRequest)(nil),    // 48: loft.ReservationItemGetRequest
-	(*ReservationItemRef)(nil),           // 49: loft.ReservationItemRef
-	(*ReservationItemSelect)(nil),        // 50: loft.ReservationItemSelect
-	(*ReservationItemPatchRequest)(nil),  // 51: loft.ReservationItemPatchRequest
-	(*ReservationItemApplyRequest)(nil),  // 52: loft.ReservationItemApplyRequest
-	(*ReservationItemEraseResponse)(nil), // 53: loft.ReservationItemEraseResponse
-	(*ReservationItemListRequest)(nil),   // 54: loft.ReservationItemListRequest
-	(*ReservationItemListResponse)(nil),  // 55: loft.ReservationItemListResponse
-	(*ReservationItemFilter)(nil),        // 56: loft.ReservationItemFilter
-	(*AllocationAddRequest)(nil),         // 57: loft.AllocationAddRequest
-	(*AllocationGetRequest)(nil),         // 58: loft.AllocationGetRequest
-	(*AllocationRef)(nil),                // 59: loft.AllocationRef
-	(*AllocationSelect)(nil),             // 60: loft.AllocationSelect
-	(*AllocationPatchRequest)(nil),       // 61: loft.AllocationPatchRequest
-	(*AllocationApplyRequest)(nil),       // 62: loft.AllocationApplyRequest
-	(*AllocationEraseResponse)(nil),      // 63: loft.AllocationEraseResponse
-	(*AllocationListRequest)(nil),        // 64: loft.AllocationListRequest
-	(*AllocationListResponse)(nil),       // 65: loft.AllocationListResponse
-	(*AllocationFilter)(nil),             // 66: loft.AllocationFilter
-	(*TenantRef)(nil),                    // 67: loft.TenantRef
-	(*AssetRef)(nil),                     // 68: loft.AssetRef
-	(*OpeningHours)(nil),                 // 69: loft.OpeningHours
-	(*timestamppb.Timestamp)(nil),        // 70: google.protobuf.Timestamp
-	(*TenantSelect)(nil),                 // 71: loft.TenantSelect
-	(*AssetSelect)(nil),                  // 72: loft.AssetSelect
-	(*patchpb.Patch)(nil),                // 73: patch.Patch
-	(*Bookable)(nil),                     // 74: loft.Bookable
-	(*PartyRef)(nil),                     // 75: loft.PartyRef
-	(*PartySelect)(nil),                  // 76: loft.PartySelect
-	(*Reservation)(nil),                  // 77: loft.Reservation
-	(*TimelineEntry)(nil),                // 78: loft.TimelineEntry
-	(*ReservationItem)(nil),              // 79: loft.ReservationItem
-	(*Allocation)(nil),                   // 80: loft.Allocation
-	(*AssetExportResponse)(nil),          // 81: loft.AssetExportResponse
+	(*BookableEraseResponse)(nil),        // 6: loft.BookableEraseResponse
+	(*BookableListRequest)(nil),          // 7: loft.BookableListRequest
+	(*BookableListResponse)(nil),         // 8: loft.BookableListResponse
+	(*BookableFilter)(nil),               // 9: loft.BookableFilter
+	(*BookableWatchRequest)(nil),         // 10: loft.BookableWatchRequest
+	(*BookableWatchResponse)(nil),        // 11: loft.BookableWatchResponse
+	(*BookableWatchItem)(nil),            // 12: loft.BookableWatchItem
+	(*BookableUpdateRequest)(nil),        // 13: loft.BookableUpdateRequest
+	(*BookableAvailabilityRequest)(nil),  // 14: loft.BookableAvailabilityRequest
+	(*BookableAvailabilityResponse)(nil), // 15: loft.BookableAvailabilityResponse
+	(*BusySpan)(nil),                     // 16: loft.BusySpan
+	(*BookableUsageRequest)(nil),         // 17: loft.BookableUsageRequest
+	(*BookableUsageResponse)(nil),        // 18: loft.BookableUsageResponse
+	(*BookableUsageRow)(nil),             // 19: loft.BookableUsageRow
+	(*ReservationAddRequest)(nil),        // 20: loft.ReservationAddRequest
+	(*ReservationItemSpec)(nil),          // 21: loft.ReservationItemSpec
+	(*ReservationGetRequest)(nil),        // 22: loft.ReservationGetRequest
+	(*ReservationRef)(nil),               // 23: loft.ReservationRef
+	(*ReservationSelect)(nil),            // 24: loft.ReservationSelect
+	(*ReservationPatchRequest)(nil),      // 25: loft.ReservationPatchRequest
+	(*ReservationEraseResponse)(nil),     // 26: loft.ReservationEraseResponse
+	(*ReservationListRequest)(nil),       // 27: loft.ReservationListRequest
+	(*ReservationListResponse)(nil),      // 28: loft.ReservationListResponse
+	(*ReservationFilter)(nil),            // 29: loft.ReservationFilter
+	(*ReservationWatchRequest)(nil),      // 30: loft.ReservationWatchRequest
+	(*ReservationWatchResponse)(nil),     // 31: loft.ReservationWatchResponse
+	(*ReservationWatchItem)(nil),         // 32: loft.ReservationWatchItem
+	(*ReservationDecideRequest)(nil),     // 33: loft.ReservationDecideRequest
+	(*ReservationCalendarRequest)(nil),   // 34: loft.ReservationCalendarRequest
+	(*ReservationCalendarResponse)(nil),  // 35: loft.ReservationCalendarResponse
+	(*CalendarEntry)(nil),                // 36: loft.CalendarEntry
+	(*ReservationConflict)(nil),          // 37: loft.ReservationConflict
+	(*ReservationOutOfUse)(nil),          // 38: loft.ReservationOutOfUse
+	(*ReservationOut)(nil),               // 39: loft.ReservationOut
+	(*ReservationTimelineRequest)(nil),   // 40: loft.ReservationTimelineRequest
+	(*ReservationTimelineResponse)(nil),  // 41: loft.ReservationTimelineResponse
+	(*ReservationPickupRequest)(nil),     // 42: loft.ReservationPickupRequest
+	(*ReservationPickupResponse)(nil),    // 43: loft.ReservationPickupResponse
+	(*PoolPickup)(nil),                   // 44: loft.PoolPickup
+	(*ReservationItemAddRequest)(nil),    // 45: loft.ReservationItemAddRequest
+	(*ReservationItemGetRequest)(nil),    // 46: loft.ReservationItemGetRequest
+	(*ReservationItemRef)(nil),           // 47: loft.ReservationItemRef
+	(*ReservationItemSelect)(nil),        // 48: loft.ReservationItemSelect
+	(*ReservationItemPatchRequest)(nil),  // 49: loft.ReservationItemPatchRequest
+	(*ReservationItemEraseResponse)(nil), // 50: loft.ReservationItemEraseResponse
+	(*ReservationItemListRequest)(nil),   // 51: loft.ReservationItemListRequest
+	(*ReservationItemListResponse)(nil),  // 52: loft.ReservationItemListResponse
+	(*ReservationItemFilter)(nil),        // 53: loft.ReservationItemFilter
+	(*AllocationAddRequest)(nil),         // 54: loft.AllocationAddRequest
+	(*AllocationGetRequest)(nil),         // 55: loft.AllocationGetRequest
+	(*AllocationRef)(nil),                // 56: loft.AllocationRef
+	(*AllocationSelect)(nil),             // 57: loft.AllocationSelect
+	(*AllocationPatchRequest)(nil),       // 58: loft.AllocationPatchRequest
+	(*AllocationEraseResponse)(nil),      // 59: loft.AllocationEraseResponse
+	(*AllocationListRequest)(nil),        // 60: loft.AllocationListRequest
+	(*AllocationListResponse)(nil),       // 61: loft.AllocationListResponse
+	(*AllocationFilter)(nil),             // 62: loft.AllocationFilter
+	(*TenantRef)(nil),                    // 63: loft.TenantRef
+	(*AssetRef)(nil),                     // 64: loft.AssetRef
+	(*OpeningHours)(nil),                 // 65: loft.OpeningHours
+	(*timestamppb.Timestamp)(nil),        // 66: google.protobuf.Timestamp
+	(*TenantSelect)(nil),                 // 67: loft.TenantSelect
+	(*AssetSelect)(nil),                  // 68: loft.AssetSelect
+	(*Bookable)(nil),                     // 69: loft.Bookable
+	(*PartyRef)(nil),                     // 70: loft.PartyRef
+	(*PartySelect)(nil),                  // 71: loft.PartySelect
+	(*Reservation)(nil),                  // 72: loft.Reservation
+	(*TimelineEntry)(nil),                // 73: loft.TimelineEntry
+	(*ReservationItem)(nil),              // 74: loft.ReservationItem
+	(*Allocation)(nil),                   // 75: loft.Allocation
+	(*AssetExportResponse)(nil),          // 76: loft.AssetExportResponse
 }
 var file_loft_booking_svc_g_proto_depIdxs = []int32{
-	67,  // 0: loft.BookableAddRequest.tenant:type_name -> loft.TenantRef
-	68,  // 1: loft.BookableAddRequest.asset:type_name -> loft.AssetRef
-	69,  // 2: loft.BookableAddRequest.hours:type_name -> loft.OpeningHours
-	70,  // 3: loft.BookableAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	63,  // 0: loft.BookableAddRequest.tenant:type_name -> loft.TenantRef
+	64,  // 1: loft.BookableAddRequest.asset:type_name -> loft.AssetRef
+	65,  // 2: loft.BookableAddRequest.hours:type_name -> loft.OpeningHours
+	66,  // 3: loft.BookableAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,   // 4: loft.BookableGetRequest.ref:type_name -> loft.BookableRef
 	4,   // 5: loft.BookableGetRequest.select:type_name -> loft.BookableSelect
 	3,   // 6: loft.BookableRef.asset:type_name -> loft.BookableRefByAsset
-	68,  // 7: loft.BookableRefByAsset.asset:type_name -> loft.AssetRef
-	71,  // 8: loft.BookableSelect.tenant:type_name -> loft.TenantSelect
-	72,  // 9: loft.BookableSelect.asset:type_name -> loft.AssetSelect
+	64,  // 7: loft.BookableRefByAsset.asset:type_name -> loft.AssetRef
+	67,  // 8: loft.BookableSelect.tenant:type_name -> loft.TenantSelect
+	68,  // 9: loft.BookableSelect.asset:type_name -> loft.AssetSelect
 	2,   // 10: loft.BookablePatchRequest.ref:type_name -> loft.BookableRef
-	69,  // 11: loft.BookablePatchRequest.hours:type_name -> loft.OpeningHours
-	70,  // 12: loft.BookablePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,   // 13: loft.BookableApplyRequest.ref:type_name -> loft.BookableRef
-	73,  // 14: loft.BookableApplyRequest.patch:type_name -> patch.Patch
-	10,  // 15: loft.BookableListRequest.filters:type_name -> loft.BookableFilter
-	74,  // 16: loft.BookableListResponse.items:type_name -> loft.Bookable
-	2,   // 17: loft.BookableFilter.ref:type_name -> loft.BookableRef
-	68,  // 18: loft.BookableFilter.asset:type_name -> loft.AssetRef
-	10,  // 19: loft.BookableWatchRequest.filters:type_name -> loft.BookableFilter
-	13,  // 20: loft.BookableWatchResponse.items:type_name -> loft.BookableWatchItem
-	74,  // 21: loft.BookableWatchItem.value:type_name -> loft.Bookable
-	2,   // 22: loft.BookableUpdateRequest.ref:type_name -> loft.BookableRef
-	69,  // 23: loft.BookableUpdateRequest.hours:type_name -> loft.OpeningHours
-	68,  // 24: loft.BookableAvailabilityRequest.resources:type_name -> loft.AssetRef
-	70,  // 25: loft.BookableAvailabilityRequest.date_from:type_name -> google.protobuf.Timestamp
-	70,  // 26: loft.BookableAvailabilityRequest.date_to:type_name -> google.protobuf.Timestamp
-	17,  // 27: loft.BookableAvailabilityResponse.busy:type_name -> loft.BusySpan
-	70,  // 28: loft.BusySpan.date_start:type_name -> google.protobuf.Timestamp
-	70,  // 29: loft.BusySpan.date_end:type_name -> google.protobuf.Timestamp
-	70,  // 30: loft.BookableUsageRequest.date_from:type_name -> google.protobuf.Timestamp
-	70,  // 31: loft.BookableUsageRequest.date_to:type_name -> google.protobuf.Timestamp
-	20,  // 32: loft.BookableUsageResponse.rows:type_name -> loft.BookableUsageRow
-	70,  // 33: loft.BookableUsageResponse.date_from:type_name -> google.protobuf.Timestamp
-	70,  // 34: loft.BookableUsageResponse.date_to:type_name -> google.protobuf.Timestamp
-	67,  // 35: loft.ReservationAddRequest.tenant:type_name -> loft.TenantRef
-	75,  // 36: loft.ReservationAddRequest.party:type_name -> loft.PartyRef
-	70,  // 37: loft.ReservationAddRequest.date_start:type_name -> google.protobuf.Timestamp
-	70,  // 38: loft.ReservationAddRequest.date_end:type_name -> google.protobuf.Timestamp
-	70,  // 39: loft.ReservationAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	70,  // 40: loft.ReservationAddRequest.date_expires:type_name -> google.protobuf.Timestamp
-	70,  // 41: loft.ReservationAddRequest.date_checked_in:type_name -> google.protobuf.Timestamp
-	22,  // 42: loft.ReservationAddRequest.items:type_name -> loft.ReservationItemSpec
-	68,  // 43: loft.ReservationItemSpec.resource:type_name -> loft.AssetRef
-	24,  // 44: loft.ReservationGetRequest.ref:type_name -> loft.ReservationRef
-	25,  // 45: loft.ReservationGetRequest.select:type_name -> loft.ReservationSelect
-	71,  // 46: loft.ReservationSelect.tenant:type_name -> loft.TenantSelect
-	76,  // 47: loft.ReservationSelect.party:type_name -> loft.PartySelect
-	24,  // 48: loft.ReservationPatchRequest.ref:type_name -> loft.ReservationRef
-	70,  // 49: loft.ReservationPatchRequest.date_start:type_name -> google.protobuf.Timestamp
-	70,  // 50: loft.ReservationPatchRequest.date_end:type_name -> google.protobuf.Timestamp
-	70,  // 51: loft.ReservationPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	70,  // 52: loft.ReservationPatchRequest.date_expires:type_name -> google.protobuf.Timestamp
-	70,  // 53: loft.ReservationPatchRequest.date_checked_in:type_name -> google.protobuf.Timestamp
-	24,  // 54: loft.ReservationApplyRequest.ref:type_name -> loft.ReservationRef
-	73,  // 55: loft.ReservationApplyRequest.patch:type_name -> patch.Patch
-	31,  // 56: loft.ReservationListRequest.filters:type_name -> loft.ReservationFilter
-	77,  // 57: loft.ReservationListResponse.items:type_name -> loft.Reservation
-	24,  // 58: loft.ReservationFilter.ref:type_name -> loft.ReservationRef
-	75,  // 59: loft.ReservationFilter.party:type_name -> loft.PartyRef
-	31,  // 60: loft.ReservationWatchRequest.filters:type_name -> loft.ReservationFilter
-	34,  // 61: loft.ReservationWatchResponse.items:type_name -> loft.ReservationWatchItem
-	77,  // 62: loft.ReservationWatchItem.value:type_name -> loft.Reservation
-	24,  // 63: loft.ReservationDecideRequest.ref:type_name -> loft.ReservationRef
-	68,  // 64: loft.ReservationCalendarRequest.resources:type_name -> loft.AssetRef
-	70,  // 65: loft.ReservationCalendarRequest.date_from:type_name -> google.protobuf.Timestamp
-	70,  // 66: loft.ReservationCalendarRequest.date_to:type_name -> google.protobuf.Timestamp
-	38,  // 67: loft.ReservationCalendarResponse.entries:type_name -> loft.CalendarEntry
-	77,  // 68: loft.CalendarEntry.reservation:type_name -> loft.Reservation
-	39,  // 69: loft.CalendarEntry.conflicts:type_name -> loft.ReservationConflict
-	40,  // 70: loft.CalendarEntry.out_of_use:type_name -> loft.ReservationOutOfUse
-	41,  // 71: loft.CalendarEntry.out:type_name -> loft.ReservationOut
-	70,  // 72: loft.ReservationConflict.date_start:type_name -> google.protobuf.Timestamp
-	70,  // 73: loft.ReservationConflict.date_end:type_name -> google.protobuf.Timestamp
-	17,  // 74: loft.ReservationConflict.held_by:type_name -> loft.BusySpan
-	70,  // 75: loft.ReservationOut.date_due:type_name -> google.protobuf.Timestamp
-	24,  // 76: loft.ReservationTimelineRequest.ref:type_name -> loft.ReservationRef
-	78,  // 77: loft.ReservationTimelineResponse.entries:type_name -> loft.TimelineEntry
-	24,  // 78: loft.ReservationPickupRequest.ref:type_name -> loft.ReservationRef
-	46,  // 79: loft.ReservationPickupResponse.pools:type_name -> loft.PoolPickup
-	67,  // 80: loft.ReservationItemAddRequest.tenant:type_name -> loft.TenantRef
-	24,  // 81: loft.ReservationItemAddRequest.reservation:type_name -> loft.ReservationRef
-	68,  // 82: loft.ReservationItemAddRequest.resource:type_name -> loft.AssetRef
-	70,  // 83: loft.ReservationItemAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	49,  // 84: loft.ReservationItemGetRequest.ref:type_name -> loft.ReservationItemRef
-	50,  // 85: loft.ReservationItemGetRequest.select:type_name -> loft.ReservationItemSelect
-	71,  // 86: loft.ReservationItemSelect.tenant:type_name -> loft.TenantSelect
-	25,  // 87: loft.ReservationItemSelect.reservation:type_name -> loft.ReservationSelect
-	72,  // 88: loft.ReservationItemSelect.resource:type_name -> loft.AssetSelect
-	49,  // 89: loft.ReservationItemPatchRequest.ref:type_name -> loft.ReservationItemRef
-	70,  // 90: loft.ReservationItemPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	49,  // 91: loft.ReservationItemApplyRequest.ref:type_name -> loft.ReservationItemRef
-	73,  // 92: loft.ReservationItemApplyRequest.patch:type_name -> patch.Patch
-	56,  // 93: loft.ReservationItemListRequest.filters:type_name -> loft.ReservationItemFilter
-	79,  // 94: loft.ReservationItemListResponse.items:type_name -> loft.ReservationItem
-	49,  // 95: loft.ReservationItemFilter.ref:type_name -> loft.ReservationItemRef
-	24,  // 96: loft.ReservationItemFilter.reservation:type_name -> loft.ReservationRef
-	68,  // 97: loft.ReservationItemFilter.resource:type_name -> loft.AssetRef
-	67,  // 98: loft.AllocationAddRequest.tenant:type_name -> loft.TenantRef
-	68,  // 99: loft.AllocationAddRequest.resource:type_name -> loft.AssetRef
-	70,  // 100: loft.AllocationAddRequest.date_start:type_name -> google.protobuf.Timestamp
-	70,  // 101: loft.AllocationAddRequest.date_end:type_name -> google.protobuf.Timestamp
-	70,  // 102: loft.AllocationAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	59,  // 103: loft.AllocationGetRequest.ref:type_name -> loft.AllocationRef
-	60,  // 104: loft.AllocationGetRequest.select:type_name -> loft.AllocationSelect
-	71,  // 105: loft.AllocationSelect.tenant:type_name -> loft.TenantSelect
-	72,  // 106: loft.AllocationSelect.resource:type_name -> loft.AssetSelect
-	59,  // 107: loft.AllocationPatchRequest.ref:type_name -> loft.AllocationRef
-	70,  // 108: loft.AllocationPatchRequest.date_start:type_name -> google.protobuf.Timestamp
-	70,  // 109: loft.AllocationPatchRequest.date_end:type_name -> google.protobuf.Timestamp
-	70,  // 110: loft.AllocationPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	59,  // 111: loft.AllocationApplyRequest.ref:type_name -> loft.AllocationRef
-	73,  // 112: loft.AllocationApplyRequest.patch:type_name -> patch.Patch
-	66,  // 113: loft.AllocationListRequest.filters:type_name -> loft.AllocationFilter
-	80,  // 114: loft.AllocationListResponse.items:type_name -> loft.Allocation
-	59,  // 115: loft.AllocationFilter.ref:type_name -> loft.AllocationRef
-	68,  // 116: loft.AllocationFilter.resource:type_name -> loft.AssetRef
-	0,   // 117: loft.BookableService.Add:input_type -> loft.BookableAddRequest
-	1,   // 118: loft.BookableService.Get:input_type -> loft.BookableGetRequest
-	5,   // 119: loft.BookableService.Patch:input_type -> loft.BookablePatchRequest
-	6,   // 120: loft.BookableService.Apply:input_type -> loft.BookableApplyRequest
-	2,   // 121: loft.BookableService.Erase:input_type -> loft.BookableRef
-	8,   // 122: loft.BookableService.List:input_type -> loft.BookableListRequest
-	11,  // 123: loft.BookableService.Watch:input_type -> loft.BookableWatchRequest
-	14,  // 124: loft.BookableService.Update:input_type -> loft.BookableUpdateRequest
-	15,  // 125: loft.BookableService.Availability:input_type -> loft.BookableAvailabilityRequest
-	18,  // 126: loft.BookableService.Usage:input_type -> loft.BookableUsageRequest
-	18,  // 127: loft.BookableService.ExportUsage:input_type -> loft.BookableUsageRequest
-	21,  // 128: loft.ReservationService.Add:input_type -> loft.ReservationAddRequest
-	23,  // 129: loft.ReservationService.Get:input_type -> loft.ReservationGetRequest
-	26,  // 130: loft.ReservationService.Patch:input_type -> loft.ReservationPatchRequest
-	27,  // 131: loft.ReservationService.Apply:input_type -> loft.ReservationApplyRequest
-	24,  // 132: loft.ReservationService.Erase:input_type -> loft.ReservationRef
-	29,  // 133: loft.ReservationService.List:input_type -> loft.ReservationListRequest
-	32,  // 134: loft.ReservationService.Watch:input_type -> loft.ReservationWatchRequest
-	35,  // 135: loft.ReservationService.Confirm:input_type -> loft.ReservationDecideRequest
-	35,  // 136: loft.ReservationService.Approve:input_type -> loft.ReservationDecideRequest
-	35,  // 137: loft.ReservationService.Reject:input_type -> loft.ReservationDecideRequest
-	35,  // 138: loft.ReservationService.Cancel:input_type -> loft.ReservationDecideRequest
-	35,  // 139: loft.ReservationService.CheckIn:input_type -> loft.ReservationDecideRequest
-	35,  // 140: loft.ReservationService.Complete:input_type -> loft.ReservationDecideRequest
-	36,  // 141: loft.ReservationService.Calendar:input_type -> loft.ReservationCalendarRequest
-	42,  // 142: loft.ReservationService.Timeline:input_type -> loft.ReservationTimelineRequest
-	44,  // 143: loft.ReservationService.Pickup:input_type -> loft.ReservationPickupRequest
-	47,  // 144: loft.ReservationItemService.Add:input_type -> loft.ReservationItemAddRequest
-	48,  // 145: loft.ReservationItemService.Get:input_type -> loft.ReservationItemGetRequest
-	51,  // 146: loft.ReservationItemService.Patch:input_type -> loft.ReservationItemPatchRequest
-	52,  // 147: loft.ReservationItemService.Apply:input_type -> loft.ReservationItemApplyRequest
-	49,  // 148: loft.ReservationItemService.Erase:input_type -> loft.ReservationItemRef
-	54,  // 149: loft.ReservationItemService.List:input_type -> loft.ReservationItemListRequest
-	57,  // 150: loft.AllocationService.Add:input_type -> loft.AllocationAddRequest
-	58,  // 151: loft.AllocationService.Get:input_type -> loft.AllocationGetRequest
-	61,  // 152: loft.AllocationService.Patch:input_type -> loft.AllocationPatchRequest
-	62,  // 153: loft.AllocationService.Apply:input_type -> loft.AllocationApplyRequest
-	59,  // 154: loft.AllocationService.Erase:input_type -> loft.AllocationRef
-	64,  // 155: loft.AllocationService.List:input_type -> loft.AllocationListRequest
-	74,  // 156: loft.BookableService.Add:output_type -> loft.Bookable
-	74,  // 157: loft.BookableService.Get:output_type -> loft.Bookable
-	74,  // 158: loft.BookableService.Patch:output_type -> loft.Bookable
-	74,  // 159: loft.BookableService.Apply:output_type -> loft.Bookable
-	7,   // 160: loft.BookableService.Erase:output_type -> loft.BookableEraseResponse
-	9,   // 161: loft.BookableService.List:output_type -> loft.BookableListResponse
-	12,  // 162: loft.BookableService.Watch:output_type -> loft.BookableWatchResponse
-	74,  // 163: loft.BookableService.Update:output_type -> loft.Bookable
-	16,  // 164: loft.BookableService.Availability:output_type -> loft.BookableAvailabilityResponse
-	19,  // 165: loft.BookableService.Usage:output_type -> loft.BookableUsageResponse
-	81,  // 166: loft.BookableService.ExportUsage:output_type -> loft.AssetExportResponse
-	77,  // 167: loft.ReservationService.Add:output_type -> loft.Reservation
-	77,  // 168: loft.ReservationService.Get:output_type -> loft.Reservation
-	77,  // 169: loft.ReservationService.Patch:output_type -> loft.Reservation
-	77,  // 170: loft.ReservationService.Apply:output_type -> loft.Reservation
-	28,  // 171: loft.ReservationService.Erase:output_type -> loft.ReservationEraseResponse
-	30,  // 172: loft.ReservationService.List:output_type -> loft.ReservationListResponse
-	33,  // 173: loft.ReservationService.Watch:output_type -> loft.ReservationWatchResponse
-	77,  // 174: loft.ReservationService.Confirm:output_type -> loft.Reservation
-	77,  // 175: loft.ReservationService.Approve:output_type -> loft.Reservation
-	77,  // 176: loft.ReservationService.Reject:output_type -> loft.Reservation
-	77,  // 177: loft.ReservationService.Cancel:output_type -> loft.Reservation
-	77,  // 178: loft.ReservationService.CheckIn:output_type -> loft.Reservation
-	77,  // 179: loft.ReservationService.Complete:output_type -> loft.Reservation
-	37,  // 180: loft.ReservationService.Calendar:output_type -> loft.ReservationCalendarResponse
-	43,  // 181: loft.ReservationService.Timeline:output_type -> loft.ReservationTimelineResponse
-	45,  // 182: loft.ReservationService.Pickup:output_type -> loft.ReservationPickupResponse
-	79,  // 183: loft.ReservationItemService.Add:output_type -> loft.ReservationItem
-	79,  // 184: loft.ReservationItemService.Get:output_type -> loft.ReservationItem
-	79,  // 185: loft.ReservationItemService.Patch:output_type -> loft.ReservationItem
-	79,  // 186: loft.ReservationItemService.Apply:output_type -> loft.ReservationItem
-	53,  // 187: loft.ReservationItemService.Erase:output_type -> loft.ReservationItemEraseResponse
-	55,  // 188: loft.ReservationItemService.List:output_type -> loft.ReservationItemListResponse
-	80,  // 189: loft.AllocationService.Add:output_type -> loft.Allocation
-	80,  // 190: loft.AllocationService.Get:output_type -> loft.Allocation
-	80,  // 191: loft.AllocationService.Patch:output_type -> loft.Allocation
-	80,  // 192: loft.AllocationService.Apply:output_type -> loft.Allocation
-	63,  // 193: loft.AllocationService.Erase:output_type -> loft.AllocationEraseResponse
-	65,  // 194: loft.AllocationService.List:output_type -> loft.AllocationListResponse
-	156, // [156:195] is the sub-list for method output_type
-	117, // [117:156] is the sub-list for method input_type
-	117, // [117:117] is the sub-list for extension type_name
-	117, // [117:117] is the sub-list for extension extendee
-	0,   // [0:117] is the sub-list for field type_name
+	65,  // 11: loft.BookablePatchRequest.hours:type_name -> loft.OpeningHours
+	66,  // 12: loft.BookablePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	9,   // 13: loft.BookableListRequest.filters:type_name -> loft.BookableFilter
+	4,   // 14: loft.BookableListRequest.select:type_name -> loft.BookableSelect
+	69,  // 15: loft.BookableListResponse.items:type_name -> loft.Bookable
+	2,   // 16: loft.BookableFilter.ref:type_name -> loft.BookableRef
+	64,  // 17: loft.BookableFilter.asset:type_name -> loft.AssetRef
+	9,   // 18: loft.BookableWatchRequest.filters:type_name -> loft.BookableFilter
+	12,  // 19: loft.BookableWatchResponse.items:type_name -> loft.BookableWatchItem
+	69,  // 20: loft.BookableWatchItem.value:type_name -> loft.Bookable
+	2,   // 21: loft.BookableUpdateRequest.ref:type_name -> loft.BookableRef
+	65,  // 22: loft.BookableUpdateRequest.hours:type_name -> loft.OpeningHours
+	64,  // 23: loft.BookableAvailabilityRequest.resources:type_name -> loft.AssetRef
+	66,  // 24: loft.BookableAvailabilityRequest.date_from:type_name -> google.protobuf.Timestamp
+	66,  // 25: loft.BookableAvailabilityRequest.date_to:type_name -> google.protobuf.Timestamp
+	16,  // 26: loft.BookableAvailabilityResponse.busy:type_name -> loft.BusySpan
+	66,  // 27: loft.BusySpan.date_start:type_name -> google.protobuf.Timestamp
+	66,  // 28: loft.BusySpan.date_end:type_name -> google.protobuf.Timestamp
+	66,  // 29: loft.BookableUsageRequest.date_from:type_name -> google.protobuf.Timestamp
+	66,  // 30: loft.BookableUsageRequest.date_to:type_name -> google.protobuf.Timestamp
+	19,  // 31: loft.BookableUsageResponse.rows:type_name -> loft.BookableUsageRow
+	66,  // 32: loft.BookableUsageResponse.date_from:type_name -> google.protobuf.Timestamp
+	66,  // 33: loft.BookableUsageResponse.date_to:type_name -> google.protobuf.Timestamp
+	63,  // 34: loft.ReservationAddRequest.tenant:type_name -> loft.TenantRef
+	70,  // 35: loft.ReservationAddRequest.party:type_name -> loft.PartyRef
+	66,  // 36: loft.ReservationAddRequest.date_start:type_name -> google.protobuf.Timestamp
+	66,  // 37: loft.ReservationAddRequest.date_end:type_name -> google.protobuf.Timestamp
+	66,  // 38: loft.ReservationAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	66,  // 39: loft.ReservationAddRequest.date_expires:type_name -> google.protobuf.Timestamp
+	66,  // 40: loft.ReservationAddRequest.date_checked_in:type_name -> google.protobuf.Timestamp
+	21,  // 41: loft.ReservationAddRequest.items:type_name -> loft.ReservationItemSpec
+	64,  // 42: loft.ReservationItemSpec.resource:type_name -> loft.AssetRef
+	23,  // 43: loft.ReservationGetRequest.ref:type_name -> loft.ReservationRef
+	24,  // 44: loft.ReservationGetRequest.select:type_name -> loft.ReservationSelect
+	67,  // 45: loft.ReservationSelect.tenant:type_name -> loft.TenantSelect
+	71,  // 46: loft.ReservationSelect.party:type_name -> loft.PartySelect
+	23,  // 47: loft.ReservationPatchRequest.ref:type_name -> loft.ReservationRef
+	66,  // 48: loft.ReservationPatchRequest.date_start:type_name -> google.protobuf.Timestamp
+	66,  // 49: loft.ReservationPatchRequest.date_end:type_name -> google.protobuf.Timestamp
+	66,  // 50: loft.ReservationPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	66,  // 51: loft.ReservationPatchRequest.date_expires:type_name -> google.protobuf.Timestamp
+	66,  // 52: loft.ReservationPatchRequest.date_checked_in:type_name -> google.protobuf.Timestamp
+	29,  // 53: loft.ReservationListRequest.filters:type_name -> loft.ReservationFilter
+	24,  // 54: loft.ReservationListRequest.select:type_name -> loft.ReservationSelect
+	72,  // 55: loft.ReservationListResponse.items:type_name -> loft.Reservation
+	23,  // 56: loft.ReservationFilter.ref:type_name -> loft.ReservationRef
+	70,  // 57: loft.ReservationFilter.party:type_name -> loft.PartyRef
+	29,  // 58: loft.ReservationWatchRequest.filters:type_name -> loft.ReservationFilter
+	32,  // 59: loft.ReservationWatchResponse.items:type_name -> loft.ReservationWatchItem
+	72,  // 60: loft.ReservationWatchItem.value:type_name -> loft.Reservation
+	23,  // 61: loft.ReservationDecideRequest.ref:type_name -> loft.ReservationRef
+	64,  // 62: loft.ReservationCalendarRequest.resources:type_name -> loft.AssetRef
+	66,  // 63: loft.ReservationCalendarRequest.date_from:type_name -> google.protobuf.Timestamp
+	66,  // 64: loft.ReservationCalendarRequest.date_to:type_name -> google.protobuf.Timestamp
+	36,  // 65: loft.ReservationCalendarResponse.entries:type_name -> loft.CalendarEntry
+	72,  // 66: loft.CalendarEntry.reservation:type_name -> loft.Reservation
+	37,  // 67: loft.CalendarEntry.conflicts:type_name -> loft.ReservationConflict
+	38,  // 68: loft.CalendarEntry.out_of_use:type_name -> loft.ReservationOutOfUse
+	39,  // 69: loft.CalendarEntry.out:type_name -> loft.ReservationOut
+	66,  // 70: loft.ReservationConflict.date_start:type_name -> google.protobuf.Timestamp
+	66,  // 71: loft.ReservationConflict.date_end:type_name -> google.protobuf.Timestamp
+	16,  // 72: loft.ReservationConflict.held_by:type_name -> loft.BusySpan
+	66,  // 73: loft.ReservationOut.date_due:type_name -> google.protobuf.Timestamp
+	23,  // 74: loft.ReservationTimelineRequest.ref:type_name -> loft.ReservationRef
+	73,  // 75: loft.ReservationTimelineResponse.entries:type_name -> loft.TimelineEntry
+	23,  // 76: loft.ReservationPickupRequest.ref:type_name -> loft.ReservationRef
+	44,  // 77: loft.ReservationPickupResponse.pools:type_name -> loft.PoolPickup
+	63,  // 78: loft.ReservationItemAddRequest.tenant:type_name -> loft.TenantRef
+	23,  // 79: loft.ReservationItemAddRequest.reservation:type_name -> loft.ReservationRef
+	64,  // 80: loft.ReservationItemAddRequest.resource:type_name -> loft.AssetRef
+	66,  // 81: loft.ReservationItemAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	47,  // 82: loft.ReservationItemGetRequest.ref:type_name -> loft.ReservationItemRef
+	48,  // 83: loft.ReservationItemGetRequest.select:type_name -> loft.ReservationItemSelect
+	67,  // 84: loft.ReservationItemSelect.tenant:type_name -> loft.TenantSelect
+	24,  // 85: loft.ReservationItemSelect.reservation:type_name -> loft.ReservationSelect
+	68,  // 86: loft.ReservationItemSelect.resource:type_name -> loft.AssetSelect
+	47,  // 87: loft.ReservationItemPatchRequest.ref:type_name -> loft.ReservationItemRef
+	66,  // 88: loft.ReservationItemPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	53,  // 89: loft.ReservationItemListRequest.filters:type_name -> loft.ReservationItemFilter
+	48,  // 90: loft.ReservationItemListRequest.select:type_name -> loft.ReservationItemSelect
+	74,  // 91: loft.ReservationItemListResponse.items:type_name -> loft.ReservationItem
+	47,  // 92: loft.ReservationItemFilter.ref:type_name -> loft.ReservationItemRef
+	23,  // 93: loft.ReservationItemFilter.reservation:type_name -> loft.ReservationRef
+	64,  // 94: loft.ReservationItemFilter.resource:type_name -> loft.AssetRef
+	63,  // 95: loft.AllocationAddRequest.tenant:type_name -> loft.TenantRef
+	64,  // 96: loft.AllocationAddRequest.resource:type_name -> loft.AssetRef
+	66,  // 97: loft.AllocationAddRequest.date_start:type_name -> google.protobuf.Timestamp
+	66,  // 98: loft.AllocationAddRequest.date_end:type_name -> google.protobuf.Timestamp
+	66,  // 99: loft.AllocationAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	56,  // 100: loft.AllocationGetRequest.ref:type_name -> loft.AllocationRef
+	57,  // 101: loft.AllocationGetRequest.select:type_name -> loft.AllocationSelect
+	67,  // 102: loft.AllocationSelect.tenant:type_name -> loft.TenantSelect
+	68,  // 103: loft.AllocationSelect.resource:type_name -> loft.AssetSelect
+	56,  // 104: loft.AllocationPatchRequest.ref:type_name -> loft.AllocationRef
+	66,  // 105: loft.AllocationPatchRequest.date_start:type_name -> google.protobuf.Timestamp
+	66,  // 106: loft.AllocationPatchRequest.date_end:type_name -> google.protobuf.Timestamp
+	66,  // 107: loft.AllocationPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	62,  // 108: loft.AllocationListRequest.filters:type_name -> loft.AllocationFilter
+	57,  // 109: loft.AllocationListRequest.select:type_name -> loft.AllocationSelect
+	75,  // 110: loft.AllocationListResponse.items:type_name -> loft.Allocation
+	56,  // 111: loft.AllocationFilter.ref:type_name -> loft.AllocationRef
+	64,  // 112: loft.AllocationFilter.resource:type_name -> loft.AssetRef
+	0,   // 113: loft.BookableService.Add:input_type -> loft.BookableAddRequest
+	1,   // 114: loft.BookableService.Get:input_type -> loft.BookableGetRequest
+	5,   // 115: loft.BookableService.Patch:input_type -> loft.BookablePatchRequest
+	2,   // 116: loft.BookableService.Erase:input_type -> loft.BookableRef
+	7,   // 117: loft.BookableService.List:input_type -> loft.BookableListRequest
+	10,  // 118: loft.BookableService.Watch:input_type -> loft.BookableWatchRequest
+	13,  // 119: loft.BookableService.Update:input_type -> loft.BookableUpdateRequest
+	14,  // 120: loft.BookableService.Availability:input_type -> loft.BookableAvailabilityRequest
+	17,  // 121: loft.BookableService.Usage:input_type -> loft.BookableUsageRequest
+	17,  // 122: loft.BookableService.ExportUsage:input_type -> loft.BookableUsageRequest
+	20,  // 123: loft.ReservationService.Add:input_type -> loft.ReservationAddRequest
+	22,  // 124: loft.ReservationService.Get:input_type -> loft.ReservationGetRequest
+	25,  // 125: loft.ReservationService.Patch:input_type -> loft.ReservationPatchRequest
+	23,  // 126: loft.ReservationService.Erase:input_type -> loft.ReservationRef
+	27,  // 127: loft.ReservationService.List:input_type -> loft.ReservationListRequest
+	30,  // 128: loft.ReservationService.Watch:input_type -> loft.ReservationWatchRequest
+	33,  // 129: loft.ReservationService.Confirm:input_type -> loft.ReservationDecideRequest
+	33,  // 130: loft.ReservationService.Approve:input_type -> loft.ReservationDecideRequest
+	33,  // 131: loft.ReservationService.Reject:input_type -> loft.ReservationDecideRequest
+	33,  // 132: loft.ReservationService.Cancel:input_type -> loft.ReservationDecideRequest
+	33,  // 133: loft.ReservationService.CheckIn:input_type -> loft.ReservationDecideRequest
+	33,  // 134: loft.ReservationService.Complete:input_type -> loft.ReservationDecideRequest
+	34,  // 135: loft.ReservationService.Calendar:input_type -> loft.ReservationCalendarRequest
+	40,  // 136: loft.ReservationService.Timeline:input_type -> loft.ReservationTimelineRequest
+	42,  // 137: loft.ReservationService.Pickup:input_type -> loft.ReservationPickupRequest
+	45,  // 138: loft.ReservationItemService.Add:input_type -> loft.ReservationItemAddRequest
+	46,  // 139: loft.ReservationItemService.Get:input_type -> loft.ReservationItemGetRequest
+	49,  // 140: loft.ReservationItemService.Patch:input_type -> loft.ReservationItemPatchRequest
+	47,  // 141: loft.ReservationItemService.Erase:input_type -> loft.ReservationItemRef
+	51,  // 142: loft.ReservationItemService.List:input_type -> loft.ReservationItemListRequest
+	54,  // 143: loft.AllocationService.Add:input_type -> loft.AllocationAddRequest
+	55,  // 144: loft.AllocationService.Get:input_type -> loft.AllocationGetRequest
+	58,  // 145: loft.AllocationService.Patch:input_type -> loft.AllocationPatchRequest
+	56,  // 146: loft.AllocationService.Erase:input_type -> loft.AllocationRef
+	60,  // 147: loft.AllocationService.List:input_type -> loft.AllocationListRequest
+	69,  // 148: loft.BookableService.Add:output_type -> loft.Bookable
+	69,  // 149: loft.BookableService.Get:output_type -> loft.Bookable
+	69,  // 150: loft.BookableService.Patch:output_type -> loft.Bookable
+	6,   // 151: loft.BookableService.Erase:output_type -> loft.BookableEraseResponse
+	8,   // 152: loft.BookableService.List:output_type -> loft.BookableListResponse
+	11,  // 153: loft.BookableService.Watch:output_type -> loft.BookableWatchResponse
+	69,  // 154: loft.BookableService.Update:output_type -> loft.Bookable
+	15,  // 155: loft.BookableService.Availability:output_type -> loft.BookableAvailabilityResponse
+	18,  // 156: loft.BookableService.Usage:output_type -> loft.BookableUsageResponse
+	76,  // 157: loft.BookableService.ExportUsage:output_type -> loft.AssetExportResponse
+	72,  // 158: loft.ReservationService.Add:output_type -> loft.Reservation
+	72,  // 159: loft.ReservationService.Get:output_type -> loft.Reservation
+	72,  // 160: loft.ReservationService.Patch:output_type -> loft.Reservation
+	26,  // 161: loft.ReservationService.Erase:output_type -> loft.ReservationEraseResponse
+	28,  // 162: loft.ReservationService.List:output_type -> loft.ReservationListResponse
+	31,  // 163: loft.ReservationService.Watch:output_type -> loft.ReservationWatchResponse
+	72,  // 164: loft.ReservationService.Confirm:output_type -> loft.Reservation
+	72,  // 165: loft.ReservationService.Approve:output_type -> loft.Reservation
+	72,  // 166: loft.ReservationService.Reject:output_type -> loft.Reservation
+	72,  // 167: loft.ReservationService.Cancel:output_type -> loft.Reservation
+	72,  // 168: loft.ReservationService.CheckIn:output_type -> loft.Reservation
+	72,  // 169: loft.ReservationService.Complete:output_type -> loft.Reservation
+	35,  // 170: loft.ReservationService.Calendar:output_type -> loft.ReservationCalendarResponse
+	41,  // 171: loft.ReservationService.Timeline:output_type -> loft.ReservationTimelineResponse
+	43,  // 172: loft.ReservationService.Pickup:output_type -> loft.ReservationPickupResponse
+	74,  // 173: loft.ReservationItemService.Add:output_type -> loft.ReservationItem
+	74,  // 174: loft.ReservationItemService.Get:output_type -> loft.ReservationItem
+	74,  // 175: loft.ReservationItemService.Patch:output_type -> loft.ReservationItem
+	50,  // 176: loft.ReservationItemService.Erase:output_type -> loft.ReservationItemEraseResponse
+	52,  // 177: loft.ReservationItemService.List:output_type -> loft.ReservationItemListResponse
+	75,  // 178: loft.AllocationService.Add:output_type -> loft.Allocation
+	75,  // 179: loft.AllocationService.Get:output_type -> loft.Allocation
+	75,  // 180: loft.AllocationService.Patch:output_type -> loft.Allocation
+	59,  // 181: loft.AllocationService.Erase:output_type -> loft.AllocationEraseResponse
+	61,  // 182: loft.AllocationService.List:output_type -> loft.AllocationListResponse
+	148, // [148:183] is the sub-list for method output_type
+	113, // [113:148] is the sub-list for method input_type
+	113, // [113:113] is the sub-list for extension type_name
+	113, // [113:113] is the sub-list for extension extendee
+	0,   // [0:113] is the sub-list for field type_name
 }
 
 func init() { file_loft_booking_svc_g_proto_init() }
@@ -11732,13 +11469,13 @@ func file_loft_booking_svc_g_proto_init() {
 		(*bookableRef_Id)(nil),
 		(*bookableRef_Asset)(nil),
 	}
-	file_loft_booking_svc_g_proto_msgTypes[24].OneofWrappers = []any{
+	file_loft_booking_svc_g_proto_msgTypes[23].OneofWrappers = []any{
 		(*reservationRef_Id)(nil),
 	}
-	file_loft_booking_svc_g_proto_msgTypes[49].OneofWrappers = []any{
+	file_loft_booking_svc_g_proto_msgTypes[47].OneofWrappers = []any{
 		(*reservationItemRef_Id)(nil),
 	}
-	file_loft_booking_svc_g_proto_msgTypes[59].OneofWrappers = []any{
+	file_loft_booking_svc_g_proto_msgTypes[56].OneofWrappers = []any{
 		(*allocationRef_Id)(nil),
 	}
 	type x struct{}
@@ -11747,7 +11484,7 @@ func file_loft_booking_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_booking_svc_g_proto_rawDesc), len(file_loft_booking_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   67,
+			NumMessages:   63,
 			NumExtensions: 0,
 			NumServices:   4,
 		},

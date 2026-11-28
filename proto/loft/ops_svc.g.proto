@@ -5,7 +5,7 @@ import "google/protobuf/timestamp.proto";
 import "loft/ops.proto";
 import "loft/payday/holder_svc.g.proto";
 import "loft/payday/tenant_svc.g.proto";
-import "patch/patch.proto";
+import "orm.proto";
 
 option go_package = "github.com/lesomnus/loft";
 
@@ -16,8 +16,6 @@ service NotificationService {
   rpc Get(NotificationGetRequest) returns (Notification);
   // Patch updates an existing Notification
   rpc Patch(NotificationPatchRequest) returns (Notification);
-  // Apply applies a patch document to an existing Notification
-  rpc Apply(NotificationApplyRequest) returns (Notification);
   // Erase deletes a Notification
   rpc Erase(NotificationRef) returns (NotificationEraseResponse);
   // List reads Notifications a page at a time.
@@ -36,8 +34,6 @@ service TenantContractService {
   rpc Get(TenantContractGetRequest) returns (TenantContract);
   // Patch updates an existing TenantContract
   rpc Patch(TenantContractPatchRequest) returns (TenantContract);
-  // Apply applies a patch document to an existing TenantContract
-  rpc Apply(TenantContractApplyRequest) returns (TenantContract);
   // Erase deletes a TenantContract
   rpc Erase(TenantContractRef) returns (TenantContractEraseResponse);
   // List reads TenantContracts a page at a time.
@@ -51,8 +47,6 @@ service LegalHoldService {
   rpc Get(LegalHoldGetRequest) returns (LegalHold);
   // Patch updates an existing LegalHold
   rpc Patch(LegalHoldPatchRequest) returns (LegalHold);
-  // Apply applies a patch document to an existing LegalHold
-  rpc Apply(LegalHoldApplyRequest) returns (LegalHold);
   // Erase deletes a LegalHold
   rpc Erase(LegalHoldRef) returns (LegalHoldEraseResponse);
   // List reads LegalHolds a page at a time.
@@ -66,8 +60,6 @@ service AccessReviewService {
   rpc Get(AccessReviewGetRequest) returns (AccessReview);
   // Patch updates an existing AccessReview
   rpc Patch(AccessReviewPatchRequest) returns (AccessReview);
-  // Apply applies a patch document to an existing AccessReview
-  rpc Apply(AccessReviewApplyRequest) returns (AccessReview);
   // Erase deletes a AccessReview
   rpc Erase(AccessReviewRef) returns (AccessReviewEraseResponse);
   // List reads AccessReviews a page at a time.
@@ -75,13 +67,13 @@ service AccessReviewService {
 }
 
 message NotificationAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   string name = 5 [features.field_presence = IMPLICIT];
   string desc = 6 [features.field_presence = IMPLICIT];
   HolderRef holder = 8;
   string kind = 9 [features.field_presence = IMPLICIT];
-  bytes subject_id = 10;
+  bytes subject_id = 10 [(orm.field) = {type: TYPE_UUID}];
   google.protobuf.Timestamp date_read = 11;
   string link = 12 [features.field_presence = IMPLICIT];
   bool mail = 16 [features.field_presence = IMPLICIT];
@@ -97,7 +89,7 @@ message NotificationGetRequest {
 
 message NotificationRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -123,7 +115,7 @@ message NotificationPatchRequest {
   string name = 10;
   string desc = 12;
   string kind = 18;
-  bytes subject_id = 20;
+  bytes subject_id = 20 [(orm.field) = {type: TYPE_UUID}];
   // Clear subject_id instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
@@ -160,11 +152,6 @@ message NotificationPatchRequest {
   bool date_updated_force = 27;
 }
 
-message NotificationApplyRequest {
-  NotificationRef ref = 1;
-  patch.Patch patch = 2;
-}
-
 message NotificationEraseResponse {
   // Erased is whether this call is the one that erased the row.
   //
@@ -195,6 +182,16 @@ message NotificationListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  NotificationSelect select = 6;
 }
 
 message NotificationListResponse {
@@ -245,7 +242,7 @@ message NotificationSetMailResponse {
 }
 
 message TenantContractAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   string name = 5 [features.field_presence = IMPLICIT];
   string desc = 6 [features.field_presence = IMPLICIT];
@@ -261,7 +258,7 @@ message TenantContractGetRequest {
 
 message TenantContractRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -282,11 +279,6 @@ message TenantContractPatchRequest {
   string desc = 12;
   google.protobuf.Timestamp date_effective = 22;
   bool purge_floors = 34;
-}
-
-message TenantContractApplyRequest {
-  TenantContractRef ref = 1;
-  patch.Patch patch = 2;
 }
 
 message TenantContractEraseResponse {
@@ -319,6 +311,16 @@ message TenantContractListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  TenantContractSelect select = 6;
 }
 
 message TenantContractListResponse {
@@ -339,7 +341,7 @@ message TenantContractFilter {
 }
 
 message LegalHoldAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   string name = 5 [features.field_presence = IMPLICIT];
   string desc = 6 [features.field_presence = IMPLICIT];
@@ -354,7 +356,7 @@ message LegalHoldGetRequest {
 
 message LegalHoldRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -377,11 +379,6 @@ message LegalHoldPatchRequest {
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and date_lifted clears.
   bool date_lifted_null = 17;
-}
-
-message LegalHoldApplyRequest {
-  LegalHoldRef ref = 1;
-  patch.Patch patch = 2;
 }
 
 message LegalHoldEraseResponse {
@@ -414,6 +411,16 @@ message LegalHoldListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  LegalHoldSelect select = 6;
 }
 
 message LegalHoldListResponse {
@@ -434,7 +441,7 @@ message LegalHoldFilter {
 }
 
 message AccessReviewAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   string desc = 6 [features.field_presence = IMPLICIT];
   google.protobuf.Timestamp date_start = 8;
@@ -453,7 +460,7 @@ message AccessReviewGetRequest {
 
 message AccessReviewRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -473,11 +480,6 @@ message AccessReviewSelect {
 message AccessReviewPatchRequest {
   AccessReviewRef ref = 1;
   string desc = 12;
-}
-
-message AccessReviewApplyRequest {
-  AccessReviewRef ref = 1;
-  patch.Patch patch = 2;
 }
 
 message AccessReviewEraseResponse {
@@ -510,6 +512,16 @@ message AccessReviewListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  AccessReviewSelect select = 6;
 }
 
 message AccessReviewListResponse {

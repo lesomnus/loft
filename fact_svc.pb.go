@@ -7,7 +7,7 @@
 package loft
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1570,112 +1570,20 @@ func (b0 FactPatchRequest_builder) Build() *FactPatchRequest {
 	return m0
 }
 
-type FactApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *FactRef               `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *FactApplyRequest) Reset() {
-	*x = FactApplyRequest{}
-	mi := &file_loft_payday_fact_svc_g_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *FactApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FactApplyRequest) ProtoMessage() {}
-
-func (x *FactApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_fact_svc_g_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *FactApplyRequest) GetRef() *FactRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *FactApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *FactApplyRequest) SetRef(v *FactRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *FactApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *FactApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *FactApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *FactApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *FactApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type FactApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *FactRef
-	Patch *patchpb.Patch
-}
-
-func (b0 FactApplyRequest_builder) Build() *FactApplyRequest {
-	m0 := &FactApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type FactListRequest struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Filters *[]*FactFilter         `protobuf:"bytes,1,rep,name=filters"`
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *FactSelect            `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *FactListRequest) Reset() {
 	*x = FactListRequest{}
-	mi := &file_loft_payday_fact_svc_g_proto_msgTypes[8]
+	mi := &file_loft_payday_fact_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1687,7 +1595,7 @@ func (x *FactListRequest) String() string {
 func (*FactListRequest) ProtoMessage() {}
 
 func (x *FactListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_fact_svc_g_proto_msgTypes[8]
+	mi := &file_loft_payday_fact_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1728,6 +1636,13 @@ func (x *FactListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *FactListRequest) GetSelect() *FactSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *FactListRequest) SetFilters(v []*FactFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1742,6 +1657,21 @@ func (x *FactListRequest) SetAfter(v string) {
 
 func (x *FactListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *FactListRequest) SetSelect(v *FactSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *FactListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *FactListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type FactListRequest_builder struct {
@@ -1764,6 +1694,15 @@ type FactListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *FactSelect
 }
 
 func (b0 FactListRequest_builder) Build() *FactListRequest {
@@ -1774,6 +1713,7 @@ func (b0 FactListRequest_builder) Build() *FactListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1787,7 +1727,7 @@ type FactListResponse struct {
 
 func (x *FactListResponse) Reset() {
 	*x = FactListResponse{}
-	mi := &file_loft_payday_fact_svc_g_proto_msgTypes[9]
+	mi := &file_loft_payday_fact_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1799,7 +1739,7 @@ func (x *FactListResponse) String() string {
 func (*FactListResponse) ProtoMessage() {}
 
 func (x *FactListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_fact_svc_g_proto_msgTypes[9]
+	mi := &file_loft_payday_fact_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1870,7 +1810,7 @@ type FactFilter struct {
 
 func (x *FactFilter) Reset() {
 	*x = FactFilter{}
-	mi := &file_loft_payday_fact_svc_g_proto_msgTypes[10]
+	mi := &file_loft_payday_fact_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1882,7 +1822,7 @@ func (x *FactFilter) String() string {
 func (*FactFilter) ProtoMessage() {}
 
 func (x *FactFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_payday_fact_svc_g_proto_msgTypes[10]
+	mi := &file_loft_payday_fact_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1994,12 +1934,12 @@ var File_loft_payday_fact_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_payday_fact_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1cloft/payday/fact_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16loft/payday/fact.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\x11patch/patch.proto\"\xf4\x03\n" +
-	"\x0eFactAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
-	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12$\n" +
+	"\x1cloft/payday/fact_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16loft/payday/fact.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\torm.proto\"\x90\x04\n" +
+	"\x0eFactAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
+	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12*\n" +
 	"\n" +
-	"subject_id\x18\b \x01(\fB\x05\xaa\x01\x02\b\x02R\tsubjectId\x12\x17\n" +
+	"subject_id\x18\b \x01(\fB\v\xea\x82\x16\x02\x10@\xaa\x01\x02\b\x02R\tsubjectId\x12\x17\n" +
 	"\x03key\x18\t \x01(\tB\x05\xaa\x01\x02\b\x02R\x03key\x12\x1b\n" +
 	"\x05value\x18\n" +
 	" \x01(\tB\x05\xaa\x01\x02\b\x02R\x05value\x12(\n" +
@@ -2007,10 +1947,10 @@ const file_loft_payday_fact_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x12\x1d\n" +
 	"\x06domain\x18\x10 \x01(\rB\x05\xaa\x01\x02\b\x02R\x06domain\x129\n" +
 	"\n" +
-	"date_start\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x12 \n" +
-	"\bevent_id\x18\x13 \x01(\fB\x05\xaa\x01\x02\b\x02R\aeventId\x12C\n" +
-	"\x0fdate_superseded\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\x0edateSuperseded\x12#\n" +
-	"\rsuperseded_by\x18\x15 \x01(\fR\fsupersededBy\"@\n" +
+	"date_start\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x12&\n" +
+	"\bevent_id\x18\x13 \x01(\fB\v\xea\x82\x16\x02\x10@\xaa\x01\x02\b\x02R\aeventId\x12C\n" +
+	"\x0fdate_superseded\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\x0edateSuperseded\x12+\n" +
+	"\rsuperseded_by\x18\x15 \x01(\fB\x06\xea\x82\x16\x02\x10@R\fsupersededBy\"@\n" +
 	"\x12FactAddManyRequest\x12*\n" +
 	"\x05items\x18\x01 \x03(\v2\x14.loft.FactAddRequestR\x05items\"7\n" +
 	"\x13FactAddManyResponse\x12 \n" +
@@ -2018,9 +1958,9 @@ const file_loft_payday_fact_svc_g_proto_rawDesc = "" +
 	".loft.FactR\x05items\"[\n" +
 	"\x0eFactGetRequest\x12\x1f\n" +
 	"\x03ref\x18\x01 \x01(\v2\r.loft.FactRefR\x03ref\x12(\n" +
-	"\x06select\x18\x02 \x01(\v2\x10.loft.FactSelectR\x06select\"\"\n" +
-	"\aFactRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x10.loft.FactSelectR\x06select\"*\n" +
+	"\aFactRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\x9a\x03\n" +
 	"\n" +
 	"FactSelect\x12\x10\n" +
@@ -2039,11 +1979,11 @@ const file_loft_payday_fact_svc_g_proto_rawDesc = "" +
 	"date_start\x18\x11 \x01(\bR\tdateStart\x12\x19\n" +
 	"\bevent_id\x18\x13 \x01(\bR\aeventId\x12'\n" +
 	"\x0fdate_superseded\x18\x14 \x01(\bR\x0edateSuperseded\x12#\n" +
-	"\rsuperseded_by\x18\x15 \x01(\bR\fsupersededBy\"\xc2\x04\n" +
+	"\rsuperseded_by\x18\x15 \x01(\bR\fsupersededBy\"\xda\x04\n" +
 	"\x10FactPatchRequest\x12\x1f\n" +
-	"\x03ref\x18\x01 \x01(\v2\r.loft.FactRefR\x03ref\x12\x1d\n" +
+	"\x03ref\x18\x01 \x01(\v2\r.loft.FactRefR\x03ref\x12%\n" +
 	"\n" +
-	"subject_id\x18\x10 \x01(\fR\tsubjectId\x12\x10\n" +
+	"subject_id\x18\x10 \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\x12\x10\n" +
 	"\x03key\x18\x12 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x14 \x01(\tR\x05value\x12!\n" +
 	"\ffield_number\x18\x18 \x01(\rR\vfieldNumber\x12=\n" +
@@ -2051,30 +1991,28 @@ const file_loft_payday_fact_svc_g_proto_rawDesc = "" +
 	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12\x16\n" +
 	"\x06domain\x18  \x01(\rR\x06domain\x129\n" +
 	"\n" +
-	"date_start\x18\" \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x12\x19\n" +
-	"\bevent_id\x18& \x01(\fR\aeventId\x12C\n" +
+	"date_start\x18\" \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x12!\n" +
+	"\bevent_id\x18& \x01(\fB\x06\xea\x82\x16\x02\x10@R\aeventId\x12C\n" +
 	"\x0fdate_superseded\x18( \x01(\v2\x1a.google.protobuf.TimestampR\x0edateSuperseded\x120\n" +
-	"\x14date_superseded_null\x18) \x01(\bR\x12dateSupersededNull\x12#\n" +
-	"\rsuperseded_by\x18* \x01(\fR\fsupersededBy\x12,\n" +
-	"\x12superseded_by_null\x18+ \x01(\bR\x10supersededByNull\"W\n" +
-	"\x10FactApplyRequest\x12\x1f\n" +
-	"\x03ref\x18\x01 \x01(\v2\r.loft.FactRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"\x96\x01\n" +
+	"\x14date_superseded_null\x18) \x01(\bR\x12dateSupersededNull\x12+\n" +
+	"\rsuperseded_by\x18* \x01(\fB\x06\xea\x82\x16\x02\x10@R\fsupersededBy\x12,\n" +
+	"\x12superseded_by_null\x18+ \x01(\bR\x10supersededByNull\"\xc0\x01\n" +
 	"\x0fFactListRequest\x12*\n" +
 	"\afilters\x18\x01 \x03(\v2\x10.loft.FactFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"O\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12(\n" +
+	"\x06select\x18\x06 \x01(\v2\x10.loft.FactSelectR\x06select\"O\n" +
 	"\x10FactListResponse\x12 \n" +
 	"\x05items\x18\x01 \x03(\v2\n" +
 	".loft.FactR\x05items\x12\x19\n" +
-	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"o\n" +
+	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"w\n" +
 	"\n" +
 	"FactFilter\x12\x1f\n" +
-	"\x03ref\x18\x01 \x01(\v2\r.loft.FactRefR\x03ref\x12\x1d\n" +
+	"\x03ref\x18\x01 \x01(\v2\r.loft.FactRefR\x03ref\x12%\n" +
 	"\n" +
-	"subject_id\x18\x02 \x01(\fR\tsubjectId\x12!\n" +
-	"\ffield_number\x18\x03 \x01(\rR\vfieldNumber2\xb0\x02\n" +
+	"subject_id\x18\x02 \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\x12!\n" +
+	"\ffield_number\x18\x03 \x01(\rR\vfieldNumber2\x83\x02\n" +
 	"\vFactService\x12'\n" +
 	"\x03Add\x12\x14.loft.FactAddRequest\x1a\n" +
 	".loft.Fact\x12>\n" +
@@ -2082,12 +2020,10 @@ const file_loft_payday_fact_svc_g_proto_rawDesc = "" +
 	"\x03Get\x12\x14.loft.FactGetRequest\x1a\n" +
 	".loft.Fact\x12+\n" +
 	"\x05Patch\x12\x16.loft.FactPatchRequest\x1a\n" +
-	".loft.Fact\x12+\n" +
-	"\x05Apply\x12\x16.loft.FactApplyRequest\x1a\n" +
 	".loft.Fact\x125\n" +
 	"\x04List\x12\x15.loft.FactListRequest\x1a\x16.loft.FactListResponseB\x1aZ\x18github.com/lesomnus/loftb\beditionsp\xe8\a"
 
-var file_loft_payday_fact_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_loft_payday_fact_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_loft_payday_fact_svc_g_proto_goTypes = []any{
 	(*FactAddRequest)(nil),        // 0: loft.FactAddRequest
 	(*FactAddManyRequest)(nil),    // 1: loft.FactAddManyRequest
@@ -2096,52 +2032,47 @@ var file_loft_payday_fact_svc_g_proto_goTypes = []any{
 	(*FactRef)(nil),               // 4: loft.FactRef
 	(*FactSelect)(nil),            // 5: loft.FactSelect
 	(*FactPatchRequest)(nil),      // 6: loft.FactPatchRequest
-	(*FactApplyRequest)(nil),      // 7: loft.FactApplyRequest
-	(*FactListRequest)(nil),       // 8: loft.FactListRequest
-	(*FactListResponse)(nil),      // 9: loft.FactListResponse
-	(*FactFilter)(nil),            // 10: loft.FactFilter
-	(*TenantRef)(nil),             // 11: loft.TenantRef
-	(*timestamppb.Timestamp)(nil), // 12: google.protobuf.Timestamp
-	(*Fact)(nil),                  // 13: loft.Fact
-	(*TenantSelect)(nil),          // 14: loft.TenantSelect
-	(*patchpb.Patch)(nil),         // 15: patch.Patch
+	(*FactListRequest)(nil),       // 7: loft.FactListRequest
+	(*FactListResponse)(nil),      // 8: loft.FactListResponse
+	(*FactFilter)(nil),            // 9: loft.FactFilter
+	(*TenantRef)(nil),             // 10: loft.TenantRef
+	(*timestamppb.Timestamp)(nil), // 11: google.protobuf.Timestamp
+	(*Fact)(nil),                  // 12: loft.Fact
+	(*TenantSelect)(nil),          // 13: loft.TenantSelect
 }
 var file_loft_payday_fact_svc_g_proto_depIdxs = []int32{
-	11, // 0: loft.FactAddRequest.tenant:type_name -> loft.TenantRef
-	12, // 1: loft.FactAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	12, // 2: loft.FactAddRequest.date_start:type_name -> google.protobuf.Timestamp
-	12, // 3: loft.FactAddRequest.date_superseded:type_name -> google.protobuf.Timestamp
+	10, // 0: loft.FactAddRequest.tenant:type_name -> loft.TenantRef
+	11, // 1: loft.FactAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	11, // 2: loft.FactAddRequest.date_start:type_name -> google.protobuf.Timestamp
+	11, // 3: loft.FactAddRequest.date_superseded:type_name -> google.protobuf.Timestamp
 	0,  // 4: loft.FactAddManyRequest.items:type_name -> loft.FactAddRequest
-	13, // 5: loft.FactAddManyResponse.items:type_name -> loft.Fact
+	12, // 5: loft.FactAddManyResponse.items:type_name -> loft.Fact
 	4,  // 6: loft.FactGetRequest.ref:type_name -> loft.FactRef
 	5,  // 7: loft.FactGetRequest.select:type_name -> loft.FactSelect
-	14, // 8: loft.FactSelect.tenant:type_name -> loft.TenantSelect
+	13, // 8: loft.FactSelect.tenant:type_name -> loft.TenantSelect
 	4,  // 9: loft.FactPatchRequest.ref:type_name -> loft.FactRef
-	12, // 10: loft.FactPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	12, // 11: loft.FactPatchRequest.date_start:type_name -> google.protobuf.Timestamp
-	12, // 12: loft.FactPatchRequest.date_superseded:type_name -> google.protobuf.Timestamp
-	4,  // 13: loft.FactApplyRequest.ref:type_name -> loft.FactRef
-	15, // 14: loft.FactApplyRequest.patch:type_name -> patch.Patch
-	10, // 15: loft.FactListRequest.filters:type_name -> loft.FactFilter
-	13, // 16: loft.FactListResponse.items:type_name -> loft.Fact
-	4,  // 17: loft.FactFilter.ref:type_name -> loft.FactRef
-	0,  // 18: loft.FactService.Add:input_type -> loft.FactAddRequest
-	1,  // 19: loft.FactService.AddMany:input_type -> loft.FactAddManyRequest
-	3,  // 20: loft.FactService.Get:input_type -> loft.FactGetRequest
-	6,  // 21: loft.FactService.Patch:input_type -> loft.FactPatchRequest
-	7,  // 22: loft.FactService.Apply:input_type -> loft.FactApplyRequest
-	8,  // 23: loft.FactService.List:input_type -> loft.FactListRequest
-	13, // 24: loft.FactService.Add:output_type -> loft.Fact
-	2,  // 25: loft.FactService.AddMany:output_type -> loft.FactAddManyResponse
-	13, // 26: loft.FactService.Get:output_type -> loft.Fact
-	13, // 27: loft.FactService.Patch:output_type -> loft.Fact
-	13, // 28: loft.FactService.Apply:output_type -> loft.Fact
-	9,  // 29: loft.FactService.List:output_type -> loft.FactListResponse
-	24, // [24:30] is the sub-list for method output_type
-	18, // [18:24] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	11, // 10: loft.FactPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	11, // 11: loft.FactPatchRequest.date_start:type_name -> google.protobuf.Timestamp
+	11, // 12: loft.FactPatchRequest.date_superseded:type_name -> google.protobuf.Timestamp
+	9,  // 13: loft.FactListRequest.filters:type_name -> loft.FactFilter
+	5,  // 14: loft.FactListRequest.select:type_name -> loft.FactSelect
+	12, // 15: loft.FactListResponse.items:type_name -> loft.Fact
+	4,  // 16: loft.FactFilter.ref:type_name -> loft.FactRef
+	0,  // 17: loft.FactService.Add:input_type -> loft.FactAddRequest
+	1,  // 18: loft.FactService.AddMany:input_type -> loft.FactAddManyRequest
+	3,  // 19: loft.FactService.Get:input_type -> loft.FactGetRequest
+	6,  // 20: loft.FactService.Patch:input_type -> loft.FactPatchRequest
+	7,  // 21: loft.FactService.List:input_type -> loft.FactListRequest
+	12, // 22: loft.FactService.Add:output_type -> loft.Fact
+	2,  // 23: loft.FactService.AddMany:output_type -> loft.FactAddManyResponse
+	12, // 24: loft.FactService.Get:output_type -> loft.Fact
+	12, // 25: loft.FactService.Patch:output_type -> loft.Fact
+	8,  // 26: loft.FactService.List:output_type -> loft.FactListResponse
+	22, // [22:27] is the sub-list for method output_type
+	17, // [17:22] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_loft_payday_fact_svc_g_proto_init() }
@@ -2160,7 +2091,7 @@ func file_loft_payday_fact_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_payday_fact_svc_g_proto_rawDesc), len(file_loft_payday_fact_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

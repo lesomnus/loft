@@ -22,7 +22,6 @@ const (
 	PartyService_Add_FullMethodName          = "/loft.PartyService/Add"
 	PartyService_Get_FullMethodName          = "/loft.PartyService/Get"
 	PartyService_Patch_FullMethodName        = "/loft.PartyService/Patch"
-	PartyService_Apply_FullMethodName        = "/loft.PartyService/Apply"
 	PartyService_Erase_FullMethodName        = "/loft.PartyService/Erase"
 	PartyService_List_FullMethodName         = "/loft.PartyService/List"
 	PartyService_Watch_FullMethodName        = "/loft.PartyService/Watch"
@@ -44,23 +43,29 @@ type PartyServiceClient interface {
 	Get(ctx context.Context, in *PartyGetRequest, opts ...grpc.CallOption) (*Party, error)
 	// Patch updates an existing Party
 	Patch(ctx context.Context, in *PartyPatchRequest, opts ...grpc.CallOption) (*Party, error)
-	// Apply applies a patch document to an existing Party
-	Apply(ctx context.Context, in *PartyApplyRequest, opts ...grpc.CallOption) (*Party, error)
 	// Erase deletes a Party
 	Erase(ctx context.Context, in *PartyRef, opts ...grpc.CallOption) (*PartyEraseResponse, error)
 	// List reads Partys a page at a time.
 	List(ctx context.Context, in *PartyListRequest, opts ...grpc.CallOption) (*PartyListResponse, error)
 	// Watch the Partys this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(ctx context.Context, in *PartyWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[PartyWatchResponse], error)
 	// Me answers who is calling: the member, the person it is, the tenant, and
 	// what they may call.
@@ -116,16 +121,6 @@ func (c *partyServiceClient) Patch(ctx context.Context, in *PartyPatchRequest, o
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Party)
 	err := c.cc.Invoke(ctx, PartyService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *partyServiceClient) Apply(ctx context.Context, in *PartyApplyRequest, opts ...grpc.CallOption) (*Party, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Party)
-	err := c.cc.Invoke(ctx, PartyService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -241,23 +236,29 @@ type PartyServiceServer interface {
 	Get(context.Context, *PartyGetRequest) (*Party, error)
 	// Patch updates an existing Party
 	Patch(context.Context, *PartyPatchRequest) (*Party, error)
-	// Apply applies a patch document to an existing Party
-	Apply(context.Context, *PartyApplyRequest) (*Party, error)
 	// Erase deletes a Party
 	Erase(context.Context, *PartyRef) (*PartyEraseResponse, error)
 	// List reads Partys a page at a time.
 	List(context.Context, *PartyListRequest) (*PartyListResponse, error)
 	// Watch the Partys this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(*PartyWatchRequest, grpc.ServerStreamingServer[PartyWatchResponse]) error
 	// Me answers who is calling: the member, the person it is, the tenant, and
 	// what they may call.
@@ -297,9 +298,6 @@ func (UnimplementedPartyServiceServer) Get(context.Context, *PartyGetRequest) (*
 }
 func (UnimplementedPartyServiceServer) Patch(context.Context, *PartyPatchRequest) (*Party, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedPartyServiceServer) Apply(context.Context, *PartyApplyRequest) (*Party, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedPartyServiceServer) Erase(context.Context, *PartyRef) (*PartyEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -399,24 +397,6 @@ func _PartyService_Patch_Handler(srv interface{}, ctx context.Context, dec func(
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(PartyServiceServer).Patch(ctx, req.(*PartyPatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _PartyService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PartyApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PartyServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: PartyService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PartyServiceServer).Apply(ctx, req.(*PartyApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -594,10 +574,6 @@ var PartyService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _PartyService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _PartyService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

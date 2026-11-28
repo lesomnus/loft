@@ -144,7 +144,8 @@ func (l Lifecycle) Apply(ctx context.Context, v identity.Standing) error {
 // not listening is not on the stream (`standing.Accounts.Settle`): one it
 // still has nobody by leaves the workspace ([Lifecycle.Depart]); one it has
 // again was restored, and stops leaving; and about one roster could not
-// answer, nothing is decided -- it is asked next time.
+// answer, nothing is decided -- it is asked next pass. That is no failure of
+// the pass: it is said in a line, and the pass fails only on something else.
 func (l Lifecycle) Sweep(ctx context.Context) error {
 	cut := l.now().Add(-l.Grace)
 	marked, err := l.Db.Holder.Query().Where(
@@ -159,7 +160,7 @@ func (l Lifecycle) Sweep(ctx context.Context) error {
 	for _, id := range marked {
 		members = append(members, pdid.Id(id))
 	}
-	return l.People.Accounts().Settle(ctx, members,
+	err = l.People.Accounts().Settle(ctx, members,
 		func(ctx context.Context, member pdid.Id) error {
 			_, err := l.Depart(ctx, member)
 			return err
@@ -167,6 +168,29 @@ func (l Lifecycle) Sweep(ctx context.Context) error {
 		// Restored at roster, which is what the grace was for.
 		l.Apply,
 	)
+	if err == nil {
+		return nil
+	}
+	// One error for each member it could not settle, joined.
+	errs := []error{err}
+	if j, ok := err.(interface{ Unwrap() []error }); ok {
+		errs = j.Unwrap()
+	}
+	unasked := 0
+	others := []error{}
+	for _, err := range errs {
+		if errors.Is(err, identity.ErrUnreachable) {
+			unasked++
+			continue
+		}
+		others = append(others, err)
+	}
+	if unasked > 0 {
+		log.From(ctx).WarnContext(ctx, "lifecycle: roster could not be asked whether members past the grace are still gone; nothing was decided of them, and they are asked again next pass",
+			"members", unasked)
+	}
+
+	return errors.Join(others...)
 }
 
 // Departed is a member leaving the workspace.

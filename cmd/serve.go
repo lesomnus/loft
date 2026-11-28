@@ -283,6 +283,14 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	}
 
 	w := watch.New(b)
+	// Given back by a Build that fails from here on, as Close gives it back:
+	// a broker may hold connections of its own (lesomnus/payday#323).
+	built := false
+	defer func() {
+		if !built {
+			w.Close()
+		}
+	}()
 
 	// The recorders, in the order they are told. The trail is required -- a
 	// write it could not account for is undone -- and the rest say for
@@ -662,12 +670,15 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 		s.Spin = append(s.Spin, trail.Sweep(pd.TrailStore(client), p))
 	}
 
+	built = true
 	return s, nil
 }
 
+// Close gives back what Build took: the search engine's client, levyan's
+// connection, roster, the Watch's broker and the database.
 func (s *Server) Close() error {
 	s.Search.Close()
-	return errors.Join(s.Levyan.Close(), s.Identity.Close(), s.Db.Close())
+	return errors.Join(s.Levyan.Close(), s.Identity.Close(), s.Watch.Close(), s.Db.Close())
 }
 
 // Follow makes the workspace's address the tenant's at roster as roster has

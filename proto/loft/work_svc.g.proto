@@ -8,7 +8,7 @@ import "loft/catalog_svc.g.proto";
 import "loft/org_svc.g.proto";
 import "loft/payday/tenant_svc.g.proto";
 import "loft/work.proto";
-import "patch/patch.proto";
+import "orm.proto";
 
 option go_package = "github.com/lesomnus/loft";
 
@@ -19,23 +19,29 @@ service WorkOrderService {
   rpc Get(WorkOrderGetRequest) returns (WorkOrder);
   // Patch updates an existing WorkOrder
   rpc Patch(WorkOrderPatchRequest) returns (WorkOrder);
-  // Apply applies a patch document to an existing WorkOrder
-  rpc Apply(WorkOrderApplyRequest) returns (WorkOrder);
   // Erase deletes a WorkOrder
   rpc Erase(WorkOrderRef) returns (WorkOrderEraseResponse);
   // List reads WorkOrders a page at a time.
   rpc List(WorkOrderListRequest) returns (WorkOrderListResponse);
   // Watch the WorkOrders this caller may see, as they are now and as they change.
   //
-  // What arrives is **state and never a delta**, so a client converges rather
-  // than replays: it keeps what it was last told about a row and replaces it.
-  // An event it did not receive is one it does not need, since the next one
-  // about that row carries the whole of it.
+  // What arrives is **state and never a delta**: an item is the whole of a row
+  // as this caller's Get reads it when the item is sent, and a client replaces
+  // what it held of that row. An item is sent when a write touches a row the
+  // stream is about, so a row erased, or taken out of this caller's sight by a
+  // write, arrives with no value. A row that leaves this caller's sight with no
+  // write to it -- what they may see changed, not the row -- is not said, and a
+  // client goes on holding it for as long as the stream is open.
+  //
+  // A stream that cannot keep up is ended, and is not let skip: an open stream
+  // has missed nothing. One that ended has, and asking again is how it is put
+  // right, since the first message of the new one is everything that matches
+  // then; a row that stopped matching in between is in no message of either.
   //
   // The first message is everything that matches right now, so a client does
   // not have to List first and race the subscription. A row may arrive twice --
   // once in that first message and once as a change that happened while it was
-  // being read -- and that is harmless for the same reason.
+  // being read -- and that is harmless, since each is the whole row.
   rpc Watch(WorkOrderWatchRequest) returns (stream WorkOrderWatchResponse);
   rpc Update(WorkOrderUpdateRequest) returns (WorkOrder);
   // Complete closes it; one that recurs opens the next.
@@ -50,23 +56,29 @@ service PurchaseService {
   rpc Get(PurchaseGetRequest) returns (Purchase);
   // Patch updates an existing Purchase
   rpc Patch(PurchasePatchRequest) returns (Purchase);
-  // Apply applies a patch document to an existing Purchase
-  rpc Apply(PurchaseApplyRequest) returns (Purchase);
   // Erase deletes a Purchase
   rpc Erase(PurchaseRef) returns (PurchaseEraseResponse);
   // List reads Purchases a page at a time.
   rpc List(PurchaseListRequest) returns (PurchaseListResponse);
   // Watch the Purchases this caller may see, as they are now and as they change.
   //
-  // What arrives is **state and never a delta**, so a client converges rather
-  // than replays: it keeps what it was last told about a row and replaces it.
-  // An event it did not receive is one it does not need, since the next one
-  // about that row carries the whole of it.
+  // What arrives is **state and never a delta**: an item is the whole of a row
+  // as this caller's Get reads it when the item is sent, and a client replaces
+  // what it held of that row. An item is sent when a write touches a row the
+  // stream is about, so a row erased, or taken out of this caller's sight by a
+  // write, arrives with no value. A row that leaves this caller's sight with no
+  // write to it -- what they may see changed, not the row -- is not said, and a
+  // client goes on holding it for as long as the stream is open.
+  //
+  // A stream that cannot keep up is ended, and is not let skip: an open stream
+  // has missed nothing. One that ended has, and asking again is how it is put
+  // right, since the first message of the new one is everything that matches
+  // then; a row that stopped matching in between is in no message of either.
   //
   // The first message is everything that matches right now, so a client does
   // not have to List first and race the subscription. A row may arrive twice --
   // once in that first message and once as a change that happened while it was
-  // being read -- and that is harmless for the same reason.
+  // being read -- and that is harmless, since each is the whole row.
   rpc Watch(PurchaseWatchRequest) returns (stream PurchaseWatchResponse);
   // Receive turns what arrived into assets or stock, in a space.
   rpc Receive(PurchaseReceiveRequest) returns (PurchaseReceiveResponse);
@@ -79,8 +91,6 @@ service PurchaseLineService {
   rpc Get(PurchaseLineGetRequest) returns (PurchaseLine);
   // Patch updates an existing PurchaseLine
   rpc Patch(PurchaseLinePatchRequest) returns (PurchaseLine);
-  // Apply applies a patch document to an existing PurchaseLine
-  rpc Apply(PurchaseLineApplyRequest) returns (PurchaseLine);
   // Erase deletes a PurchaseLine
   rpc Erase(PurchaseLineRef) returns (PurchaseLineEraseResponse);
   // List reads PurchaseLines a page at a time.
@@ -88,7 +98,7 @@ service PurchaseLineService {
 }
 
 message WorkOrderAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   string name = 5 [features.field_presence = IMPLICIT];
   string desc = 6 [features.field_presence = IMPLICIT];
@@ -113,7 +123,7 @@ message WorkOrderGetRequest {
 
 message WorkOrderRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -188,11 +198,6 @@ message WorkOrderPatchRequest {
   int32 every_days = 42;
 }
 
-message WorkOrderApplyRequest {
-  WorkOrderRef ref = 1;
-  patch.Patch patch = 2;
-}
-
 message WorkOrderEraseResponse {
   // Erased is whether this call is the one that erased the row.
   //
@@ -223,6 +228,16 @@ message WorkOrderListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  WorkOrderSelect select = 6;
 }
 
 message WorkOrderListResponse {
@@ -247,13 +262,15 @@ message WorkOrderFilter {
 }
 
 message WorkOrderWatchRequest {
-  // Which rows to watch, in the same words List takes them: what is watched is
-  // what that list would answer with, now and afterwards.
+  // Which rows to watch, each named by its filter's ref. A filter that names
+  // no row is refused, though List takes it: what a stream is about is the
+  // rows its filters name, resolved once when it opens, and not what a List
+  // of the same filters would answer later. The first message is that List's
+  // answer now.
   //
-  // Required, and bounded the way a List is -- for a heavier reason. A list
-  // runs its filters once; a watch runs them again for every write that touches
-  // the entity, for as long as the stream is open. A watch with no filters is
-  // the whole table, forever, which is the one shape that has no cap at all.
+  // Required, and bounded as a List's filters are. A watch with no filters
+  // would be the whole table, forever, which is the one shape that has no cap
+  // at all.
   repeated WorkOrderFilter filters = 1;
 
   // Skip what is there now and send only what changes from here.
@@ -274,7 +291,7 @@ message WorkOrderWatchItem {
   bytes id = 1;
 
   // The row as it is now, and **absent when it is no longer one this caller may
-  // see**: erased, or moved out of the filters this stream named.
+  // see** as a write to it left it: erased, or out of this caller's sight.
   //
   // Absence is the whole of how a removal is said. There is no flag for it, and
   // there is deliberately no way to tell those two apart -- a stream that
@@ -282,7 +299,8 @@ message WorkOrderWatchItem {
   // about rows that stopped being theirs, which is the thing the wall is for.
   //
   // It is only ever said about a row this stream has already carried. One that
-  // never matched is not news.
+  // never matched is not news. And only of a row a write touched: a row that
+  // left this caller's sight because what they may see changed is not said.
   WorkOrder value = 2;
 
   // The RPC that changed it, by the name gRPC knows it by. It is what the
@@ -319,7 +337,7 @@ message WorkOrderCompleteRequest {
 }
 
 message PurchaseAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   string name = 5 [features.field_presence = IMPLICIT];
   string desc = 6 [features.field_presence = IMPLICIT];
@@ -351,7 +369,7 @@ message PurchaseGetRequest {
 
 message PurchaseRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -409,11 +427,6 @@ message PurchasePatchRequest {
   int64 total = 34;
 }
 
-message PurchaseApplyRequest {
-  PurchaseRef ref = 1;
-  patch.Patch patch = 2;
-}
-
 message PurchaseEraseResponse {
   // Erased is whether this call is the one that erased the row.
   //
@@ -444,6 +457,16 @@ message PurchaseListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  PurchaseSelect select = 6;
 }
 
 message PurchaseListResponse {
@@ -466,13 +489,15 @@ message PurchaseFilter {
 }
 
 message PurchaseWatchRequest {
-  // Which rows to watch, in the same words List takes them: what is watched is
-  // what that list would answer with, now and afterwards.
+  // Which rows to watch, each named by its filter's ref. A filter that names
+  // no row is refused, though List takes it: what a stream is about is the
+  // rows its filters name, resolved once when it opens, and not what a List
+  // of the same filters would answer later. The first message is that List's
+  // answer now.
   //
-  // Required, and bounded the way a List is -- for a heavier reason. A list
-  // runs its filters once; a watch runs them again for every write that touches
-  // the entity, for as long as the stream is open. A watch with no filters is
-  // the whole table, forever, which is the one shape that has no cap at all.
+  // Required, and bounded as a List's filters are. A watch with no filters
+  // would be the whole table, forever, which is the one shape that has no cap
+  // at all.
   repeated PurchaseFilter filters = 1;
 
   // Skip what is there now and send only what changes from here.
@@ -493,7 +518,7 @@ message PurchaseWatchItem {
   bytes id = 1;
 
   // The row as it is now, and **absent when it is no longer one this caller may
-  // see**: erased, or moved out of the filters this stream named.
+  // see** as a write to it left it: erased, or out of this caller's sight.
   //
   // Absence is the whole of how a removal is said. There is no flag for it, and
   // there is deliberately no way to tell those two apart -- a stream that
@@ -501,7 +526,8 @@ message PurchaseWatchItem {
   // about rows that stopped being theirs, which is the thing the wall is for.
   //
   // It is only ever said about a row this stream has already carried. One that
-  // never matched is not news.
+  // never matched is not news. And only of a row a write touched: a row that
+  // left this caller's sight because what they may see changed is not said.
   Purchase value = 2;
 
   // The RPC that changed it, by the name gRPC knows it by. It is what the
@@ -527,7 +553,7 @@ message PurchaseReceiveResponse {
 }
 
 message PurchaseLineAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   string desc = 6 [features.field_presence = IMPLICIT];
   PurchaseRef purchase = 8;
@@ -546,7 +572,7 @@ message PurchaseLineGetRequest {
 
 message PurchaseLineRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -593,11 +619,6 @@ message PurchaseLinePatchRequest {
   string receive_as = 32;
 }
 
-message PurchaseLineApplyRequest {
-  PurchaseLineRef ref = 1;
-  patch.Patch patch = 2;
-}
-
 message PurchaseLineEraseResponse {
   // Erased is whether this call is the one that erased the row.
   //
@@ -628,6 +649,16 @@ message PurchaseLineListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  PurchaseLineSelect select = 6;
 }
 
 message PurchaseLineListResponse {

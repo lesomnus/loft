@@ -14,15 +14,14 @@ import type { PartyRef, PartySelect } from "./org_svc_pb.js";
 import { file_loft_org_svc_g } from "./org_svc_pb.js";
 import type { TenantRef, TenantSelect } from "./payday/tenant_svc_pb.js";
 import { file_loft_payday_tenant_svc_g } from "./payday/tenant_svc_pb.js";
-import type { Patch } from "../patch/patch_pb.js";
-import { file_patch_patch } from "../patch/patch_pb.js";
+import { file_orm } from "../orm_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file loft/history_svc.g.proto.
  */
 export const file_loft_history_svc_g: GenFile = /*@__PURE__*/
-  fileDesc("Chhsb2Z0L2hpc3Rvcnlfc3ZjLmcucHJvdG8SBGxvZnQizAMKE1BsYWNlbWVudEFkZFJlcXVlc3QSCgoCaWQYASABKAwSHwoGdGVuYW50GAIgASgLMg8ubG9mdC5UZW5hbnRSZWYSHQoFY2hpbGQYCCABKAsyDi5sb2Z0LkFzc2V0UmVmEh4KBnBhcmVudBgJIAEoCzIOLmxvZnQuQXNzZXRSZWYSEwoEbW9kZRgKIAEoCUIFqgECCAISEwoEc2xvdBgLIAEoCUIFqgECCAISFQoGdV9mcm9tGAwgASgFQgWqAQIIAhIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhMKBHVfdG8YECABKAVCBaoBAggCEi4KCmRhdGVfc3RhcnQYESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGRhdGVfZW5kGBIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIXCghldmVudF9pZBgTIAEoDEIFqgECCAISMwoPZGF0ZV9zdXBlcnNlZGVkGBQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1zdXBlcnNlZGVkX2J5GBUgASgMIkMKF1BsYWNlbWVudEFkZE1hbnlSZXF1ZXN0EigKBWl0ZW1zGAEgAygLMhkubG9mdC5QbGFjZW1lbnRBZGRSZXF1ZXN0IjoKGFBsYWNlbWVudEFkZE1hbnlSZXNwb25zZRIeCgVpdGVtcxgBIAMoCzIPLmxvZnQuUGxhY2VtZW50Il0KE1BsYWNlbWVudEdldFJlcXVlc3QSHwoDcmVmGAEgASgLMhIubG9mdC5QbGFjZW1lbnRSZWYSJQoGc2VsZWN0GAIgASgLMhUubG9mdC5QbGFjZW1lbnRTZWxlY3QiIwoMUGxhY2VtZW50UmVmEgwKAmlkGAEgASgMSABCBQoDa2V5ItUCCg9QbGFjZW1lbnRTZWxlY3QSCwoDYWxsGAEgASgIEiIKBnRlbmFudBgCIAEoCzISLmxvZnQuVGVuYW50U2VsZWN0EiAKBWNoaWxkGAggASgLMhEubG9mdC5Bc3NldFNlbGVjdBIhCgZwYXJlbnQYCSABKAsyES5sb2Z0LkFzc2V0U2VsZWN0EgwKBG1vZGUYCiABKAgSDAoEc2xvdBgLIAEoCBIOCgZ1X2Zyb20YDCABKAgSFAoMZGF0ZV91cGRhdGVkGA0gASgIEhQKDGRhdGVfY3JlYXRlZBgPIAEoCBIMCgR1X3RvGBAgASgIEhIKCmRhdGVfc3RhcnQYESABKAgSEAoIZGF0ZV9lbmQYEiABKAgSEAoIZXZlbnRfaWQYEyABKAgSFwoPZGF0ZV9zdXBlcnNlZGVkGBQgASgIEhUKDXN1cGVyc2VkZWRfYnkYFSABKAgizQMKFVBsYWNlbWVudFBhdGNoUmVxdWVzdBIfCgNyZWYYASABKAsyEi5sb2Z0LlBsYWNlbWVudFJlZhIMCgRtb2RlGBQgASgJEgwKBHNsb3QYFiABKAkSDgoGdV9mcm9tGBggASgFEjAKDGRhdGVfdXBkYXRlZBgaIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSZGF0ZV91cGRhdGVkX2ZvcmNlGBsgASgIEgwKBHVfdG8YICABKAUSLgoKZGF0ZV9zdGFydBgiIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZGF0ZV9lbmQYJCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhUKDWRhdGVfZW5kX251bGwYJSABKAgSEAoIZXZlbnRfaWQYJiABKAwSMwoPZGF0ZV9zdXBlcnNlZGVkGCggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIcChRkYXRlX3N1cGVyc2VkZWRfbnVsbBgpIAEoCBIVCg1zdXBlcnNlZGVkX2J5GCogASgMEhoKEnN1cGVyc2VkZWRfYnlfbnVsbBgrIAEoCCJVChVQbGFjZW1lbnRBcHBseVJlcXVlc3QSHwoDcmVmGAEgASgLMhIubG9mdC5QbGFjZW1lbnRSZWYSGwoFcGF0Y2gYAiABKAsyDC5wYXRjaC5QYXRjaCIoChZQbGFjZW1lbnRFcmFzZVJlc3BvbnNlEg4KBmVyYXNlZBgBIAEoCCKBAQoUUGxhY2VtZW50TGlzdFJlcXVlc3QSJgoHZmlsdGVycxgBIAMoCzIVLmxvZnQuUGxhY2VtZW50RmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAiJMChVQbGFjZW1lbnRMaXN0UmVzcG9uc2USHgoFaXRlbXMYASADKAsyDy5sb2Z0LlBsYWNlbWVudBITCgRuZXh0GAIgASgJQgWqAQIIAiJxCg9QbGFjZW1lbnRGaWx0ZXISHwoDcmVmGAEgASgLMhIubG9mdC5QbGFjZW1lbnRSZWYSHQoFY2hpbGQYAiABKAsyDi5sb2Z0LkFzc2V0UmVmEh4KBnBhcmVudBgDIAEoCzIOLmxvZnQuQXNzZXRSZWYigQQKDkxpbmtBZGRSZXF1ZXN0EgoKAmlkGAEgASgMEh8KBnRlbmFudBgCIAEoCzIPLmxvZnQuVGVuYW50UmVmEjAKBmxhYmVscxgHIAMoCzIgLmxvZnQuTGlua0FkZFJlcXVlc3QuTGFiZWxzRW50cnkSHgoGc291cmNlGAggASgLMg4ubG9mdC5Bc3NldFJlZhIeCgZ0YXJnZXQYCSABKAsyDi5sb2Z0LkFzc2V0UmVmEhMKBGtpbmQYCiABKAlCBaoBAggCEhcKCHJlcXVpcmVkGAsgASgIQgWqAQIIAhIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmRhdGVfc3RhcnQYESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGRhdGVfZW5kGBIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIXCghldmVudF9pZBgTIAEoDEIFqgECCAISMwoPZGF0ZV9zdXBlcnNlZGVkGBQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1zdXBlcnNlZGVkX2J5GBUgASgMGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiTgoOTGlua0dldFJlcXVlc3QSGgoDcmVmGAEgASgLMg0ubG9mdC5MaW5rUmVmEiAKBnNlbGVjdBgCIAEoCzIQLmxvZnQuTGlua1NlbGVjdCIeCgdMaW5rUmVmEgwKAmlkGAEgASgMSABCBQoDa2V5IscCCgpMaW5rU2VsZWN0EgsKA2FsbBgBIAEoCBIiCgZ0ZW5hbnQYAiABKAsyEi5sb2Z0LlRlbmFudFNlbGVjdBIOCgZsYWJlbHMYByABKAgSIQoGc291cmNlGAggASgLMhEubG9mdC5Bc3NldFNlbGVjdBIhCgZ0YXJnZXQYCSABKAsyES5sb2Z0LkFzc2V0U2VsZWN0EgwKBGtpbmQYCiABKAgSEAoIcmVxdWlyZWQYCyABKAgSFAoMZGF0ZV91cGRhdGVkGA0gASgIEhQKDGRhdGVfY3JlYXRlZBgPIAEoCBISCgpkYXRlX3N0YXJ0GBEgASgIEhAKCGRhdGVfZW5kGBIgASgIEhAKCGV2ZW50X2lkGBMgASgIEhcKD2RhdGVfc3VwZXJzZWRlZBgUIAEoCBIVCg1zdXBlcnNlZGVkX2J5GBUgASgIIowEChBMaW5rUGF0Y2hSZXF1ZXN0EhoKA3JlZhgBIAEoCzINLmxvZnQuTGlua1JlZhIyCgZsYWJlbHMYDiADKAsyIi5sb2Z0LkxpbmtQYXRjaFJlcXVlc3QuTGFiZWxzRW50cnkSDAoEa2luZBgUIAEoCRIQCghyZXF1aXJlZBgWIAEoCBIwCgxkYXRlX3VwZGF0ZWQYGiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmRhdGVfdXBkYXRlZF9mb3JjZRgbIAEoCBIuCgpkYXRlX3N0YXJ0GCIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghkYXRlX2VuZBgkIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFQoNZGF0ZV9lbmRfbnVsbBglIAEoCBIQCghldmVudF9pZBgmIAEoDBIzCg9kYXRlX3N1cGVyc2VkZWQYKCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhwKFGRhdGVfc3VwZXJzZWRlZF9udWxsGCkgASgIEhUKDXN1cGVyc2VkZWRfYnkYKiABKAwSGgoSc3VwZXJzZWRlZF9ieV9udWxsGCsgASgIGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiSwoQTGlua0FwcGx5UmVxdWVzdBIaCgNyZWYYASABKAsyDS5sb2Z0LkxpbmtSZWYSGwoFcGF0Y2gYAiABKAsyDC5wYXRjaC5QYXRjaCIjChFMaW5rRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgidwoPTGlua0xpc3RSZXF1ZXN0EiEKB2ZpbHRlcnMYASADKAsyEC5sb2Z0LkxpbmtGaWx0ZXISEwoEc2l6ZRgCIAEoBUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCEhYKB3JldmVyc2UYBCABKAhCBaoBAggCIkIKEExpbmtMaXN0UmVzcG9uc2USGQoFaXRlbXMYASADKAsyCi5sb2Z0LkxpbmsSEwoEbmV4dBgCIAEoCUIFqgECCAIidgoKTGlua0ZpbHRlchIaCgNyZWYYASABKAsyDS5sb2Z0LkxpbmtSZWYSHgoGc291cmNlGAIgASgLMg4ubG9mdC5Bc3NldFJlZhIeCgZ0YXJnZXQYAyABKAsyDi5sb2Z0LkFzc2V0UmVmEgwKBGtpbmQYBCABKAkijAMKFVN0ZXdhcmRzaGlwQWRkUmVxdWVzdBIKCgJpZBgBIAEoDBIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZhIdCgVhc3NldBgIIAEoCzIOLmxvZnQuQXNzZXRSZWYSHQoFcGFydHkYCSABKAsyDi5sb2Z0LlBhcnR5UmVmEhMKBHJvbGUYCiABKAlCBaoBAggCEjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKZGF0ZV9zdGFydBgRIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZGF0ZV9lbmQYEiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhcKCGV2ZW50X2lkGBMgASgMQgWqAQIIAhIzCg9kYXRlX3N1cGVyc2VkZWQYFCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhUKDXN1cGVyc2VkZWRfYnkYFSABKAwiYwoVU3Rld2FyZHNoaXBHZXRSZXF1ZXN0EiEKA3JlZhgBIAEoCzIULmxvZnQuU3Rld2FyZHNoaXBSZWYSJwoGc2VsZWN0GAIgASgLMhcubG9mdC5TdGV3YXJkc2hpcFNlbGVjdCIlCg5TdGV3YXJkc2hpcFJlZhIMCgJpZBgBIAEoDEgAQgUKA2tleSKqAgoRU3Rld2FyZHNoaXBTZWxlY3QSCwoDYWxsGAEgASgIEiIKBnRlbmFudBgCIAEoCzISLmxvZnQuVGVuYW50U2VsZWN0EiAKBWFzc2V0GAggASgLMhEubG9mdC5Bc3NldFNlbGVjdBIgCgVwYXJ0eRgJIAEoCzIRLmxvZnQuUGFydHlTZWxlY3QSDAoEcm9sZRgKIAEoCBIUCgxkYXRlX3VwZGF0ZWQYDSABKAgSFAoMZGF0ZV9jcmVhdGVkGA8gASgIEhIKCmRhdGVfc3RhcnQYESABKAgSEAoIZGF0ZV9lbmQYEiABKAgSEAoIZXZlbnRfaWQYEyABKAgSFwoPZGF0ZV9zdXBlcnNlZGVkGBQgASgIEhUKDXN1cGVyc2VkZWRfYnkYFSABKAgipQMKF1N0ZXdhcmRzaGlwUGF0Y2hSZXF1ZXN0EiEKA3JlZhgBIAEoCzIULmxvZnQuU3Rld2FyZHNoaXBSZWYSDAoEcm9sZRgUIAEoCRIwCgxkYXRlX3VwZGF0ZWQYGiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmRhdGVfdXBkYXRlZF9mb3JjZRgbIAEoCBIuCgpkYXRlX3N0YXJ0GCIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghkYXRlX2VuZBgkIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFQoNZGF0ZV9lbmRfbnVsbBglIAEoCBIQCghldmVudF9pZBgmIAEoDBIzCg9kYXRlX3N1cGVyc2VkZWQYKCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhwKFGRhdGVfc3VwZXJzZWRlZF9udWxsGCkgASgIEhUKDXN1cGVyc2VkZWRfYnkYKiABKAwSGgoSc3VwZXJzZWRlZF9ieV9udWxsGCsgASgIIlkKF1N0ZXdhcmRzaGlwQXBwbHlSZXF1ZXN0EiEKA3JlZhgBIAEoCzIULmxvZnQuU3Rld2FyZHNoaXBSZWYSGwoFcGF0Y2gYAiABKAsyDC5wYXRjaC5QYXRjaCIqChhTdGV3YXJkc2hpcEVyYXNlUmVzcG9uc2USDgoGZXJhc2VkGAEgASgIIoUBChZTdGV3YXJkc2hpcExpc3RSZXF1ZXN0EigKB2ZpbHRlcnMYASADKAsyFy5sb2Z0LlN0ZXdhcmRzaGlwRmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAiJQChdTdGV3YXJkc2hpcExpc3RSZXNwb25zZRIgCgVpdGVtcxgBIAMoCzIRLmxvZnQuU3Rld2FyZHNoaXASEwoEbmV4dBgCIAEoCUIFqgECCAIiggEKEVN0ZXdhcmRzaGlwRmlsdGVyEiEKA3JlZhgBIAEoCzIULmxvZnQuU3Rld2FyZHNoaXBSZWYSHQoFYXNzZXQYAiABKAsyDi5sb2Z0LkFzc2V0UmVmEh0KBXBhcnR5GAMgASgLMg4ubG9mdC5QYXJ0eVJlZhIMCgRyb2xlGAQgASgJMqwDChBQbGFjZW1lbnRTZXJ2aWNlEjEKA0FkZBIZLmxvZnQuUGxhY2VtZW50QWRkUmVxdWVzdBoPLmxvZnQuUGxhY2VtZW50EkgKB0FkZE1hbnkSHS5sb2Z0LlBsYWNlbWVudEFkZE1hbnlSZXF1ZXN0Gh4ubG9mdC5QbGFjZW1lbnRBZGRNYW55UmVzcG9uc2USMQoDR2V0EhkubG9mdC5QbGFjZW1lbnRHZXRSZXF1ZXN0Gg8ubG9mdC5QbGFjZW1lbnQSNQoFUGF0Y2gSGy5sb2Z0LlBsYWNlbWVudFBhdGNoUmVxdWVzdBoPLmxvZnQuUGxhY2VtZW50EjUKBUFwcGx5EhsubG9mdC5QbGFjZW1lbnRBcHBseVJlcXVlc3QaDy5sb2Z0LlBsYWNlbWVudBI5CgVFcmFzZRISLmxvZnQuUGxhY2VtZW50UmVmGhwubG9mdC5QbGFjZW1lbnRFcmFzZVJlc3BvbnNlEj8KBExpc3QSGi5sb2Z0LlBsYWNlbWVudExpc3RSZXF1ZXN0GhsubG9mdC5QbGFjZW1lbnRMaXN0UmVzcG9uc2UyoQIKC0xpbmtTZXJ2aWNlEicKA0FkZBIULmxvZnQuTGlua0FkZFJlcXVlc3QaCi5sb2Z0LkxpbmsSJwoDR2V0EhQubG9mdC5MaW5rR2V0UmVxdWVzdBoKLmxvZnQuTGluaxIrCgVQYXRjaBIWLmxvZnQuTGlua1BhdGNoUmVxdWVzdBoKLmxvZnQuTGluaxIrCgVBcHBseRIWLmxvZnQuTGlua0FwcGx5UmVxdWVzdBoKLmxvZnQuTGluaxIvCgVFcmFzZRINLmxvZnQuTGlua1JlZhoXLmxvZnQuTGlua0VyYXNlUmVzcG9uc2USNQoETGlzdBIVLmxvZnQuTGlua0xpc3RSZXF1ZXN0GhYubG9mdC5MaW5rTGlzdFJlc3BvbnNlMvwCChJTdGV3YXJkc2hpcFNlcnZpY2USNQoDQWRkEhsubG9mdC5TdGV3YXJkc2hpcEFkZFJlcXVlc3QaES5sb2Z0LlN0ZXdhcmRzaGlwEjUKA0dldBIbLmxvZnQuU3Rld2FyZHNoaXBHZXRSZXF1ZXN0GhEubG9mdC5TdGV3YXJkc2hpcBI5CgVQYXRjaBIdLmxvZnQuU3Rld2FyZHNoaXBQYXRjaFJlcXVlc3QaES5sb2Z0LlN0ZXdhcmRzaGlwEjkKBUFwcGx5Eh0ubG9mdC5TdGV3YXJkc2hpcEFwcGx5UmVxdWVzdBoRLmxvZnQuU3Rld2FyZHNoaXASPQoFRXJhc2USFC5sb2Z0LlN0ZXdhcmRzaGlwUmVmGh4ubG9mdC5TdGV3YXJkc2hpcEVyYXNlUmVzcG9uc2USQwoETGlzdBIcLmxvZnQuU3Rld2FyZHNoaXBMaXN0UmVxdWVzdBodLmxvZnQuU3Rld2FyZHNoaXBMaXN0UmVzcG9uc2VCGloYZ2l0aHViLmNvbS9sZXNvbW51cy9sb2Z0YghlZGl0aW9uc3DoBw", [file_google_protobuf_timestamp, file_loft_asset_svc_g, file_loft_history, file_loft_org_svc_g, file_loft_payday_tenant_svc_g, file_patch_patch]);
+  fileDesc("Chhsb2Z0L2hpc3Rvcnlfc3ZjLmcucHJvdG8SBGxvZnQi4gMKE1BsYWNlbWVudEFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQBIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZhIdCgVjaGlsZBgIIAEoCzIOLmxvZnQuQXNzZXRSZWYSHgoGcGFyZW50GAkgASgLMg4ubG9mdC5Bc3NldFJlZhITCgRtb2RlGAogASgJQgWqAQIIAhITCgRzbG90GAsgASgJQgWqAQIIAhIVCgZ1X2Zyb20YDCABKAVCBaoBAggCEjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoEdV90bxgQIAEoBUIFqgECCAISLgoKZGF0ZV9zdGFydBgRIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZGF0ZV9lbmQYEiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KCGV2ZW50X2lkGBMgASgMQguqAQIIAuqCFgIQQBIzCg9kYXRlX3N1cGVyc2VkZWQYFCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KDXN1cGVyc2VkZWRfYnkYFSABKAxCBuqCFgIQQCJDChdQbGFjZW1lbnRBZGRNYW55UmVxdWVzdBIoCgVpdGVtcxgBIAMoCzIZLmxvZnQuUGxhY2VtZW50QWRkUmVxdWVzdCI6ChhQbGFjZW1lbnRBZGRNYW55UmVzcG9uc2USHgoFaXRlbXMYASADKAsyDy5sb2Z0LlBsYWNlbWVudCJdChNQbGFjZW1lbnRHZXRSZXF1ZXN0Eh8KA3JlZhgBIAEoCzISLmxvZnQuUGxhY2VtZW50UmVmEiUKBnNlbGVjdBgCIAEoCzIVLmxvZnQuUGxhY2VtZW50U2VsZWN0IisKDFBsYWNlbWVudFJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5ItUCCg9QbGFjZW1lbnRTZWxlY3QSCwoDYWxsGAEgASgIEiIKBnRlbmFudBgCIAEoCzISLmxvZnQuVGVuYW50U2VsZWN0EiAKBWNoaWxkGAggASgLMhEubG9mdC5Bc3NldFNlbGVjdBIhCgZwYXJlbnQYCSABKAsyES5sb2Z0LkFzc2V0U2VsZWN0EgwKBG1vZGUYCiABKAgSDAoEc2xvdBgLIAEoCBIOCgZ1X2Zyb20YDCABKAgSFAoMZGF0ZV91cGRhdGVkGA0gASgIEhQKDGRhdGVfY3JlYXRlZBgPIAEoCBIMCgR1X3RvGBAgASgIEhIKCmRhdGVfc3RhcnQYESABKAgSEAoIZGF0ZV9lbmQYEiABKAgSEAoIZXZlbnRfaWQYEyABKAgSFwoPZGF0ZV9zdXBlcnNlZGVkGBQgASgIEhUKDXN1cGVyc2VkZWRfYnkYFSABKAgi3QMKFVBsYWNlbWVudFBhdGNoUmVxdWVzdBIfCgNyZWYYASABKAsyEi5sb2Z0LlBsYWNlbWVudFJlZhIMCgRtb2RlGBQgASgJEgwKBHNsb3QYFiABKAkSDgoGdV9mcm9tGBggASgFEjAKDGRhdGVfdXBkYXRlZBgaIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSZGF0ZV91cGRhdGVkX2ZvcmNlGBsgASgIEgwKBHVfdG8YICABKAUSLgoKZGF0ZV9zdGFydBgiIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZGF0ZV9lbmQYJCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhUKDWRhdGVfZW5kX251bGwYJSABKAgSGAoIZXZlbnRfaWQYJiABKAxCBuqCFgIQQBIzCg9kYXRlX3N1cGVyc2VkZWQYKCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhwKFGRhdGVfc3VwZXJzZWRlZF9udWxsGCkgASgIEh0KDXN1cGVyc2VkZWRfYnkYKiABKAxCBuqCFgIQQBIaChJzdXBlcnNlZGVkX2J5X251bGwYKyABKAgiKAoWUGxhY2VtZW50RXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiqAEKFFBsYWNlbWVudExpc3RSZXF1ZXN0EiYKB2ZpbHRlcnMYASADKAsyFS5sb2Z0LlBsYWNlbWVudEZpbHRlchITCgRzaXplGAIgASgFQgWqAQIIAhIUCgVhZnRlchgDIAEoCUIFqgECCAISFgoHcmV2ZXJzZRgEIAEoCEIFqgECCAISJQoGc2VsZWN0GAYgASgLMhUubG9mdC5QbGFjZW1lbnRTZWxlY3QiTAoVUGxhY2VtZW50TGlzdFJlc3BvbnNlEh4KBWl0ZW1zGAEgAygLMg8ubG9mdC5QbGFjZW1lbnQSEwoEbmV4dBgCIAEoCUIFqgECCAIicQoPUGxhY2VtZW50RmlsdGVyEh8KA3JlZhgBIAEoCzISLmxvZnQuUGxhY2VtZW50UmVmEh0KBWNoaWxkGAIgASgLMg4ubG9mdC5Bc3NldFJlZhIeCgZwYXJlbnQYAyABKAsyDi5sb2Z0LkFzc2V0UmVmIpcECg5MaW5rQWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAEh8KBnRlbmFudBgCIAEoCzIPLmxvZnQuVGVuYW50UmVmEjAKBmxhYmVscxgHIAMoCzIgLmxvZnQuTGlua0FkZFJlcXVlc3QuTGFiZWxzRW50cnkSHgoGc291cmNlGAggASgLMg4ubG9mdC5Bc3NldFJlZhIeCgZ0YXJnZXQYCSABKAsyDi5sb2Z0LkFzc2V0UmVmEhMKBGtpbmQYCiABKAlCBaoBAggCEhcKCHJlcXVpcmVkGAsgASgIQgWqAQIIAhIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmRhdGVfc3RhcnQYESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGRhdGVfZW5kGBIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIdCghldmVudF9pZBgTIAEoDEILqgECCALqghYCEEASMwoPZGF0ZV9zdXBlcnNlZGVkGBQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIdCg1zdXBlcnNlZGVkX2J5GBUgASgMQgbqghYCEEAaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJOCg5MaW5rR2V0UmVxdWVzdBIaCgNyZWYYASABKAsyDS5sb2Z0LkxpbmtSZWYSIAoGc2VsZWN0GAIgASgLMhAubG9mdC5MaW5rU2VsZWN0IiYKB0xpbmtSZWYSFAoCaWQYASABKAxCBuqCFgIQQEgAQgUKA2tleSLHAgoKTGlua1NlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSDgoGbGFiZWxzGAcgASgIEiEKBnNvdXJjZRgIIAEoCzIRLmxvZnQuQXNzZXRTZWxlY3QSIQoGdGFyZ2V0GAkgASgLMhEubG9mdC5Bc3NldFNlbGVjdBIMCgRraW5kGAogASgIEhAKCHJlcXVpcmVkGAsgASgIEhQKDGRhdGVfdXBkYXRlZBgNIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgSEgoKZGF0ZV9zdGFydBgRIAEoCBIQCghkYXRlX2VuZBgSIAEoCBIQCghldmVudF9pZBgTIAEoCBIXCg9kYXRlX3N1cGVyc2VkZWQYFCABKAgSFQoNc3VwZXJzZWRlZF9ieRgVIAEoCCKcBAoQTGlua1BhdGNoUmVxdWVzdBIaCgNyZWYYASABKAsyDS5sb2Z0LkxpbmtSZWYSMgoGbGFiZWxzGA4gAygLMiIubG9mdC5MaW5rUGF0Y2hSZXF1ZXN0LkxhYmVsc0VudHJ5EgwKBGtpbmQYFCABKAkSEAoIcmVxdWlyZWQYFiABKAgSMAoMZGF0ZV91cGRhdGVkGBogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaChJkYXRlX3VwZGF0ZWRfZm9yY2UYGyABKAgSLgoKZGF0ZV9zdGFydBgiIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZGF0ZV9lbmQYJCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhUKDWRhdGVfZW5kX251bGwYJSABKAgSGAoIZXZlbnRfaWQYJiABKAxCBuqCFgIQQBIzCg9kYXRlX3N1cGVyc2VkZWQYKCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhwKFGRhdGVfc3VwZXJzZWRlZF9udWxsGCkgASgIEh0KDXN1cGVyc2VkZWRfYnkYKiABKAxCBuqCFgIQQBIaChJzdXBlcnNlZGVkX2J5X251bGwYKyABKAgaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIjChFMaW5rRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgimQEKD0xpbmtMaXN0UmVxdWVzdBIhCgdmaWx0ZXJzGAEgAygLMhAubG9mdC5MaW5rRmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAhIgCgZzZWxlY3QYBiABKAsyEC5sb2Z0LkxpbmtTZWxlY3QiQgoQTGlua0xpc3RSZXNwb25zZRIZCgVpdGVtcxgBIAMoCzIKLmxvZnQuTGluaxITCgRuZXh0GAIgASgJQgWqAQIIAiJ2CgpMaW5rRmlsdGVyEhoKA3JlZhgBIAEoCzINLmxvZnQuTGlua1JlZhIeCgZzb3VyY2UYAiABKAsyDi5sb2Z0LkFzc2V0UmVmEh4KBnRhcmdldBgDIAEoCzIOLmxvZnQuQXNzZXRSZWYSDAoEa2luZBgEIAEoCSKiAwoVU3Rld2FyZHNoaXBBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEASHwoGdGVuYW50GAIgASgLMg8ubG9mdC5UZW5hbnRSZWYSHQoFYXNzZXQYCCABKAsyDi5sb2Z0LkFzc2V0UmVmEh0KBXBhcnR5GAkgASgLMg4ubG9mdC5QYXJ0eVJlZhITCgRyb2xlGAogASgJQgWqAQIIAhIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmRhdGVfc3RhcnQYESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGRhdGVfZW5kGBIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIdCghldmVudF9pZBgTIAEoDEILqgECCALqghYCEEASMwoPZGF0ZV9zdXBlcnNlZGVkGBQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIdCg1zdXBlcnNlZGVkX2J5GBUgASgMQgbqghYCEEAiYwoVU3Rld2FyZHNoaXBHZXRSZXF1ZXN0EiEKA3JlZhgBIAEoCzIULmxvZnQuU3Rld2FyZHNoaXBSZWYSJwoGc2VsZWN0GAIgASgLMhcubG9mdC5TdGV3YXJkc2hpcFNlbGVjdCItCg5TdGV3YXJkc2hpcFJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5IqoCChFTdGV3YXJkc2hpcFNlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSIAoFYXNzZXQYCCABKAsyES5sb2Z0LkFzc2V0U2VsZWN0EiAKBXBhcnR5GAkgASgLMhEubG9mdC5QYXJ0eVNlbGVjdBIMCgRyb2xlGAogASgIEhQKDGRhdGVfdXBkYXRlZBgNIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgSEgoKZGF0ZV9zdGFydBgRIAEoCBIQCghkYXRlX2VuZBgSIAEoCBIQCghldmVudF9pZBgTIAEoCBIXCg9kYXRlX3N1cGVyc2VkZWQYFCABKAgSFQoNc3VwZXJzZWRlZF9ieRgVIAEoCCK1AwoXU3Rld2FyZHNoaXBQYXRjaFJlcXVlc3QSIQoDcmVmGAEgASgLMhQubG9mdC5TdGV3YXJkc2hpcFJlZhIMCgRyb2xlGBQgASgJEjAKDGRhdGVfdXBkYXRlZBgaIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSZGF0ZV91cGRhdGVkX2ZvcmNlGBsgASgIEi4KCmRhdGVfc3RhcnQYIiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGRhdGVfZW5kGCQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1kYXRlX2VuZF9udWxsGCUgASgIEhgKCGV2ZW50X2lkGCYgASgMQgbqghYCEEASMwoPZGF0ZV9zdXBlcnNlZGVkGCggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIcChRkYXRlX3N1cGVyc2VkZWRfbnVsbBgpIAEoCBIdCg1zdXBlcnNlZGVkX2J5GCogASgMQgbqghYCEEASGgoSc3VwZXJzZWRlZF9ieV9udWxsGCsgASgIIioKGFN0ZXdhcmRzaGlwRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgirgEKFlN0ZXdhcmRzaGlwTGlzdFJlcXVlc3QSKAoHZmlsdGVycxgBIAMoCzIXLmxvZnQuU3Rld2FyZHNoaXBGaWx0ZXISEwoEc2l6ZRgCIAEoBUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCEhYKB3JldmVyc2UYBCABKAhCBaoBAggCEicKBnNlbGVjdBgGIAEoCzIXLmxvZnQuU3Rld2FyZHNoaXBTZWxlY3QiUAoXU3Rld2FyZHNoaXBMaXN0UmVzcG9uc2USIAoFaXRlbXMYASADKAsyES5sb2Z0LlN0ZXdhcmRzaGlwEhMKBG5leHQYAiABKAlCBaoBAggCIoIBChFTdGV3YXJkc2hpcEZpbHRlchIhCgNyZWYYASABKAsyFC5sb2Z0LlN0ZXdhcmRzaGlwUmVmEh0KBWFzc2V0GAIgASgLMg4ubG9mdC5Bc3NldFJlZhIdCgVwYXJ0eRgDIAEoCzIOLmxvZnQuUGFydHlSZWYSDAoEcm9sZRgEIAEoCTL1AgoQUGxhY2VtZW50U2VydmljZRIxCgNBZGQSGS5sb2Z0LlBsYWNlbWVudEFkZFJlcXVlc3QaDy5sb2Z0LlBsYWNlbWVudBJICgdBZGRNYW55Eh0ubG9mdC5QbGFjZW1lbnRBZGRNYW55UmVxdWVzdBoeLmxvZnQuUGxhY2VtZW50QWRkTWFueVJlc3BvbnNlEjEKA0dldBIZLmxvZnQuUGxhY2VtZW50R2V0UmVxdWVzdBoPLmxvZnQuUGxhY2VtZW50EjUKBVBhdGNoEhsubG9mdC5QbGFjZW1lbnRQYXRjaFJlcXVlc3QaDy5sb2Z0LlBsYWNlbWVudBI5CgVFcmFzZRISLmxvZnQuUGxhY2VtZW50UmVmGhwubG9mdC5QbGFjZW1lbnRFcmFzZVJlc3BvbnNlEj8KBExpc3QSGi5sb2Z0LlBsYWNlbWVudExpc3RSZXF1ZXN0GhsubG9mdC5QbGFjZW1lbnRMaXN0UmVzcG9uc2Uy9AEKC0xpbmtTZXJ2aWNlEicKA0FkZBIULmxvZnQuTGlua0FkZFJlcXVlc3QaCi5sb2Z0LkxpbmsSJwoDR2V0EhQubG9mdC5MaW5rR2V0UmVxdWVzdBoKLmxvZnQuTGluaxIrCgVQYXRjaBIWLmxvZnQuTGlua1BhdGNoUmVxdWVzdBoKLmxvZnQuTGluaxIvCgVFcmFzZRINLmxvZnQuTGlua1JlZhoXLmxvZnQuTGlua0VyYXNlUmVzcG9uc2USNQoETGlzdBIVLmxvZnQuTGlua0xpc3RSZXF1ZXN0GhYubG9mdC5MaW5rTGlzdFJlc3BvbnNlMsECChJTdGV3YXJkc2hpcFNlcnZpY2USNQoDQWRkEhsubG9mdC5TdGV3YXJkc2hpcEFkZFJlcXVlc3QaES5sb2Z0LlN0ZXdhcmRzaGlwEjUKA0dldBIbLmxvZnQuU3Rld2FyZHNoaXBHZXRSZXF1ZXN0GhEubG9mdC5TdGV3YXJkc2hpcBI5CgVQYXRjaBIdLmxvZnQuU3Rld2FyZHNoaXBQYXRjaFJlcXVlc3QaES5sb2Z0LlN0ZXdhcmRzaGlwEj0KBUVyYXNlEhQubG9mdC5TdGV3YXJkc2hpcFJlZhoeLmxvZnQuU3Rld2FyZHNoaXBFcmFzZVJlc3BvbnNlEkMKBExpc3QSHC5sb2Z0LlN0ZXdhcmRzaGlwTGlzdFJlcXVlc3QaHS5sb2Z0LlN0ZXdhcmRzaGlwTGlzdFJlc3BvbnNlQhpaGGdpdGh1Yi5jb20vbGVzb21udXMvbG9mdGIIZWRpdGlvbnNw6Ac", [file_google_protobuf_timestamp, file_loft_asset_svc_g, file_loft_history, file_loft_org_svc_g, file_loft_payday_tenant_svc_g, file_orm]);
 
 /**
  * @generated from message loft.PlacementAddRequest
@@ -389,28 +388,6 @@ export const PlacementPatchRequestSchema: GenMessage<PlacementPatchRequest> = /*
   messageDesc(file_loft_history_svc_g, 6);
 
 /**
- * @generated from message loft.PlacementApplyRequest
- */
-export type PlacementApplyRequest = Message<"loft.PlacementApplyRequest"> & {
-  /**
-   * @generated from field: loft.PlacementRef ref = 1;
-   */
-  ref?: PlacementRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.PlacementApplyRequest.
- * Use `create(PlacementApplyRequestSchema)` to create a new message.
- */
-export const PlacementApplyRequestSchema: GenMessage<PlacementApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 7);
-
-/**
  * @generated from message loft.PlacementEraseResponse
  */
 export type PlacementEraseResponse = Message<"loft.PlacementEraseResponse"> & {
@@ -431,7 +408,7 @@ export type PlacementEraseResponse = Message<"loft.PlacementEraseResponse"> & {
  * Use `create(PlacementEraseResponseSchema)` to create a new message.
  */
 export const PlacementEraseResponseSchema: GenMessage<PlacementEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 8);
+  messageDesc(file_loft_history_svc_g, 7);
 
 /**
  * @generated from message loft.PlacementListRequest
@@ -473,6 +450,20 @@ export type PlacementListRequest = Message<"loft.PlacementListRequest"> & {
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.PlacementSelect select = 6;
+   */
+  select?: PlacementSelect | undefined;
 };
 
 /**
@@ -480,7 +471,7 @@ export type PlacementListRequest = Message<"loft.PlacementListRequest"> & {
  * Use `create(PlacementListRequestSchema)` to create a new message.
  */
 export const PlacementListRequestSchema: GenMessage<PlacementListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 9);
+  messageDesc(file_loft_history_svc_g, 8);
 
 /**
  * @generated from message loft.PlacementListResponse
@@ -510,7 +501,7 @@ export type PlacementListResponse = Message<"loft.PlacementListResponse"> & {
  * Use `create(PlacementListResponseSchema)` to create a new message.
  */
 export const PlacementListResponseSchema: GenMessage<PlacementListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 10);
+  messageDesc(file_loft_history_svc_g, 9);
 
 /**
  * @generated from message loft.PlacementFilter
@@ -537,7 +528,7 @@ export type PlacementFilter = Message<"loft.PlacementFilter"> & {
  * Use `create(PlacementFilterSchema)` to create a new message.
  */
 export const PlacementFilterSchema: GenMessage<PlacementFilter> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 11);
+  messageDesc(file_loft_history_svc_g, 10);
 
 /**
  * @generated from message loft.LinkAddRequest
@@ -614,7 +605,7 @@ export type LinkAddRequest = Message<"loft.LinkAddRequest"> & {
  * Use `create(LinkAddRequestSchema)` to create a new message.
  */
 export const LinkAddRequestSchema: GenMessage<LinkAddRequest> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 12);
+  messageDesc(file_loft_history_svc_g, 11);
 
 /**
  * @generated from message loft.LinkGetRequest
@@ -636,7 +627,7 @@ export type LinkGetRequest = Message<"loft.LinkGetRequest"> & {
  * Use `create(LinkGetRequestSchema)` to create a new message.
  */
 export const LinkGetRequestSchema: GenMessage<LinkGetRequest> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 13);
+  messageDesc(file_loft_history_svc_g, 12);
 
 /**
  * @generated from message loft.LinkRef
@@ -659,7 +650,7 @@ export type LinkRef = Message<"loft.LinkRef"> & {
  * Use `create(LinkRefSchema)` to create a new message.
  */
 export const LinkRefSchema: GenMessage<LinkRef> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 14);
+  messageDesc(file_loft_history_svc_g, 13);
 
 /**
  * @generated from message loft.LinkSelect
@@ -741,7 +732,7 @@ export type LinkSelect = Message<"loft.LinkSelect"> & {
  * Use `create(LinkSelectSchema)` to create a new message.
  */
 export const LinkSelectSchema: GenMessage<LinkSelect> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 15);
+  messageDesc(file_loft_history_svc_g, 14);
 
 /**
  * @generated from message loft.LinkPatchRequest
@@ -852,29 +843,7 @@ export type LinkPatchRequest = Message<"loft.LinkPatchRequest"> & {
  * Use `create(LinkPatchRequestSchema)` to create a new message.
  */
 export const LinkPatchRequestSchema: GenMessage<LinkPatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 16);
-
-/**
- * @generated from message loft.LinkApplyRequest
- */
-export type LinkApplyRequest = Message<"loft.LinkApplyRequest"> & {
-  /**
-   * @generated from field: loft.LinkRef ref = 1;
-   */
-  ref?: LinkRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.LinkApplyRequest.
- * Use `create(LinkApplyRequestSchema)` to create a new message.
- */
-export const LinkApplyRequestSchema: GenMessage<LinkApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 17);
+  messageDesc(file_loft_history_svc_g, 15);
 
 /**
  * @generated from message loft.LinkEraseResponse
@@ -897,7 +866,7 @@ export type LinkEraseResponse = Message<"loft.LinkEraseResponse"> & {
  * Use `create(LinkEraseResponseSchema)` to create a new message.
  */
 export const LinkEraseResponseSchema: GenMessage<LinkEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 18);
+  messageDesc(file_loft_history_svc_g, 16);
 
 /**
  * @generated from message loft.LinkListRequest
@@ -939,6 +908,20 @@ export type LinkListRequest = Message<"loft.LinkListRequest"> & {
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.LinkSelect select = 6;
+   */
+  select?: LinkSelect | undefined;
 };
 
 /**
@@ -946,7 +929,7 @@ export type LinkListRequest = Message<"loft.LinkListRequest"> & {
  * Use `create(LinkListRequestSchema)` to create a new message.
  */
 export const LinkListRequestSchema: GenMessage<LinkListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 19);
+  messageDesc(file_loft_history_svc_g, 17);
 
 /**
  * @generated from message loft.LinkListResponse
@@ -976,7 +959,7 @@ export type LinkListResponse = Message<"loft.LinkListResponse"> & {
  * Use `create(LinkListResponseSchema)` to create a new message.
  */
 export const LinkListResponseSchema: GenMessage<LinkListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 20);
+  messageDesc(file_loft_history_svc_g, 18);
 
 /**
  * @generated from message loft.LinkFilter
@@ -1008,7 +991,7 @@ export type LinkFilter = Message<"loft.LinkFilter"> & {
  * Use `create(LinkFilterSchema)` to create a new message.
  */
 export const LinkFilterSchema: GenMessage<LinkFilter> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 21);
+  messageDesc(file_loft_history_svc_g, 19);
 
 /**
  * @generated from message loft.StewardshipAddRequest
@@ -1075,7 +1058,7 @@ export type StewardshipAddRequest = Message<"loft.StewardshipAddRequest"> & {
  * Use `create(StewardshipAddRequestSchema)` to create a new message.
  */
 export const StewardshipAddRequestSchema: GenMessage<StewardshipAddRequest> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 22);
+  messageDesc(file_loft_history_svc_g, 20);
 
 /**
  * @generated from message loft.StewardshipGetRequest
@@ -1097,7 +1080,7 @@ export type StewardshipGetRequest = Message<"loft.StewardshipGetRequest"> & {
  * Use `create(StewardshipGetRequestSchema)` to create a new message.
  */
 export const StewardshipGetRequestSchema: GenMessage<StewardshipGetRequest> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 23);
+  messageDesc(file_loft_history_svc_g, 21);
 
 /**
  * @generated from message loft.StewardshipRef
@@ -1120,7 +1103,7 @@ export type StewardshipRef = Message<"loft.StewardshipRef"> & {
  * Use `create(StewardshipRefSchema)` to create a new message.
  */
 export const StewardshipRefSchema: GenMessage<StewardshipRef> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 24);
+  messageDesc(file_loft_history_svc_g, 22);
 
 /**
  * @generated from message loft.StewardshipSelect
@@ -1192,7 +1175,7 @@ export type StewardshipSelect = Message<"loft.StewardshipSelect"> & {
  * Use `create(StewardshipSelectSchema)` to create a new message.
  */
 export const StewardshipSelectSchema: GenMessage<StewardshipSelect> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 25);
+  messageDesc(file_loft_history_svc_g, 23);
 
 /**
  * @generated from message loft.StewardshipPatchRequest
@@ -1293,29 +1276,7 @@ export type StewardshipPatchRequest = Message<"loft.StewardshipPatchRequest"> & 
  * Use `create(StewardshipPatchRequestSchema)` to create a new message.
  */
 export const StewardshipPatchRequestSchema: GenMessage<StewardshipPatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 26);
-
-/**
- * @generated from message loft.StewardshipApplyRequest
- */
-export type StewardshipApplyRequest = Message<"loft.StewardshipApplyRequest"> & {
-  /**
-   * @generated from field: loft.StewardshipRef ref = 1;
-   */
-  ref?: StewardshipRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.StewardshipApplyRequest.
- * Use `create(StewardshipApplyRequestSchema)` to create a new message.
- */
-export const StewardshipApplyRequestSchema: GenMessage<StewardshipApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 27);
+  messageDesc(file_loft_history_svc_g, 24);
 
 /**
  * @generated from message loft.StewardshipEraseResponse
@@ -1338,7 +1299,7 @@ export type StewardshipEraseResponse = Message<"loft.StewardshipEraseResponse"> 
  * Use `create(StewardshipEraseResponseSchema)` to create a new message.
  */
 export const StewardshipEraseResponseSchema: GenMessage<StewardshipEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 28);
+  messageDesc(file_loft_history_svc_g, 25);
 
 /**
  * @generated from message loft.StewardshipListRequest
@@ -1380,6 +1341,20 @@ export type StewardshipListRequest = Message<"loft.StewardshipListRequest"> & {
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.StewardshipSelect select = 6;
+   */
+  select?: StewardshipSelect | undefined;
 };
 
 /**
@@ -1387,7 +1362,7 @@ export type StewardshipListRequest = Message<"loft.StewardshipListRequest"> & {
  * Use `create(StewardshipListRequestSchema)` to create a new message.
  */
 export const StewardshipListRequestSchema: GenMessage<StewardshipListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 29);
+  messageDesc(file_loft_history_svc_g, 26);
 
 /**
  * @generated from message loft.StewardshipListResponse
@@ -1417,7 +1392,7 @@ export type StewardshipListResponse = Message<"loft.StewardshipListResponse"> & 
  * Use `create(StewardshipListResponseSchema)` to create a new message.
  */
 export const StewardshipListResponseSchema: GenMessage<StewardshipListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 30);
+  messageDesc(file_loft_history_svc_g, 27);
 
 /**
  * @generated from message loft.StewardshipFilter
@@ -1449,7 +1424,7 @@ export type StewardshipFilter = Message<"loft.StewardshipFilter"> & {
  * Use `create(StewardshipFilterSchema)` to create a new message.
  */
 export const StewardshipFilterSchema: GenMessage<StewardshipFilter> = /*@__PURE__*/
-  messageDesc(file_loft_history_svc_g, 31);
+  messageDesc(file_loft_history_svc_g, 28);
 
 /**
  * @generated from service loft.PlacementService
@@ -1493,16 +1468,6 @@ export const PlacementService: GenService<{
   patch: {
     methodKind: "unary";
     input: typeof PlacementPatchRequestSchema;
-    output: typeof PlacementSchema;
-  },
-  /**
-   * Apply applies a patch document to an existing Placement
-   *
-   * @generated from rpc loft.PlacementService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof PlacementApplyRequestSchema;
     output: typeof PlacementSchema;
   },
   /**
@@ -1563,16 +1528,6 @@ export const LinkService: GenService<{
     output: typeof LinkSchema;
   },
   /**
-   * Apply applies a patch document to an existing Link
-   *
-   * @generated from rpc loft.LinkService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof LinkApplyRequestSchema;
-    output: typeof LinkSchema;
-  },
-  /**
    * Erase deletes a Link
    *
    * @generated from rpc loft.LinkService.Erase
@@ -1627,16 +1582,6 @@ export const StewardshipService: GenService<{
   patch: {
     methodKind: "unary";
     input: typeof StewardshipPatchRequestSchema;
-    output: typeof StewardshipSchema;
-  },
-  /**
-   * Apply applies a patch document to an existing Stewardship
-   *
-   * @generated from rpc loft.StewardshipService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof StewardshipApplyRequestSchema;
     output: typeof StewardshipSchema;
   },
   /**

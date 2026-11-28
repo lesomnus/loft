@@ -69,16 +69,15 @@ docker compose up -d postgres roster caddy
 roster() { docker compose exec -T roster /usr/local/bin/roster "$@"; }
 roster init                                            # roster 운영자 admin. 비밀번호를 한 번 보여 줍니다
 roster --as admin tenant add @acme '{"name": "ACME"}'  # 테넌트(.env의 LOFT_TENANT)와 그 관리자 admin
-roster vouch reset @acme/admin                         # 테넌트 관리자의 비밀번호. 한 번 보여 줍니다
+roster --as admin vouch reset @acme/admin              # 테넌트 관리자의 비밀번호. 한 번 보여 줍니다
 roster --as admin host add '{"tenant": {"alias": "acme"}, "name": "id.example.com"}'   # ROSTER_DOMAIN이 이 테넌트의 화면
 
-# 2. Loft를 그 테넌트에 설치하고, 테넌트의 키를 만듭니다
+# 2. Loft를 그 테넌트에 앱으로 설치하고, 테넌트의 키를 만듭니다
 m=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
-m=$m,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch
-m=$m,/roster.HolderService/Reaches,/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
-m=$m,'/loft.*/*'
-roster app install --tenant acme --role "$m" --administer '/loft.*/*' loft
-roster key add --tenant acme --holder loft --name loft --allow "$m"   # rt_… 를 한 번 보여 줍니다 → .env의 ROSTER_KEY
+m=$m,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches
+roster --as admin app install --tenant acme --allow "$m" --serves '/loft.*/*' --administer admin loft
+k=$m,/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
+roster --as admin key add --tenant acme --holder loft --name loft --allow "$k"   # rt_… 를 한 번 보여 줍니다 → .env의 ROSTER_KEY
 
 # 3. Loft: 그 테넌트를 워크스페이스로 세우고, 테넌트의 관리자를 소유자로 둡니다
 docker compose up -d --build
@@ -88,10 +87,12 @@ docker compose run --rm loft --config /etc/loft/loft.yaml init --name "ACME"
 curl https://$LOFT_DOMAIN/healthz     # ok
 ```
 
-- **`m`** 은 Loft가 roster에 묻는 메서드 전부(`identity.AgentMethods`)입니다. Loft가 테넌트에 써 넣는 처음 역할을 쓰고 넓히고 첫 소유자에게 묶는 데 드는 메서드(`RoleService/Add`·`Get`·`Widen`, `BindingService/Add`)가 그 안에 있습니다(D89). `/loft.*/*` 를 쥐어야 자기 메서드로 된 역할을 쓸 수 있고, `--administer '/loft.*/*'` 가 있어야 테넌트의 관리자가 그 역할을 사람에게 줄 수 있습니다(roster `docs/apps.md` 의 *The roles an app ships*). 키는 허용한 메서드로도 좁혀지므로 `--allow` 에 같은 목록을 줍니다.
+- **`m`** 은 Loft가 roster에 묻는 것입니다(`identity.AllowMethods`). 설치가 이것으로 roster의 역할 `loft-app` 을 써서 Loft에 묶습니다. Loft 자신의 메서드는 `--serves '/loft.*/*'` 이고, 설치가 그것을 Loft의 역할 `loft-everything` 으로 써서 Loft와 `--administer` 가 이름 댄 사람에게 묶습니다. 같은 이들에게 roster의 `app-administrator` 도 Loft의 것으로 묶습니다. Loft의 것인 역할과 그 묶음에 대한 roster의 동사이고, Loft가 테넌트에 처음 역할을 쓰고 넓히고 첫 소유자에게 묶는 것이 이것으로 됩니다(D89, roster `docs/apps.md` 의 *Installing one*).
+- **`--administer admin`** 은 테넌트의 첫 관리자 `admin` 을 Loft의 관리자로 둡니다. 그 사람은 Loft가 역할에 줄 수 있게 한 메서드를 모두 부를 수 있고, roster에서 Loft의 역할을 사람에게 묶을 수 있습니다. 다른 사람을 이름 대도 됩니다(별칭, 쉼표로 여럿). 이름 대지 않은 테넌트 관리자는 Loft에서 아무것도 쥐지 않고 Loft의 역할을 묶지도 못합니다.
+- **`k`** 는 키가 부를 수 있는 것, 곧 Loft가 roster에서 부르는 것 전부입니다(`identity.AgentMethods`): `m` 과, Loft가 자기 역할을 쓰고 읽고 넓히고 묶는 동사(`RoleService/Add`·`Get`·`Widen`, `BindingService/Add`). 키는 허용한 메서드로도 좁혀집니다.
 - **소유자**는 `loft init --login` 의 사람이고, 기본은 테넌트를 만들 때 roster가 넣은 관리자 `admin` 입니다. `init` 이 Loft의 처음 역할 다섯을 roster에 쓰고 그 사람에게 `loft-owner` 를 묶습니다(D89). 그 사람이 `https://$LOFT_DOMAIN` 에 roster의 비밀번호로 로그인합니다.
 - **구성원**은 테넌트의 관리자가 `https://$ROSTER_DOMAIN` 에 로그인해 roster의 화면에서 넣고 Loft의 역할(보통 `loft-member`)을 묶습니다. 그 사람이 처음 Loft에 로그인하면 구성원이 됩니다. 역할이 하나도 없으면 로그인이 거절됩니다([관리자 안내서](../../docs/guide/admin.md#사람-들이기)).
-- roster 운영자의 명령은 상자에서, 그 운영자의 이름으로(`--as`) 합니다. roster의 접속기록이 그 사람을 남깁니다(roster `docs/operating.md` 의 *The CLI on the box is the deployment*).
+- roster 운영자의 명령은 상자에서, 그 운영자의 이름으로(`--as`) 합니다. roster의 접속기록이 그 사람을 남기고, `app install`, `key add`, `vouch reset`·`set` 은 그 이름 없이는 거부됩니다(roster `docs/operating.md` 의 *The CLI on the box is the deployment*).
 
 ## 검색을 켜려면 (OpenSearch)
 

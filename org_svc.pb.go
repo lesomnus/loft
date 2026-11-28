@@ -7,7 +7,7 @@
 package loft
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1567,99 +1567,6 @@ func (b0 PartyPatchRequest_builder) Build() *PartyPatchRequest {
 	return m0
 }
 
-type PartyApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *PartyRef              `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *PartyApplyRequest) Reset() {
-	*x = PartyApplyRequest{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PartyApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PartyApplyRequest) ProtoMessage() {}
-
-func (x *PartyApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *PartyApplyRequest) GetRef() *PartyRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *PartyApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *PartyApplyRequest) SetRef(v *PartyRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *PartyApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *PartyApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *PartyApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *PartyApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *PartyApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type PartyApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *PartyRef
-	Patch *patchpb.Patch
-}
-
-func (b0 PartyApplyRequest_builder) Build() *PartyApplyRequest {
-	m0 := &PartyApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type PartyEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -1671,7 +1578,7 @@ type PartyEraseResponse struct {
 
 func (x *PartyEraseResponse) Reset() {
 	*x = PartyEraseResponse{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[7]
+	mi := &file_loft_org_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1683,7 +1590,7 @@ func (x *PartyEraseResponse) String() string {
 func (*PartyEraseResponse) ProtoMessage() {}
 
 func (x *PartyEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[7]
+	mi := &file_loft_org_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1746,13 +1653,14 @@ type PartyListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *PartySelect           `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *PartyListRequest) Reset() {
 	*x = PartyListRequest{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[8]
+	mi := &file_loft_org_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1764,7 +1672,7 @@ func (x *PartyListRequest) String() string {
 func (*PartyListRequest) ProtoMessage() {}
 
 func (x *PartyListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[8]
+	mi := &file_loft_org_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1805,6 +1713,13 @@ func (x *PartyListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *PartyListRequest) GetSelect() *PartySelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *PartyListRequest) SetFilters(v []*PartyFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1819,6 +1734,21 @@ func (x *PartyListRequest) SetAfter(v string) {
 
 func (x *PartyListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *PartyListRequest) SetSelect(v *PartySelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *PartyListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *PartyListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type PartyListRequest_builder struct {
@@ -1841,6 +1771,15 @@ type PartyListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *PartySelect
 }
 
 func (b0 PartyListRequest_builder) Build() *PartyListRequest {
@@ -1851,6 +1790,7 @@ func (b0 PartyListRequest_builder) Build() *PartyListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1864,7 +1804,7 @@ type PartyListResponse struct {
 
 func (x *PartyListResponse) Reset() {
 	*x = PartyListResponse{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[9]
+	mi := &file_loft_org_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1876,7 +1816,7 @@ func (x *PartyListResponse) String() string {
 func (*PartyListResponse) ProtoMessage() {}
 
 func (x *PartyListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[9]
+	mi := &file_loft_org_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1949,7 +1889,7 @@ type PartyFilter struct {
 
 func (x *PartyFilter) Reset() {
 	*x = PartyFilter{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[10]
+	mi := &file_loft_org_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1961,7 +1901,7 @@ func (x *PartyFilter) String() string {
 func (*PartyFilter) ProtoMessage() {}
 
 func (x *PartyFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[10]
+	mi := &file_loft_org_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2119,7 +2059,7 @@ type PartyWatchRequest struct {
 
 func (x *PartyWatchRequest) Reset() {
 	*x = PartyWatchRequest{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[11]
+	mi := &file_loft_org_svc_g_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2131,7 +2071,7 @@ func (x *PartyWatchRequest) String() string {
 func (*PartyWatchRequest) ProtoMessage() {}
 
 func (x *PartyWatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[11]
+	mi := &file_loft_org_svc_g_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2169,13 +2109,15 @@ func (x *PartyWatchRequest) SetSkipSnapshot(v bool) {
 type PartyWatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Which rows to watch, in the same words List takes them: what is watched is
-	// what that list would answer with, now and afterwards.
+	// Which rows to watch, each named by its filter's ref. A filter that names
+	// no row is refused, though List takes it: what a stream is about is the
+	// rows its filters name, resolved once when it opens, and not what a List
+	// of the same filters would answer later. The first message is that List's
+	// answer now.
 	//
-	// Required, and bounded the way a List is -- for a heavier reason. A list
-	// runs its filters once; a watch runs them again for every write that touches
-	// the entity, for as long as the stream is open. A watch with no filters is
-	// the whole table, forever, which is the one shape that has no cap at all.
+	// Required, and bounded as a List's filters are. A watch with no filters
+	// would be the whole table, forever, which is the one shape that has no cap
+	// at all.
 	Filters []*PartyFilter
 	// Skip what is there now and send only what changes from here.
 	//
@@ -2203,7 +2145,7 @@ type PartyWatchResponse struct {
 
 func (x *PartyWatchResponse) Reset() {
 	*x = PartyWatchResponse{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[12]
+	mi := &file_loft_org_svc_g_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2215,7 +2157,7 @@ func (x *PartyWatchResponse) String() string {
 func (*PartyWatchResponse) ProtoMessage() {}
 
 func (x *PartyWatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[12]
+	mi := &file_loft_org_svc_g_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2267,7 +2209,7 @@ type PartyWatchItem struct {
 
 func (x *PartyWatchItem) Reset() {
 	*x = PartyWatchItem{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[13]
+	mi := &file_loft_org_svc_g_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2279,7 +2221,7 @@ func (x *PartyWatchItem) String() string {
 func (*PartyWatchItem) ProtoMessage() {}
 
 func (x *PartyWatchItem) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[13]
+	mi := &file_loft_org_svc_g_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2356,7 +2298,7 @@ type PartyWatchItem_builder struct {
 	// Which row. Always said, since one that is gone still has to be named.
 	Id []byte
 	// The row as it is now, and **absent when it is no longer one this caller may
-	// see**: erased, or moved out of the filters this stream named.
+	// see** as a write to it left it: erased, or out of this caller's sight.
 	//
 	// Absence is the whole of how a removal is said. There is no flag for it, and
 	// there is deliberately no way to tell those two apart -- a stream that
@@ -2364,7 +2306,8 @@ type PartyWatchItem_builder struct {
 	// about rows that stopped being theirs, which is the thing the wall is for.
 	//
 	// It is only ever said about a row this stream has already carried. One that
-	// never matched is not news.
+	// never matched is not news. And only of a row a write touched: a row that
+	// left this caller's sight because what they may see changed is not said.
 	Value *Party
 	// The RPC that changed it, by the name gRPC knows it by. It is what the
 	// caller of *that* RPC asked for and not the write it became, so an RPC
@@ -2396,7 +2339,7 @@ type PartyMeRequest struct {
 
 func (x *PartyMeRequest) Reset() {
 	*x = PartyMeRequest{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[14]
+	mi := &file_loft_org_svc_g_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2408,7 +2351,7 @@ func (x *PartyMeRequest) String() string {
 func (*PartyMeRequest) ProtoMessage() {}
 
 func (x *PartyMeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[14]
+	mi := &file_loft_org_svc_g_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2451,7 +2394,7 @@ type PartyMeResponse struct {
 
 func (x *PartyMeResponse) Reset() {
 	*x = PartyMeResponse{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[15]
+	mi := &file_loft_org_svc_g_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2463,7 +2406,7 @@ func (x *PartyMeResponse) String() string {
 func (*PartyMeResponse) ProtoMessage() {}
 
 func (x *PartyMeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[15]
+	mi := &file_loft_org_svc_g_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2724,7 +2667,7 @@ type PartyUpdateRequest struct {
 
 func (x *PartyUpdateRequest) Reset() {
 	*x = PartyUpdateRequest{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[16]
+	mi := &file_loft_org_svc_g_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2736,7 +2679,7 @@ func (x *PartyUpdateRequest) String() string {
 func (*PartyUpdateRequest) ProtoMessage() {}
 
 func (x *PartyUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[16]
+	mi := &file_loft_org_svc_g_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2912,7 +2855,7 @@ type PartyPseudonymizeRequest struct {
 
 func (x *PartyPseudonymizeRequest) Reset() {
 	*x = PartyPseudonymizeRequest{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[17]
+	mi := &file_loft_org_svc_g_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2924,7 +2867,7 @@ func (x *PartyPseudonymizeRequest) String() string {
 func (*PartyPseudonymizeRequest) ProtoMessage() {}
 
 func (x *PartyPseudonymizeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[17]
+	mi := &file_loft_org_svc_g_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2981,7 +2924,7 @@ type PartyLinkMemberRequest struct {
 
 func (x *PartyLinkMemberRequest) Reset() {
 	*x = PartyLinkMemberRequest{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[18]
+	mi := &file_loft_org_svc_g_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2993,7 +2936,7 @@ func (x *PartyLinkMemberRequest) String() string {
 func (*PartyLinkMemberRequest) ProtoMessage() {}
 
 func (x *PartyLinkMemberRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[18]
+	mi := &file_loft_org_svc_g_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3076,7 +3019,7 @@ type PartyUnlinkMemberRequest struct {
 
 func (x *PartyUnlinkMemberRequest) Reset() {
 	*x = PartyUnlinkMemberRequest{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[19]
+	mi := &file_loft_org_svc_g_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3088,7 +3031,7 @@ func (x *PartyUnlinkMemberRequest) String() string {
 func (*PartyUnlinkMemberRequest) ProtoMessage() {}
 
 func (x *PartyUnlinkMemberRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[19]
+	mi := &file_loft_org_svc_g_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3147,7 +3090,7 @@ type PartySearchRequest struct {
 
 func (x *PartySearchRequest) Reset() {
 	*x = PartySearchRequest{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[20]
+	mi := &file_loft_org_svc_g_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3159,7 +3102,7 @@ func (x *PartySearchRequest) String() string {
 func (*PartySearchRequest) ProtoMessage() {}
 
 func (x *PartySearchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[20]
+	mi := &file_loft_org_svc_g_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3245,7 +3188,7 @@ type PartySearchResponse struct {
 
 func (x *PartySearchResponse) Reset() {
 	*x = PartySearchResponse{}
-	mi := &file_loft_org_svc_g_proto_msgTypes[21]
+	mi := &file_loft_org_svc_g_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3257,7 +3200,7 @@ func (x *PartySearchResponse) String() string {
 func (*PartySearchResponse) ProtoMessage() {}
 
 func (x *PartySearchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_svc_g_proto_msgTypes[21]
+	mi := &file_loft_org_svc_g_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3312,15 +3255,15 @@ var File_loft_org_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_org_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x14loft/org_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x0eloft/org.proto\x1a\x18loft/payday/holder.proto\x1a\x1eloft/payday/holder_svc.g.proto\x1a\x18loft/payday/tenant.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\x11patch/patch.proto\"\xeb\x03\n" +
-	"\x0fPartyAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x14loft/org_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x0eloft/org.proto\x1a\x18loft/payday/holder.proto\x1a\x1eloft/payday/holder_svc.g.proto\x1a\x18loft/payday/tenant.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\torm.proto\"\xfb\x03\n" +
+	"\x0fPartyAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x129\n" +
 	"\x06labels\x18\a \x03(\v2!.loft.PartyAddRequest.LabelsEntryR\x06labels\x12\x19\n" +
-	"\x04kind\x18\b \x01(\tB\x05\xaa\x01\x02\b\x02R\x04kind\x12\x1b\n" +
-	"\tparent_id\x18\t \x01(\fR\bparentId\x12'\n" +
+	"\x04kind\x18\b \x01(\tB\x05\xaa\x01\x02\b\x02R\x04kind\x12#\n" +
+	"\tparent_id\x18\t \x01(\fB\x06\xea\x82\x16\x02\x10@R\bparentId\x12'\n" +
 	"\x06holder\x18\n" +
 	" \x01(\v2\x0f.loft.HolderRefR\x06holder\x12\x1b\n" +
 	"\x05email\x18\v \x01(\tB\x05\xaa\x01\x02\b\x02R\x05email\x12\x1b\n" +
@@ -3332,9 +3275,9 @@ const file_loft_org_svc_g_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"^\n" +
 	"\x0fPartyGetRequest\x12 \n" +
 	"\x03ref\x18\x01 \x01(\v2\x0e.loft.PartyRefR\x03ref\x12)\n" +
-	"\x06select\x18\x02 \x01(\v2\x11.loft.PartySelectR\x06select\"U\n" +
-	"\bPartyRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x120\n" +
+	"\x06select\x18\x02 \x01(\v2\x11.loft.PartySelectR\x06select\"]\n" +
+	"\bPartyRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x120\n" +
 	"\x06holder\x18\n" +
 	" \x01(\v2\x16.loft.PartyRefByHolderH\x00R\x06holderB\x05\n" +
 	"\x03key\";\n" +
@@ -3357,15 +3300,15 @@ const file_loft_org_svc_g_proto_rawDesc = "" +
 	"\vdate_erased\x18\x0e \x01(\bR\n" +
 	"dateErased\x12!\n" +
 	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\x12\x12\n" +
-	"\x04code\x18\x10 \x01(\bR\x04code\"\xa3\x04\n" +
+	"\x04code\x18\x10 \x01(\bR\x04code\"\xab\x04\n" +
 	"\x11PartyPatchRequest\x12 \n" +
 	"\x03ref\x18\x01 \x01(\v2\x0e.loft.PartyRefR\x03ref\x12\x12\n" +
 	"\x04name\x18\n" +
 	" \x01(\tR\x04name\x12\x12\n" +
 	"\x04desc\x18\f \x01(\tR\x04desc\x12;\n" +
 	"\x06labels\x18\x0e \x03(\v2#.loft.PartyPatchRequest.LabelsEntryR\x06labels\x12\x12\n" +
-	"\x04kind\x18\x10 \x01(\tR\x04kind\x12\x1b\n" +
-	"\tparent_id\x18\x12 \x01(\fR\bparentId\x12$\n" +
+	"\x04kind\x18\x10 \x01(\tR\x04kind\x12#\n" +
+	"\tparent_id\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\bparentId\x12$\n" +
 	"\x0eparent_id_null\x18\x13 \x01(\bR\fparentIdNull\x12'\n" +
 	"\x06holder\x18\x14 \x01(\v2\x0f.loft.HolderRefR\x06holder\x12\x1f\n" +
 	"\vholder_null\x18\x15 \x01(\bR\n" +
@@ -3377,24 +3320,22 @@ const file_loft_org_svc_g_proto_rawDesc = "" +
 	"\x04code\x18  \x01(\tR\x04code\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"Y\n" +
-	"\x11PartyApplyRequest\x12 \n" +
-	"\x03ref\x18\x01 \x01(\v2\x0e.loft.PartyRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\",\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\",\n" +
 	"\x12PartyEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x98\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xc3\x01\n" +
 	"\x10PartyListRequest\x12+\n" +
 	"\afilters\x18\x01 \x03(\v2\x11.loft.PartyFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"Q\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12)\n" +
+	"\x06select\x18\x06 \x01(\v2\x11.loft.PartySelectR\x06select\"Q\n" +
 	"\x11PartyListResponse\x12!\n" +
 	"\x05items\x18\x01 \x03(\v2\v.loft.PartyR\x05items\x12\x19\n" +
-	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xfb\x01\n" +
+	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x83\x02\n" +
 	"\vPartyFilter\x12 \n" +
 	"\x03ref\x18\x01 \x01(\v2\x0e.loft.PartyRefR\x03ref\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x1b\n" +
-	"\tparent_id\x18\x03 \x01(\fR\bparentId\x12'\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x12#\n" +
+	"\tparent_id\x18\x03 \x01(\fB\x06\xea\x82\x16\x02\x10@R\bparentId\x12'\n" +
 	"\x06holder\x18\x04 \x01(\v2\x0f.loft.HolderRefR\x06holder\x125\n" +
 	"\x06labels\x18\x05 \x03(\v2\x1d.loft.PartyFilter.LabelsEntryR\x06labels\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
@@ -3458,12 +3399,11 @@ const file_loft_org_svc_g_proto_rawDesc = "" +
 	"\x06offset\x18\x04 \x01(\rB\x05\xaa\x01\x02\b\x02R\x06offset\"U\n" +
 	"\x13PartySearchResponse\x12!\n" +
 	"\x05items\x18\x01 \x03(\v2\v.loft.PartyR\x05items\x12\x1b\n" +
-	"\x05total\x18\x02 \x01(\rB\x05\xaa\x01\x02\b\x02R\x05total2\xc2\x05\n" +
+	"\x05total\x18\x02 \x01(\rB\x05\xaa\x01\x02\b\x02R\x05total2\x93\x05\n" +
 	"\fPartyService\x12)\n" +
 	"\x03Add\x12\x15.loft.PartyAddRequest\x1a\v.loft.Party\x12)\n" +
 	"\x03Get\x12\x15.loft.PartyGetRequest\x1a\v.loft.Party\x12-\n" +
-	"\x05Patch\x12\x17.loft.PartyPatchRequest\x1a\v.loft.Party\x12-\n" +
-	"\x05Apply\x12\x17.loft.PartyApplyRequest\x1a\v.loft.Party\x121\n" +
+	"\x05Patch\x12\x17.loft.PartyPatchRequest\x1a\v.loft.Party\x121\n" +
 	"\x05Erase\x12\x0e.loft.PartyRef\x1a\x18.loft.PartyEraseResponse\x127\n" +
 	"\x04List\x12\x16.loft.PartyListRequest\x1a\x17.loft.PartyListResponse\x12<\n" +
 	"\x05Watch\x12\x17.loft.PartyWatchRequest\x1a\x18.loft.PartyWatchResponse0\x01\x121\n" +
@@ -3478,7 +3418,7 @@ const file_loft_org_svc_g_proto_rawDesc = "" +
 	"\x0fCliLoginService2\x16\n" +
 	"\x14SignInFailureServiceB\x1aZ\x18github.com/lesomnus/loftb\beditionsp\xe8\a"
 
-var file_loft_org_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_loft_org_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_loft_org_svc_g_proto_goTypes = []any{
 	(*PartyAddRequest)(nil),          // 0: loft.PartyAddRequest
 	(*PartyGetRequest)(nil),          // 1: loft.PartyGetRequest
@@ -3486,102 +3426,97 @@ var file_loft_org_svc_g_proto_goTypes = []any{
 	(*PartyRefByHolder)(nil),         // 3: loft.PartyRefByHolder
 	(*PartySelect)(nil),              // 4: loft.PartySelect
 	(*PartyPatchRequest)(nil),        // 5: loft.PartyPatchRequest
-	(*PartyApplyRequest)(nil),        // 6: loft.PartyApplyRequest
-	(*PartyEraseResponse)(nil),       // 7: loft.PartyEraseResponse
-	(*PartyListRequest)(nil),         // 8: loft.PartyListRequest
-	(*PartyListResponse)(nil),        // 9: loft.PartyListResponse
-	(*PartyFilter)(nil),              // 10: loft.PartyFilter
-	(*PartyWatchRequest)(nil),        // 11: loft.PartyWatchRequest
-	(*PartyWatchResponse)(nil),       // 12: loft.PartyWatchResponse
-	(*PartyWatchItem)(nil),           // 13: loft.PartyWatchItem
-	(*PartyMeRequest)(nil),           // 14: loft.PartyMeRequest
-	(*PartyMeResponse)(nil),          // 15: loft.PartyMeResponse
-	(*PartyUpdateRequest)(nil),       // 16: loft.PartyUpdateRequest
-	(*PartyPseudonymizeRequest)(nil), // 17: loft.PartyPseudonymizeRequest
-	(*PartyLinkMemberRequest)(nil),   // 18: loft.PartyLinkMemberRequest
-	(*PartyUnlinkMemberRequest)(nil), // 19: loft.PartyUnlinkMemberRequest
-	(*PartySearchRequest)(nil),       // 20: loft.PartySearchRequest
-	(*PartySearchResponse)(nil),      // 21: loft.PartySearchResponse
-	nil,                              // 22: loft.PartyAddRequest.LabelsEntry
-	nil,                              // 23: loft.PartyPatchRequest.LabelsEntry
-	nil,                              // 24: loft.PartyFilter.LabelsEntry
-	nil,                              // 25: loft.PartyUpdateRequest.LabelsEntry
-	(*TenantRef)(nil),                // 26: loft.TenantRef
-	(*HolderRef)(nil),                // 27: loft.HolderRef
-	(*timestamppb.Timestamp)(nil),    // 28: google.protobuf.Timestamp
-	(*TenantSelect)(nil),             // 29: loft.TenantSelect
-	(*HolderSelect)(nil),             // 30: loft.HolderSelect
-	(*patchpb.Patch)(nil),            // 31: patch.Patch
-	(*Party)(nil),                    // 32: loft.Party
-	(*Holder)(nil),                   // 33: loft.Holder
-	(*Tenant)(nil),                   // 34: loft.Tenant
+	(*PartyEraseResponse)(nil),       // 6: loft.PartyEraseResponse
+	(*PartyListRequest)(nil),         // 7: loft.PartyListRequest
+	(*PartyListResponse)(nil),        // 8: loft.PartyListResponse
+	(*PartyFilter)(nil),              // 9: loft.PartyFilter
+	(*PartyWatchRequest)(nil),        // 10: loft.PartyWatchRequest
+	(*PartyWatchResponse)(nil),       // 11: loft.PartyWatchResponse
+	(*PartyWatchItem)(nil),           // 12: loft.PartyWatchItem
+	(*PartyMeRequest)(nil),           // 13: loft.PartyMeRequest
+	(*PartyMeResponse)(nil),          // 14: loft.PartyMeResponse
+	(*PartyUpdateRequest)(nil),       // 15: loft.PartyUpdateRequest
+	(*PartyPseudonymizeRequest)(nil), // 16: loft.PartyPseudonymizeRequest
+	(*PartyLinkMemberRequest)(nil),   // 17: loft.PartyLinkMemberRequest
+	(*PartyUnlinkMemberRequest)(nil), // 18: loft.PartyUnlinkMemberRequest
+	(*PartySearchRequest)(nil),       // 19: loft.PartySearchRequest
+	(*PartySearchResponse)(nil),      // 20: loft.PartySearchResponse
+	nil,                              // 21: loft.PartyAddRequest.LabelsEntry
+	nil,                              // 22: loft.PartyPatchRequest.LabelsEntry
+	nil,                              // 23: loft.PartyFilter.LabelsEntry
+	nil,                              // 24: loft.PartyUpdateRequest.LabelsEntry
+	(*TenantRef)(nil),                // 25: loft.TenantRef
+	(*HolderRef)(nil),                // 26: loft.HolderRef
+	(*timestamppb.Timestamp)(nil),    // 27: google.protobuf.Timestamp
+	(*TenantSelect)(nil),             // 28: loft.TenantSelect
+	(*HolderSelect)(nil),             // 29: loft.HolderSelect
+	(*Party)(nil),                    // 30: loft.Party
+	(*Holder)(nil),                   // 31: loft.Holder
+	(*Tenant)(nil),                   // 32: loft.Tenant
 }
 var file_loft_org_svc_g_proto_depIdxs = []int32{
-	26, // 0: loft.PartyAddRequest.tenant:type_name -> loft.TenantRef
-	22, // 1: loft.PartyAddRequest.labels:type_name -> loft.PartyAddRequest.LabelsEntry
-	27, // 2: loft.PartyAddRequest.holder:type_name -> loft.HolderRef
-	28, // 3: loft.PartyAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	25, // 0: loft.PartyAddRequest.tenant:type_name -> loft.TenantRef
+	21, // 1: loft.PartyAddRequest.labels:type_name -> loft.PartyAddRequest.LabelsEntry
+	26, // 2: loft.PartyAddRequest.holder:type_name -> loft.HolderRef
+	27, // 3: loft.PartyAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 4: loft.PartyGetRequest.ref:type_name -> loft.PartyRef
 	4,  // 5: loft.PartyGetRequest.select:type_name -> loft.PartySelect
 	3,  // 6: loft.PartyRef.holder:type_name -> loft.PartyRefByHolder
-	27, // 7: loft.PartyRefByHolder.holder:type_name -> loft.HolderRef
-	29, // 8: loft.PartySelect.tenant:type_name -> loft.TenantSelect
-	30, // 9: loft.PartySelect.holder:type_name -> loft.HolderSelect
+	26, // 7: loft.PartyRefByHolder.holder:type_name -> loft.HolderRef
+	28, // 8: loft.PartySelect.tenant:type_name -> loft.TenantSelect
+	29, // 9: loft.PartySelect.holder:type_name -> loft.HolderSelect
 	2,  // 10: loft.PartyPatchRequest.ref:type_name -> loft.PartyRef
-	23, // 11: loft.PartyPatchRequest.labels:type_name -> loft.PartyPatchRequest.LabelsEntry
-	27, // 12: loft.PartyPatchRequest.holder:type_name -> loft.HolderRef
-	28, // 13: loft.PartyPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 14: loft.PartyApplyRequest.ref:type_name -> loft.PartyRef
-	31, // 15: loft.PartyApplyRequest.patch:type_name -> patch.Patch
-	10, // 16: loft.PartyListRequest.filters:type_name -> loft.PartyFilter
-	32, // 17: loft.PartyListResponse.items:type_name -> loft.Party
-	2,  // 18: loft.PartyFilter.ref:type_name -> loft.PartyRef
-	27, // 19: loft.PartyFilter.holder:type_name -> loft.HolderRef
-	24, // 20: loft.PartyFilter.labels:type_name -> loft.PartyFilter.LabelsEntry
-	10, // 21: loft.PartyWatchRequest.filters:type_name -> loft.PartyFilter
-	13, // 22: loft.PartyWatchResponse.items:type_name -> loft.PartyWatchItem
-	32, // 23: loft.PartyWatchItem.value:type_name -> loft.Party
-	33, // 24: loft.PartyMeResponse.holder:type_name -> loft.Holder
-	32, // 25: loft.PartyMeResponse.party:type_name -> loft.Party
-	34, // 26: loft.PartyMeResponse.tenant:type_name -> loft.Tenant
-	2,  // 27: loft.PartyUpdateRequest.ref:type_name -> loft.PartyRef
-	25, // 28: loft.PartyUpdateRequest.labels:type_name -> loft.PartyUpdateRequest.LabelsEntry
-	2,  // 29: loft.PartyPseudonymizeRequest.ref:type_name -> loft.PartyRef
-	2,  // 30: loft.PartyLinkMemberRequest.ref:type_name -> loft.PartyRef
-	27, // 31: loft.PartyLinkMemberRequest.holder:type_name -> loft.HolderRef
-	2,  // 32: loft.PartyUnlinkMemberRequest.ref:type_name -> loft.PartyRef
-	32, // 33: loft.PartySearchResponse.items:type_name -> loft.Party
-	0,  // 34: loft.PartyService.Add:input_type -> loft.PartyAddRequest
-	1,  // 35: loft.PartyService.Get:input_type -> loft.PartyGetRequest
-	5,  // 36: loft.PartyService.Patch:input_type -> loft.PartyPatchRequest
-	6,  // 37: loft.PartyService.Apply:input_type -> loft.PartyApplyRequest
-	2,  // 38: loft.PartyService.Erase:input_type -> loft.PartyRef
-	8,  // 39: loft.PartyService.List:input_type -> loft.PartyListRequest
-	11, // 40: loft.PartyService.Watch:input_type -> loft.PartyWatchRequest
-	14, // 41: loft.PartyService.Me:input_type -> loft.PartyMeRequest
-	16, // 42: loft.PartyService.Update:input_type -> loft.PartyUpdateRequest
-	17, // 43: loft.PartyService.Pseudonymize:input_type -> loft.PartyPseudonymizeRequest
-	18, // 44: loft.PartyService.LinkMember:input_type -> loft.PartyLinkMemberRequest
-	19, // 45: loft.PartyService.UnlinkMember:input_type -> loft.PartyUnlinkMemberRequest
-	20, // 46: loft.PartyService.Search:input_type -> loft.PartySearchRequest
-	32, // 47: loft.PartyService.Add:output_type -> loft.Party
-	32, // 48: loft.PartyService.Get:output_type -> loft.Party
-	32, // 49: loft.PartyService.Patch:output_type -> loft.Party
-	32, // 50: loft.PartyService.Apply:output_type -> loft.Party
-	7,  // 51: loft.PartyService.Erase:output_type -> loft.PartyEraseResponse
-	9,  // 52: loft.PartyService.List:output_type -> loft.PartyListResponse
-	12, // 53: loft.PartyService.Watch:output_type -> loft.PartyWatchResponse
-	15, // 54: loft.PartyService.Me:output_type -> loft.PartyMeResponse
-	32, // 55: loft.PartyService.Update:output_type -> loft.Party
-	32, // 56: loft.PartyService.Pseudonymize:output_type -> loft.Party
-	32, // 57: loft.PartyService.LinkMember:output_type -> loft.Party
-	32, // 58: loft.PartyService.UnlinkMember:output_type -> loft.Party
-	21, // 59: loft.PartyService.Search:output_type -> loft.PartySearchResponse
-	47, // [47:60] is the sub-list for method output_type
-	34, // [34:47] is the sub-list for method input_type
-	34, // [34:34] is the sub-list for extension type_name
-	34, // [34:34] is the sub-list for extension extendee
-	0,  // [0:34] is the sub-list for field type_name
+	22, // 11: loft.PartyPatchRequest.labels:type_name -> loft.PartyPatchRequest.LabelsEntry
+	26, // 12: loft.PartyPatchRequest.holder:type_name -> loft.HolderRef
+	27, // 13: loft.PartyPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	9,  // 14: loft.PartyListRequest.filters:type_name -> loft.PartyFilter
+	4,  // 15: loft.PartyListRequest.select:type_name -> loft.PartySelect
+	30, // 16: loft.PartyListResponse.items:type_name -> loft.Party
+	2,  // 17: loft.PartyFilter.ref:type_name -> loft.PartyRef
+	26, // 18: loft.PartyFilter.holder:type_name -> loft.HolderRef
+	23, // 19: loft.PartyFilter.labels:type_name -> loft.PartyFilter.LabelsEntry
+	9,  // 20: loft.PartyWatchRequest.filters:type_name -> loft.PartyFilter
+	12, // 21: loft.PartyWatchResponse.items:type_name -> loft.PartyWatchItem
+	30, // 22: loft.PartyWatchItem.value:type_name -> loft.Party
+	31, // 23: loft.PartyMeResponse.holder:type_name -> loft.Holder
+	30, // 24: loft.PartyMeResponse.party:type_name -> loft.Party
+	32, // 25: loft.PartyMeResponse.tenant:type_name -> loft.Tenant
+	2,  // 26: loft.PartyUpdateRequest.ref:type_name -> loft.PartyRef
+	24, // 27: loft.PartyUpdateRequest.labels:type_name -> loft.PartyUpdateRequest.LabelsEntry
+	2,  // 28: loft.PartyPseudonymizeRequest.ref:type_name -> loft.PartyRef
+	2,  // 29: loft.PartyLinkMemberRequest.ref:type_name -> loft.PartyRef
+	26, // 30: loft.PartyLinkMemberRequest.holder:type_name -> loft.HolderRef
+	2,  // 31: loft.PartyUnlinkMemberRequest.ref:type_name -> loft.PartyRef
+	30, // 32: loft.PartySearchResponse.items:type_name -> loft.Party
+	0,  // 33: loft.PartyService.Add:input_type -> loft.PartyAddRequest
+	1,  // 34: loft.PartyService.Get:input_type -> loft.PartyGetRequest
+	5,  // 35: loft.PartyService.Patch:input_type -> loft.PartyPatchRequest
+	2,  // 36: loft.PartyService.Erase:input_type -> loft.PartyRef
+	7,  // 37: loft.PartyService.List:input_type -> loft.PartyListRequest
+	10, // 38: loft.PartyService.Watch:input_type -> loft.PartyWatchRequest
+	13, // 39: loft.PartyService.Me:input_type -> loft.PartyMeRequest
+	15, // 40: loft.PartyService.Update:input_type -> loft.PartyUpdateRequest
+	16, // 41: loft.PartyService.Pseudonymize:input_type -> loft.PartyPseudonymizeRequest
+	17, // 42: loft.PartyService.LinkMember:input_type -> loft.PartyLinkMemberRequest
+	18, // 43: loft.PartyService.UnlinkMember:input_type -> loft.PartyUnlinkMemberRequest
+	19, // 44: loft.PartyService.Search:input_type -> loft.PartySearchRequest
+	30, // 45: loft.PartyService.Add:output_type -> loft.Party
+	30, // 46: loft.PartyService.Get:output_type -> loft.Party
+	30, // 47: loft.PartyService.Patch:output_type -> loft.Party
+	6,  // 48: loft.PartyService.Erase:output_type -> loft.PartyEraseResponse
+	8,  // 49: loft.PartyService.List:output_type -> loft.PartyListResponse
+	11, // 50: loft.PartyService.Watch:output_type -> loft.PartyWatchResponse
+	14, // 51: loft.PartyService.Me:output_type -> loft.PartyMeResponse
+	30, // 52: loft.PartyService.Update:output_type -> loft.Party
+	30, // 53: loft.PartyService.Pseudonymize:output_type -> loft.Party
+	30, // 54: loft.PartyService.LinkMember:output_type -> loft.Party
+	30, // 55: loft.PartyService.UnlinkMember:output_type -> loft.Party
+	20, // 56: loft.PartyService.Search:output_type -> loft.PartySearchResponse
+	45, // [45:57] is the sub-list for method output_type
+	33, // [33:45] is the sub-list for method input_type
+	33, // [33:33] is the sub-list for extension type_name
+	33, // [33:33] is the sub-list for extension extendee
+	0,  // [0:33] is the sub-list for field type_name
 }
 
 func init() { file_loft_org_svc_g_proto_init() }
@@ -3604,7 +3539,7 @@ func file_loft_org_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_org_svc_g_proto_rawDesc), len(file_loft_org_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   26,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   4,
 		},

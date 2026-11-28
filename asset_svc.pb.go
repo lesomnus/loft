@@ -7,7 +7,7 @@
 package loft
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -3001,99 +3001,6 @@ func (b0 AssetPatchRequest_builder) Build() *AssetPatchRequest {
 	return m0
 }
 
-type AssetApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *AssetRef              `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *AssetApplyRequest) Reset() {
-	*x = AssetApplyRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[9]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AssetApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AssetApplyRequest) ProtoMessage() {}
-
-func (x *AssetApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[9]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *AssetApplyRequest) GetRef() *AssetRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *AssetApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *AssetApplyRequest) SetRef(v *AssetRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *AssetApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *AssetApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *AssetApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *AssetApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *AssetApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type AssetApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *AssetRef
-	Patch *patchpb.Patch
-}
-
-func (b0 AssetApplyRequest_builder) Build() *AssetApplyRequest {
-	m0 := &AssetApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type AssetEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -3105,7 +3012,7 @@ type AssetEraseResponse struct {
 
 func (x *AssetEraseResponse) Reset() {
 	*x = AssetEraseResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[10]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3117,7 +3024,7 @@ func (x *AssetEraseResponse) String() string {
 func (*AssetEraseResponse) ProtoMessage() {}
 
 func (x *AssetEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[10]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3180,13 +3087,14 @@ type AssetListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *AssetSelect           `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *AssetListRequest) Reset() {
 	*x = AssetListRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[11]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3198,7 +3106,7 @@ func (x *AssetListRequest) String() string {
 func (*AssetListRequest) ProtoMessage() {}
 
 func (x *AssetListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[11]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3239,6 +3147,13 @@ func (x *AssetListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *AssetListRequest) GetSelect() *AssetSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *AssetListRequest) SetFilters(v []*AssetFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -3253,6 +3168,21 @@ func (x *AssetListRequest) SetAfter(v string) {
 
 func (x *AssetListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *AssetListRequest) SetSelect(v *AssetSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *AssetListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *AssetListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type AssetListRequest_builder struct {
@@ -3275,6 +3205,15 @@ type AssetListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *AssetSelect
 }
 
 func (b0 AssetListRequest_builder) Build() *AssetListRequest {
@@ -3285,6 +3224,7 @@ func (b0 AssetListRequest_builder) Build() *AssetListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -3298,7 +3238,7 @@ type AssetListResponse struct {
 
 func (x *AssetListResponse) Reset() {
 	*x = AssetListResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[12]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3310,7 +3250,7 @@ func (x *AssetListResponse) String() string {
 func (*AssetListResponse) ProtoMessage() {}
 
 func (x *AssetListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[12]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3388,7 +3328,7 @@ type AssetFilter struct {
 
 func (x *AssetFilter) Reset() {
 	*x = AssetFilter{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[13]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3400,7 +3340,7 @@ func (x *AssetFilter) String() string {
 func (*AssetFilter) ProtoMessage() {}
 
 func (x *AssetFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[13]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3683,7 +3623,7 @@ type AssetWatchRequest struct {
 
 func (x *AssetWatchRequest) Reset() {
 	*x = AssetWatchRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[14]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3695,7 +3635,7 @@ func (x *AssetWatchRequest) String() string {
 func (*AssetWatchRequest) ProtoMessage() {}
 
 func (x *AssetWatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[14]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3733,13 +3673,15 @@ func (x *AssetWatchRequest) SetSkipSnapshot(v bool) {
 type AssetWatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Which rows to watch, in the same words List takes them: what is watched is
-	// what that list would answer with, now and afterwards.
+	// Which rows to watch, each named by its filter's ref. A filter that names
+	// no row is refused, though List takes it: what a stream is about is the
+	// rows its filters name, resolved once when it opens, and not what a List
+	// of the same filters would answer later. The first message is that List's
+	// answer now.
 	//
-	// Required, and bounded the way a List is -- for a heavier reason. A list
-	// runs its filters once; a watch runs them again for every write that touches
-	// the entity, for as long as the stream is open. A watch with no filters is
-	// the whole table, forever, which is the one shape that has no cap at all.
+	// Required, and bounded as a List's filters are. A watch with no filters
+	// would be the whole table, forever, which is the one shape that has no cap
+	// at all.
 	Filters []*AssetFilter
 	// Skip what is there now and send only what changes from here.
 	//
@@ -3767,7 +3709,7 @@ type AssetWatchResponse struct {
 
 func (x *AssetWatchResponse) Reset() {
 	*x = AssetWatchResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[15]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3779,7 +3721,7 @@ func (x *AssetWatchResponse) String() string {
 func (*AssetWatchResponse) ProtoMessage() {}
 
 func (x *AssetWatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[15]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3831,7 +3773,7 @@ type AssetWatchItem struct {
 
 func (x *AssetWatchItem) Reset() {
 	*x = AssetWatchItem{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[16]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3843,7 +3785,7 @@ func (x *AssetWatchItem) String() string {
 func (*AssetWatchItem) ProtoMessage() {}
 
 func (x *AssetWatchItem) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[16]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3920,7 +3862,7 @@ type AssetWatchItem_builder struct {
 	// Which row. Always said, since one that is gone still has to be named.
 	Id []byte
 	// The row as it is now, and **absent when it is no longer one this caller may
-	// see**: erased, or moved out of the filters this stream named.
+	// see** as a write to it left it: erased, or out of this caller's sight.
 	//
 	// Absence is the whole of how a removal is said. There is no flag for it, and
 	// there is deliberately no way to tell those two apart -- a stream that
@@ -3928,7 +3870,8 @@ type AssetWatchItem_builder struct {
 	// about rows that stopped being theirs, which is the thing the wall is for.
 	//
 	// It is only ever said about a row this stream has already carried. One that
-	// never matched is not news.
+	// never matched is not news. And only of a row a write touched: a row that
+	// left this caller's sight because what they may see changed is not said.
 	Value *Asset
 	// The RPC that changed it, by the name gRPC knows it by. It is what the
 	// caller of *that* RPC asked for and not the write it became, so an RPC
@@ -3969,7 +3912,7 @@ type AssetMoveRequest struct {
 
 func (x *AssetMoveRequest) Reset() {
 	*x = AssetMoveRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[17]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3981,7 +3924,7 @@ func (x *AssetMoveRequest) String() string {
 func (*AssetMoveRequest) ProtoMessage() {}
 
 func (x *AssetMoveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[17]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4174,7 +4117,7 @@ type AssetSetAttributesRequest struct {
 
 func (x *AssetSetAttributesRequest) Reset() {
 	*x = AssetSetAttributesRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[18]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4186,7 +4129,7 @@ func (x *AssetSetAttributesRequest) String() string {
 func (*AssetSetAttributesRequest) ProtoMessage() {}
 
 func (x *AssetSetAttributesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[18]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4349,7 +4292,7 @@ type AssetAssignRequest struct {
 
 func (x *AssetAssignRequest) Reset() {
 	*x = AssetAssignRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[19]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4361,7 +4304,7 @@ func (x *AssetAssignRequest) String() string {
 func (*AssetAssignRequest) ProtoMessage() {}
 
 func (x *AssetAssignRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[19]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4516,7 +4459,7 @@ type AssetRelateRequest struct {
 
 func (x *AssetRelateRequest) Reset() {
 	*x = AssetRelateRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[20]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4528,7 +4471,7 @@ func (x *AssetRelateRequest) String() string {
 func (*AssetRelateRequest) ProtoMessage() {}
 
 func (x *AssetRelateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[20]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4707,7 +4650,7 @@ type AssetCorrectRequest struct {
 
 func (x *AssetCorrectRequest) Reset() {
 	*x = AssetCorrectRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[21]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4719,7 +4662,7 @@ func (x *AssetCorrectRequest) String() string {
 func (*AssetCorrectRequest) ProtoMessage() {}
 
 func (x *AssetCorrectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[21]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4863,7 +4806,7 @@ type AssetTimelineRequest struct {
 
 func (x *AssetTimelineRequest) Reset() {
 	*x = AssetTimelineRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[22]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4875,7 +4818,7 @@ func (x *AssetTimelineRequest) String() string {
 func (*AssetTimelineRequest) ProtoMessage() {}
 
 func (x *AssetTimelineRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[22]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4983,7 +4926,7 @@ type AssetTimelineResponse struct {
 
 func (x *AssetTimelineResponse) Reset() {
 	*x = AssetTimelineResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[23]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4995,7 +4938,7 @@ func (x *AssetTimelineResponse) String() string {
 func (*AssetTimelineResponse) ProtoMessage() {}
 
 func (x *AssetTimelineResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[23]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5057,7 +5000,7 @@ type TimelineEntry struct {
 
 func (x *TimelineEntry) Reset() {
 	*x = TimelineEntry{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[24]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5069,7 +5012,7 @@ func (x *TimelineEntry) String() string {
 func (*TimelineEntry) ProtoMessage() {}
 
 func (x *TimelineEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[24]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5383,7 +5326,7 @@ type AssetQueryAtRequest struct {
 
 func (x *AssetQueryAtRequest) Reset() {
 	*x = AssetQueryAtRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[25]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5395,7 +5338,7 @@ func (x *AssetQueryAtRequest) String() string {
 func (*AssetQueryAtRequest) ProtoMessage() {}
 
 func (x *AssetQueryAtRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[25]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5514,7 +5457,7 @@ type AssetQueryAtResponse struct {
 
 func (x *AssetQueryAtResponse) Reset() {
 	*x = AssetQueryAtResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[26]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5526,7 +5469,7 @@ func (x *AssetQueryAtResponse) String() string {
 func (*AssetQueryAtResponse) ProtoMessage() {}
 
 func (x *AssetQueryAtResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[26]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5586,7 +5529,7 @@ type AssetState struct {
 
 func (x *AssetState) Reset() {
 	*x = AssetState{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[27]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5598,7 +5541,7 @@ func (x *AssetState) String() string {
 func (*AssetState) ProtoMessage() {}
 
 func (x *AssetState) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[27]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5809,7 +5752,7 @@ type AssetDiffRequest struct {
 
 func (x *AssetDiffRequest) Reset() {
 	*x = AssetDiffRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[28]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5821,7 +5764,7 @@ func (x *AssetDiffRequest) String() string {
 func (*AssetDiffRequest) ProtoMessage() {}
 
 func (x *AssetDiffRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[28]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5925,7 +5868,7 @@ type AssetDiffResponse struct {
 
 func (x *AssetDiffResponse) Reset() {
 	*x = AssetDiffResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[29]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5937,7 +5880,7 @@ func (x *AssetDiffResponse) String() string {
 func (*AssetDiffResponse) ProtoMessage() {}
 
 func (x *AssetDiffResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[29]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5990,7 +5933,7 @@ type AssetChange struct {
 
 func (x *AssetChange) Reset() {
 	*x = AssetChange{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[30]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6002,7 +5945,7 @@ func (x *AssetChange) String() string {
 func (*AssetChange) ProtoMessage() {}
 
 func (x *AssetChange) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[30]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6136,7 +6079,7 @@ type AssetSearchRequest struct {
 
 func (x *AssetSearchRequest) Reset() {
 	*x = AssetSearchRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[31]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6148,7 +6091,7 @@ func (x *AssetSearchRequest) String() string {
 func (*AssetSearchRequest) ProtoMessage() {}
 
 func (x *AssetSearchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[31]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6319,7 +6262,7 @@ type AssetSearchResponse struct {
 
 func (x *AssetSearchResponse) Reset() {
 	*x = AssetSearchResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[32]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6331,7 +6274,7 @@ func (x *AssetSearchResponse) String() string {
 func (*AssetSearchResponse) ProtoMessage() {}
 
 func (x *AssetSearchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[32]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6393,7 +6336,7 @@ type AssetReportRequest struct {
 
 func (x *AssetReportRequest) Reset() {
 	*x = AssetReportRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[33]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6405,7 +6348,7 @@ func (x *AssetReportRequest) String() string {
 func (*AssetReportRequest) ProtoMessage() {}
 
 func (x *AssetReportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[33]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6499,7 +6442,7 @@ type AssetReportResponse struct {
 
 func (x *AssetReportResponse) Reset() {
 	*x = AssetReportResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[34]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6511,7 +6454,7 @@ func (x *AssetReportResponse) String() string {
 func (*AssetReportResponse) ProtoMessage() {}
 
 func (x *AssetReportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[34]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6562,7 +6505,7 @@ type ReportRow struct {
 
 func (x *ReportRow) Reset() {
 	*x = ReportRow{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[35]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6574,7 +6517,7 @@ func (x *ReportRow) String() string {
 func (*ReportRow) ProtoMessage() {}
 
 func (x *ReportRow) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[35]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6670,7 +6613,7 @@ type AssetExportRequest struct {
 
 func (x *AssetExportRequest) Reset() {
 	*x = AssetExportRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[36]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6682,7 +6625,7 @@ func (x *AssetExportRequest) String() string {
 func (*AssetExportRequest) ProtoMessage() {}
 
 func (x *AssetExportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[36]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6716,7 +6659,7 @@ type AssetExportResponse struct {
 
 func (x *AssetExportResponse) Reset() {
 	*x = AssetExportResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[37]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6728,7 +6671,7 @@ func (x *AssetExportResponse) String() string {
 func (*AssetExportResponse) ProtoMessage() {}
 
 func (x *AssetExportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[37]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6801,7 +6744,7 @@ type AssetFormRequest struct {
 
 func (x *AssetFormRequest) Reset() {
 	*x = AssetFormRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[38]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6813,7 +6756,7 @@ func (x *AssetFormRequest) String() string {
 func (*AssetFormRequest) ProtoMessage() {}
 
 func (x *AssetFormRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[38]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6845,7 +6788,7 @@ type AssetReadSheetRequest struct {
 
 func (x *AssetReadSheetRequest) Reset() {
 	*x = AssetReadSheetRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[39]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6857,7 +6800,7 @@ func (x *AssetReadSheetRequest) String() string {
 func (*AssetReadSheetRequest) ProtoMessage() {}
 
 func (x *AssetReadSheetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[39]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6908,7 +6851,7 @@ type AssetReadSheetResponse struct {
 
 func (x *AssetReadSheetResponse) Reset() {
 	*x = AssetReadSheetResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[40]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6920,7 +6863,7 @@ func (x *AssetReadSheetResponse) String() string {
 func (*AssetReadSheetResponse) ProtoMessage() {}
 
 func (x *AssetReadSheetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[40]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6999,7 +6942,7 @@ type AssetReadSheetIssue struct {
 
 func (x *AssetReadSheetIssue) Reset() {
 	*x = AssetReadSheetIssue{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[41]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7011,7 +6954,7 @@ func (x *AssetReadSheetIssue) String() string {
 func (*AssetReadSheetIssue) ProtoMessage() {}
 
 func (x *AssetReadSheetIssue) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[41]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7085,7 +7028,7 @@ type AssetCensusRequest struct {
 
 func (x *AssetCensusRequest) Reset() {
 	*x = AssetCensusRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[42]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7097,7 +7040,7 @@ func (x *AssetCensusRequest) String() string {
 func (*AssetCensusRequest) ProtoMessage() {}
 
 func (x *AssetCensusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[42]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7164,7 +7107,7 @@ type AssetCensusResponse struct {
 
 func (x *AssetCensusResponse) Reset() {
 	*x = AssetCensusResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[43]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7176,7 +7119,7 @@ func (x *AssetCensusResponse) String() string {
 func (*AssetCensusResponse) ProtoMessage() {}
 
 func (x *AssetCensusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[43]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7310,7 +7253,7 @@ type AssetCensusRow struct {
 
 func (x *AssetCensusRow) Reset() {
 	*x = AssetCensusRow{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[44]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7322,7 +7265,7 @@ func (x *AssetCensusRow) String() string {
 func (*AssetCensusRow) ProtoMessage() {}
 
 func (x *AssetCensusRow) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[44]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7465,7 +7408,7 @@ type LabelAddRequest struct {
 
 func (x *LabelAddRequest) Reset() {
 	*x = LabelAddRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[45]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7477,7 +7420,7 @@ func (x *LabelAddRequest) String() string {
 func (*LabelAddRequest) ProtoMessage() {}
 
 func (x *LabelAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[45]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7728,7 +7671,7 @@ type LabelGetRequest struct {
 
 func (x *LabelGetRequest) Reset() {
 	*x = LabelGetRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[46]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7740,7 +7683,7 @@ func (x *LabelGetRequest) String() string {
 func (*LabelGetRequest) ProtoMessage() {}
 
 func (x *LabelGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[46]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7820,7 +7763,7 @@ type LabelRef struct {
 
 func (x *LabelRef) Reset() {
 	*x = LabelRef{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[47]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7832,7 +7775,7 @@ func (x *LabelRef) String() string {
 func (*LabelRef) ProtoMessage() {}
 
 func (x *LabelRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[47]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7954,7 +7897,7 @@ func (b0 LabelRef_builder) Build() *LabelRef {
 type case_LabelRef_Key protoreflect.FieldNumber
 
 func (x case_LabelRef_Key) String() string {
-	md := file_loft_asset_svc_g_proto_msgTypes[47].Descriptor()
+	md := file_loft_asset_svc_g_proto_msgTypes[46].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -7998,7 +7941,7 @@ type LabelSelect struct {
 
 func (x *LabelSelect) Reset() {
 	*x = LabelSelect{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[48]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8010,7 +7953,7 @@ func (x *LabelSelect) String() string {
 func (*LabelSelect) ProtoMessage() {}
 
 func (x *LabelSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[48]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8370,7 +8313,7 @@ type LabelPatchRequest struct {
 
 func (x *LabelPatchRequest) Reset() {
 	*x = LabelPatchRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[49]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8382,7 +8325,7 @@ func (x *LabelPatchRequest) String() string {
 func (*LabelPatchRequest) ProtoMessage() {}
 
 func (x *LabelPatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[49]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8802,99 +8745,6 @@ func (b0 LabelPatchRequest_builder) Build() *LabelPatchRequest {
 	return m0
 }
 
-type LabelApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *LabelRef              `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *LabelApplyRequest) Reset() {
-	*x = LabelApplyRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[50]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *LabelApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*LabelApplyRequest) ProtoMessage() {}
-
-func (x *LabelApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[50]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *LabelApplyRequest) GetRef() *LabelRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *LabelApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *LabelApplyRequest) SetRef(v *LabelRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *LabelApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *LabelApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *LabelApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *LabelApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *LabelApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type LabelApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *LabelRef
-	Patch *patchpb.Patch
-}
-
-func (b0 LabelApplyRequest_builder) Build() *LabelApplyRequest {
-	m0 := &LabelApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type LabelEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -8906,7 +8756,7 @@ type LabelEraseResponse struct {
 
 func (x *LabelEraseResponse) Reset() {
 	*x = LabelEraseResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[51]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8918,7 +8768,7 @@ func (x *LabelEraseResponse) String() string {
 func (*LabelEraseResponse) ProtoMessage() {}
 
 func (x *LabelEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[51]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8981,13 +8831,14 @@ type LabelListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *LabelSelect           `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *LabelListRequest) Reset() {
 	*x = LabelListRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[52]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8999,7 +8850,7 @@ func (x *LabelListRequest) String() string {
 func (*LabelListRequest) ProtoMessage() {}
 
 func (x *LabelListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[52]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9040,6 +8891,13 @@ func (x *LabelListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *LabelListRequest) GetSelect() *LabelSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *LabelListRequest) SetFilters(v []*LabelFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -9054,6 +8912,21 @@ func (x *LabelListRequest) SetAfter(v string) {
 
 func (x *LabelListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *LabelListRequest) SetSelect(v *LabelSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *LabelListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *LabelListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type LabelListRequest_builder struct {
@@ -9076,6 +8949,15 @@ type LabelListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *LabelSelect
 }
 
 func (b0 LabelListRequest_builder) Build() *LabelListRequest {
@@ -9086,6 +8968,7 @@ func (b0 LabelListRequest_builder) Build() *LabelListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -9099,7 +8982,7 @@ type LabelListResponse struct {
 
 func (x *LabelListResponse) Reset() {
 	*x = LabelListResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[53]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9111,7 +8994,7 @@ func (x *LabelListResponse) String() string {
 func (*LabelListResponse) ProtoMessage() {}
 
 func (x *LabelListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[53]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9183,7 +9066,7 @@ type LabelFilter struct {
 
 func (x *LabelFilter) Reset() {
 	*x = LabelFilter{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[54]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9195,7 +9078,7 @@ func (x *LabelFilter) String() string {
 func (*LabelFilter) ProtoMessage() {}
 
 func (x *LabelFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[54]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9348,7 +9231,7 @@ type LabelWatchRequest struct {
 
 func (x *LabelWatchRequest) Reset() {
 	*x = LabelWatchRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[55]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9360,7 +9243,7 @@ func (x *LabelWatchRequest) String() string {
 func (*LabelWatchRequest) ProtoMessage() {}
 
 func (x *LabelWatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[55]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9398,13 +9281,15 @@ func (x *LabelWatchRequest) SetSkipSnapshot(v bool) {
 type LabelWatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Which rows to watch, in the same words List takes them: what is watched is
-	// what that list would answer with, now and afterwards.
+	// Which rows to watch, each named by its filter's ref. A filter that names
+	// no row is refused, though List takes it: what a stream is about is the
+	// rows its filters name, resolved once when it opens, and not what a List
+	// of the same filters would answer later. The first message is that List's
+	// answer now.
 	//
-	// Required, and bounded the way a List is -- for a heavier reason. A list
-	// runs its filters once; a watch runs them again for every write that touches
-	// the entity, for as long as the stream is open. A watch with no filters is
-	// the whole table, forever, which is the one shape that has no cap at all.
+	// Required, and bounded as a List's filters are. A watch with no filters
+	// would be the whole table, forever, which is the one shape that has no cap
+	// at all.
 	Filters []*LabelFilter
 	// Skip what is there now and send only what changes from here.
 	//
@@ -9432,7 +9317,7 @@ type LabelWatchResponse struct {
 
 func (x *LabelWatchResponse) Reset() {
 	*x = LabelWatchResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[56]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9444,7 +9329,7 @@ func (x *LabelWatchResponse) String() string {
 func (*LabelWatchResponse) ProtoMessage() {}
 
 func (x *LabelWatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[56]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9496,7 +9381,7 @@ type LabelWatchItem struct {
 
 func (x *LabelWatchItem) Reset() {
 	*x = LabelWatchItem{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[57]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9508,7 +9393,7 @@ func (x *LabelWatchItem) String() string {
 func (*LabelWatchItem) ProtoMessage() {}
 
 func (x *LabelWatchItem) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[57]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9585,7 +9470,7 @@ type LabelWatchItem_builder struct {
 	// Which row. Always said, since one that is gone still has to be named.
 	Id []byte
 	// The row as it is now, and **absent when it is no longer one this caller may
-	// see**: erased, or moved out of the filters this stream named.
+	// see** as a write to it left it: erased, or out of this caller's sight.
 	//
 	// Absence is the whole of how a removal is said. There is no flag for it, and
 	// there is deliberately no way to tell those two apart -- a stream that
@@ -9593,7 +9478,8 @@ type LabelWatchItem_builder struct {
 	// about rows that stopped being theirs, which is the thing the wall is for.
 	//
 	// It is only ever said about a row this stream has already carried. One that
-	// never matched is not news.
+	// never matched is not news. And only of a row a write touched: a row that
+	// left this caller's sight because what they may see changed is not said.
 	Value *Label
 	// The RPC that changed it, by the name gRPC knows it by. It is what the
 	// caller of *that* RPC asked for and not the write it became, so an RPC
@@ -9628,7 +9514,7 @@ type LabelPrintRequest struct {
 
 func (x *LabelPrintRequest) Reset() {
 	*x = LabelPrintRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[58]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9640,7 +9526,7 @@ func (x *LabelPrintRequest) String() string {
 func (*LabelPrintRequest) ProtoMessage() {}
 
 func (x *LabelPrintRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[58]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9712,7 +9598,7 @@ type LabelPrintResponse struct {
 
 func (x *LabelPrintResponse) Reset() {
 	*x = LabelPrintResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[59]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9724,7 +9610,7 @@ func (x *LabelPrintResponse) String() string {
 func (*LabelPrintResponse) ProtoMessage() {}
 
 func (x *LabelPrintResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[59]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9787,7 +9673,7 @@ type LabelBindRequest struct {
 
 func (x *LabelBindRequest) Reset() {
 	*x = LabelBindRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[60]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9799,7 +9685,7 @@ func (x *LabelBindRequest) String() string {
 func (*LabelBindRequest) ProtoMessage() {}
 
 func (x *LabelBindRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[60]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9896,7 +9782,7 @@ type LabelUnbindRequest struct {
 
 func (x *LabelUnbindRequest) Reset() {
 	*x = LabelUnbindRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[61]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9908,7 +9794,7 @@ func (x *LabelUnbindRequest) String() string {
 func (*LabelUnbindRequest) ProtoMessage() {}
 
 func (x *LabelUnbindRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[61]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9978,7 +9864,7 @@ type LabelResolveRequest struct {
 
 func (x *LabelResolveRequest) Reset() {
 	*x = LabelResolveRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[62]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9990,7 +9876,7 @@ func (x *LabelResolveRequest) String() string {
 func (*LabelResolveRequest) ProtoMessage() {}
 
 func (x *LabelResolveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[62]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10037,7 +9923,7 @@ type LabelResolveResponse struct {
 
 func (x *LabelResolveResponse) Reset() {
 	*x = LabelResolveResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[63]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10049,7 +9935,7 @@ func (x *LabelResolveResponse) String() string {
 func (*LabelResolveResponse) ProtoMessage() {}
 
 func (x *LabelResolveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[63]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10139,7 +10025,7 @@ type AttachmentAddRequest struct {
 
 func (x *AttachmentAddRequest) Reset() {
 	*x = AttachmentAddRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[64]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10151,7 +10037,7 @@ func (x *AttachmentAddRequest) String() string {
 func (*AttachmentAddRequest) ProtoMessage() {}
 
 func (x *AttachmentAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[64]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10348,7 +10234,7 @@ type AttachmentGetRequest struct {
 
 func (x *AttachmentGetRequest) Reset() {
 	*x = AttachmentGetRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[65]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10360,7 +10246,7 @@ func (x *AttachmentGetRequest) String() string {
 func (*AttachmentGetRequest) ProtoMessage() {}
 
 func (x *AttachmentGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[65]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10440,7 +10326,7 @@ type AttachmentRef struct {
 
 func (x *AttachmentRef) Reset() {
 	*x = AttachmentRef{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[66]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10452,7 +10338,7 @@ func (x *AttachmentRef) String() string {
 func (*AttachmentRef) ProtoMessage() {}
 
 func (x *AttachmentRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[66]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10540,7 +10426,7 @@ func (b0 AttachmentRef_builder) Build() *AttachmentRef {
 type case_AttachmentRef_Key protoreflect.FieldNumber
 
 func (x case_AttachmentRef_Key) String() string {
-	md := file_loft_asset_svc_g_proto_msgTypes[66].Descriptor()
+	md := file_loft_asset_svc_g_proto_msgTypes[64].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -10578,7 +10464,7 @@ type AttachmentSelect struct {
 
 func (x *AttachmentSelect) Reset() {
 	*x = AttachmentSelect{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[67]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10590,7 +10476,7 @@ func (x *AttachmentSelect) String() string {
 func (*AttachmentSelect) ProtoMessage() {}
 
 func (x *AttachmentSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[67]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10946,7 +10832,7 @@ type AttachmentPatchRequest struct {
 
 func (x *AttachmentPatchRequest) Reset() {
 	*x = AttachmentPatchRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[68]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10958,7 +10844,7 @@ func (x *AttachmentPatchRequest) String() string {
 func (*AttachmentPatchRequest) ProtoMessage() {}
 
 func (x *AttachmentPatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[68]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11259,99 +11145,6 @@ func (b0 AttachmentPatchRequest_builder) Build() *AttachmentPatchRequest {
 	return m0
 }
 
-type AttachmentApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *AttachmentRef         `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *AttachmentApplyRequest) Reset() {
-	*x = AttachmentApplyRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[69]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AttachmentApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AttachmentApplyRequest) ProtoMessage() {}
-
-func (x *AttachmentApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[69]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *AttachmentApplyRequest) GetRef() *AttachmentRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *AttachmentApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *AttachmentApplyRequest) SetRef(v *AttachmentRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *AttachmentApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *AttachmentApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *AttachmentApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *AttachmentApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *AttachmentApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type AttachmentApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *AttachmentRef
-	Patch *patchpb.Patch
-}
-
-func (b0 AttachmentApplyRequest_builder) Build() *AttachmentApplyRequest {
-	m0 := &AttachmentApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type AttachmentEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -11363,7 +11156,7 @@ type AttachmentEraseResponse struct {
 
 func (x *AttachmentEraseResponse) Reset() {
 	*x = AttachmentEraseResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[70]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11375,7 +11168,7 @@ func (x *AttachmentEraseResponse) String() string {
 func (*AttachmentEraseResponse) ProtoMessage() {}
 
 func (x *AttachmentEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[70]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11438,13 +11231,14 @@ type AttachmentListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *AttachmentSelect      `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *AttachmentListRequest) Reset() {
 	*x = AttachmentListRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[71]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11456,7 +11250,7 @@ func (x *AttachmentListRequest) String() string {
 func (*AttachmentListRequest) ProtoMessage() {}
 
 func (x *AttachmentListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[71]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11497,6 +11291,13 @@ func (x *AttachmentListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *AttachmentListRequest) GetSelect() *AttachmentSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *AttachmentListRequest) SetFilters(v []*AttachmentFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -11511,6 +11312,21 @@ func (x *AttachmentListRequest) SetAfter(v string) {
 
 func (x *AttachmentListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *AttachmentListRequest) SetSelect(v *AttachmentSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *AttachmentListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *AttachmentListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type AttachmentListRequest_builder struct {
@@ -11533,6 +11349,15 @@ type AttachmentListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *AttachmentSelect
 }
 
 func (b0 AttachmentListRequest_builder) Build() *AttachmentListRequest {
@@ -11543,6 +11368,7 @@ func (b0 AttachmentListRequest_builder) Build() *AttachmentListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -11556,7 +11382,7 @@ type AttachmentListResponse struct {
 
 func (x *AttachmentListResponse) Reset() {
 	*x = AttachmentListResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[72]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11568,7 +11394,7 @@ func (x *AttachmentListResponse) String() string {
 func (*AttachmentListResponse) ProtoMessage() {}
 
 func (x *AttachmentListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[72]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11638,7 +11464,7 @@ type AttachmentFilter struct {
 
 func (x *AttachmentFilter) Reset() {
 	*x = AttachmentFilter{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[73]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11650,7 +11476,7 @@ func (x *AttachmentFilter) String() string {
 func (*AttachmentFilter) ProtoMessage() {}
 
 func (x *AttachmentFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[73]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11739,7 +11565,7 @@ type AttachmentWatchRequest struct {
 
 func (x *AttachmentWatchRequest) Reset() {
 	*x = AttachmentWatchRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[74]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11751,7 +11577,7 @@ func (x *AttachmentWatchRequest) String() string {
 func (*AttachmentWatchRequest) ProtoMessage() {}
 
 func (x *AttachmentWatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[74]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11789,13 +11615,15 @@ func (x *AttachmentWatchRequest) SetSkipSnapshot(v bool) {
 type AttachmentWatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Which rows to watch, in the same words List takes them: what is watched is
-	// what that list would answer with, now and afterwards.
+	// Which rows to watch, each named by its filter's ref. A filter that names
+	// no row is refused, though List takes it: what a stream is about is the
+	// rows its filters name, resolved once when it opens, and not what a List
+	// of the same filters would answer later. The first message is that List's
+	// answer now.
 	//
-	// Required, and bounded the way a List is -- for a heavier reason. A list
-	// runs its filters once; a watch runs them again for every write that touches
-	// the entity, for as long as the stream is open. A watch with no filters is
-	// the whole table, forever, which is the one shape that has no cap at all.
+	// Required, and bounded as a List's filters are. A watch with no filters
+	// would be the whole table, forever, which is the one shape that has no cap
+	// at all.
 	Filters []*AttachmentFilter
 	// Skip what is there now and send only what changes from here.
 	//
@@ -11823,7 +11651,7 @@ type AttachmentWatchResponse struct {
 
 func (x *AttachmentWatchResponse) Reset() {
 	*x = AttachmentWatchResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[75]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11835,7 +11663,7 @@ func (x *AttachmentWatchResponse) String() string {
 func (*AttachmentWatchResponse) ProtoMessage() {}
 
 func (x *AttachmentWatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[75]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11887,7 +11715,7 @@ type AttachmentWatchItem struct {
 
 func (x *AttachmentWatchItem) Reset() {
 	*x = AttachmentWatchItem{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[76]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11899,7 +11727,7 @@ func (x *AttachmentWatchItem) String() string {
 func (*AttachmentWatchItem) ProtoMessage() {}
 
 func (x *AttachmentWatchItem) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[76]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11976,7 +11804,7 @@ type AttachmentWatchItem_builder struct {
 	// Which row. Always said, since one that is gone still has to be named.
 	Id []byte
 	// The row as it is now, and **absent when it is no longer one this caller may
-	// see**: erased, or moved out of the filters this stream named.
+	// see** as a write to it left it: erased, or out of this caller's sight.
 	//
 	// Absence is the whole of how a removal is said. There is no flag for it, and
 	// there is deliberately no way to tell those two apart -- a stream that
@@ -11984,7 +11812,8 @@ type AttachmentWatchItem_builder struct {
 	// about rows that stopped being theirs, which is the thing the wall is for.
 	//
 	// It is only ever said about a row this stream has already carried. One that
-	// never matched is not news.
+	// never matched is not news. And only of a row a write touched: a row that
+	// left this caller's sight because what they may see changed is not said.
 	Value *Attachment
 	// The RPC that changed it, by the name gRPC knows it by. It is what the
 	// caller of *that* RPC asked for and not the write it became, so an RPC
@@ -12020,7 +11849,7 @@ type AttachmentUploadRequest struct {
 
 func (x *AttachmentUploadRequest) Reset() {
 	*x = AttachmentUploadRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[77]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12032,7 +11861,7 @@ func (x *AttachmentUploadRequest) String() string {
 func (*AttachmentUploadRequest) ProtoMessage() {}
 
 func (x *AttachmentUploadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[77]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12122,7 +11951,7 @@ type AttachmentUrlRequest struct {
 
 func (x *AttachmentUrlRequest) Reset() {
 	*x = AttachmentUrlRequest{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[78]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12134,7 +11963,7 @@ func (x *AttachmentUrlRequest) String() string {
 func (*AttachmentUrlRequest) ProtoMessage() {}
 
 func (x *AttachmentUrlRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[78]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12191,7 +12020,7 @@ type AttachmentUrlResponse struct {
 
 func (x *AttachmentUrlResponse) Reset() {
 	*x = AttachmentUrlResponse{}
-	mi := &file_loft_asset_svc_g_proto_msgTypes[79]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12203,7 +12032,7 @@ func (x *AttachmentUrlResponse) String() string {
 func (*AttachmentUrlResponse) ProtoMessage() {}
 
 func (x *AttachmentUrlResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_asset_svc_g_proto_msgTypes[79]
+	mi := &file_loft_asset_svc_g_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12267,9 +12096,9 @@ var File_loft_asset_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x16loft/asset_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x10loft/asset.proto\x1a\x18loft/catalog_svc.g.proto\x1a\x14loft/org_svc.g.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\x11patch/patch.proto\"\xd9\t\n" +
-	"\x0fAssetAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x16loft/asset_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x10loft/asset.proto\x1a\x18loft/catalog_svc.g.proto\x1a\x14loft/org_svc.g.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\torm.proto\"\xe9\t\n" +
+	"\x0fAssetAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x129\n" +
@@ -12282,8 +12111,8 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\x06serial\x18\f \x01(\tB\x05\xaa\x01\x02\b\x02R\x06serial\x12=\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x12\x1d\n" +
 	"\x06status\x18\x10 \x01(\tB\x05\xaa\x01\x02\b\x02R\x06status\x12#\n" +
-	"\tcondition\x18\x11 \x01(\tB\x05\xaa\x01\x02\b\x02R\tcondition\x12\x1b\n" +
-	"\tparent_id\x18\x12 \x01(\fR\bparentId\x12,\n" +
+	"\tcondition\x18\x11 \x01(\tB\x05\xaa\x01\x02\b\x02R\tcondition\x12#\n" +
+	"\tparent_id\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\bparentId\x12,\n" +
 	"\x0eplacement_mode\x18\x13 \x01(\tB\x05\xaa\x01\x02\b\x02R\rplacementMode\x12\x19\n" +
 	"\x04slot\x18\x14 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04slot\x12,\n" +
 	"\tcustodian\x18\x15 \x01(\v2\x0e.loft.PartyRefR\tcustodian\x12E\n" +
@@ -12307,9 +12136,9 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"L\n" +
-	"\bAssetRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x12'\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"T\n" +
+	"\bAssetRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x12'\n" +
 	"\x03tag\x18\v \x01(\v2\x13.loft.AssetRefByTagH\x00R\x03tagB\x05\n" +
 	"\x03key\"J\n" +
 	"\rAssetRefByTag\x12\x10\n" +
@@ -12362,7 +12191,7 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"attributes\x12#\n" +
 	"\rdate_acquired\x18\x17 \x01(\bR\fdateAcquired\x12#\n" +
 	"\rdate_disposed\x18\x18 \x01(\bR\fdateDisposed\x12'\n" +
-	"\x0fcontent_version\x18\x19 \x01(\bR\x0econtentVersion\"\xa6\t\n" +
+	"\x0fcontent_version\x18\x19 \x01(\bR\x0econtentVersion\"\xae\t\n" +
 	"\x11AssetPatchRequest\x12 \n" +
 	"\x03ref\x18\x01 \x01(\v2\x0e.loft.AssetRefR\x03ref\x12\x12\n" +
 	"\x04name\x18\n" +
@@ -12380,8 +12209,8 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
 	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12\x16\n" +
 	"\x06status\x18  \x01(\tR\x06status\x12\x1c\n" +
-	"\tcondition\x18\" \x01(\tR\tcondition\x12\x1b\n" +
-	"\tparent_id\x18$ \x01(\fR\bparentId\x12$\n" +
+	"\tcondition\x18\" \x01(\tR\tcondition\x12#\n" +
+	"\tparent_id\x18$ \x01(\fB\x06\xea\x82\x16\x02\x10@R\bparentId\x12$\n" +
 	"\x0eparent_id_null\x18% \x01(\bR\fparentIdNull\x12%\n" +
 	"\x0eplacement_mode\x18& \x01(\tR\rplacementMode\x12\x12\n" +
 	"\x04slot\x18( \x01(\tR\x04slot\x12,\n" +
@@ -12400,27 +12229,25 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"Y\n" +
-	"\x11AssetApplyRequest\x12 \n" +
-	"\x03ref\x18\x01 \x01(\v2\x0e.loft.AssetRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\",\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\",\n" +
 	"\x12AssetEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x98\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xc3\x01\n" +
 	"\x10AssetListRequest\x12+\n" +
 	"\afilters\x18\x01 \x03(\v2\x11.loft.AssetFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"Q\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12)\n" +
+	"\x06select\x18\x06 \x01(\v2\x11.loft.AssetSelectR\x06select\"Q\n" +
 	"\x11AssetListResponse\x12!\n" +
 	"\x05items\x18\x01 \x03(\v2\v.loft.AssetR\x05items\x12\x19\n" +
-	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xfe\x03\n" +
+	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x86\x04\n" +
 	"\vAssetFilter\x12 \n" +
 	"\x03ref\x18\x01 \x01(\v2\x0e.loft.AssetRefR\x03ref\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x16\n" +
 	"\x06status\x18\x03 \x01(\tR\x06status\x12&\n" +
 	"\x04type\x18\x04 \x01(\v2\x12.loft.AssetTypeRefR\x04type\x12(\n" +
-	"\x05model\x18\x05 \x01(\v2\x12.loft.ItemModelRefR\x05model\x12\x1b\n" +
-	"\tparent_id\x18\x06 \x01(\fR\bparentId\x12,\n" +
+	"\x05model\x18\x05 \x01(\v2\x12.loft.ItemModelRefR\x05model\x12#\n" +
+	"\tparent_id\x18\x06 \x01(\fB\x06\xea\x82\x16\x02\x10@R\bparentId\x12,\n" +
 	"\tcustodian\x18\a \x01(\v2\x0e.loft.PartyRefR\tcustodian\x12\x10\n" +
 	"\x03tag\x18\b \x01(\tR\x03tag\x125\n" +
 	"\x06labels\x18\t \x03(\v2\x1d.loft.AssetFilter.LabelsEntryR\x06labels\x12A\n" +
@@ -12634,12 +12461,12 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\x06within\x18\a \x01(\rB\x05\xaa\x01\x02\b\x02R\x06within\x1a;\n" +
 	"\rStatusesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\"\xf0\x02\n" +
-	"\x0fLabelAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
-	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x1d\n" +
+	"\x05value\x18\x02 \x01(\rR\x05value:\x028\x01\"\x80\x03\n" +
+	"\x0fLabelAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
+	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12%\n" +
 	"\n" +
-	"subject_id\x18\t \x01(\fR\tsubjectId\x12\x1b\n" +
+	"subject_id\x18\t \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\x12\x1b\n" +
 	"\x05state\x18\n" +
 	" \x01(\tB\x05\xaa\x01\x02\b\x02R\x05state\x129\n" +
 	"\n" +
@@ -12650,9 +12477,9 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\x04code\x18\x11 \x01(\tR\x04code\"^\n" +
 	"\x0fLabelGetRequest\x12 \n" +
 	"\x03ref\x18\x01 \x01(\v2\x0e.loft.LabelRefR\x03ref\x12)\n" +
-	"\x06select\x18\x02 \x01(\v2\x11.loft.LabelSelectR\x06select\"9\n" +
-	"\bLabelRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x12\x14\n" +
+	"\x06select\x18\x02 \x01(\v2\x11.loft.LabelSelectR\x06select\"A\n" +
+	"\bLabelRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x12\x14\n" +
 	"\x04code\x18\x11 \x01(\tH\x00R\x04codeB\x05\n" +
 	"\x03key\"\xd3\x02\n" +
 	"\vLabelSelect\x12\x10\n" +
@@ -12670,11 +12497,11 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"dateErased\x12!\n" +
 	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\x12\x14\n" +
 	"\x05batch\x18\x10 \x01(\bR\x05batch\x12\x12\n" +
-	"\x04code\x18\x11 \x01(\bR\x04code\"\x94\x04\n" +
+	"\x04code\x18\x11 \x01(\bR\x04code\"\x9c\x04\n" +
 	"\x11LabelPatchRequest\x12 \n" +
-	"\x03ref\x18\x01 \x01(\v2\x0e.loft.LabelRefR\x03ref\x12\x1d\n" +
+	"\x03ref\x18\x01 \x01(\v2\x0e.loft.LabelRefR\x03ref\x12%\n" +
 	"\n" +
-	"subject_id\x18\x12 \x01(\fR\tsubjectId\x12&\n" +
+	"subject_id\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\x12&\n" +
 	"\x0fsubject_id_null\x18\x13 \x01(\bR\rsubjectIdNull\x12\x14\n" +
 	"\x05state\x18\x14 \x01(\tR\x05state\x129\n" +
 	"\n" +
@@ -12686,24 +12513,22 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12\x14\n" +
 	"\x05batch\x18  \x01(\tR\x05batch\x12\x12\n" +
 	"\x04code\x18\" \x01(\tR\x04code\x12\x1b\n" +
-	"\tcode_null\x18# \x01(\bR\bcodeNull\"Y\n" +
-	"\x11LabelApplyRequest\x12 \n" +
-	"\x03ref\x18\x01 \x01(\v2\x0e.loft.LabelRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\",\n" +
+	"\tcode_null\x18# \x01(\bR\bcodeNull\",\n" +
 	"\x12LabelEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x98\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xc3\x01\n" +
 	"\x10LabelListRequest\x12+\n" +
 	"\afilters\x18\x01 \x03(\v2\x11.loft.LabelFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"Q\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12)\n" +
+	"\x06select\x18\x06 \x01(\v2\x11.loft.LabelSelectR\x06select\"Q\n" +
 	"\x11LabelListResponse\x12!\n" +
 	"\x05items\x18\x01 \x03(\v2\v.loft.LabelR\x05items\x12\x19\n" +
-	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"z\n" +
+	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x82\x01\n" +
 	"\vLabelFilter\x12 \n" +
-	"\x03ref\x18\x01 \x01(\v2\x0e.loft.LabelRefR\x03ref\x12\x1d\n" +
+	"\x03ref\x18\x01 \x01(\v2\x0e.loft.LabelRefR\x03ref\x12%\n" +
 	"\n" +
-	"subject_id\x18\x02 \x01(\fR\tsubjectId\x12\x14\n" +
+	"subject_id\x18\x02 \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\x12\x14\n" +
 	"\x05state\x18\x03 \x01(\tR\x05state\x12\x14\n" +
 	"\x05batch\x18\x04 \x01(\tR\x05batch\"l\n" +
 	"\x11LabelWatchRequest\x12+\n" +
@@ -12733,13 +12558,13 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\x04code\x18\x01 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04code\"\\\n" +
 	"\x14LabelResolveResponse\x12!\n" +
 	"\x05label\x18\x01 \x01(\v2\v.loft.LabelR\x05label\x12!\n" +
-	"\x05asset\x18\x02 \x01(\v2\v.loft.AssetR\x05asset\"\xe4\x02\n" +
-	"\x14AttachmentAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x05asset\x18\x02 \x01(\v2\v.loft.AssetR\x05asset\"\xf2\x02\n" +
+	"\x14AttachmentAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
-	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12$\n" +
+	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12*\n" +
 	"\n" +
-	"subject_id\x18\b \x01(\fB\x05\xaa\x01\x02\b\x02R\tsubjectId\x12$\n" +
+	"subject_id\x18\b \x01(\fB\v\xea\x82\x16\x02\x10@\xaa\x01\x02\b\x02R\tsubjectId\x12$\n" +
 	"\n" +
 	"object_key\x18\t \x01(\tB\x05\xaa\x01\x02\b\x02R\tobjectKey\x12$\n" +
 	"\n" +
@@ -12750,9 +12575,9 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"m\n" +
 	"\x14AttachmentGetRequest\x12%\n" +
 	"\x03ref\x18\x01 \x01(\v2\x13.loft.AttachmentRefR\x03ref\x12.\n" +
-	"\x06select\x18\x02 \x01(\v2\x16.loft.AttachmentSelectR\x06select\"(\n" +
-	"\rAttachmentRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x16.loft.AttachmentSelectR\x06select\"0\n" +
+	"\rAttachmentRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xe3\x02\n" +
 	"\x10AttachmentSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -12770,13 +12595,13 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\fdate_updated\x18\r \x01(\bR\vdateUpdated\x12\x1f\n" +
 	"\vdate_erased\x18\x0e \x01(\bR\n" +
 	"dateErased\x12!\n" +
-	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\"\xd8\x02\n" +
+	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\"\xe0\x02\n" +
 	"\x16AttachmentPatchRequest\x12%\n" +
 	"\x03ref\x18\x01 \x01(\v2\x13.loft.AttachmentRefR\x03ref\x12\x12\n" +
 	"\x04name\x18\n" +
-	" \x01(\tR\x04name\x12\x1d\n" +
+	" \x01(\tR\x04name\x12%\n" +
 	"\n" +
-	"subject_id\x18\x10 \x01(\fR\tsubjectId\x12\x1d\n" +
+	"subject_id\x18\x10 \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\x12\x1d\n" +
 	"\n" +
 	"object_key\x18\x12 \x01(\tR\tobjectKey\x12\x1d\n" +
 	"\n" +
@@ -12784,24 +12609,22 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\fcontent_type\x18\x16 \x01(\tR\vcontentType\x12\x16\n" +
 	"\x06sha256\x18\x18 \x01(\fR\x06sha256\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"c\n" +
-	"\x16AttachmentApplyRequest\x12%\n" +
-	"\x03ref\x18\x01 \x01(\v2\x13.loft.AttachmentRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"1\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"1\n" +
 	"\x17AttachmentEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa2\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xd2\x01\n" +
 	"\x15AttachmentListRequest\x120\n" +
 	"\afilters\x18\x01 \x03(\v2\x16.loft.AttachmentFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"[\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12.\n" +
+	"\x06select\x18\x06 \x01(\v2\x16.loft.AttachmentSelectR\x06select\"[\n" +
 	"\x16AttachmentListResponse\x12&\n" +
 	"\x05items\x18\x01 \x03(\v2\x10.loft.AttachmentR\x05items\x12\x19\n" +
-	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"X\n" +
+	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"`\n" +
 	"\x10AttachmentFilter\x12%\n" +
-	"\x03ref\x18\x01 \x01(\v2\x13.loft.AttachmentRefR\x03ref\x12\x1d\n" +
+	"\x03ref\x18\x01 \x01(\v2\x13.loft.AttachmentRefR\x03ref\x12%\n" +
 	"\n" +
-	"subject_id\x18\x02 \x01(\fR\tsubjectId\"v\n" +
+	"subject_id\x18\x02 \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\"v\n" +
 	"\x16AttachmentWatchRequest\x120\n" +
 	"\afilters\x18\x01 \x03(\v2\x16.loft.AttachmentFilterR\afilters\x12*\n" +
 	"\rskip_snapshot\x18\x02 \x01(\bB\x05\xaa\x01\x02\b\x02R\fskipSnapshot\"J\n" +
@@ -12821,14 +12644,13 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\x03ref\x18\x01 \x01(\v2\x13.loft.AttachmentRefR\x03ref\"o\n" +
 	"\x15AttachmentUrlResponse\x12\x17\n" +
 	"\x03url\x18\x01 \x01(\tB\x05\xaa\x01\x02\b\x02R\x03url\x12=\n" +
-	"\fdate_expires\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires2\xb3\n" +
+	"\fdate_expires\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires2\x84\n" +
 	"\n" +
 	"\fAssetService\x12)\n" +
 	"\x03Add\x12\x15.loft.AssetAddRequest\x1a\v.loft.Asset\x12@\n" +
 	"\aAddMany\x12\x19.loft.AssetAddManyRequest\x1a\x1a.loft.AssetAddManyResponse\x12)\n" +
 	"\x03Get\x12\x15.loft.AssetGetRequest\x1a\v.loft.Asset\x12-\n" +
-	"\x05Patch\x12\x17.loft.AssetPatchRequest\x1a\v.loft.Asset\x12-\n" +
-	"\x05Apply\x12\x17.loft.AssetApplyRequest\x1a\v.loft.Asset\x121\n" +
+	"\x05Patch\x12\x17.loft.AssetPatchRequest\x1a\v.loft.Asset\x121\n" +
 	"\x05Erase\x12\x0e.loft.AssetRef\x1a\x18.loft.AssetEraseResponse\x127\n" +
 	"\x04List\x12\x16.loft.AssetListRequest\x1a\x17.loft.AssetListResponse\x12<\n" +
 	"\x05Watch\x12\x17.loft.AssetWatchRequest\x1a\x18.loft.AssetWatchResponse0\x01\x12+\n" +
@@ -12848,31 +12670,29 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\x06Census\x12\x18.loft.AssetCensusRequest\x1a\x19.loft.AssetCensusResponse\x12C\n" +
 	"\fExportCensus\x12\x18.loft.AssetCensusRequest\x1a\x19.loft.AssetExportResponse2\x11\n" +
 	"\x0fTreeLockService2\x13\n" +
-	"\x11TagCounterService2\xc8\x04\n" +
+	"\x11TagCounterService2\x99\x04\n" +
 	"\fLabelService\x12)\n" +
 	"\x03Add\x12\x15.loft.LabelAddRequest\x1a\v.loft.Label\x12)\n" +
 	"\x03Get\x12\x15.loft.LabelGetRequest\x1a\v.loft.Label\x12-\n" +
-	"\x05Patch\x12\x17.loft.LabelPatchRequest\x1a\v.loft.Label\x12-\n" +
-	"\x05Apply\x12\x17.loft.LabelApplyRequest\x1a\v.loft.Label\x121\n" +
+	"\x05Patch\x12\x17.loft.LabelPatchRequest\x1a\v.loft.Label\x121\n" +
 	"\x05Erase\x12\x0e.loft.LabelRef\x1a\x18.loft.LabelEraseResponse\x127\n" +
 	"\x04List\x12\x16.loft.LabelListRequest\x1a\x17.loft.LabelListResponse\x12<\n" +
 	"\x05Watch\x12\x17.loft.LabelWatchRequest\x1a\x18.loft.LabelWatchResponse0\x01\x12:\n" +
 	"\x05Print\x12\x17.loft.LabelPrintRequest\x1a\x18.loft.LabelPrintResponse\x12+\n" +
 	"\x04Bind\x12\x16.loft.LabelBindRequest\x1a\v.loft.Label\x12/\n" +
 	"\x06Unbind\x12\x18.loft.LabelUnbindRequest\x1a\v.loft.Label\x12@\n" +
-	"\aResolve\x12\x19.loft.LabelResolveRequest\x1a\x1a.loft.LabelResolveResponse2\xb2\x04\n" +
+	"\aResolve\x12\x19.loft.LabelResolveRequest\x1a\x1a.loft.LabelResolveResponse2\xf9\x03\n" +
 	"\x11AttachmentService\x123\n" +
 	"\x03Add\x12\x1a.loft.AttachmentAddRequest\x1a\x10.loft.Attachment\x123\n" +
 	"\x03Get\x12\x1a.loft.AttachmentGetRequest\x1a\x10.loft.Attachment\x127\n" +
-	"\x05Patch\x12\x1c.loft.AttachmentPatchRequest\x1a\x10.loft.Attachment\x127\n" +
-	"\x05Apply\x12\x1c.loft.AttachmentApplyRequest\x1a\x10.loft.Attachment\x12;\n" +
+	"\x05Patch\x12\x1c.loft.AttachmentPatchRequest\x1a\x10.loft.Attachment\x12;\n" +
 	"\x05Erase\x12\x13.loft.AttachmentRef\x1a\x1d.loft.AttachmentEraseResponse\x12A\n" +
 	"\x04List\x12\x1b.loft.AttachmentListRequest\x1a\x1c.loft.AttachmentListResponse\x12F\n" +
 	"\x05Watch\x12\x1c.loft.AttachmentWatchRequest\x1a\x1d.loft.AttachmentWatchResponse0\x01\x129\n" +
 	"\x06Upload\x12\x1d.loft.AttachmentUploadRequest\x1a\x10.loft.Attachment\x12>\n" +
 	"\x03Url\x12\x1a.loft.AttachmentUrlRequest\x1a\x1b.loft.AttachmentUrlResponseB\x1aZ\x18github.com/lesomnus/loftb\beditionsp\xe8\a"
 
-var file_loft_asset_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 93)
+var file_loft_asset_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 90)
 var file_loft_asset_svc_g_proto_goTypes = []any{
 	(*AssetAddRequest)(nil),           // 0: loft.AssetAddRequest
 	(*AssetRef)(nil),                  // 1: loft.AssetRef
@@ -12883,330 +12703,317 @@ var file_loft_asset_svc_g_proto_goTypes = []any{
 	(*AssetGetRequest)(nil),           // 6: loft.AssetGetRequest
 	(*AssetSelect)(nil),               // 7: loft.AssetSelect
 	(*AssetPatchRequest)(nil),         // 8: loft.AssetPatchRequest
-	(*AssetApplyRequest)(nil),         // 9: loft.AssetApplyRequest
-	(*AssetEraseResponse)(nil),        // 10: loft.AssetEraseResponse
-	(*AssetListRequest)(nil),          // 11: loft.AssetListRequest
-	(*AssetListResponse)(nil),         // 12: loft.AssetListResponse
-	(*AssetFilter)(nil),               // 13: loft.AssetFilter
-	(*AssetWatchRequest)(nil),         // 14: loft.AssetWatchRequest
-	(*AssetWatchResponse)(nil),        // 15: loft.AssetWatchResponse
-	(*AssetWatchItem)(nil),            // 16: loft.AssetWatchItem
-	(*AssetMoveRequest)(nil),          // 17: loft.AssetMoveRequest
-	(*AssetSetAttributesRequest)(nil), // 18: loft.AssetSetAttributesRequest
-	(*AssetAssignRequest)(nil),        // 19: loft.AssetAssignRequest
-	(*AssetRelateRequest)(nil),        // 20: loft.AssetRelateRequest
-	(*AssetCorrectRequest)(nil),       // 21: loft.AssetCorrectRequest
-	(*AssetTimelineRequest)(nil),      // 22: loft.AssetTimelineRequest
-	(*AssetTimelineResponse)(nil),     // 23: loft.AssetTimelineResponse
-	(*TimelineEntry)(nil),             // 24: loft.TimelineEntry
-	(*AssetQueryAtRequest)(nil),       // 25: loft.AssetQueryAtRequest
-	(*AssetQueryAtResponse)(nil),      // 26: loft.AssetQueryAtResponse
-	(*AssetState)(nil),                // 27: loft.AssetState
-	(*AssetDiffRequest)(nil),          // 28: loft.AssetDiffRequest
-	(*AssetDiffResponse)(nil),         // 29: loft.AssetDiffResponse
-	(*AssetChange)(nil),               // 30: loft.AssetChange
-	(*AssetSearchRequest)(nil),        // 31: loft.AssetSearchRequest
-	(*AssetSearchResponse)(nil),       // 32: loft.AssetSearchResponse
-	(*AssetReportRequest)(nil),        // 33: loft.AssetReportRequest
-	(*AssetReportResponse)(nil),       // 34: loft.AssetReportResponse
-	(*ReportRow)(nil),                 // 35: loft.ReportRow
-	(*AssetExportRequest)(nil),        // 36: loft.AssetExportRequest
-	(*AssetExportResponse)(nil),       // 37: loft.AssetExportResponse
-	(*AssetFormRequest)(nil),          // 38: loft.AssetFormRequest
-	(*AssetReadSheetRequest)(nil),     // 39: loft.AssetReadSheetRequest
-	(*AssetReadSheetResponse)(nil),    // 40: loft.AssetReadSheetResponse
-	(*AssetReadSheetIssue)(nil),       // 41: loft.AssetReadSheetIssue
-	(*AssetCensusRequest)(nil),        // 42: loft.AssetCensusRequest
-	(*AssetCensusResponse)(nil),       // 43: loft.AssetCensusResponse
-	(*AssetCensusRow)(nil),            // 44: loft.AssetCensusRow
-	(*LabelAddRequest)(nil),           // 45: loft.LabelAddRequest
-	(*LabelGetRequest)(nil),           // 46: loft.LabelGetRequest
-	(*LabelRef)(nil),                  // 47: loft.LabelRef
-	(*LabelSelect)(nil),               // 48: loft.LabelSelect
-	(*LabelPatchRequest)(nil),         // 49: loft.LabelPatchRequest
-	(*LabelApplyRequest)(nil),         // 50: loft.LabelApplyRequest
-	(*LabelEraseResponse)(nil),        // 51: loft.LabelEraseResponse
-	(*LabelListRequest)(nil),          // 52: loft.LabelListRequest
-	(*LabelListResponse)(nil),         // 53: loft.LabelListResponse
-	(*LabelFilter)(nil),               // 54: loft.LabelFilter
-	(*LabelWatchRequest)(nil),         // 55: loft.LabelWatchRequest
-	(*LabelWatchResponse)(nil),        // 56: loft.LabelWatchResponse
-	(*LabelWatchItem)(nil),            // 57: loft.LabelWatchItem
-	(*LabelPrintRequest)(nil),         // 58: loft.LabelPrintRequest
-	(*LabelPrintResponse)(nil),        // 59: loft.LabelPrintResponse
-	(*LabelBindRequest)(nil),          // 60: loft.LabelBindRequest
-	(*LabelUnbindRequest)(nil),        // 61: loft.LabelUnbindRequest
-	(*LabelResolveRequest)(nil),       // 62: loft.LabelResolveRequest
-	(*LabelResolveResponse)(nil),      // 63: loft.LabelResolveResponse
-	(*AttachmentAddRequest)(nil),      // 64: loft.AttachmentAddRequest
-	(*AttachmentGetRequest)(nil),      // 65: loft.AttachmentGetRequest
-	(*AttachmentRef)(nil),             // 66: loft.AttachmentRef
-	(*AttachmentSelect)(nil),          // 67: loft.AttachmentSelect
-	(*AttachmentPatchRequest)(nil),    // 68: loft.AttachmentPatchRequest
-	(*AttachmentApplyRequest)(nil),    // 69: loft.AttachmentApplyRequest
-	(*AttachmentEraseResponse)(nil),   // 70: loft.AttachmentEraseResponse
-	(*AttachmentListRequest)(nil),     // 71: loft.AttachmentListRequest
-	(*AttachmentListResponse)(nil),    // 72: loft.AttachmentListResponse
-	(*AttachmentFilter)(nil),          // 73: loft.AttachmentFilter
-	(*AttachmentWatchRequest)(nil),    // 74: loft.AttachmentWatchRequest
-	(*AttachmentWatchResponse)(nil),   // 75: loft.AttachmentWatchResponse
-	(*AttachmentWatchItem)(nil),       // 76: loft.AttachmentWatchItem
-	(*AttachmentUploadRequest)(nil),   // 77: loft.AttachmentUploadRequest
-	(*AttachmentUrlRequest)(nil),      // 78: loft.AttachmentUrlRequest
-	(*AttachmentUrlResponse)(nil),     // 79: loft.AttachmentUrlResponse
-	nil,                               // 80: loft.AssetAddRequest.LabelsEntry
-	nil,                               // 81: loft.AssetAddRequest.AttributesEntry
-	nil,                               // 82: loft.AssetPatchRequest.LabelsEntry
-	nil,                               // 83: loft.AssetPatchRequest.AttributesEntry
-	nil,                               // 84: loft.AssetFilter.LabelsEntry
-	nil,                               // 85: loft.AssetFilter.AttributesEntry
-	nil,                               // 86: loft.AssetSetAttributesRequest.SetEntry
-	nil,                               // 87: loft.TimelineEntry.DetailEntry
-	nil,                               // 88: loft.AssetState.FactsEntry
-	nil,                               // 89: loft.AssetState.StewardsEntry
-	nil,                               // 90: loft.AssetState.StewardNamesEntry
-	nil,                               // 91: loft.ReportRow.DetailEntry
-	nil,                               // 92: loft.AssetCensusRow.StatusesEntry
-	(*TenantRef)(nil),                 // 93: loft.TenantRef
-	(*AssetTypeRef)(nil),              // 94: loft.AssetTypeRef
-	(*ItemModelRef)(nil),              // 95: loft.ItemModelRef
-	(*timestamppb.Timestamp)(nil),     // 96: google.protobuf.Timestamp
-	(*PartyRef)(nil),                  // 97: loft.PartyRef
-	(*Asset)(nil),                     // 98: loft.Asset
-	(*TenantSelect)(nil),              // 99: loft.TenantSelect
-	(*AssetTypeSelect)(nil),           // 100: loft.AssetTypeSelect
-	(*ItemModelSelect)(nil),           // 101: loft.ItemModelSelect
-	(*PartySelect)(nil),               // 102: loft.PartySelect
-	(*patchpb.Patch)(nil),             // 103: patch.Patch
-	(*Label)(nil),                     // 104: loft.Label
-	(*Attachment)(nil),                // 105: loft.Attachment
+	(*AssetEraseResponse)(nil),        // 9: loft.AssetEraseResponse
+	(*AssetListRequest)(nil),          // 10: loft.AssetListRequest
+	(*AssetListResponse)(nil),         // 11: loft.AssetListResponse
+	(*AssetFilter)(nil),               // 12: loft.AssetFilter
+	(*AssetWatchRequest)(nil),         // 13: loft.AssetWatchRequest
+	(*AssetWatchResponse)(nil),        // 14: loft.AssetWatchResponse
+	(*AssetWatchItem)(nil),            // 15: loft.AssetWatchItem
+	(*AssetMoveRequest)(nil),          // 16: loft.AssetMoveRequest
+	(*AssetSetAttributesRequest)(nil), // 17: loft.AssetSetAttributesRequest
+	(*AssetAssignRequest)(nil),        // 18: loft.AssetAssignRequest
+	(*AssetRelateRequest)(nil),        // 19: loft.AssetRelateRequest
+	(*AssetCorrectRequest)(nil),       // 20: loft.AssetCorrectRequest
+	(*AssetTimelineRequest)(nil),      // 21: loft.AssetTimelineRequest
+	(*AssetTimelineResponse)(nil),     // 22: loft.AssetTimelineResponse
+	(*TimelineEntry)(nil),             // 23: loft.TimelineEntry
+	(*AssetQueryAtRequest)(nil),       // 24: loft.AssetQueryAtRequest
+	(*AssetQueryAtResponse)(nil),      // 25: loft.AssetQueryAtResponse
+	(*AssetState)(nil),                // 26: loft.AssetState
+	(*AssetDiffRequest)(nil),          // 27: loft.AssetDiffRequest
+	(*AssetDiffResponse)(nil),         // 28: loft.AssetDiffResponse
+	(*AssetChange)(nil),               // 29: loft.AssetChange
+	(*AssetSearchRequest)(nil),        // 30: loft.AssetSearchRequest
+	(*AssetSearchResponse)(nil),       // 31: loft.AssetSearchResponse
+	(*AssetReportRequest)(nil),        // 32: loft.AssetReportRequest
+	(*AssetReportResponse)(nil),       // 33: loft.AssetReportResponse
+	(*ReportRow)(nil),                 // 34: loft.ReportRow
+	(*AssetExportRequest)(nil),        // 35: loft.AssetExportRequest
+	(*AssetExportResponse)(nil),       // 36: loft.AssetExportResponse
+	(*AssetFormRequest)(nil),          // 37: loft.AssetFormRequest
+	(*AssetReadSheetRequest)(nil),     // 38: loft.AssetReadSheetRequest
+	(*AssetReadSheetResponse)(nil),    // 39: loft.AssetReadSheetResponse
+	(*AssetReadSheetIssue)(nil),       // 40: loft.AssetReadSheetIssue
+	(*AssetCensusRequest)(nil),        // 41: loft.AssetCensusRequest
+	(*AssetCensusResponse)(nil),       // 42: loft.AssetCensusResponse
+	(*AssetCensusRow)(nil),            // 43: loft.AssetCensusRow
+	(*LabelAddRequest)(nil),           // 44: loft.LabelAddRequest
+	(*LabelGetRequest)(nil),           // 45: loft.LabelGetRequest
+	(*LabelRef)(nil),                  // 46: loft.LabelRef
+	(*LabelSelect)(nil),               // 47: loft.LabelSelect
+	(*LabelPatchRequest)(nil),         // 48: loft.LabelPatchRequest
+	(*LabelEraseResponse)(nil),        // 49: loft.LabelEraseResponse
+	(*LabelListRequest)(nil),          // 50: loft.LabelListRequest
+	(*LabelListResponse)(nil),         // 51: loft.LabelListResponse
+	(*LabelFilter)(nil),               // 52: loft.LabelFilter
+	(*LabelWatchRequest)(nil),         // 53: loft.LabelWatchRequest
+	(*LabelWatchResponse)(nil),        // 54: loft.LabelWatchResponse
+	(*LabelWatchItem)(nil),            // 55: loft.LabelWatchItem
+	(*LabelPrintRequest)(nil),         // 56: loft.LabelPrintRequest
+	(*LabelPrintResponse)(nil),        // 57: loft.LabelPrintResponse
+	(*LabelBindRequest)(nil),          // 58: loft.LabelBindRequest
+	(*LabelUnbindRequest)(nil),        // 59: loft.LabelUnbindRequest
+	(*LabelResolveRequest)(nil),       // 60: loft.LabelResolveRequest
+	(*LabelResolveResponse)(nil),      // 61: loft.LabelResolveResponse
+	(*AttachmentAddRequest)(nil),      // 62: loft.AttachmentAddRequest
+	(*AttachmentGetRequest)(nil),      // 63: loft.AttachmentGetRequest
+	(*AttachmentRef)(nil),             // 64: loft.AttachmentRef
+	(*AttachmentSelect)(nil),          // 65: loft.AttachmentSelect
+	(*AttachmentPatchRequest)(nil),    // 66: loft.AttachmentPatchRequest
+	(*AttachmentEraseResponse)(nil),   // 67: loft.AttachmentEraseResponse
+	(*AttachmentListRequest)(nil),     // 68: loft.AttachmentListRequest
+	(*AttachmentListResponse)(nil),    // 69: loft.AttachmentListResponse
+	(*AttachmentFilter)(nil),          // 70: loft.AttachmentFilter
+	(*AttachmentWatchRequest)(nil),    // 71: loft.AttachmentWatchRequest
+	(*AttachmentWatchResponse)(nil),   // 72: loft.AttachmentWatchResponse
+	(*AttachmentWatchItem)(nil),       // 73: loft.AttachmentWatchItem
+	(*AttachmentUploadRequest)(nil),   // 74: loft.AttachmentUploadRequest
+	(*AttachmentUrlRequest)(nil),      // 75: loft.AttachmentUrlRequest
+	(*AttachmentUrlResponse)(nil),     // 76: loft.AttachmentUrlResponse
+	nil,                               // 77: loft.AssetAddRequest.LabelsEntry
+	nil,                               // 78: loft.AssetAddRequest.AttributesEntry
+	nil,                               // 79: loft.AssetPatchRequest.LabelsEntry
+	nil,                               // 80: loft.AssetPatchRequest.AttributesEntry
+	nil,                               // 81: loft.AssetFilter.LabelsEntry
+	nil,                               // 82: loft.AssetFilter.AttributesEntry
+	nil,                               // 83: loft.AssetSetAttributesRequest.SetEntry
+	nil,                               // 84: loft.TimelineEntry.DetailEntry
+	nil,                               // 85: loft.AssetState.FactsEntry
+	nil,                               // 86: loft.AssetState.StewardsEntry
+	nil,                               // 87: loft.AssetState.StewardNamesEntry
+	nil,                               // 88: loft.ReportRow.DetailEntry
+	nil,                               // 89: loft.AssetCensusRow.StatusesEntry
+	(*TenantRef)(nil),                 // 90: loft.TenantRef
+	(*AssetTypeRef)(nil),              // 91: loft.AssetTypeRef
+	(*ItemModelRef)(nil),              // 92: loft.ItemModelRef
+	(*timestamppb.Timestamp)(nil),     // 93: google.protobuf.Timestamp
+	(*PartyRef)(nil),                  // 94: loft.PartyRef
+	(*Asset)(nil),                     // 95: loft.Asset
+	(*TenantSelect)(nil),              // 96: loft.TenantSelect
+	(*AssetTypeSelect)(nil),           // 97: loft.AssetTypeSelect
+	(*ItemModelSelect)(nil),           // 98: loft.ItemModelSelect
+	(*PartySelect)(nil),               // 99: loft.PartySelect
+	(*Label)(nil),                     // 100: loft.Label
+	(*Attachment)(nil),                // 101: loft.Attachment
 }
 var file_loft_asset_svc_g_proto_depIdxs = []int32{
-	93,  // 0: loft.AssetAddRequest.tenant:type_name -> loft.TenantRef
-	80,  // 1: loft.AssetAddRequest.labels:type_name -> loft.AssetAddRequest.LabelsEntry
-	94,  // 2: loft.AssetAddRequest.type:type_name -> loft.AssetTypeRef
-	95,  // 3: loft.AssetAddRequest.model:type_name -> loft.ItemModelRef
-	96,  // 4: loft.AssetAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	97,  // 5: loft.AssetAddRequest.custodian:type_name -> loft.PartyRef
-	81,  // 6: loft.AssetAddRequest.attributes:type_name -> loft.AssetAddRequest.AttributesEntry
-	96,  // 7: loft.AssetAddRequest.date_acquired:type_name -> google.protobuf.Timestamp
-	96,  // 8: loft.AssetAddRequest.date_disposed:type_name -> google.protobuf.Timestamp
-	96,  // 9: loft.AssetAddRequest.date_occurred:type_name -> google.protobuf.Timestamp
+	90,  // 0: loft.AssetAddRequest.tenant:type_name -> loft.TenantRef
+	77,  // 1: loft.AssetAddRequest.labels:type_name -> loft.AssetAddRequest.LabelsEntry
+	91,  // 2: loft.AssetAddRequest.type:type_name -> loft.AssetTypeRef
+	92,  // 3: loft.AssetAddRequest.model:type_name -> loft.ItemModelRef
+	93,  // 4: loft.AssetAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	94,  // 5: loft.AssetAddRequest.custodian:type_name -> loft.PartyRef
+	78,  // 6: loft.AssetAddRequest.attributes:type_name -> loft.AssetAddRequest.AttributesEntry
+	93,  // 7: loft.AssetAddRequest.date_acquired:type_name -> google.protobuf.Timestamp
+	93,  // 8: loft.AssetAddRequest.date_disposed:type_name -> google.protobuf.Timestamp
+	93,  // 9: loft.AssetAddRequest.date_occurred:type_name -> google.protobuf.Timestamp
 	1,   // 10: loft.AssetAddRequest.to:type_name -> loft.AssetRef
 	2,   // 11: loft.AssetRef.tag:type_name -> loft.AssetRefByTag
-	93,  // 12: loft.AssetRefByTag.tenant:type_name -> loft.TenantRef
+	90,  // 12: loft.AssetRefByTag.tenant:type_name -> loft.TenantRef
 	0,   // 13: loft.AssetAddManyRequest.items:type_name -> loft.AssetAddRequest
-	98,  // 14: loft.AssetAddManyResponse.items:type_name -> loft.Asset
+	95,  // 14: loft.AssetAddManyResponse.items:type_name -> loft.Asset
 	5,   // 15: loft.AssetAddManyResponse.issues:type_name -> loft.AssetAddManyIssue
 	1,   // 16: loft.AssetGetRequest.ref:type_name -> loft.AssetRef
 	7,   // 17: loft.AssetGetRequest.select:type_name -> loft.AssetSelect
-	99,  // 18: loft.AssetSelect.tenant:type_name -> loft.TenantSelect
-	100, // 19: loft.AssetSelect.type:type_name -> loft.AssetTypeSelect
-	101, // 20: loft.AssetSelect.model:type_name -> loft.ItemModelSelect
-	102, // 21: loft.AssetSelect.custodian:type_name -> loft.PartySelect
+	96,  // 18: loft.AssetSelect.tenant:type_name -> loft.TenantSelect
+	97,  // 19: loft.AssetSelect.type:type_name -> loft.AssetTypeSelect
+	98,  // 20: loft.AssetSelect.model:type_name -> loft.ItemModelSelect
+	99,  // 21: loft.AssetSelect.custodian:type_name -> loft.PartySelect
 	1,   // 22: loft.AssetPatchRequest.ref:type_name -> loft.AssetRef
-	82,  // 23: loft.AssetPatchRequest.labels:type_name -> loft.AssetPatchRequest.LabelsEntry
-	94,  // 24: loft.AssetPatchRequest.type:type_name -> loft.AssetTypeRef
-	95,  // 25: loft.AssetPatchRequest.model:type_name -> loft.ItemModelRef
-	96,  // 26: loft.AssetPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	97,  // 27: loft.AssetPatchRequest.custodian:type_name -> loft.PartyRef
-	83,  // 28: loft.AssetPatchRequest.attributes:type_name -> loft.AssetPatchRequest.AttributesEntry
-	96,  // 29: loft.AssetPatchRequest.date_acquired:type_name -> google.protobuf.Timestamp
-	96,  // 30: loft.AssetPatchRequest.date_disposed:type_name -> google.protobuf.Timestamp
-	1,   // 31: loft.AssetApplyRequest.ref:type_name -> loft.AssetRef
-	103, // 32: loft.AssetApplyRequest.patch:type_name -> patch.Patch
-	13,  // 33: loft.AssetListRequest.filters:type_name -> loft.AssetFilter
-	98,  // 34: loft.AssetListResponse.items:type_name -> loft.Asset
-	1,   // 35: loft.AssetFilter.ref:type_name -> loft.AssetRef
-	94,  // 36: loft.AssetFilter.type:type_name -> loft.AssetTypeRef
-	95,  // 37: loft.AssetFilter.model:type_name -> loft.ItemModelRef
-	97,  // 38: loft.AssetFilter.custodian:type_name -> loft.PartyRef
-	84,  // 39: loft.AssetFilter.labels:type_name -> loft.AssetFilter.LabelsEntry
-	85,  // 40: loft.AssetFilter.attributes:type_name -> loft.AssetFilter.AttributesEntry
-	13,  // 41: loft.AssetWatchRequest.filters:type_name -> loft.AssetFilter
-	16,  // 42: loft.AssetWatchResponse.items:type_name -> loft.AssetWatchItem
-	98,  // 43: loft.AssetWatchItem.value:type_name -> loft.Asset
-	1,   // 44: loft.AssetMoveRequest.ref:type_name -> loft.AssetRef
-	1,   // 45: loft.AssetMoveRequest.to:type_name -> loft.AssetRef
-	96,  // 46: loft.AssetMoveRequest.date_occurred:type_name -> google.protobuf.Timestamp
-	1,   // 47: loft.AssetSetAttributesRequest.ref:type_name -> loft.AssetRef
-	86,  // 48: loft.AssetSetAttributesRequest.set:type_name -> loft.AssetSetAttributesRequest.SetEntry
-	96,  // 49: loft.AssetSetAttributesRequest.date_occurred:type_name -> google.protobuf.Timestamp
-	1,   // 50: loft.AssetSetAttributesRequest.leave:type_name -> loft.AssetRef
-	1,   // 51: loft.AssetAssignRequest.ref:type_name -> loft.AssetRef
-	97,  // 52: loft.AssetAssignRequest.party:type_name -> loft.PartyRef
-	96,  // 53: loft.AssetAssignRequest.date_occurred:type_name -> google.protobuf.Timestamp
-	1,   // 54: loft.AssetRelateRequest.ref:type_name -> loft.AssetRef
-	1,   // 55: loft.AssetRelateRequest.target:type_name -> loft.AssetRef
-	96,  // 56: loft.AssetRelateRequest.date_occurred:type_name -> google.protobuf.Timestamp
-	1,   // 57: loft.AssetCorrectRequest.ref:type_name -> loft.AssetRef
-	96,  // 58: loft.AssetCorrectRequest.date_start:type_name -> google.protobuf.Timestamp
-	1,   // 59: loft.AssetTimelineRequest.ref:type_name -> loft.AssetRef
-	96,  // 60: loft.AssetTimelineRequest.date_known:type_name -> google.protobuf.Timestamp
-	24,  // 61: loft.AssetTimelineResponse.entries:type_name -> loft.TimelineEntry
-	96,  // 62: loft.TimelineEntry.date_start:type_name -> google.protobuf.Timestamp
-	96,  // 63: loft.TimelineEntry.date_end:type_name -> google.protobuf.Timestamp
-	96,  // 64: loft.TimelineEntry.date_recorded:type_name -> google.protobuf.Timestamp
-	96,  // 65: loft.TimelineEntry.date_superseded:type_name -> google.protobuf.Timestamp
-	87,  // 66: loft.TimelineEntry.detail:type_name -> loft.TimelineEntry.DetailEntry
-	1,   // 67: loft.AssetQueryAtRequest.root:type_name -> loft.AssetRef
-	96,  // 68: loft.AssetQueryAtRequest.date_as_of:type_name -> google.protobuf.Timestamp
-	96,  // 69: loft.AssetQueryAtRequest.date_known:type_name -> google.protobuf.Timestamp
-	27,  // 70: loft.AssetQueryAtResponse.items:type_name -> loft.AssetState
-	88,  // 71: loft.AssetState.facts:type_name -> loft.AssetState.FactsEntry
-	89,  // 72: loft.AssetState.stewards:type_name -> loft.AssetState.StewardsEntry
-	90,  // 73: loft.AssetState.steward_names:type_name -> loft.AssetState.StewardNamesEntry
-	1,   // 74: loft.AssetDiffRequest.root:type_name -> loft.AssetRef
-	96,  // 75: loft.AssetDiffRequest.date_from:type_name -> google.protobuf.Timestamp
-	96,  // 76: loft.AssetDiffRequest.date_to:type_name -> google.protobuf.Timestamp
-	30,  // 77: loft.AssetDiffResponse.changes:type_name -> loft.AssetChange
-	94,  // 78: loft.AssetSearchRequest.type:type_name -> loft.AssetTypeRef
-	1,   // 79: loft.AssetSearchRequest.within:type_name -> loft.AssetRef
-	97,  // 80: loft.AssetSearchRequest.custodian:type_name -> loft.PartyRef
-	98,  // 81: loft.AssetSearchResponse.items:type_name -> loft.Asset
-	96,  // 82: loft.AssetReportRequest.date_from:type_name -> google.protobuf.Timestamp
-	96,  // 83: loft.AssetReportRequest.date_to:type_name -> google.protobuf.Timestamp
-	35,  // 84: loft.AssetReportResponse.rows:type_name -> loft.ReportRow
-	91,  // 85: loft.ReportRow.detail:type_name -> loft.ReportRow.DetailEntry
-	0,   // 86: loft.AssetReadSheetResponse.items:type_name -> loft.AssetAddRequest
-	41,  // 87: loft.AssetReadSheetResponse.issues:type_name -> loft.AssetReadSheetIssue
-	44,  // 88: loft.AssetCensusResponse.rows:type_name -> loft.AssetCensusRow
-	44,  // 89: loft.AssetCensusResponse.total:type_name -> loft.AssetCensusRow
-	96,  // 90: loft.AssetCensusResponse.date_as_of:type_name -> google.protobuf.Timestamp
-	92,  // 91: loft.AssetCensusRow.statuses:type_name -> loft.AssetCensusRow.StatusesEntry
-	93,  // 92: loft.LabelAddRequest.tenant:type_name -> loft.TenantRef
-	96,  // 93: loft.LabelAddRequest.date_bound:type_name -> google.protobuf.Timestamp
-	96,  // 94: loft.LabelAddRequest.date_printed:type_name -> google.protobuf.Timestamp
-	96,  // 95: loft.LabelAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	47,  // 96: loft.LabelGetRequest.ref:type_name -> loft.LabelRef
-	48,  // 97: loft.LabelGetRequest.select:type_name -> loft.LabelSelect
-	99,  // 98: loft.LabelSelect.tenant:type_name -> loft.TenantSelect
-	47,  // 99: loft.LabelPatchRequest.ref:type_name -> loft.LabelRef
-	96,  // 100: loft.LabelPatchRequest.date_bound:type_name -> google.protobuf.Timestamp
-	96,  // 101: loft.LabelPatchRequest.date_printed:type_name -> google.protobuf.Timestamp
-	96,  // 102: loft.LabelPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	47,  // 103: loft.LabelApplyRequest.ref:type_name -> loft.LabelRef
-	103, // 104: loft.LabelApplyRequest.patch:type_name -> patch.Patch
-	54,  // 105: loft.LabelListRequest.filters:type_name -> loft.LabelFilter
-	104, // 106: loft.LabelListResponse.items:type_name -> loft.Label
-	47,  // 107: loft.LabelFilter.ref:type_name -> loft.LabelRef
-	54,  // 108: loft.LabelWatchRequest.filters:type_name -> loft.LabelFilter
-	57,  // 109: loft.LabelWatchResponse.items:type_name -> loft.LabelWatchItem
-	104, // 110: loft.LabelWatchItem.value:type_name -> loft.Label
-	104, // 111: loft.LabelPrintResponse.labels:type_name -> loft.Label
-	47,  // 112: loft.LabelBindRequest.ref:type_name -> loft.LabelRef
-	1,   // 113: loft.LabelBindRequest.asset:type_name -> loft.AssetRef
-	47,  // 114: loft.LabelUnbindRequest.ref:type_name -> loft.LabelRef
-	104, // 115: loft.LabelResolveResponse.label:type_name -> loft.Label
-	98,  // 116: loft.LabelResolveResponse.asset:type_name -> loft.Asset
-	93,  // 117: loft.AttachmentAddRequest.tenant:type_name -> loft.TenantRef
-	96,  // 118: loft.AttachmentAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	66,  // 119: loft.AttachmentGetRequest.ref:type_name -> loft.AttachmentRef
-	67,  // 120: loft.AttachmentGetRequest.select:type_name -> loft.AttachmentSelect
-	99,  // 121: loft.AttachmentSelect.tenant:type_name -> loft.TenantSelect
-	66,  // 122: loft.AttachmentPatchRequest.ref:type_name -> loft.AttachmentRef
-	96,  // 123: loft.AttachmentPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	66,  // 124: loft.AttachmentApplyRequest.ref:type_name -> loft.AttachmentRef
-	103, // 125: loft.AttachmentApplyRequest.patch:type_name -> patch.Patch
-	73,  // 126: loft.AttachmentListRequest.filters:type_name -> loft.AttachmentFilter
-	105, // 127: loft.AttachmentListResponse.items:type_name -> loft.Attachment
-	66,  // 128: loft.AttachmentFilter.ref:type_name -> loft.AttachmentRef
-	73,  // 129: loft.AttachmentWatchRequest.filters:type_name -> loft.AttachmentFilter
-	76,  // 130: loft.AttachmentWatchResponse.items:type_name -> loft.AttachmentWatchItem
-	105, // 131: loft.AttachmentWatchItem.value:type_name -> loft.Attachment
-	66,  // 132: loft.AttachmentUrlRequest.ref:type_name -> loft.AttachmentRef
-	96,  // 133: loft.AttachmentUrlResponse.date_expires:type_name -> google.protobuf.Timestamp
-	0,   // 134: loft.AssetService.Add:input_type -> loft.AssetAddRequest
-	3,   // 135: loft.AssetService.AddMany:input_type -> loft.AssetAddManyRequest
-	6,   // 136: loft.AssetService.Get:input_type -> loft.AssetGetRequest
-	8,   // 137: loft.AssetService.Patch:input_type -> loft.AssetPatchRequest
-	9,   // 138: loft.AssetService.Apply:input_type -> loft.AssetApplyRequest
-	1,   // 139: loft.AssetService.Erase:input_type -> loft.AssetRef
-	11,  // 140: loft.AssetService.List:input_type -> loft.AssetListRequest
-	14,  // 141: loft.AssetService.Watch:input_type -> loft.AssetWatchRequest
-	17,  // 142: loft.AssetService.Move:input_type -> loft.AssetMoveRequest
-	18,  // 143: loft.AssetService.SetAttributes:input_type -> loft.AssetSetAttributesRequest
-	19,  // 144: loft.AssetService.Assign:input_type -> loft.AssetAssignRequest
-	20,  // 145: loft.AssetService.Relate:input_type -> loft.AssetRelateRequest
-	21,  // 146: loft.AssetService.Correct:input_type -> loft.AssetCorrectRequest
-	22,  // 147: loft.AssetService.Timeline:input_type -> loft.AssetTimelineRequest
-	25,  // 148: loft.AssetService.QueryAt:input_type -> loft.AssetQueryAtRequest
-	28,  // 149: loft.AssetService.Diff:input_type -> loft.AssetDiffRequest
-	31,  // 150: loft.AssetService.Search:input_type -> loft.AssetSearchRequest
-	33,  // 151: loft.AssetService.Report:input_type -> loft.AssetReportRequest
-	36,  // 152: loft.AssetService.Export:input_type -> loft.AssetExportRequest
-	38,  // 153: loft.AssetService.Form:input_type -> loft.AssetFormRequest
-	39,  // 154: loft.AssetService.ReadSheet:input_type -> loft.AssetReadSheetRequest
-	42,  // 155: loft.AssetService.Census:input_type -> loft.AssetCensusRequest
-	42,  // 156: loft.AssetService.ExportCensus:input_type -> loft.AssetCensusRequest
-	45,  // 157: loft.LabelService.Add:input_type -> loft.LabelAddRequest
-	46,  // 158: loft.LabelService.Get:input_type -> loft.LabelGetRequest
-	49,  // 159: loft.LabelService.Patch:input_type -> loft.LabelPatchRequest
-	50,  // 160: loft.LabelService.Apply:input_type -> loft.LabelApplyRequest
-	47,  // 161: loft.LabelService.Erase:input_type -> loft.LabelRef
-	52,  // 162: loft.LabelService.List:input_type -> loft.LabelListRequest
-	55,  // 163: loft.LabelService.Watch:input_type -> loft.LabelWatchRequest
-	58,  // 164: loft.LabelService.Print:input_type -> loft.LabelPrintRequest
-	60,  // 165: loft.LabelService.Bind:input_type -> loft.LabelBindRequest
-	61,  // 166: loft.LabelService.Unbind:input_type -> loft.LabelUnbindRequest
-	62,  // 167: loft.LabelService.Resolve:input_type -> loft.LabelResolveRequest
-	64,  // 168: loft.AttachmentService.Add:input_type -> loft.AttachmentAddRequest
-	65,  // 169: loft.AttachmentService.Get:input_type -> loft.AttachmentGetRequest
-	68,  // 170: loft.AttachmentService.Patch:input_type -> loft.AttachmentPatchRequest
-	69,  // 171: loft.AttachmentService.Apply:input_type -> loft.AttachmentApplyRequest
-	66,  // 172: loft.AttachmentService.Erase:input_type -> loft.AttachmentRef
-	71,  // 173: loft.AttachmentService.List:input_type -> loft.AttachmentListRequest
-	74,  // 174: loft.AttachmentService.Watch:input_type -> loft.AttachmentWatchRequest
-	77,  // 175: loft.AttachmentService.Upload:input_type -> loft.AttachmentUploadRequest
-	78,  // 176: loft.AttachmentService.Url:input_type -> loft.AttachmentUrlRequest
-	98,  // 177: loft.AssetService.Add:output_type -> loft.Asset
-	4,   // 178: loft.AssetService.AddMany:output_type -> loft.AssetAddManyResponse
-	98,  // 179: loft.AssetService.Get:output_type -> loft.Asset
-	98,  // 180: loft.AssetService.Patch:output_type -> loft.Asset
-	98,  // 181: loft.AssetService.Apply:output_type -> loft.Asset
-	10,  // 182: loft.AssetService.Erase:output_type -> loft.AssetEraseResponse
-	12,  // 183: loft.AssetService.List:output_type -> loft.AssetListResponse
-	15,  // 184: loft.AssetService.Watch:output_type -> loft.AssetWatchResponse
-	98,  // 185: loft.AssetService.Move:output_type -> loft.Asset
-	98,  // 186: loft.AssetService.SetAttributes:output_type -> loft.Asset
-	98,  // 187: loft.AssetService.Assign:output_type -> loft.Asset
-	98,  // 188: loft.AssetService.Relate:output_type -> loft.Asset
-	98,  // 189: loft.AssetService.Correct:output_type -> loft.Asset
-	23,  // 190: loft.AssetService.Timeline:output_type -> loft.AssetTimelineResponse
-	26,  // 191: loft.AssetService.QueryAt:output_type -> loft.AssetQueryAtResponse
-	29,  // 192: loft.AssetService.Diff:output_type -> loft.AssetDiffResponse
-	32,  // 193: loft.AssetService.Search:output_type -> loft.AssetSearchResponse
-	34,  // 194: loft.AssetService.Report:output_type -> loft.AssetReportResponse
-	37,  // 195: loft.AssetService.Export:output_type -> loft.AssetExportResponse
-	37,  // 196: loft.AssetService.Form:output_type -> loft.AssetExportResponse
-	40,  // 197: loft.AssetService.ReadSheet:output_type -> loft.AssetReadSheetResponse
-	43,  // 198: loft.AssetService.Census:output_type -> loft.AssetCensusResponse
-	37,  // 199: loft.AssetService.ExportCensus:output_type -> loft.AssetExportResponse
-	104, // 200: loft.LabelService.Add:output_type -> loft.Label
-	104, // 201: loft.LabelService.Get:output_type -> loft.Label
-	104, // 202: loft.LabelService.Patch:output_type -> loft.Label
-	104, // 203: loft.LabelService.Apply:output_type -> loft.Label
-	51,  // 204: loft.LabelService.Erase:output_type -> loft.LabelEraseResponse
-	53,  // 205: loft.LabelService.List:output_type -> loft.LabelListResponse
-	56,  // 206: loft.LabelService.Watch:output_type -> loft.LabelWatchResponse
-	59,  // 207: loft.LabelService.Print:output_type -> loft.LabelPrintResponse
-	104, // 208: loft.LabelService.Bind:output_type -> loft.Label
-	104, // 209: loft.LabelService.Unbind:output_type -> loft.Label
-	63,  // 210: loft.LabelService.Resolve:output_type -> loft.LabelResolveResponse
-	105, // 211: loft.AttachmentService.Add:output_type -> loft.Attachment
-	105, // 212: loft.AttachmentService.Get:output_type -> loft.Attachment
-	105, // 213: loft.AttachmentService.Patch:output_type -> loft.Attachment
-	105, // 214: loft.AttachmentService.Apply:output_type -> loft.Attachment
-	70,  // 215: loft.AttachmentService.Erase:output_type -> loft.AttachmentEraseResponse
-	72,  // 216: loft.AttachmentService.List:output_type -> loft.AttachmentListResponse
-	75,  // 217: loft.AttachmentService.Watch:output_type -> loft.AttachmentWatchResponse
-	105, // 218: loft.AttachmentService.Upload:output_type -> loft.Attachment
-	79,  // 219: loft.AttachmentService.Url:output_type -> loft.AttachmentUrlResponse
-	177, // [177:220] is the sub-list for method output_type
-	134, // [134:177] is the sub-list for method input_type
-	134, // [134:134] is the sub-list for extension type_name
-	134, // [134:134] is the sub-list for extension extendee
-	0,   // [0:134] is the sub-list for field type_name
+	79,  // 23: loft.AssetPatchRequest.labels:type_name -> loft.AssetPatchRequest.LabelsEntry
+	91,  // 24: loft.AssetPatchRequest.type:type_name -> loft.AssetTypeRef
+	92,  // 25: loft.AssetPatchRequest.model:type_name -> loft.ItemModelRef
+	93,  // 26: loft.AssetPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	94,  // 27: loft.AssetPatchRequest.custodian:type_name -> loft.PartyRef
+	80,  // 28: loft.AssetPatchRequest.attributes:type_name -> loft.AssetPatchRequest.AttributesEntry
+	93,  // 29: loft.AssetPatchRequest.date_acquired:type_name -> google.protobuf.Timestamp
+	93,  // 30: loft.AssetPatchRequest.date_disposed:type_name -> google.protobuf.Timestamp
+	12,  // 31: loft.AssetListRequest.filters:type_name -> loft.AssetFilter
+	7,   // 32: loft.AssetListRequest.select:type_name -> loft.AssetSelect
+	95,  // 33: loft.AssetListResponse.items:type_name -> loft.Asset
+	1,   // 34: loft.AssetFilter.ref:type_name -> loft.AssetRef
+	91,  // 35: loft.AssetFilter.type:type_name -> loft.AssetTypeRef
+	92,  // 36: loft.AssetFilter.model:type_name -> loft.ItemModelRef
+	94,  // 37: loft.AssetFilter.custodian:type_name -> loft.PartyRef
+	81,  // 38: loft.AssetFilter.labels:type_name -> loft.AssetFilter.LabelsEntry
+	82,  // 39: loft.AssetFilter.attributes:type_name -> loft.AssetFilter.AttributesEntry
+	12,  // 40: loft.AssetWatchRequest.filters:type_name -> loft.AssetFilter
+	15,  // 41: loft.AssetWatchResponse.items:type_name -> loft.AssetWatchItem
+	95,  // 42: loft.AssetWatchItem.value:type_name -> loft.Asset
+	1,   // 43: loft.AssetMoveRequest.ref:type_name -> loft.AssetRef
+	1,   // 44: loft.AssetMoveRequest.to:type_name -> loft.AssetRef
+	93,  // 45: loft.AssetMoveRequest.date_occurred:type_name -> google.protobuf.Timestamp
+	1,   // 46: loft.AssetSetAttributesRequest.ref:type_name -> loft.AssetRef
+	83,  // 47: loft.AssetSetAttributesRequest.set:type_name -> loft.AssetSetAttributesRequest.SetEntry
+	93,  // 48: loft.AssetSetAttributesRequest.date_occurred:type_name -> google.protobuf.Timestamp
+	1,   // 49: loft.AssetSetAttributesRequest.leave:type_name -> loft.AssetRef
+	1,   // 50: loft.AssetAssignRequest.ref:type_name -> loft.AssetRef
+	94,  // 51: loft.AssetAssignRequest.party:type_name -> loft.PartyRef
+	93,  // 52: loft.AssetAssignRequest.date_occurred:type_name -> google.protobuf.Timestamp
+	1,   // 53: loft.AssetRelateRequest.ref:type_name -> loft.AssetRef
+	1,   // 54: loft.AssetRelateRequest.target:type_name -> loft.AssetRef
+	93,  // 55: loft.AssetRelateRequest.date_occurred:type_name -> google.protobuf.Timestamp
+	1,   // 56: loft.AssetCorrectRequest.ref:type_name -> loft.AssetRef
+	93,  // 57: loft.AssetCorrectRequest.date_start:type_name -> google.protobuf.Timestamp
+	1,   // 58: loft.AssetTimelineRequest.ref:type_name -> loft.AssetRef
+	93,  // 59: loft.AssetTimelineRequest.date_known:type_name -> google.protobuf.Timestamp
+	23,  // 60: loft.AssetTimelineResponse.entries:type_name -> loft.TimelineEntry
+	93,  // 61: loft.TimelineEntry.date_start:type_name -> google.protobuf.Timestamp
+	93,  // 62: loft.TimelineEntry.date_end:type_name -> google.protobuf.Timestamp
+	93,  // 63: loft.TimelineEntry.date_recorded:type_name -> google.protobuf.Timestamp
+	93,  // 64: loft.TimelineEntry.date_superseded:type_name -> google.protobuf.Timestamp
+	84,  // 65: loft.TimelineEntry.detail:type_name -> loft.TimelineEntry.DetailEntry
+	1,   // 66: loft.AssetQueryAtRequest.root:type_name -> loft.AssetRef
+	93,  // 67: loft.AssetQueryAtRequest.date_as_of:type_name -> google.protobuf.Timestamp
+	93,  // 68: loft.AssetQueryAtRequest.date_known:type_name -> google.protobuf.Timestamp
+	26,  // 69: loft.AssetQueryAtResponse.items:type_name -> loft.AssetState
+	85,  // 70: loft.AssetState.facts:type_name -> loft.AssetState.FactsEntry
+	86,  // 71: loft.AssetState.stewards:type_name -> loft.AssetState.StewardsEntry
+	87,  // 72: loft.AssetState.steward_names:type_name -> loft.AssetState.StewardNamesEntry
+	1,   // 73: loft.AssetDiffRequest.root:type_name -> loft.AssetRef
+	93,  // 74: loft.AssetDiffRequest.date_from:type_name -> google.protobuf.Timestamp
+	93,  // 75: loft.AssetDiffRequest.date_to:type_name -> google.protobuf.Timestamp
+	29,  // 76: loft.AssetDiffResponse.changes:type_name -> loft.AssetChange
+	91,  // 77: loft.AssetSearchRequest.type:type_name -> loft.AssetTypeRef
+	1,   // 78: loft.AssetSearchRequest.within:type_name -> loft.AssetRef
+	94,  // 79: loft.AssetSearchRequest.custodian:type_name -> loft.PartyRef
+	95,  // 80: loft.AssetSearchResponse.items:type_name -> loft.Asset
+	93,  // 81: loft.AssetReportRequest.date_from:type_name -> google.protobuf.Timestamp
+	93,  // 82: loft.AssetReportRequest.date_to:type_name -> google.protobuf.Timestamp
+	34,  // 83: loft.AssetReportResponse.rows:type_name -> loft.ReportRow
+	88,  // 84: loft.ReportRow.detail:type_name -> loft.ReportRow.DetailEntry
+	0,   // 85: loft.AssetReadSheetResponse.items:type_name -> loft.AssetAddRequest
+	40,  // 86: loft.AssetReadSheetResponse.issues:type_name -> loft.AssetReadSheetIssue
+	43,  // 87: loft.AssetCensusResponse.rows:type_name -> loft.AssetCensusRow
+	43,  // 88: loft.AssetCensusResponse.total:type_name -> loft.AssetCensusRow
+	93,  // 89: loft.AssetCensusResponse.date_as_of:type_name -> google.protobuf.Timestamp
+	89,  // 90: loft.AssetCensusRow.statuses:type_name -> loft.AssetCensusRow.StatusesEntry
+	90,  // 91: loft.LabelAddRequest.tenant:type_name -> loft.TenantRef
+	93,  // 92: loft.LabelAddRequest.date_bound:type_name -> google.protobuf.Timestamp
+	93,  // 93: loft.LabelAddRequest.date_printed:type_name -> google.protobuf.Timestamp
+	93,  // 94: loft.LabelAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	46,  // 95: loft.LabelGetRequest.ref:type_name -> loft.LabelRef
+	47,  // 96: loft.LabelGetRequest.select:type_name -> loft.LabelSelect
+	96,  // 97: loft.LabelSelect.tenant:type_name -> loft.TenantSelect
+	46,  // 98: loft.LabelPatchRequest.ref:type_name -> loft.LabelRef
+	93,  // 99: loft.LabelPatchRequest.date_bound:type_name -> google.protobuf.Timestamp
+	93,  // 100: loft.LabelPatchRequest.date_printed:type_name -> google.protobuf.Timestamp
+	93,  // 101: loft.LabelPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	52,  // 102: loft.LabelListRequest.filters:type_name -> loft.LabelFilter
+	47,  // 103: loft.LabelListRequest.select:type_name -> loft.LabelSelect
+	100, // 104: loft.LabelListResponse.items:type_name -> loft.Label
+	46,  // 105: loft.LabelFilter.ref:type_name -> loft.LabelRef
+	52,  // 106: loft.LabelWatchRequest.filters:type_name -> loft.LabelFilter
+	55,  // 107: loft.LabelWatchResponse.items:type_name -> loft.LabelWatchItem
+	100, // 108: loft.LabelWatchItem.value:type_name -> loft.Label
+	100, // 109: loft.LabelPrintResponse.labels:type_name -> loft.Label
+	46,  // 110: loft.LabelBindRequest.ref:type_name -> loft.LabelRef
+	1,   // 111: loft.LabelBindRequest.asset:type_name -> loft.AssetRef
+	46,  // 112: loft.LabelUnbindRequest.ref:type_name -> loft.LabelRef
+	100, // 113: loft.LabelResolveResponse.label:type_name -> loft.Label
+	95,  // 114: loft.LabelResolveResponse.asset:type_name -> loft.Asset
+	90,  // 115: loft.AttachmentAddRequest.tenant:type_name -> loft.TenantRef
+	93,  // 116: loft.AttachmentAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	64,  // 117: loft.AttachmentGetRequest.ref:type_name -> loft.AttachmentRef
+	65,  // 118: loft.AttachmentGetRequest.select:type_name -> loft.AttachmentSelect
+	96,  // 119: loft.AttachmentSelect.tenant:type_name -> loft.TenantSelect
+	64,  // 120: loft.AttachmentPatchRequest.ref:type_name -> loft.AttachmentRef
+	93,  // 121: loft.AttachmentPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	70,  // 122: loft.AttachmentListRequest.filters:type_name -> loft.AttachmentFilter
+	65,  // 123: loft.AttachmentListRequest.select:type_name -> loft.AttachmentSelect
+	101, // 124: loft.AttachmentListResponse.items:type_name -> loft.Attachment
+	64,  // 125: loft.AttachmentFilter.ref:type_name -> loft.AttachmentRef
+	70,  // 126: loft.AttachmentWatchRequest.filters:type_name -> loft.AttachmentFilter
+	73,  // 127: loft.AttachmentWatchResponse.items:type_name -> loft.AttachmentWatchItem
+	101, // 128: loft.AttachmentWatchItem.value:type_name -> loft.Attachment
+	64,  // 129: loft.AttachmentUrlRequest.ref:type_name -> loft.AttachmentRef
+	93,  // 130: loft.AttachmentUrlResponse.date_expires:type_name -> google.protobuf.Timestamp
+	0,   // 131: loft.AssetService.Add:input_type -> loft.AssetAddRequest
+	3,   // 132: loft.AssetService.AddMany:input_type -> loft.AssetAddManyRequest
+	6,   // 133: loft.AssetService.Get:input_type -> loft.AssetGetRequest
+	8,   // 134: loft.AssetService.Patch:input_type -> loft.AssetPatchRequest
+	1,   // 135: loft.AssetService.Erase:input_type -> loft.AssetRef
+	10,  // 136: loft.AssetService.List:input_type -> loft.AssetListRequest
+	13,  // 137: loft.AssetService.Watch:input_type -> loft.AssetWatchRequest
+	16,  // 138: loft.AssetService.Move:input_type -> loft.AssetMoveRequest
+	17,  // 139: loft.AssetService.SetAttributes:input_type -> loft.AssetSetAttributesRequest
+	18,  // 140: loft.AssetService.Assign:input_type -> loft.AssetAssignRequest
+	19,  // 141: loft.AssetService.Relate:input_type -> loft.AssetRelateRequest
+	20,  // 142: loft.AssetService.Correct:input_type -> loft.AssetCorrectRequest
+	21,  // 143: loft.AssetService.Timeline:input_type -> loft.AssetTimelineRequest
+	24,  // 144: loft.AssetService.QueryAt:input_type -> loft.AssetQueryAtRequest
+	27,  // 145: loft.AssetService.Diff:input_type -> loft.AssetDiffRequest
+	30,  // 146: loft.AssetService.Search:input_type -> loft.AssetSearchRequest
+	32,  // 147: loft.AssetService.Report:input_type -> loft.AssetReportRequest
+	35,  // 148: loft.AssetService.Export:input_type -> loft.AssetExportRequest
+	37,  // 149: loft.AssetService.Form:input_type -> loft.AssetFormRequest
+	38,  // 150: loft.AssetService.ReadSheet:input_type -> loft.AssetReadSheetRequest
+	41,  // 151: loft.AssetService.Census:input_type -> loft.AssetCensusRequest
+	41,  // 152: loft.AssetService.ExportCensus:input_type -> loft.AssetCensusRequest
+	44,  // 153: loft.LabelService.Add:input_type -> loft.LabelAddRequest
+	45,  // 154: loft.LabelService.Get:input_type -> loft.LabelGetRequest
+	48,  // 155: loft.LabelService.Patch:input_type -> loft.LabelPatchRequest
+	46,  // 156: loft.LabelService.Erase:input_type -> loft.LabelRef
+	50,  // 157: loft.LabelService.List:input_type -> loft.LabelListRequest
+	53,  // 158: loft.LabelService.Watch:input_type -> loft.LabelWatchRequest
+	56,  // 159: loft.LabelService.Print:input_type -> loft.LabelPrintRequest
+	58,  // 160: loft.LabelService.Bind:input_type -> loft.LabelBindRequest
+	59,  // 161: loft.LabelService.Unbind:input_type -> loft.LabelUnbindRequest
+	60,  // 162: loft.LabelService.Resolve:input_type -> loft.LabelResolveRequest
+	62,  // 163: loft.AttachmentService.Add:input_type -> loft.AttachmentAddRequest
+	63,  // 164: loft.AttachmentService.Get:input_type -> loft.AttachmentGetRequest
+	66,  // 165: loft.AttachmentService.Patch:input_type -> loft.AttachmentPatchRequest
+	64,  // 166: loft.AttachmentService.Erase:input_type -> loft.AttachmentRef
+	68,  // 167: loft.AttachmentService.List:input_type -> loft.AttachmentListRequest
+	71,  // 168: loft.AttachmentService.Watch:input_type -> loft.AttachmentWatchRequest
+	74,  // 169: loft.AttachmentService.Upload:input_type -> loft.AttachmentUploadRequest
+	75,  // 170: loft.AttachmentService.Url:input_type -> loft.AttachmentUrlRequest
+	95,  // 171: loft.AssetService.Add:output_type -> loft.Asset
+	4,   // 172: loft.AssetService.AddMany:output_type -> loft.AssetAddManyResponse
+	95,  // 173: loft.AssetService.Get:output_type -> loft.Asset
+	95,  // 174: loft.AssetService.Patch:output_type -> loft.Asset
+	9,   // 175: loft.AssetService.Erase:output_type -> loft.AssetEraseResponse
+	11,  // 176: loft.AssetService.List:output_type -> loft.AssetListResponse
+	14,  // 177: loft.AssetService.Watch:output_type -> loft.AssetWatchResponse
+	95,  // 178: loft.AssetService.Move:output_type -> loft.Asset
+	95,  // 179: loft.AssetService.SetAttributes:output_type -> loft.Asset
+	95,  // 180: loft.AssetService.Assign:output_type -> loft.Asset
+	95,  // 181: loft.AssetService.Relate:output_type -> loft.Asset
+	95,  // 182: loft.AssetService.Correct:output_type -> loft.Asset
+	22,  // 183: loft.AssetService.Timeline:output_type -> loft.AssetTimelineResponse
+	25,  // 184: loft.AssetService.QueryAt:output_type -> loft.AssetQueryAtResponse
+	28,  // 185: loft.AssetService.Diff:output_type -> loft.AssetDiffResponse
+	31,  // 186: loft.AssetService.Search:output_type -> loft.AssetSearchResponse
+	33,  // 187: loft.AssetService.Report:output_type -> loft.AssetReportResponse
+	36,  // 188: loft.AssetService.Export:output_type -> loft.AssetExportResponse
+	36,  // 189: loft.AssetService.Form:output_type -> loft.AssetExportResponse
+	39,  // 190: loft.AssetService.ReadSheet:output_type -> loft.AssetReadSheetResponse
+	42,  // 191: loft.AssetService.Census:output_type -> loft.AssetCensusResponse
+	36,  // 192: loft.AssetService.ExportCensus:output_type -> loft.AssetExportResponse
+	100, // 193: loft.LabelService.Add:output_type -> loft.Label
+	100, // 194: loft.LabelService.Get:output_type -> loft.Label
+	100, // 195: loft.LabelService.Patch:output_type -> loft.Label
+	49,  // 196: loft.LabelService.Erase:output_type -> loft.LabelEraseResponse
+	51,  // 197: loft.LabelService.List:output_type -> loft.LabelListResponse
+	54,  // 198: loft.LabelService.Watch:output_type -> loft.LabelWatchResponse
+	57,  // 199: loft.LabelService.Print:output_type -> loft.LabelPrintResponse
+	100, // 200: loft.LabelService.Bind:output_type -> loft.Label
+	100, // 201: loft.LabelService.Unbind:output_type -> loft.Label
+	61,  // 202: loft.LabelService.Resolve:output_type -> loft.LabelResolveResponse
+	101, // 203: loft.AttachmentService.Add:output_type -> loft.Attachment
+	101, // 204: loft.AttachmentService.Get:output_type -> loft.Attachment
+	101, // 205: loft.AttachmentService.Patch:output_type -> loft.Attachment
+	67,  // 206: loft.AttachmentService.Erase:output_type -> loft.AttachmentEraseResponse
+	69,  // 207: loft.AttachmentService.List:output_type -> loft.AttachmentListResponse
+	72,  // 208: loft.AttachmentService.Watch:output_type -> loft.AttachmentWatchResponse
+	101, // 209: loft.AttachmentService.Upload:output_type -> loft.Attachment
+	76,  // 210: loft.AttachmentService.Url:output_type -> loft.AttachmentUrlResponse
+	171, // [171:211] is the sub-list for method output_type
+	131, // [131:171] is the sub-list for method input_type
+	131, // [131:131] is the sub-list for extension type_name
+	131, // [131:131] is the sub-list for extension extendee
+	0,   // [0:131] is the sub-list for field type_name
 }
 
 func init() { file_loft_asset_svc_g_proto_init() }
@@ -13222,11 +13029,11 @@ func file_loft_asset_svc_g_proto_init() {
 		(*assetRef_Id)(nil),
 		(*assetRef_Tag)(nil),
 	}
-	file_loft_asset_svc_g_proto_msgTypes[47].OneofWrappers = []any{
+	file_loft_asset_svc_g_proto_msgTypes[46].OneofWrappers = []any{
 		(*labelRef_Id)(nil),
 		(*labelRef_Code)(nil),
 	}
-	file_loft_asset_svc_g_proto_msgTypes[66].OneofWrappers = []any{
+	file_loft_asset_svc_g_proto_msgTypes[64].OneofWrappers = []any{
 		(*attachmentRef_Id)(nil),
 	}
 	type x struct{}
@@ -13235,7 +13042,7 @@ func file_loft_asset_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_asset_svc_g_proto_rawDesc), len(file_loft_asset_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   93,
+			NumMessages:   90,
 			NumExtensions: 0,
 			NumServices:   5,
 		},

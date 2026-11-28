@@ -23,7 +23,6 @@ const (
 	PlacementService_AddMany_FullMethodName = "/loft.PlacementService/AddMany"
 	PlacementService_Get_FullMethodName     = "/loft.PlacementService/Get"
 	PlacementService_Patch_FullMethodName   = "/loft.PlacementService/Patch"
-	PlacementService_Apply_FullMethodName   = "/loft.PlacementService/Apply"
 	PlacementService_Erase_FullMethodName   = "/loft.PlacementService/Erase"
 	PlacementService_List_FullMethodName    = "/loft.PlacementService/List"
 )
@@ -40,8 +39,6 @@ type PlacementServiceClient interface {
 	Get(ctx context.Context, in *PlacementGetRequest, opts ...grpc.CallOption) (*Placement, error)
 	// Patch updates an existing Placement
 	Patch(ctx context.Context, in *PlacementPatchRequest, opts ...grpc.CallOption) (*Placement, error)
-	// Apply applies a patch document to an existing Placement
-	Apply(ctx context.Context, in *PlacementApplyRequest, opts ...grpc.CallOption) (*Placement, error)
 	// Erase deletes a Placement
 	Erase(ctx context.Context, in *PlacementRef, opts ...grpc.CallOption) (*PlacementEraseResponse, error)
 	// List reads Placements a page at a time.
@@ -96,16 +93,6 @@ func (c *placementServiceClient) Patch(ctx context.Context, in *PlacementPatchRe
 	return out, nil
 }
 
-func (c *placementServiceClient) Apply(ctx context.Context, in *PlacementApplyRequest, opts ...grpc.CallOption) (*Placement, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Placement)
-	err := c.cc.Invoke(ctx, PlacementService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *placementServiceClient) Erase(ctx context.Context, in *PlacementRef, opts ...grpc.CallOption) (*PlacementEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(PlacementEraseResponse)
@@ -138,8 +125,6 @@ type PlacementServiceServer interface {
 	Get(context.Context, *PlacementGetRequest) (*Placement, error)
 	// Patch updates an existing Placement
 	Patch(context.Context, *PlacementPatchRequest) (*Placement, error)
-	// Apply applies a patch document to an existing Placement
-	Apply(context.Context, *PlacementApplyRequest) (*Placement, error)
 	// Erase deletes a Placement
 	Erase(context.Context, *PlacementRef) (*PlacementEraseResponse, error)
 	// List reads Placements a page at a time.
@@ -165,9 +150,6 @@ func (UnimplementedPlacementServiceServer) Get(context.Context, *PlacementGetReq
 }
 func (UnimplementedPlacementServiceServer) Patch(context.Context, *PlacementPatchRequest) (*Placement, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedPlacementServiceServer) Apply(context.Context, *PlacementApplyRequest) (*Placement, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedPlacementServiceServer) Erase(context.Context, *PlacementRef) (*PlacementEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -268,24 +250,6 @@ func _PlacementService_Patch_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
-func _PlacementService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PlacementApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PlacementServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: PlacementService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PlacementServiceServer).Apply(ctx, req.(*PlacementApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _PlacementService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(PlacementRef)
 	if err := dec(in); err != nil {
@@ -346,10 +310,6 @@ var PlacementService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _PlacementService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _PlacementService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _PlacementService_Erase_Handler,
 		},
@@ -366,7 +326,6 @@ const (
 	LinkService_Add_FullMethodName   = "/loft.LinkService/Add"
 	LinkService_Get_FullMethodName   = "/loft.LinkService/Get"
 	LinkService_Patch_FullMethodName = "/loft.LinkService/Patch"
-	LinkService_Apply_FullMethodName = "/loft.LinkService/Apply"
 	LinkService_Erase_FullMethodName = "/loft.LinkService/Erase"
 	LinkService_List_FullMethodName  = "/loft.LinkService/List"
 )
@@ -381,8 +340,6 @@ type LinkServiceClient interface {
 	Get(ctx context.Context, in *LinkGetRequest, opts ...grpc.CallOption) (*Link, error)
 	// Patch updates an existing Link
 	Patch(ctx context.Context, in *LinkPatchRequest, opts ...grpc.CallOption) (*Link, error)
-	// Apply applies a patch document to an existing Link
-	Apply(ctx context.Context, in *LinkApplyRequest, opts ...grpc.CallOption) (*Link, error)
 	// Erase deletes a Link
 	Erase(ctx context.Context, in *LinkRef, opts ...grpc.CallOption) (*LinkEraseResponse, error)
 	// List reads Links a page at a time.
@@ -427,16 +384,6 @@ func (c *linkServiceClient) Patch(ctx context.Context, in *LinkPatchRequest, opt
 	return out, nil
 }
 
-func (c *linkServiceClient) Apply(ctx context.Context, in *LinkApplyRequest, opts ...grpc.CallOption) (*Link, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Link)
-	err := c.cc.Invoke(ctx, LinkService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *linkServiceClient) Erase(ctx context.Context, in *LinkRef, opts ...grpc.CallOption) (*LinkEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(LinkEraseResponse)
@@ -467,8 +414,6 @@ type LinkServiceServer interface {
 	Get(context.Context, *LinkGetRequest) (*Link, error)
 	// Patch updates an existing Link
 	Patch(context.Context, *LinkPatchRequest) (*Link, error)
-	// Apply applies a patch document to an existing Link
-	Apply(context.Context, *LinkApplyRequest) (*Link, error)
 	// Erase deletes a Link
 	Erase(context.Context, *LinkRef) (*LinkEraseResponse, error)
 	// List reads Links a page at a time.
@@ -491,9 +436,6 @@ func (UnimplementedLinkServiceServer) Get(context.Context, *LinkGetRequest) (*Li
 }
 func (UnimplementedLinkServiceServer) Patch(context.Context, *LinkPatchRequest) (*Link, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedLinkServiceServer) Apply(context.Context, *LinkApplyRequest) (*Link, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedLinkServiceServer) Erase(context.Context, *LinkRef) (*LinkEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -576,24 +518,6 @@ func _LinkService_Patch_Handler(srv interface{}, ctx context.Context, dec func(i
 	return interceptor(ctx, in, info, handler)
 }
 
-func _LinkService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(LinkApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(LinkServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: LinkService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(LinkServiceServer).Apply(ctx, req.(*LinkApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _LinkService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(LinkRef)
 	if err := dec(in); err != nil {
@@ -650,10 +574,6 @@ var LinkService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _LinkService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _LinkService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _LinkService_Erase_Handler,
 		},
@@ -670,7 +590,6 @@ const (
 	StewardshipService_Add_FullMethodName   = "/loft.StewardshipService/Add"
 	StewardshipService_Get_FullMethodName   = "/loft.StewardshipService/Get"
 	StewardshipService_Patch_FullMethodName = "/loft.StewardshipService/Patch"
-	StewardshipService_Apply_FullMethodName = "/loft.StewardshipService/Apply"
 	StewardshipService_Erase_FullMethodName = "/loft.StewardshipService/Erase"
 	StewardshipService_List_FullMethodName  = "/loft.StewardshipService/List"
 )
@@ -685,8 +604,6 @@ type StewardshipServiceClient interface {
 	Get(ctx context.Context, in *StewardshipGetRequest, opts ...grpc.CallOption) (*Stewardship, error)
 	// Patch updates an existing Stewardship
 	Patch(ctx context.Context, in *StewardshipPatchRequest, opts ...grpc.CallOption) (*Stewardship, error)
-	// Apply applies a patch document to an existing Stewardship
-	Apply(ctx context.Context, in *StewardshipApplyRequest, opts ...grpc.CallOption) (*Stewardship, error)
 	// Erase deletes a Stewardship
 	Erase(ctx context.Context, in *StewardshipRef, opts ...grpc.CallOption) (*StewardshipEraseResponse, error)
 	// List reads Stewardships a page at a time.
@@ -731,16 +648,6 @@ func (c *stewardshipServiceClient) Patch(ctx context.Context, in *StewardshipPat
 	return out, nil
 }
 
-func (c *stewardshipServiceClient) Apply(ctx context.Context, in *StewardshipApplyRequest, opts ...grpc.CallOption) (*Stewardship, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Stewardship)
-	err := c.cc.Invoke(ctx, StewardshipService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *stewardshipServiceClient) Erase(ctx context.Context, in *StewardshipRef, opts ...grpc.CallOption) (*StewardshipEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(StewardshipEraseResponse)
@@ -771,8 +678,6 @@ type StewardshipServiceServer interface {
 	Get(context.Context, *StewardshipGetRequest) (*Stewardship, error)
 	// Patch updates an existing Stewardship
 	Patch(context.Context, *StewardshipPatchRequest) (*Stewardship, error)
-	// Apply applies a patch document to an existing Stewardship
-	Apply(context.Context, *StewardshipApplyRequest) (*Stewardship, error)
 	// Erase deletes a Stewardship
 	Erase(context.Context, *StewardshipRef) (*StewardshipEraseResponse, error)
 	// List reads Stewardships a page at a time.
@@ -795,9 +700,6 @@ func (UnimplementedStewardshipServiceServer) Get(context.Context, *StewardshipGe
 }
 func (UnimplementedStewardshipServiceServer) Patch(context.Context, *StewardshipPatchRequest) (*Stewardship, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedStewardshipServiceServer) Apply(context.Context, *StewardshipApplyRequest) (*Stewardship, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedStewardshipServiceServer) Erase(context.Context, *StewardshipRef) (*StewardshipEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -880,24 +782,6 @@ func _StewardshipService_Patch_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
-func _StewardshipService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(StewardshipApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(StewardshipServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: StewardshipService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(StewardshipServiceServer).Apply(ctx, req.(*StewardshipApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _StewardshipService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(StewardshipRef)
 	if err := dec(in); err != nil {
@@ -952,10 +836,6 @@ var StewardshipService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _StewardshipService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _StewardshipService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

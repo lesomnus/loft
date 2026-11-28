@@ -202,7 +202,7 @@ app:
   #     addr: 127.0.0.1:50051
   #     key: env:LOFT_LEVYAN_KEY
   #     insecure: true
-  #     # tls: {ca_file: /etc/loft/levyan-ca.pem}
+  #     # tls: {ca: "${file:/etc/loft/levyan-ca.pem}"}
   #     # timeout: 10s
 
 # How long the trail keeps a row. Every write this app makes is recorded, and

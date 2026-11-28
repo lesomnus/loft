@@ -29,14 +29,13 @@ self-hosted의 순서입니다(D91). roster 운영자가 테넌트를 만들고,
 # roster 운영자 (roster의 상자에서)
 roster init                                                   # roster 운영자 admin. 한 번만
 roster --as admin tenant add @acme '{"name": "ACME"}'         # 테넌트와 그 관리자 admin
-roster vouch reset @acme/admin                                # 그 관리자의 비밀번호, 한 번 출력
+roster --as admin vouch reset @acme/admin                     # 그 관리자의 비밀번호, 한 번 출력
 roster --as admin host add '{"tenant": {"alias": "acme"}, "name": "id.example.com"}'   # 사람 화면의 호스트
 m=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
-m=$m,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch
-m=$m,/roster.HolderService/Reaches,/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
-m=$m,'/loft.*/*'
-roster app install --tenant acme --role "$m" --administer '/loft.*/*' loft
-roster key add --tenant acme --holder loft --name loft --allow "$m"   # rt_… 출력
+m=$m,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches
+roster --as admin app install --tenant acme --allow "$m" --serves '/loft.*/*' --administer admin loft
+k=$m,/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
+roster --as admin key add --tenant acme --holder loft --name loft --allow "$k"   # rt_… 출력
 
 # Loft: 그 키로 붙고, 그 테넌트를 워크스페이스로 세운다
 export LOFT_AUTH_ROSTER_ADDR=roster.example.com:443 LOFT_AUTH_ROSTER_KEY=env:ROSTER_KEY ROSTER_KEY=rt_…
@@ -45,23 +44,25 @@ loft init
 loft serve
 ```
 
-- 목록 `m` 은 Loft가 roster에 묻는 메서드 전부(`identity.AgentMethods`)입니다. Loft가 테넌트에 써 넣는 처음 역할을 쓰고 넓히고 첫 소유자에게 묶는 데 드는 메서드(`RoleService/Add`·`Get`·`Widen`, `BindingService/Add`)가 그 안에 있습니다(D89). `/loft.*/*` 를 쥐어야 Loft의 메서드로 된 역할을 쓸 수 있고, `--administer` 가 있어야 테넌트의 관리자가 그 역할을 사람에게 줄 수 있습니다(roster `docs/apps.md` 의 *The roles an app ships*). 키도 허용한 메서드로 좁혀지므로 같은 목록을 줍니다.
-- 사람 화면은 roster의 설정에서 켭니다: `sign_in.enabled: true`, `user_console.dir: /usr/share/roster/user`. 데이터 플레인의 HTTP 리스너(`server.http`)가 그 화면을 내고, 앞의 프록시가 화면만의 호스트를 그리로 보냅니다. Loft와 다른 호스트입니다. 세션 쿠키(`__Host-`)가 호스트에만 붙고, roster는 그 이름으로 어느 테넌트인지 압니다(roster `docs/operating.md` 의 *The user console*).
+- Loft는 테넌트의 **앱**으로 설치됩니다(roster `docs/apps.md` 의 *Installing one*). 목록 `m` 은 Loft가 roster에 묻는 것이고(`identity.AllowMethods`), 설치가 이것으로 roster의 역할 `loft-app` 을 써서 Loft에 묶습니다. Loft 자신의 메서드는 `--serves '/loft.*/*'` 이고, 설치가 그것을 Loft의 역할 `loft-everything` 으로 써서 Loft와 `--administer` 가 이름 댄 사람에게 묶습니다. 같은 이들에게 roster의 `app-administrator` 를 Loft의 것으로 묶습니다. Loft의 것인 역할과 그 묶음에 대한 roster의 동사이고, Loft가 처음 역할을 쓰고 넓히고 첫 소유자에게 묶는 것이 이것으로 됩니다(D89).
+- **`--administer admin`** 은 테넌트의 첫 관리자 `admin` 을 Loft의 관리자로 둡니다. 그 사람은 Loft가 역할에 줄 수 있게 한 메서드(`policy.Grantable`)를 모두 부를 수 있고, roster에서 Loft의 역할을 사람에게 묶을 수 있습니다. 다른 사람을 이름 대도 됩니다(별칭, 쉼표로 여럿). 이름 대지 않은 테넌트 관리자는 Loft에서 아무것도 쥐지 않고, Loft의 역할을 묶지도 못합니다.
+- 목록 `k` 는 키가 부를 수 있는 것, 곧 Loft가 roster에서 부르는 것 전부입니다(`identity.AgentMethods`): `m` 과, Loft가 자기 역할을 쓰고 읽고 넓히고 묶는 동사(`RoleService/Add`·`Get`·`Widen`, `BindingService/Add`). 키는 허용한 메서드로도 좁혀집니다.
+- 사람 화면은 roster의 설정에서 켭니다: `sign_in.enabled: true`, `server.console.dir: /usr/share/roster/user`. 데이터 플레인의 HTTP 리스너(`server.http`)가 그 화면을 내고, 앞의 프록시가 화면만의 호스트를 그리로 보냅니다. Loft와 다른 호스트입니다. 세션 쿠키(`__Host-`)가 호스트에만 붙고, roster는 그 이름으로 어느 테넌트인지 압니다(roster `docs/operating.md` 의 *The user console*).
 
 - 키는 그 테넌트의 키(`rt_…`)입니다(roster `docs/apps.md` 의 C 모양). 키 하나가 테넌트 하나에만 닿습니다. `auth.roster.tenant` 는 비워 두면 키의 테넌트이고, 적으면 그것과 맞아야 합니다.
 - `loft init` 은 그 테넌트를 같은 ID와 주소로 워크스페이스로 세우고, Loft의 처음 역할 다섯을 roster에 쓰고(아래 *Loft의 역할*), `--login` 의 사람(기본은 roster가 테넌트를 만들 때 넣는 `admin`)에게 `loft-owner` 를 묶어 소유자로 둡니다. 그 사람은 테넌트의 관리자가 roster에서 미리 비밀번호나 로그인 방법을 줍니다. `--password` 와 `--demo` 는 받지 않습니다.
 - 이때 `loft holder add|password` 는 거부되고, 사람을 넣고 빼는 일과 비밀번호는 roster의 화면에서 합니다(아래 *roster의 화면*).
 - 내장 roster에서 옮기는 순서와 Kubernetes에서 키를 붙이는 곳은 [`deploy/k8s`](../../deploy/k8s/README.md)의 12에 있습니다.
-- roster의 박스에서 `tenant`, `role` 같은 명령을 할 때는 그 명령을 하는 운영자를 `--as <운영자>` 로 밝힙니다(control plane이 있는 roster, roster#221). roster의 접속기록이 그 사람을 남기고, 밝히지 않으면 거부됩니다. `app install` 과 `key add` 에는 필요 없습니다.
+- roster의 박스에서 `tenant`, `role`, `app install`, `key add`, `vouch reset`·`set` 같은 명령을 할 때는 그 명령을 하는 운영자를 `--as <운영자>` 로 밝힙니다(control plane이 있는 roster, roster#221). roster의 접속기록이 그 사람을 남기고, 밝히지 않으면 거부됩니다.
 
 ### Loft가 roster에 묻는 것
 
-위 `--role` 의 목록이 Loft가 roster에 묻는 메서드 전부입니다(`identity.AgentMethods`).
+위 `k` 의 목록이 Loft가 roster에서 부르는 메서드 전부입니다(`identity.AgentMethods`). 역할과 바인딩의 것은 `app-administrator` 가, 나머지는 `loft-app` 이 줍니다.
 
 - `VouchService/Verify`: 비밀번호 로그인. `HolderService/Get`, `TenantService/Get`, `MeService/Get`: 사람과 테넌트, 키가 누구의 것인지를 읽습니다.
 - `HolderService/Reaches`: 부르는 사람이 무엇을 부를 수 있는지 묻습니다(D89, roster의 `reach`). 이것이 없으면 아무 요청도 받지 못합니다.
-- `RoleService/Add`·`Get`, `BindingService/Add`: `loft init` 이 처음 역할을 쓰고 첫 소유자에게 묶습니다. `RoleService/Widen` 은 다음 판이 처음 역할에 더한 메서드를 이미 쓴 역할에 더하는 데 씁니다.
-- `/loft.*/*`: Loft가 쓰는 역할이 담는 메서드입니다. 역할과 바인딩은 자기가 가진 것만 남에게 줄 수 있어서 Loft의 역할도 갖습니다. Loft는 자기로서 불리는 일이 없으므로 이것으로 할 수 있게 되는 것은 없습니다.
+- `RoleService/Add`·`Get`, `BindingService/Add`: `loft init` 이 처음 역할을 쓰고 첫 소유자에게 묶습니다. `RoleService/Widen` 은 다음 판이 처음 역할에 더한 메서드를 이미 쓴 역할에 더하는 데 씁니다. Loft가 쓰는 역할은 Loft의 것(`Role.app`)이고, 사람이나 Loft의 그룹에 묶이며 팀에는 담기지 않습니다.
+- `/loft.*/*`(`loft-everything`): Loft가 쓰는 역할이 담는 메서드입니다. 역할과 바인딩은 자기가 가진 것만 남에게 줄 수 있어서 Loft도 이것을 갖습니다. Loft는 자기로서 불리는 일이 없으므로 이것으로 할 수 있게 되는 것은 없습니다.
 - `EmailService` 의 두 권한은 roster가 확인한 주소를 읽습니다. 처음 로그인한 사람의 사람 기록을 그 주소로 찾습니다.
 - `SyncService/Watch` 는 roster의 동기화 스트림입니다. roster가 사람을 중지·삭제하거나 모든 곳에서 로그아웃시키면 Loft가 그 자리에서 세션을 끝내고, 삭제된 사람을 떠나는 중으로 표시합니다. 사람에게 묶은 역할이나 그 역할의 메서드가 바뀌면 Loft가 그 사람에 대해 기억한 답을 버리고 다음 요청에서 다시 묻습니다(모든 프로세스가 따릅니다). roster가 테넌트를 닫으면(`roster tenant close`, roster#105) 모든 사람의 세션이 끝나고, 닫혀 있는 동안은 아무도 로그인하지 못합니다. 아무것도 지우지 않으므로 테넌트를 복구하면 다시 로그인할 수 있습니다.
 
@@ -93,21 +94,16 @@ loft serve
 
 ### Loft 자신의 역할 바꾸기 (`roster role patch`)
 
-`app install` 을 다시 실행해도 이미 있는 역할은 그대로 두므로(roster `docs/apps.md`), 역할은 roster 운영자가 `roster role patch` 로 바꿉니다. 목록을 통째로 바꾸므로 위의 메서드 전체를 줍니다.
-
-역할의 이름은 Loft가 그 테넌트에 들어온 길을 따릅니다. `roster app install` 로 설치한 배포는 `loft-app` 이고, 내장 roster에서 옮긴 배포는 내장 roster가 만든 `loft` 입니다(테넌트를 따로 적지 않았다면 테넌트도 `loft` 라 `@loft/loft`).
+`app install` 을 다시 실행해도 이미 있는 역할은 그대로 두므로(roster `docs/apps.md`), roster의 역할 `loft-app` 은 roster 운영자가 `roster role patch` 로 바꿉니다. 목록을 통째로 바꾸므로 위 `m` 의 메서드 전체를 줍니다. 역할과 바인딩의 동사와 `/loft.*/*` 는 넣지 않습니다. 앞의 것은 `app-administrator` 의 것이고, 뒤의 것은 roster의 역할에 쓰면 거부됩니다. 내장 roster도 같은 이름 `loft-app` 이므로(테넌트를 따로 적지 않았다면 `@loft/loft-app`), 테넌트만 바꿔 같게 합니다.
 
 ```sh
-# roster app install로 설치한 배포 (위의 예: 테넌트 acme)
-roster --as <운영자> role patch @acme/loft-app '{"methods": ["/roster.VouchService/Verify", "/roster.HolderService/Get", "/roster.HolderService/Reaches", "/roster.TenantService/Get", "/roster.MeService/Get", "/roster.EmailService/List", "/roster.EmailService/Get", "/roster.SyncService/Watch", "/roster.RoleService/Add", "/roster.RoleService/Get", "/roster.RoleService/Widen", "/roster.BindingService/Add", "/loft.*/*"], "date_updated_force": true}'
-# 내장 roster에서 옮긴 배포 (테넌트 loft)
-roster --as <운영자> role patch @loft/loft '{"methods": ["/roster.VouchService/Verify", "/roster.HolderService/Get", "/roster.HolderService/Reaches", "/roster.TenantService/Get", "/roster.MeService/Get", "/roster.EmailService/List", "/roster.EmailService/Get", "/roster.SyncService/Watch", "/roster.RoleService/Add", "/roster.RoleService/Get", "/roster.RoleService/Widen", "/roster.BindingService/Add", "/loft.*/*"], "date_updated_force": true}'
+roster --as <운영자> role patch @acme/loft-app '{"methods": ["/roster.VouchService/Verify", "/roster.HolderService/Get", "/roster.HolderService/Reaches", "/roster.TenantService/Get", "/roster.MeService/Get", "/roster.EmailService/List", "/roster.EmailService/Get", "/roster.SyncService/Watch"], "date_updated_force": true}'
 ```
 
 역할에 이 메서드가 없으면 이렇습니다.
 
 - `HolderService/Reaches` 가 없으면 아무 요청도 받지 못합니다(`Unavailable`).
-- `RoleService`·`BindingService` 의 것이나 `/loft.*/*` 가 없으면 `loft init` 이 역할을 쓰지 못해 실패합니다.
+- 키가 `RoleService`·`BindingService` 의 것을 허용하지 않거나, 설치가 `--serves '/loft.*/*'` 를 쓰지 않았으면 `loft init` 이 역할을 쓰지 못해 실패합니다.
 - 처음 로그인한 사람의 사람 기록을 roster가 확인한 주소로 찾지 못하고 새로 만듭니다.
 - 세션은 다음 호출에서(30초 안에) 끝나며, 삭제된 사람은 떠나는 중으로 표시되지 않습니다. roster에서 바꾼 역할도 30초 안에야 따릅니다.
 

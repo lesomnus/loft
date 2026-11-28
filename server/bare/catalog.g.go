@@ -12,7 +12,6 @@ import (
 	itemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -37,11 +36,14 @@ type AssetTypeServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewAssetTypeServiceServer(db *ent.Client, opts ...Option) loft.AssetTypeServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return AssetTypeServiceServer{Store: s.Store}
 }
@@ -164,7 +166,7 @@ func (st AssetTypeServiceServer) create(ctx context.Context, req *loft.AssetType
 	q.SetSchemaVersion(req.GetSchemaVersion())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -172,7 +174,10 @@ func (st AssetTypeServiceServer) create(ctx context.Context, req *loft.AssetType
 }
 
 func (s AssetTypeServiceServer) Add(ctx context.Context, req *loft.AssetTypeAddRequest) (*loft.AssetType, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -187,7 +192,7 @@ func (s AssetTypeServiceServer) Add(ctx context.Context, req *loft.AssetTypeAddR
 	}
 
 	var stored *ent.AssetType
-	if snapshotOptions(s.Rec, loft.AssetTypeService_Add_FullMethodName).Value {
+	if s.images(loft.AssetTypeService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -213,10 +218,11 @@ func (s AssetTypeServiceServer) Add(ctx context.Context, req *loft.AssetTypeAddR
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.AssetTypeService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.AssetType",
+		By:     loft.AssetTypeService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -270,7 +276,9 @@ func (s AssetTypeServiceServer) Get(ctx context.Context, req *loft.AssetTypeGetR
 	}
 
 	q := s.Db.AssetType.Query().Where(p)
-	AssetTypeSelectInit(q, req.GetSelect())
+	if err := AssetTypeSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -329,25 +337,46 @@ func AssetTypeSelectedFields(m *loft.AssetTypeSelect) []string {
 	return vs
 }
 
-func AssetTypeSelect(q *ent.AssetTypeQuery, m *loft.AssetTypeSelect) {
+// AssetTypeSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func AssetTypeSelect(ctx context.Context, scope Scope, q *ent.AssetTypeQuery, m *loft.AssetTypeSelect) error {
 	if !m.GetAll() {
 		fields := AssetTypeSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func AssetTypeSelectInit(q *ent.AssetTypeQuery, m *loft.AssetTypeSelect) {
+// AssetTypeSelectInit is [AssetTypeSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func AssetTypeSelectInit(ctx context.Context, scope Scope, q *ent.AssetTypeQuery, m *loft.AssetTypeSelect) error {
 	if m != nil {
-		AssetTypeSelect(q, m)
+		return AssetTypeSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s AssetTypeServiceServer) Patch(ctx context.Context, req *loft.AssetTypePatchRequest) (*loft.AssetType, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(assetTypeOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -396,13 +425,6 @@ var assetTypeOrmEntity = ormpatch.MustEntityOf(loft.File_loft_catalog_proto, "As
 var assetTypePatchColumns = entpatch.Columns{
 	1: assettype.FieldId, 2: assettype.TenantColumn, 5: assettype.FieldName, 6: assettype.FieldDesc, 7: assettype.FieldLabels, 8: assettype.FieldParentId, 9: assettype.FieldKind, 10: assettype.FieldSpec, 11: assettype.FieldSchemaVersion, 13: assettype.FieldDateUpdated, 14: assettype.FieldDateErased, 15: assettype.FieldDateCreated}
 
-func (s AssetTypeServiceServer) Apply(ctx context.Context, req *loft.AssetTypeApplyRequest) (*loft.AssetType, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.AssetTypeService_Apply_FullMethodName)
-}
-
 func (s AssetTypeServiceServer) apply(ctx context.Context, ref *loft.AssetTypeRef, doc *patchpb.Patch, by string) (*loft.AssetType, error) {
 	plan := &ormpatch.Plan{Entity: assetTypeOrmEntity}
 	if doc != nil {
@@ -414,6 +436,14 @@ func (s AssetTypeServiceServer) apply(ctx context.Context, ref *loft.AssetTypeRe
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, assetTypePatchColumns, s.Db.Dialect())
@@ -424,7 +454,7 @@ func (s AssetTypeServiceServer) apply(ctx context.Context, ref *loft.AssetTypeRe
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -445,7 +475,7 @@ func (s AssetTypeServiceServer) apply(ctx context.Context, ref *loft.AssetTypeRe
 	}
 
 	var previous *loft.AssetType
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -514,7 +544,8 @@ func (s AssetTypeServiceServer) apply(ctx context.Context, ref *loft.AssetTypeRe
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.AssetType",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -531,6 +562,9 @@ func (s AssetTypeServiceServer) apply(ctx context.Context, ref *loft.AssetTypeRe
 }
 
 func (s AssetTypeServiceServer) Erase(ctx context.Context, req *loft.AssetTypeRef) (*loft.AssetTypeEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := AssetTypePick(req)
 	if err != nil {
 		return nil, err
@@ -540,7 +574,7 @@ func (s AssetTypeServiceServer) Erase(ctx context.Context, req *loft.AssetTypeRe
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -551,8 +585,8 @@ func (s AssetTypeServiceServer) Erase(ctx context.Context, req *loft.AssetTypeRe
 
 	var k any
 	var previous *loft.AssetType
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.AssetTypeService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.AssetTypeService_Erase_FullMethodName)
 		var v *ent.AssetType
 		var err error
 		if images.Previous {
@@ -583,7 +617,8 @@ func (s AssetTypeServiceServer) Erase(ctx context.Context, req *loft.AssetTypeRe
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.AssetType",
 			By:       loft.AssetTypeService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -643,11 +678,14 @@ type ItemModelServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewItemModelServiceServer(db *ent.Client, opts ...Option) loft.ItemModelServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return ItemModelServiceServer{Store: s.Store}
 }
@@ -787,7 +825,7 @@ func (st ItemModelServiceServer) create(ctx context.Context, req *loft.ItemModel
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -795,7 +833,10 @@ func (st ItemModelServiceServer) create(ctx context.Context, req *loft.ItemModel
 }
 
 func (s ItemModelServiceServer) Add(ctx context.Context, req *loft.ItemModelAddRequest) (*loft.ItemModel, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -810,7 +851,7 @@ func (s ItemModelServiceServer) Add(ctx context.Context, req *loft.ItemModelAddR
 	}
 
 	var stored *ent.ItemModel
-	if snapshotOptions(s.Rec, loft.ItemModelService_Add_FullMethodName).Value {
+	if s.images(loft.ItemModelService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -836,10 +877,11 @@ func (s ItemModelServiceServer) Add(ctx context.Context, req *loft.ItemModelAddR
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.ItemModelService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.ItemModel",
+		By:     loft.ItemModelService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -893,7 +935,9 @@ func (s ItemModelServiceServer) Get(ctx context.Context, req *loft.ItemModelGetR
 	}
 
 	q := s.Db.ItemModel.Query().Where(p)
-	ItemModelSelectInit(q, req.GetSelect())
+	if err := ItemModelSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -949,31 +993,61 @@ func ItemModelSelectedFields(m *loft.ItemModelSelect) []string {
 	return vs
 }
 
-func ItemModelSelect(q *ent.ItemModelQuery, m *loft.ItemModelSelect) {
+// ItemModelSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func ItemModelSelect(ctx context.Context, scope Scope, q *ent.ItemModelQuery, m *loft.ItemModelSelect) error {
 	if !m.GetAll() {
 		fields := ItemModelSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasType() {
+		p, err := AssetTypeNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithType(func(q *ent.AssetTypeQuery) {
-			q.Where(assettype.DateErasedIsNil())
-			AssetTypeSelect(q, m.GetType())
+			if p != nil {
+				q.Where(p)
+			}
+			err = AssetTypeSelect(ctx, scope, q, m.GetType())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func ItemModelSelectInit(q *ent.ItemModelQuery, m *loft.ItemModelSelect) {
+// ItemModelSelectInit is [ItemModelSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func ItemModelSelectInit(ctx context.Context, scope Scope, q *ent.ItemModelQuery, m *loft.ItemModelSelect) error {
 	if m != nil {
-		ItemModelSelect(q, m)
+		return ItemModelSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s ItemModelServiceServer) Patch(ctx context.Context, req *loft.ItemModelPatchRequest) (*loft.ItemModel, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(itemModelOrmEntity, req.ProtoReflect(), func(ed graph.Edge, ref protoreflect.Message) (protoreflect.Value, error) {
 		switch ed.Number() {
 		case 10:
@@ -1032,13 +1106,6 @@ var itemModelOrmEntity = ormpatch.MustEntityOf(loft.File_loft_catalog_proto, "It
 var itemModelPatchColumns = entpatch.Columns{
 	1: itemmodel.FieldId, 2: itemmodel.TenantColumn, 5: itemmodel.FieldName, 6: itemmodel.FieldDesc, 7: itemmodel.FieldLabels, 8: itemmodel.FieldMaker, 9: itemmodel.FieldCode, 10: itemmodel.TypeColumn, 11: itemmodel.FieldSpec, 13: itemmodel.FieldDateUpdated, 14: itemmodel.FieldDateErased, 15: itemmodel.FieldDateCreated}
 
-func (s ItemModelServiceServer) Apply(ctx context.Context, req *loft.ItemModelApplyRequest) (*loft.ItemModel, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.ItemModelService_Apply_FullMethodName)
-}
-
 func (s ItemModelServiceServer) apply(ctx context.Context, ref *loft.ItemModelRef, doc *patchpb.Patch, by string) (*loft.ItemModel, error) {
 	plan := &ormpatch.Plan{Entity: itemModelOrmEntity}
 	if doc != nil {
@@ -1050,6 +1117,14 @@ func (s ItemModelServiceServer) apply(ctx context.Context, ref *loft.ItemModelRe
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, itemModelPatchColumns, s.Db.Dialect())
@@ -1060,7 +1135,7 @@ func (s ItemModelServiceServer) apply(ctx context.Context, ref *loft.ItemModelRe
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1081,7 +1156,7 @@ func (s ItemModelServiceServer) apply(ctx context.Context, ref *loft.ItemModelRe
 	}
 
 	var previous *loft.ItemModel
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -1150,7 +1225,8 @@ func (s ItemModelServiceServer) apply(ctx context.Context, ref *loft.ItemModelRe
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.ItemModel",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -1167,6 +1243,9 @@ func (s ItemModelServiceServer) apply(ctx context.Context, ref *loft.ItemModelRe
 }
 
 func (s ItemModelServiceServer) Erase(ctx context.Context, req *loft.ItemModelRef) (*loft.ItemModelEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := ItemModelPick(req)
 	if err != nil {
 		return nil, err
@@ -1176,7 +1255,7 @@ func (s ItemModelServiceServer) Erase(ctx context.Context, req *loft.ItemModelRe
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1187,8 +1266,8 @@ func (s ItemModelServiceServer) Erase(ctx context.Context, req *loft.ItemModelRe
 
 	var k any
 	var previous *loft.ItemModel
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.ItemModelService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.ItemModelService_Erase_FullMethodName)
 		var v *ent.ItemModel
 		var err error
 		if images.Previous {
@@ -1219,7 +1298,8 @@ func (s ItemModelServiceServer) Erase(ctx context.Context, req *loft.ItemModelRe
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.ItemModel",
 			By:       loft.ItemModelService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,

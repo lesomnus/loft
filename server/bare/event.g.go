@@ -9,7 +9,6 @@ import (
 	ent "github.com/lesomnus/loft/internal/ent"
 	event "github.com/lesomnus/loft/internal/ent/event"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -31,11 +30,14 @@ type EventServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewEventServiceServer(db *ent.Client, opts ...Option) loft.EventServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return EventServiceServer{Store: s.Store}
 }
@@ -144,7 +146,7 @@ func (st EventServiceServer) create(ctx context.Context, req *loft.EventAddReque
 		}
 	}
 	if req.HasDateOccurred() {
-		q.SetDateOccurred(req.GetDateOccurred().AsTime())
+		q.SetDateOccurred(written(req.GetDateOccurred().AsTime()))
 	} else {
 		q.SetDateOccurred(st.now())
 	}
@@ -158,7 +160,7 @@ func (st EventServiceServer) create(ctx context.Context, req *loft.EventAddReque
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -181,7 +183,10 @@ func (st EventServiceServer) create(ctx context.Context, req *loft.EventAddReque
 }
 
 func (s EventServiceServer) Add(ctx context.Context, req *loft.EventAddRequest) (*loft.Event, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -196,7 +201,7 @@ func (s EventServiceServer) Add(ctx context.Context, req *loft.EventAddRequest) 
 	}
 
 	var stored *ent.Event
-	if snapshotOptions(s.Rec, loft.EventService_Add_FullMethodName).Value {
+	if s.images(loft.EventService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -222,10 +227,11 @@ func (s EventServiceServer) Add(ctx context.Context, req *loft.EventAddRequest) 
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.EventService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.Event",
+		By:     loft.EventService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -253,6 +259,9 @@ const eventAddManyRows = 500
 // is written. A refusal by the database is the whole statement's, and does
 // not say which row it was about.
 func (s EventServiceServer) AddMany(ctx context.Context, req *loft.EventAddManyRequest) (*loft.EventAddManyResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	items := req.GetItems()
 	if len(items) > EventAddManyMax {
 		return nil, status.Errorf(codes.InvalidArgument, "items: at most %d in one call, and there are %d", EventAddManyMax, len(items))
@@ -261,7 +270,7 @@ func (s EventServiceServer) AddMany(ctx context.Context, req *loft.EventAddManyR
 		return loft.EventAddManyResponse_builder{}.Build(), nil
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -270,7 +279,7 @@ func (s EventServiceServer) AddMany(ctx context.Context, req *loft.EventAddManyR
 	st := s
 	st.Db = tx.Db
 
-	images := snapshotOptions(s.Rec, loft.EventService_AddMany_FullMethodName).Value
+	images := s.images(loft.EventService_AddMany_FullMethodName).Value
 	qs := make([]*ent.EventCreate, len(items))
 	dss := make([][]func(v *loft.Event), len(items))
 	stored := make([]*ent.Event, len(items))
@@ -314,10 +323,11 @@ func (s EventServiceServer) AddMany(ctx context.Context, req *loft.EventAddManyR
 			if stored[i] != nil {
 				value = s.image(stored[i].Proto())
 			}
-			if err := record(ctx, s.Rec, st.Db, Change{
-				By:    loft.EventService_AddMany_FullMethodName,
-				Key:   u.Id,
-				Value: value,
+			if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+				Entity: "loft.Event",
+				By:     loft.EventService_AddMany_FullMethodName,
+				Key:    u.Id,
+				Value:  value,
 			}); err != nil {
 				return nil, err
 			}
@@ -403,7 +413,9 @@ func (s EventServiceServer) Get(ctx context.Context, req *loft.EventGetRequest) 
 	}
 
 	q := s.Db.Event.Query().Where(p)
-	EventSelectInit(q, req.GetSelect())
+	if err := EventSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -462,22 +474,40 @@ func EventSelectedFields(m *loft.EventSelect) []string {
 	return vs
 }
 
-func EventSelect(q *ent.EventQuery, m *loft.EventSelect) {
+// EventSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func EventSelect(ctx context.Context, scope Scope, q *ent.EventQuery, m *loft.EventSelect) error {
 	if !m.GetAll() {
 		fields := EventSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func EventSelectInit(q *ent.EventQuery, m *loft.EventSelect) {
+// EventSelectInit is [EventSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func EventSelectInit(ctx context.Context, scope Scope, q *ent.EventQuery, m *loft.EventSelect) error {
 	if m != nil {
-		EventSelect(q, m)
+		return EventSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func EventPick(req *loft.EventRef) (predicate.Event, error) {

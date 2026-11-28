@@ -57,6 +57,20 @@ them hold. An epoch-6 store keeps `holder.role` and its exports hold
 `ownerless` of its `account.depart` no longer read, and its roster has none
 of the roles Loft asks about, so nobody would sign in.
 
+Epoch 8 is roster's epoch 22 (loft#356, Claude's, 2026-11-28): roster
+carries nothing from before its `ad13c3b1`, so the roster an epoch-7 build
+ran -- the one in this process, on `auth.roster.db`, and the one beside it
+-- is made again, and Loft is installed in it as an app whose roles are its
+own (`loft-app`, `loft-everything` and roster's `app-administrator`, on
+either roster): an epoch-7 store's members, its workspace and its roles at
+roster are under identifiers and in roles the new roster does not have.
+payday's grant ends at `date_expired`, so an epoch-7 store's
+`entitlement.date_expires` is read by nothing, and `server.tls` and
+`app.billing.levyan.tls` name no files any more (`cert`, `key`,
+`client_ca` and `ca` hold the PEM or `${file:…}`), so an epoch-7
+configuration that says `cert_file`, `key_file`, `client_ca_file` or
+`ca_file` there is refused.
+
 From launch the rules below that keep an earlier build's data readable
 apply, and the epoch does not move without the owner's word.
 

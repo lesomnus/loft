@@ -7,7 +7,7 @@
 package loft
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1530,99 +1530,6 @@ func (b0 NotificationPatchRequest_builder) Build() *NotificationPatchRequest {
 	return m0
 }
 
-type NotificationApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *NotificationRef       `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *NotificationApplyRequest) Reset() {
-	*x = NotificationApplyRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *NotificationApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*NotificationApplyRequest) ProtoMessage() {}
-
-func (x *NotificationApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *NotificationApplyRequest) GetRef() *NotificationRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *NotificationApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *NotificationApplyRequest) SetRef(v *NotificationRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *NotificationApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *NotificationApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *NotificationApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *NotificationApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *NotificationApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type NotificationApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *NotificationRef
-	Patch *patchpb.Patch
-}
-
-func (b0 NotificationApplyRequest_builder) Build() *NotificationApplyRequest {
-	m0 := &NotificationApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type NotificationEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -1634,7 +1541,7 @@ type NotificationEraseResponse struct {
 
 func (x *NotificationEraseResponse) Reset() {
 	*x = NotificationEraseResponse{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[6]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1646,7 +1553,7 @@ func (x *NotificationEraseResponse) String() string {
 func (*NotificationEraseResponse) ProtoMessage() {}
 
 func (x *NotificationEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[6]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1709,13 +1616,14 @@ type NotificationListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *NotificationSelect    `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *NotificationListRequest) Reset() {
 	*x = NotificationListRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[7]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1727,7 +1635,7 @@ func (x *NotificationListRequest) String() string {
 func (*NotificationListRequest) ProtoMessage() {}
 
 func (x *NotificationListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[7]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1768,6 +1676,13 @@ func (x *NotificationListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *NotificationListRequest) GetSelect() *NotificationSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *NotificationListRequest) SetFilters(v []*NotificationFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1782,6 +1697,21 @@ func (x *NotificationListRequest) SetAfter(v string) {
 
 func (x *NotificationListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *NotificationListRequest) SetSelect(v *NotificationSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *NotificationListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *NotificationListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type NotificationListRequest_builder struct {
@@ -1804,6 +1734,15 @@ type NotificationListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *NotificationSelect
 }
 
 func (b0 NotificationListRequest_builder) Build() *NotificationListRequest {
@@ -1814,6 +1753,7 @@ func (b0 NotificationListRequest_builder) Build() *NotificationListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1827,7 +1767,7 @@ type NotificationListResponse struct {
 
 func (x *NotificationListResponse) Reset() {
 	*x = NotificationListResponse{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[8]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1839,7 +1779,7 @@ func (x *NotificationListResponse) String() string {
 func (*NotificationListResponse) ProtoMessage() {}
 
 func (x *NotificationListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[8]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1910,7 +1850,7 @@ type NotificationFilter struct {
 
 func (x *NotificationFilter) Reset() {
 	*x = NotificationFilter{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[9]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1922,7 +1862,7 @@ func (x *NotificationFilter) String() string {
 func (*NotificationFilter) ProtoMessage() {}
 
 func (x *NotificationFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[9]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2035,7 +1975,7 @@ type NotificationInboxRequest struct {
 
 func (x *NotificationInboxRequest) Reset() {
 	*x = NotificationInboxRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[10]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2047,7 +1987,7 @@ func (x *NotificationInboxRequest) String() string {
 func (*NotificationInboxRequest) ProtoMessage() {}
 
 func (x *NotificationInboxRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[10]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2106,7 +2046,7 @@ type NotificationInboxResponse struct {
 
 func (x *NotificationInboxResponse) Reset() {
 	*x = NotificationInboxResponse{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[11]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2118,7 +2058,7 @@ func (x *NotificationInboxResponse) String() string {
 func (*NotificationInboxResponse) ProtoMessage() {}
 
 func (x *NotificationInboxResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[11]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2178,7 +2118,7 @@ type NotificationMarkReadRequest struct {
 
 func (x *NotificationMarkReadRequest) Reset() {
 	*x = NotificationMarkReadRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[12]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2190,7 +2130,7 @@ func (x *NotificationMarkReadRequest) String() string {
 func (*NotificationMarkReadRequest) ProtoMessage() {}
 
 func (x *NotificationMarkReadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[12]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2236,7 +2176,7 @@ type NotificationMarkReadResponse struct {
 
 func (x *NotificationMarkReadResponse) Reset() {
 	*x = NotificationMarkReadResponse{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[13]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2248,7 +2188,7 @@ func (x *NotificationMarkReadResponse) String() string {
 func (*NotificationMarkReadResponse) ProtoMessage() {}
 
 func (x *NotificationMarkReadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[13]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2293,7 +2233,7 @@ type NotificationSetMailRequest struct {
 
 func (x *NotificationSetMailRequest) Reset() {
 	*x = NotificationSetMailRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[14]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2305,7 +2245,7 @@ func (x *NotificationSetMailRequest) String() string {
 func (*NotificationSetMailRequest) ProtoMessage() {}
 
 func (x *NotificationSetMailRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[14]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2351,7 +2291,7 @@ type NotificationSetMailResponse struct {
 
 func (x *NotificationSetMailResponse) Reset() {
 	*x = NotificationSetMailResponse{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[15]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2363,7 +2303,7 @@ func (x *NotificationSetMailResponse) String() string {
 func (*NotificationSetMailResponse) ProtoMessage() {}
 
 func (x *NotificationSetMailResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[15]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2416,7 +2356,7 @@ type TenantContractAddRequest struct {
 
 func (x *TenantContractAddRequest) Reset() {
 	*x = TenantContractAddRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[16]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2428,7 +2368,7 @@ func (x *TenantContractAddRequest) String() string {
 func (*TenantContractAddRequest) ProtoMessage() {}
 
 func (x *TenantContractAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[16]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2620,7 +2560,7 @@ type TenantContractGetRequest struct {
 
 func (x *TenantContractGetRequest) Reset() {
 	*x = TenantContractGetRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[17]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2632,7 +2572,7 @@ func (x *TenantContractGetRequest) String() string {
 func (*TenantContractGetRequest) ProtoMessage() {}
 
 func (x *TenantContractGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[17]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2712,7 +2652,7 @@ type TenantContractRef struct {
 
 func (x *TenantContractRef) Reset() {
 	*x = TenantContractRef{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[18]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2724,7 +2664,7 @@ func (x *TenantContractRef) String() string {
 func (*TenantContractRef) ProtoMessage() {}
 
 func (x *TenantContractRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[18]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2812,7 +2752,7 @@ func (b0 TenantContractRef_builder) Build() *TenantContractRef {
 type case_TenantContractRef_Key protoreflect.FieldNumber
 
 func (x case_TenantContractRef_Key) String() string {
-	md := file_loft_ops_svc_g_proto_msgTypes[18].Descriptor()
+	md := file_loft_ops_svc_g_proto_msgTypes[17].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -2847,7 +2787,7 @@ type TenantContractSelect struct {
 
 func (x *TenantContractSelect) Reset() {
 	*x = TenantContractSelect{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[19]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2859,7 +2799,7 @@ func (x *TenantContractSelect) String() string {
 func (*TenantContractSelect) ProtoMessage() {}
 
 func (x *TenantContractSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[19]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3124,7 +3064,7 @@ type TenantContractPatchRequest struct {
 
 func (x *TenantContractPatchRequest) Reset() {
 	*x = TenantContractPatchRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[20]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3136,7 +3076,7 @@ func (x *TenantContractPatchRequest) String() string {
 func (*TenantContractPatchRequest) ProtoMessage() {}
 
 func (x *TenantContractPatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[20]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3300,99 +3240,6 @@ func (b0 TenantContractPatchRequest_builder) Build() *TenantContractPatchRequest
 	return m0
 }
 
-type TenantContractApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *TenantContractRef     `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *TenantContractApplyRequest) Reset() {
-	*x = TenantContractApplyRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[21]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *TenantContractApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*TenantContractApplyRequest) ProtoMessage() {}
-
-func (x *TenantContractApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[21]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *TenantContractApplyRequest) GetRef() *TenantContractRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *TenantContractApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *TenantContractApplyRequest) SetRef(v *TenantContractRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *TenantContractApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *TenantContractApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *TenantContractApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *TenantContractApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *TenantContractApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type TenantContractApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *TenantContractRef
-	Patch *patchpb.Patch
-}
-
-func (b0 TenantContractApplyRequest_builder) Build() *TenantContractApplyRequest {
-	m0 := &TenantContractApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type TenantContractEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -3404,7 +3251,7 @@ type TenantContractEraseResponse struct {
 
 func (x *TenantContractEraseResponse) Reset() {
 	*x = TenantContractEraseResponse{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[22]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3416,7 +3263,7 @@ func (x *TenantContractEraseResponse) String() string {
 func (*TenantContractEraseResponse) ProtoMessage() {}
 
 func (x *TenantContractEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[22]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3479,13 +3326,14 @@ type TenantContractListRequest struct {
 	xxx_hidden_Size    int32                    `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                   `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                     `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *TenantContractSelect    `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *TenantContractListRequest) Reset() {
 	*x = TenantContractListRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[23]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3497,7 +3345,7 @@ func (x *TenantContractListRequest) String() string {
 func (*TenantContractListRequest) ProtoMessage() {}
 
 func (x *TenantContractListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[23]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3538,6 +3386,13 @@ func (x *TenantContractListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *TenantContractListRequest) GetSelect() *TenantContractSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *TenantContractListRequest) SetFilters(v []*TenantContractFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -3552,6 +3407,21 @@ func (x *TenantContractListRequest) SetAfter(v string) {
 
 func (x *TenantContractListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *TenantContractListRequest) SetSelect(v *TenantContractSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *TenantContractListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *TenantContractListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type TenantContractListRequest_builder struct {
@@ -3574,6 +3444,15 @@ type TenantContractListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *TenantContractSelect
 }
 
 func (b0 TenantContractListRequest_builder) Build() *TenantContractListRequest {
@@ -3584,6 +3463,7 @@ func (b0 TenantContractListRequest_builder) Build() *TenantContractListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -3597,7 +3477,7 @@ type TenantContractListResponse struct {
 
 func (x *TenantContractListResponse) Reset() {
 	*x = TenantContractListResponse{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[24]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3609,7 +3489,7 @@ func (x *TenantContractListResponse) String() string {
 func (*TenantContractListResponse) ProtoMessage() {}
 
 func (x *TenantContractListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[24]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3676,7 +3556,7 @@ type TenantContractFilter struct {
 
 func (x *TenantContractFilter) Reset() {
 	*x = TenantContractFilter{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[25]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3688,7 +3568,7 @@ func (x *TenantContractFilter) String() string {
 func (*TenantContractFilter) ProtoMessage() {}
 
 func (x *TenantContractFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[25]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3751,7 +3631,7 @@ type LegalHoldAddRequest struct {
 
 func (x *LegalHoldAddRequest) Reset() {
 	*x = LegalHoldAddRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[26]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3763,7 +3643,7 @@ func (x *LegalHoldAddRequest) String() string {
 func (*LegalHoldAddRequest) ProtoMessage() {}
 
 func (x *LegalHoldAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[26]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3926,7 +3806,7 @@ type LegalHoldGetRequest struct {
 
 func (x *LegalHoldGetRequest) Reset() {
 	*x = LegalHoldGetRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[27]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3938,7 +3818,7 @@ func (x *LegalHoldGetRequest) String() string {
 func (*LegalHoldGetRequest) ProtoMessage() {}
 
 func (x *LegalHoldGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[27]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4018,7 +3898,7 @@ type LegalHoldRef struct {
 
 func (x *LegalHoldRef) Reset() {
 	*x = LegalHoldRef{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[28]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4030,7 +3910,7 @@ func (x *LegalHoldRef) String() string {
 func (*LegalHoldRef) ProtoMessage() {}
 
 func (x *LegalHoldRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[28]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4118,7 +3998,7 @@ func (b0 LegalHoldRef_builder) Build() *LegalHoldRef {
 type case_LegalHoldRef_Key protoreflect.FieldNumber
 
 func (x case_LegalHoldRef_Key) String() string {
-	md := file_loft_ops_svc_g_proto_msgTypes[28].Descriptor()
+	md := file_loft_ops_svc_g_proto_msgTypes[26].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -4151,7 +4031,7 @@ type LegalHoldSelect struct {
 
 func (x *LegalHoldSelect) Reset() {
 	*x = LegalHoldSelect{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[29]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4163,7 +4043,7 @@ func (x *LegalHoldSelect) String() string {
 func (*LegalHoldSelect) ProtoMessage() {}
 
 func (x *LegalHoldSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[29]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4370,7 +4250,7 @@ type LegalHoldPatchRequest struct {
 
 func (x *LegalHoldPatchRequest) Reset() {
 	*x = LegalHoldPatchRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[30]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4382,7 +4262,7 @@ func (x *LegalHoldPatchRequest) String() string {
 func (*LegalHoldPatchRequest) ProtoMessage() {}
 
 func (x *LegalHoldPatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[30]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4550,99 +4430,6 @@ func (b0 LegalHoldPatchRequest_builder) Build() *LegalHoldPatchRequest {
 	return m0
 }
 
-type LegalHoldApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *LegalHoldRef          `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *LegalHoldApplyRequest) Reset() {
-	*x = LegalHoldApplyRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[31]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *LegalHoldApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*LegalHoldApplyRequest) ProtoMessage() {}
-
-func (x *LegalHoldApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[31]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *LegalHoldApplyRequest) GetRef() *LegalHoldRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *LegalHoldApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *LegalHoldApplyRequest) SetRef(v *LegalHoldRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *LegalHoldApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *LegalHoldApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *LegalHoldApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *LegalHoldApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *LegalHoldApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type LegalHoldApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *LegalHoldRef
-	Patch *patchpb.Patch
-}
-
-func (b0 LegalHoldApplyRequest_builder) Build() *LegalHoldApplyRequest {
-	m0 := &LegalHoldApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type LegalHoldEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -4654,7 +4441,7 @@ type LegalHoldEraseResponse struct {
 
 func (x *LegalHoldEraseResponse) Reset() {
 	*x = LegalHoldEraseResponse{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[32]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4666,7 +4453,7 @@ func (x *LegalHoldEraseResponse) String() string {
 func (*LegalHoldEraseResponse) ProtoMessage() {}
 
 func (x *LegalHoldEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[32]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4729,13 +4516,14 @@ type LegalHoldListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *LegalHoldSelect       `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *LegalHoldListRequest) Reset() {
 	*x = LegalHoldListRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[33]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4747,7 +4535,7 @@ func (x *LegalHoldListRequest) String() string {
 func (*LegalHoldListRequest) ProtoMessage() {}
 
 func (x *LegalHoldListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[33]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4788,6 +4576,13 @@ func (x *LegalHoldListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *LegalHoldListRequest) GetSelect() *LegalHoldSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *LegalHoldListRequest) SetFilters(v []*LegalHoldFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -4802,6 +4597,21 @@ func (x *LegalHoldListRequest) SetAfter(v string) {
 
 func (x *LegalHoldListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *LegalHoldListRequest) SetSelect(v *LegalHoldSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *LegalHoldListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *LegalHoldListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type LegalHoldListRequest_builder struct {
@@ -4824,6 +4634,15 @@ type LegalHoldListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *LegalHoldSelect
 }
 
 func (b0 LegalHoldListRequest_builder) Build() *LegalHoldListRequest {
@@ -4834,6 +4653,7 @@ func (b0 LegalHoldListRequest_builder) Build() *LegalHoldListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -4847,7 +4667,7 @@ type LegalHoldListResponse struct {
 
 func (x *LegalHoldListResponse) Reset() {
 	*x = LegalHoldListResponse{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[34]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4859,7 +4679,7 @@ func (x *LegalHoldListResponse) String() string {
 func (*LegalHoldListResponse) ProtoMessage() {}
 
 func (x *LegalHoldListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[34]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4926,7 +4746,7 @@ type LegalHoldFilter struct {
 
 func (x *LegalHoldFilter) Reset() {
 	*x = LegalHoldFilter{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[35]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4938,7 +4758,7 @@ func (x *LegalHoldFilter) String() string {
 func (*LegalHoldFilter) ProtoMessage() {}
 
 func (x *LegalHoldFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[35]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5005,7 +4825,7 @@ type AccessReviewAddRequest struct {
 
 func (x *AccessReviewAddRequest) Reset() {
 	*x = AccessReviewAddRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[36]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5017,7 +4837,7 @@ func (x *AccessReviewAddRequest) String() string {
 func (*AccessReviewAddRequest) ProtoMessage() {}
 
 func (x *AccessReviewAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[36]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5254,7 +5074,7 @@ type AccessReviewGetRequest struct {
 
 func (x *AccessReviewGetRequest) Reset() {
 	*x = AccessReviewGetRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[37]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5266,7 +5086,7 @@ func (x *AccessReviewGetRequest) String() string {
 func (*AccessReviewGetRequest) ProtoMessage() {}
 
 func (x *AccessReviewGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[37]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5346,7 +5166,7 @@ type AccessReviewRef struct {
 
 func (x *AccessReviewRef) Reset() {
 	*x = AccessReviewRef{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[38]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5358,7 +5178,7 @@ func (x *AccessReviewRef) String() string {
 func (*AccessReviewRef) ProtoMessage() {}
 
 func (x *AccessReviewRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[38]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5446,7 +5266,7 @@ func (b0 AccessReviewRef_builder) Build() *AccessReviewRef {
 type case_AccessReviewRef_Key protoreflect.FieldNumber
 
 func (x case_AccessReviewRef_Key) String() string {
-	md := file_loft_ops_svc_g_proto_msgTypes[38].Descriptor()
+	md := file_loft_ops_svc_g_proto_msgTypes[35].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -5483,7 +5303,7 @@ type AccessReviewSelect struct {
 
 func (x *AccessReviewSelect) Reset() {
 	*x = AccessReviewSelect{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[39]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5495,7 +5315,7 @@ func (x *AccessReviewSelect) String() string {
 func (*AccessReviewSelect) ProtoMessage() {}
 
 func (x *AccessReviewSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[39]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5810,7 +5630,7 @@ type AccessReviewPatchRequest struct {
 
 func (x *AccessReviewPatchRequest) Reset() {
 	*x = AccessReviewPatchRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[40]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5822,7 +5642,7 @@ func (x *AccessReviewPatchRequest) String() string {
 func (*AccessReviewPatchRequest) ProtoMessage() {}
 
 func (x *AccessReviewPatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[40]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5901,99 +5721,6 @@ func (b0 AccessReviewPatchRequest_builder) Build() *AccessReviewPatchRequest {
 	return m0
 }
 
-type AccessReviewApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *AccessReviewRef       `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *AccessReviewApplyRequest) Reset() {
-	*x = AccessReviewApplyRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[41]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AccessReviewApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AccessReviewApplyRequest) ProtoMessage() {}
-
-func (x *AccessReviewApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[41]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *AccessReviewApplyRequest) GetRef() *AccessReviewRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *AccessReviewApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *AccessReviewApplyRequest) SetRef(v *AccessReviewRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *AccessReviewApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *AccessReviewApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *AccessReviewApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *AccessReviewApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *AccessReviewApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type AccessReviewApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *AccessReviewRef
-	Patch *patchpb.Patch
-}
-
-func (b0 AccessReviewApplyRequest_builder) Build() *AccessReviewApplyRequest {
-	m0 := &AccessReviewApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type AccessReviewEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -6005,7 +5732,7 @@ type AccessReviewEraseResponse struct {
 
 func (x *AccessReviewEraseResponse) Reset() {
 	*x = AccessReviewEraseResponse{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[42]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6017,7 +5744,7 @@ func (x *AccessReviewEraseResponse) String() string {
 func (*AccessReviewEraseResponse) ProtoMessage() {}
 
 func (x *AccessReviewEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[42]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6080,13 +5807,14 @@ type AccessReviewListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *AccessReviewSelect    `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *AccessReviewListRequest) Reset() {
 	*x = AccessReviewListRequest{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[43]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6098,7 +5826,7 @@ func (x *AccessReviewListRequest) String() string {
 func (*AccessReviewListRequest) ProtoMessage() {}
 
 func (x *AccessReviewListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[43]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6139,6 +5867,13 @@ func (x *AccessReviewListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *AccessReviewListRequest) GetSelect() *AccessReviewSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *AccessReviewListRequest) SetFilters(v []*AccessReviewFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -6153,6 +5888,21 @@ func (x *AccessReviewListRequest) SetAfter(v string) {
 
 func (x *AccessReviewListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *AccessReviewListRequest) SetSelect(v *AccessReviewSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *AccessReviewListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *AccessReviewListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type AccessReviewListRequest_builder struct {
@@ -6175,6 +5925,15 @@ type AccessReviewListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *AccessReviewSelect
 }
 
 func (b0 AccessReviewListRequest_builder) Build() *AccessReviewListRequest {
@@ -6185,6 +5944,7 @@ func (b0 AccessReviewListRequest_builder) Build() *AccessReviewListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -6198,7 +5958,7 @@ type AccessReviewListResponse struct {
 
 func (x *AccessReviewListResponse) Reset() {
 	*x = AccessReviewListResponse{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[44]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6210,7 +5970,7 @@ func (x *AccessReviewListResponse) String() string {
 func (*AccessReviewListResponse) ProtoMessage() {}
 
 func (x *AccessReviewListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[44]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6276,7 +6036,7 @@ type AccessReviewFilter struct {
 
 func (x *AccessReviewFilter) Reset() {
 	*x = AccessReviewFilter{}
-	mi := &file_loft_ops_svc_g_proto_msgTypes[45]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6288,7 +6048,7 @@ func (x *AccessReviewFilter) String() string {
 func (*AccessReviewFilter) ProtoMessage() {}
 
 func (x *AccessReviewFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_ops_svc_g_proto_msgTypes[45]
+	mi := &file_loft_ops_svc_g_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6315,17 +6075,17 @@ var File_loft_ops_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_ops_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x14loft/ops_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x0eloft/ops.proto\x1a\x1eloft/payday/holder_svc.g.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\x11patch/patch.proto\"\xfb\x03\n" +
-	"\x16NotificationAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x14loft/ops_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x0eloft/ops.proto\x1a\x1eloft/payday/holder_svc.g.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\torm.proto\"\x8b\x04\n" +
+	"\x16NotificationAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12'\n" +
 	"\x06holder\x18\b \x01(\v2\x0f.loft.HolderRefR\x06holder\x12\x19\n" +
-	"\x04kind\x18\t \x01(\tB\x05\xaa\x01\x02\b\x02R\x04kind\x12\x1d\n" +
+	"\x04kind\x18\t \x01(\tB\x05\xaa\x01\x02\b\x02R\x04kind\x12%\n" +
 	"\n" +
 	"subject_id\x18\n" +
-	" \x01(\fR\tsubjectId\x127\n" +
+	" \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\x127\n" +
 	"\tdate_read\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\bdateRead\x12\x19\n" +
 	"\x04link\x18\f \x01(\tB\x05\xaa\x01\x02\b\x02R\x04link\x12\x19\n" +
 	"\x04mail\x18\x10 \x01(\bB\x05\xaa\x01\x02\b\x02R\x04mail\x12;\n" +
@@ -6336,9 +6096,9 @@ const file_loft_ops_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"s\n" +
 	"\x16NotificationGetRequest\x12'\n" +
 	"\x03ref\x18\x01 \x01(\v2\x15.loft.NotificationRefR\x03ref\x120\n" +
-	"\x06select\x18\x02 \x01(\v2\x18.loft.NotificationSelectR\x06select\"*\n" +
-	"\x0fNotificationRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x18.loft.NotificationSelectR\x06select\"2\n" +
+	"\x0fNotificationRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xa4\x03\n" +
 	"\x12NotificationSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -6358,15 +6118,15 @@ const file_loft_ops_svc_g_proto_rawDesc = "" +
 	"\n" +
 	"mail_tries\x18\x12 \x01(\bR\tmailTries\x12!\n" +
 	"\fdate_updated\x18\r \x01(\bR\vdateUpdated\x12!\n" +
-	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\"\xc0\x04\n" +
+	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\"\xc8\x04\n" +
 	"\x18NotificationPatchRequest\x12'\n" +
 	"\x03ref\x18\x01 \x01(\v2\x15.loft.NotificationRefR\x03ref\x12\x12\n" +
 	"\x04name\x18\n" +
 	" \x01(\tR\x04name\x12\x12\n" +
 	"\x04desc\x18\f \x01(\tR\x04desc\x12\x12\n" +
-	"\x04kind\x18\x12 \x01(\tR\x04kind\x12\x1d\n" +
+	"\x04kind\x18\x12 \x01(\tR\x04kind\x12%\n" +
 	"\n" +
-	"subject_id\x18\x14 \x01(\fR\tsubjectId\x12&\n" +
+	"subject_id\x18\x14 \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\x12&\n" +
 	"\x0fsubject_id_null\x18\x15 \x01(\bR\rsubjectIdNull\x127\n" +
 	"\tdate_read\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\bdateRead\x12$\n" +
 	"\x0edate_read_null\x18\x17 \x01(\bR\fdateReadNull\x12\x12\n" +
@@ -6378,17 +6138,15 @@ const file_loft_ops_svc_g_proto_rawDesc = "" +
 	"\n" +
 	"mail_tries\x18$ \x01(\rR\tmailTries\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"g\n" +
-	"\x18NotificationApplyRequest\x12'\n" +
-	"\x03ref\x18\x01 \x01(\v2\x15.loft.NotificationRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"3\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"3\n" +
 	"\x19NotificationEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa6\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xd8\x01\n" +
 	"\x17NotificationListRequest\x122\n" +
 	"\afilters\x18\x01 \x03(\v2\x18.loft.NotificationFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"_\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x120\n" +
+	"\x06select\x18\x06 \x01(\v2\x18.loft.NotificationSelectR\x06select\"_\n" +
 	"\x18NotificationListResponse\x12(\n" +
 	"\x05items\x18\x01 \x03(\v2\x12.loft.NotificationR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"z\n" +
@@ -6409,9 +6167,9 @@ const file_loft_ops_svc_g_proto_rawDesc = "" +
 	"\x1aNotificationSetMailRequest\x12\x17\n" +
 	"\x03off\x18\x01 \x01(\bB\x05\xaa\x01\x02\b\x02R\x03off\"6\n" +
 	"\x1bNotificationSetMailResponse\x12\x17\n" +
-	"\x03off\x18\x01 \x01(\bB\x05\xaa\x01\x02\b\x02R\x03off\"\xae\x02\n" +
-	"\x18TenantContractAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x03off\x18\x01 \x01(\bB\x05\xaa\x01\x02\b\x02R\x03off\"\xb6\x02\n" +
+	"\x18TenantContractAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12A\n" +
@@ -6420,9 +6178,9 @@ const file_loft_ops_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"y\n" +
 	"\x18TenantContractGetRequest\x12)\n" +
 	"\x03ref\x18\x01 \x01(\v2\x17.loft.TenantContractRefR\x03ref\x122\n" +
-	"\x06select\x18\x02 \x01(\v2\x1a.loft.TenantContractSelectR\x06select\",\n" +
-	"\x11TenantContractRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x1a.loft.TenantContractSelectR\x06select\"4\n" +
+	"\x11TenantContractRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\x8a\x02\n" +
 	"\x14TenantContractSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -6440,24 +6198,22 @@ const file_loft_ops_svc_g_proto_rawDesc = "" +
 	" \x01(\tR\x04name\x12\x12\n" +
 	"\x04desc\x18\f \x01(\tR\x04desc\x12A\n" +
 	"\x0edate_effective\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\rdateEffective\x12!\n" +
-	"\fpurge_floors\x18\" \x01(\bR\vpurgeFloors\"k\n" +
-	"\x1aTenantContractApplyRequest\x12)\n" +
-	"\x03ref\x18\x01 \x01(\v2\x17.loft.TenantContractRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"5\n" +
+	"\fpurge_floors\x18\" \x01(\bR\vpurgeFloors\"5\n" +
 	"\x1bTenantContractEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xaa\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xde\x01\n" +
 	"\x19TenantContractListRequest\x124\n" +
 	"\afilters\x18\x01 \x03(\v2\x1a.loft.TenantContractFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"c\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x122\n" +
+	"\x06select\x18\x06 \x01(\v2\x1a.loft.TenantContractSelectR\x06select\"c\n" +
 	"\x1aTenantContractListResponse\x12*\n" +
 	"\x05items\x18\x01 \x03(\v2\x14.loft.TenantContractR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"A\n" +
 	"\x14TenantContractFilter\x12)\n" +
-	"\x03ref\x18\x01 \x01(\v2\x17.loft.TenantContractRefR\x03ref\"\x80\x02\n" +
-	"\x13LegalHoldAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x03ref\x18\x01 \x01(\v2\x17.loft.TenantContractRefR\x03ref\"\x88\x02\n" +
+	"\x13LegalHoldAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12;\n" +
@@ -6466,9 +6222,9 @@ const file_loft_ops_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"j\n" +
 	"\x13LegalHoldGetRequest\x12$\n" +
 	"\x03ref\x18\x01 \x01(\v2\x12.loft.LegalHoldRefR\x03ref\x12-\n" +
-	"\x06select\x18\x02 \x01(\v2\x15.loft.LegalHoldSelectR\x06select\"'\n" +
-	"\fLegalHoldRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x15.loft.LegalHoldSelectR\x06select\"/\n" +
+	"\fLegalHoldRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xbb\x01\n" +
 	"\x0fLegalHoldSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -6485,24 +6241,22 @@ const file_loft_ops_svc_g_proto_rawDesc = "" +
 	"\x04desc\x18\f \x01(\tR\x04desc\x12;\n" +
 	"\vdate_lifted\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"dateLifted\x12(\n" +
-	"\x10date_lifted_null\x18\x11 \x01(\bR\x0edateLiftedNull\"a\n" +
-	"\x15LegalHoldApplyRequest\x12$\n" +
-	"\x03ref\x18\x01 \x01(\v2\x12.loft.LegalHoldRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"0\n" +
+	"\x10date_lifted_null\x18\x11 \x01(\bR\x0edateLiftedNull\"0\n" +
 	"\x16LegalHoldEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa0\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xcf\x01\n" +
 	"\x14LegalHoldListRequest\x12/\n" +
 	"\afilters\x18\x01 \x03(\v2\x15.loft.LegalHoldFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"Y\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12-\n" +
+	"\x06select\x18\x06 \x01(\v2\x15.loft.LegalHoldSelectR\x06select\"Y\n" +
 	"\x15LegalHoldListResponse\x12%\n" +
 	"\x05items\x18\x01 \x03(\v2\x0f.loft.LegalHoldR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"7\n" +
 	"\x0fLegalHoldFilter\x12$\n" +
-	"\x03ref\x18\x01 \x01(\v2\x12.loft.LegalHoldRefR\x03ref\"\xad\x03\n" +
-	"\x16AccessReviewAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x03ref\x18\x01 \x01(\v2\x12.loft.LegalHoldRefR\x03ref\"\xb5\x03\n" +
+	"\x16AccessReviewAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x129\n" +
 	"\n" +
@@ -6516,9 +6270,9 @@ const file_loft_ops_svc_g_proto_rawDesc = "" +
 	"\arefused\x18\x10 \x01(\rB\x05\xaa\x01\x02\b\x02R\arefused\"s\n" +
 	"\x16AccessReviewGetRequest\x12'\n" +
 	"\x03ref\x18\x01 \x01(\v2\x15.loft.AccessReviewRefR\x03ref\x120\n" +
-	"\x06select\x18\x02 \x01(\v2\x18.loft.AccessReviewSelectR\x06select\"*\n" +
-	"\x0fAccessReviewRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x18.loft.AccessReviewSelectR\x06select\"2\n" +
+	"\x0fAccessReviewRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xc1\x02\n" +
 	"\x12AccessReviewSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -6535,232 +6289,209 @@ const file_loft_ops_svc_g_proto_rawDesc = "" +
 	"\arefused\x18\x10 \x01(\bR\arefused\"W\n" +
 	"\x18AccessReviewPatchRequest\x12'\n" +
 	"\x03ref\x18\x01 \x01(\v2\x15.loft.AccessReviewRefR\x03ref\x12\x12\n" +
-	"\x04desc\x18\f \x01(\tR\x04desc\"g\n" +
-	"\x18AccessReviewApplyRequest\x12'\n" +
-	"\x03ref\x18\x01 \x01(\v2\x15.loft.AccessReviewRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"3\n" +
+	"\x04desc\x18\f \x01(\tR\x04desc\"3\n" +
 	"\x19AccessReviewEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa6\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xd8\x01\n" +
 	"\x17AccessReviewListRequest\x122\n" +
 	"\afilters\x18\x01 \x03(\v2\x18.loft.AccessReviewFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"_\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x120\n" +
+	"\x06select\x18\x06 \x01(\v2\x18.loft.AccessReviewSelectR\x06select\"_\n" +
 	"\x18AccessReviewListResponse\x12(\n" +
 	"\x05items\x18\x01 \x03(\v2\x12.loft.AccessReviewR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x14\n" +
-	"\x12AccessReviewFilter2\xf6\x04\n" +
+	"\x12AccessReviewFilter2\xb9\x04\n" +
 	"\x13NotificationService\x127\n" +
 	"\x03Add\x12\x1c.loft.NotificationAddRequest\x1a\x12.loft.Notification\x127\n" +
 	"\x03Get\x12\x1c.loft.NotificationGetRequest\x1a\x12.loft.Notification\x12;\n" +
-	"\x05Patch\x12\x1e.loft.NotificationPatchRequest\x1a\x12.loft.Notification\x12;\n" +
-	"\x05Apply\x12\x1e.loft.NotificationApplyRequest\x1a\x12.loft.Notification\x12?\n" +
+	"\x05Patch\x12\x1e.loft.NotificationPatchRequest\x1a\x12.loft.Notification\x12?\n" +
 	"\x05Erase\x12\x15.loft.NotificationRef\x1a\x1f.loft.NotificationEraseResponse\x12E\n" +
 	"\x04List\x12\x1d.loft.NotificationListRequest\x1a\x1e.loft.NotificationListResponse\x12H\n" +
 	"\x05Inbox\x12\x1e.loft.NotificationInboxRequest\x1a\x1f.loft.NotificationInboxResponse\x12Q\n" +
 	"\bMarkRead\x12!.loft.NotificationMarkReadRequest\x1a\".loft.NotificationMarkReadResponse\x12N\n" +
-	"\aSetMail\x12 .loft.NotificationSetMailRequest\x1a!.loft.NotificationSetMailResponse2\xa3\x03\n" +
+	"\aSetMail\x12 .loft.NotificationSetMailRequest\x1a!.loft.NotificationSetMailResponse2\xe2\x02\n" +
 	"\x15TenantContractService\x12;\n" +
 	"\x03Add\x12\x1e.loft.TenantContractAddRequest\x1a\x14.loft.TenantContract\x12;\n" +
 	"\x03Get\x12\x1e.loft.TenantContractGetRequest\x1a\x14.loft.TenantContract\x12?\n" +
-	"\x05Patch\x12 .loft.TenantContractPatchRequest\x1a\x14.loft.TenantContract\x12?\n" +
-	"\x05Apply\x12 .loft.TenantContractApplyRequest\x1a\x14.loft.TenantContract\x12C\n" +
+	"\x05Patch\x12 .loft.TenantContractPatchRequest\x1a\x14.loft.TenantContract\x12C\n" +
 	"\x05Erase\x12\x17.loft.TenantContractRef\x1a!.loft.TenantContractEraseResponse\x12I\n" +
-	"\x04List\x12\x1f.loft.TenantContractListRequest\x1a .loft.TenantContractListResponse2\xe2\x02\n" +
+	"\x04List\x12\x1f.loft.TenantContractListRequest\x1a .loft.TenantContractListResponse2\xab\x02\n" +
 	"\x10LegalHoldService\x121\n" +
 	"\x03Add\x12\x19.loft.LegalHoldAddRequest\x1a\x0f.loft.LegalHold\x121\n" +
 	"\x03Get\x12\x19.loft.LegalHoldGetRequest\x1a\x0f.loft.LegalHold\x125\n" +
-	"\x05Patch\x12\x1b.loft.LegalHoldPatchRequest\x1a\x0f.loft.LegalHold\x125\n" +
-	"\x05Apply\x12\x1b.loft.LegalHoldApplyRequest\x1a\x0f.loft.LegalHold\x129\n" +
+	"\x05Patch\x12\x1b.loft.LegalHoldPatchRequest\x1a\x0f.loft.LegalHold\x129\n" +
 	"\x05Erase\x12\x12.loft.LegalHoldRef\x1a\x1c.loft.LegalHoldEraseResponse\x12?\n" +
-	"\x04List\x12\x1a.loft.LegalHoldListRequest\x1a\x1b.loft.LegalHoldListResponse2\x89\x03\n" +
+	"\x04List\x12\x1a.loft.LegalHoldListRequest\x1a\x1b.loft.LegalHoldListResponse2\xcc\x02\n" +
 	"\x13AccessReviewService\x127\n" +
 	"\x03Add\x12\x1c.loft.AccessReviewAddRequest\x1a\x12.loft.AccessReview\x127\n" +
 	"\x03Get\x12\x1c.loft.AccessReviewGetRequest\x1a\x12.loft.AccessReview\x12;\n" +
-	"\x05Patch\x12\x1e.loft.AccessReviewPatchRequest\x1a\x12.loft.AccessReview\x12;\n" +
-	"\x05Apply\x12\x1e.loft.AccessReviewApplyRequest\x1a\x12.loft.AccessReview\x12?\n" +
+	"\x05Patch\x12\x1e.loft.AccessReviewPatchRequest\x1a\x12.loft.AccessReview\x12?\n" +
 	"\x05Erase\x12\x15.loft.AccessReviewRef\x1a\x1f.loft.AccessReviewEraseResponse\x12E\n" +
 	"\x04List\x12\x1d.loft.AccessReviewListRequest\x1a\x1e.loft.AccessReviewListResponseB\x1aZ\x18github.com/lesomnus/loftb\beditionsp\xe8\a"
 
-var file_loft_ops_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
+var file_loft_ops_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
 var file_loft_ops_svc_g_proto_goTypes = []any{
 	(*NotificationAddRequest)(nil),       // 0: loft.NotificationAddRequest
 	(*NotificationGetRequest)(nil),       // 1: loft.NotificationGetRequest
 	(*NotificationRef)(nil),              // 2: loft.NotificationRef
 	(*NotificationSelect)(nil),           // 3: loft.NotificationSelect
 	(*NotificationPatchRequest)(nil),     // 4: loft.NotificationPatchRequest
-	(*NotificationApplyRequest)(nil),     // 5: loft.NotificationApplyRequest
-	(*NotificationEraseResponse)(nil),    // 6: loft.NotificationEraseResponse
-	(*NotificationListRequest)(nil),      // 7: loft.NotificationListRequest
-	(*NotificationListResponse)(nil),     // 8: loft.NotificationListResponse
-	(*NotificationFilter)(nil),           // 9: loft.NotificationFilter
-	(*NotificationInboxRequest)(nil),     // 10: loft.NotificationInboxRequest
-	(*NotificationInboxResponse)(nil),    // 11: loft.NotificationInboxResponse
-	(*NotificationMarkReadRequest)(nil),  // 12: loft.NotificationMarkReadRequest
-	(*NotificationMarkReadResponse)(nil), // 13: loft.NotificationMarkReadResponse
-	(*NotificationSetMailRequest)(nil),   // 14: loft.NotificationSetMailRequest
-	(*NotificationSetMailResponse)(nil),  // 15: loft.NotificationSetMailResponse
-	(*TenantContractAddRequest)(nil),     // 16: loft.TenantContractAddRequest
-	(*TenantContractGetRequest)(nil),     // 17: loft.TenantContractGetRequest
-	(*TenantContractRef)(nil),            // 18: loft.TenantContractRef
-	(*TenantContractSelect)(nil),         // 19: loft.TenantContractSelect
-	(*TenantContractPatchRequest)(nil),   // 20: loft.TenantContractPatchRequest
-	(*TenantContractApplyRequest)(nil),   // 21: loft.TenantContractApplyRequest
-	(*TenantContractEraseResponse)(nil),  // 22: loft.TenantContractEraseResponse
-	(*TenantContractListRequest)(nil),    // 23: loft.TenantContractListRequest
-	(*TenantContractListResponse)(nil),   // 24: loft.TenantContractListResponse
-	(*TenantContractFilter)(nil),         // 25: loft.TenantContractFilter
-	(*LegalHoldAddRequest)(nil),          // 26: loft.LegalHoldAddRequest
-	(*LegalHoldGetRequest)(nil),          // 27: loft.LegalHoldGetRequest
-	(*LegalHoldRef)(nil),                 // 28: loft.LegalHoldRef
-	(*LegalHoldSelect)(nil),              // 29: loft.LegalHoldSelect
-	(*LegalHoldPatchRequest)(nil),        // 30: loft.LegalHoldPatchRequest
-	(*LegalHoldApplyRequest)(nil),        // 31: loft.LegalHoldApplyRequest
-	(*LegalHoldEraseResponse)(nil),       // 32: loft.LegalHoldEraseResponse
-	(*LegalHoldListRequest)(nil),         // 33: loft.LegalHoldListRequest
-	(*LegalHoldListResponse)(nil),        // 34: loft.LegalHoldListResponse
-	(*LegalHoldFilter)(nil),              // 35: loft.LegalHoldFilter
-	(*AccessReviewAddRequest)(nil),       // 36: loft.AccessReviewAddRequest
-	(*AccessReviewGetRequest)(nil),       // 37: loft.AccessReviewGetRequest
-	(*AccessReviewRef)(nil),              // 38: loft.AccessReviewRef
-	(*AccessReviewSelect)(nil),           // 39: loft.AccessReviewSelect
-	(*AccessReviewPatchRequest)(nil),     // 40: loft.AccessReviewPatchRequest
-	(*AccessReviewApplyRequest)(nil),     // 41: loft.AccessReviewApplyRequest
-	(*AccessReviewEraseResponse)(nil),    // 42: loft.AccessReviewEraseResponse
-	(*AccessReviewListRequest)(nil),      // 43: loft.AccessReviewListRequest
-	(*AccessReviewListResponse)(nil),     // 44: loft.AccessReviewListResponse
-	(*AccessReviewFilter)(nil),           // 45: loft.AccessReviewFilter
-	(*TenantRef)(nil),                    // 46: loft.TenantRef
-	(*HolderRef)(nil),                    // 47: loft.HolderRef
-	(*timestamppb.Timestamp)(nil),        // 48: google.protobuf.Timestamp
-	(*TenantSelect)(nil),                 // 49: loft.TenantSelect
-	(*HolderSelect)(nil),                 // 50: loft.HolderSelect
-	(*patchpb.Patch)(nil),                // 51: patch.Patch
-	(*Notification)(nil),                 // 52: loft.Notification
-	(*TenantContract)(nil),               // 53: loft.TenantContract
-	(*LegalHold)(nil),                    // 54: loft.LegalHold
-	(*AccessReview)(nil),                 // 55: loft.AccessReview
+	(*NotificationEraseResponse)(nil),    // 5: loft.NotificationEraseResponse
+	(*NotificationListRequest)(nil),      // 6: loft.NotificationListRequest
+	(*NotificationListResponse)(nil),     // 7: loft.NotificationListResponse
+	(*NotificationFilter)(nil),           // 8: loft.NotificationFilter
+	(*NotificationInboxRequest)(nil),     // 9: loft.NotificationInboxRequest
+	(*NotificationInboxResponse)(nil),    // 10: loft.NotificationInboxResponse
+	(*NotificationMarkReadRequest)(nil),  // 11: loft.NotificationMarkReadRequest
+	(*NotificationMarkReadResponse)(nil), // 12: loft.NotificationMarkReadResponse
+	(*NotificationSetMailRequest)(nil),   // 13: loft.NotificationSetMailRequest
+	(*NotificationSetMailResponse)(nil),  // 14: loft.NotificationSetMailResponse
+	(*TenantContractAddRequest)(nil),     // 15: loft.TenantContractAddRequest
+	(*TenantContractGetRequest)(nil),     // 16: loft.TenantContractGetRequest
+	(*TenantContractRef)(nil),            // 17: loft.TenantContractRef
+	(*TenantContractSelect)(nil),         // 18: loft.TenantContractSelect
+	(*TenantContractPatchRequest)(nil),   // 19: loft.TenantContractPatchRequest
+	(*TenantContractEraseResponse)(nil),  // 20: loft.TenantContractEraseResponse
+	(*TenantContractListRequest)(nil),    // 21: loft.TenantContractListRequest
+	(*TenantContractListResponse)(nil),   // 22: loft.TenantContractListResponse
+	(*TenantContractFilter)(nil),         // 23: loft.TenantContractFilter
+	(*LegalHoldAddRequest)(nil),          // 24: loft.LegalHoldAddRequest
+	(*LegalHoldGetRequest)(nil),          // 25: loft.LegalHoldGetRequest
+	(*LegalHoldRef)(nil),                 // 26: loft.LegalHoldRef
+	(*LegalHoldSelect)(nil),              // 27: loft.LegalHoldSelect
+	(*LegalHoldPatchRequest)(nil),        // 28: loft.LegalHoldPatchRequest
+	(*LegalHoldEraseResponse)(nil),       // 29: loft.LegalHoldEraseResponse
+	(*LegalHoldListRequest)(nil),         // 30: loft.LegalHoldListRequest
+	(*LegalHoldListResponse)(nil),        // 31: loft.LegalHoldListResponse
+	(*LegalHoldFilter)(nil),              // 32: loft.LegalHoldFilter
+	(*AccessReviewAddRequest)(nil),       // 33: loft.AccessReviewAddRequest
+	(*AccessReviewGetRequest)(nil),       // 34: loft.AccessReviewGetRequest
+	(*AccessReviewRef)(nil),              // 35: loft.AccessReviewRef
+	(*AccessReviewSelect)(nil),           // 36: loft.AccessReviewSelect
+	(*AccessReviewPatchRequest)(nil),     // 37: loft.AccessReviewPatchRequest
+	(*AccessReviewEraseResponse)(nil),    // 38: loft.AccessReviewEraseResponse
+	(*AccessReviewListRequest)(nil),      // 39: loft.AccessReviewListRequest
+	(*AccessReviewListResponse)(nil),     // 40: loft.AccessReviewListResponse
+	(*AccessReviewFilter)(nil),           // 41: loft.AccessReviewFilter
+	(*TenantRef)(nil),                    // 42: loft.TenantRef
+	(*HolderRef)(nil),                    // 43: loft.HolderRef
+	(*timestamppb.Timestamp)(nil),        // 44: google.protobuf.Timestamp
+	(*TenantSelect)(nil),                 // 45: loft.TenantSelect
+	(*HolderSelect)(nil),                 // 46: loft.HolderSelect
+	(*Notification)(nil),                 // 47: loft.Notification
+	(*TenantContract)(nil),               // 48: loft.TenantContract
+	(*LegalHold)(nil),                    // 49: loft.LegalHold
+	(*AccessReview)(nil),                 // 50: loft.AccessReview
 }
 var file_loft_ops_svc_g_proto_depIdxs = []int32{
-	46, // 0: loft.NotificationAddRequest.tenant:type_name -> loft.TenantRef
-	47, // 1: loft.NotificationAddRequest.holder:type_name -> loft.HolderRef
-	48, // 2: loft.NotificationAddRequest.date_read:type_name -> google.protobuf.Timestamp
-	48, // 3: loft.NotificationAddRequest.date_mailed:type_name -> google.protobuf.Timestamp
-	48, // 4: loft.NotificationAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	42, // 0: loft.NotificationAddRequest.tenant:type_name -> loft.TenantRef
+	43, // 1: loft.NotificationAddRequest.holder:type_name -> loft.HolderRef
+	44, // 2: loft.NotificationAddRequest.date_read:type_name -> google.protobuf.Timestamp
+	44, // 3: loft.NotificationAddRequest.date_mailed:type_name -> google.protobuf.Timestamp
+	44, // 4: loft.NotificationAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 5: loft.NotificationGetRequest.ref:type_name -> loft.NotificationRef
 	3,  // 6: loft.NotificationGetRequest.select:type_name -> loft.NotificationSelect
-	49, // 7: loft.NotificationSelect.tenant:type_name -> loft.TenantSelect
-	50, // 8: loft.NotificationSelect.holder:type_name -> loft.HolderSelect
+	45, // 7: loft.NotificationSelect.tenant:type_name -> loft.TenantSelect
+	46, // 8: loft.NotificationSelect.holder:type_name -> loft.HolderSelect
 	2,  // 9: loft.NotificationPatchRequest.ref:type_name -> loft.NotificationRef
-	48, // 10: loft.NotificationPatchRequest.date_read:type_name -> google.protobuf.Timestamp
-	48, // 11: loft.NotificationPatchRequest.date_mailed:type_name -> google.protobuf.Timestamp
-	48, // 12: loft.NotificationPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 13: loft.NotificationApplyRequest.ref:type_name -> loft.NotificationRef
-	51, // 14: loft.NotificationApplyRequest.patch:type_name -> patch.Patch
-	9,  // 15: loft.NotificationListRequest.filters:type_name -> loft.NotificationFilter
-	52, // 16: loft.NotificationListResponse.items:type_name -> loft.Notification
-	2,  // 17: loft.NotificationFilter.ref:type_name -> loft.NotificationRef
-	47, // 18: loft.NotificationFilter.holder:type_name -> loft.HolderRef
-	52, // 19: loft.NotificationInboxResponse.items:type_name -> loft.Notification
-	46, // 20: loft.TenantContractAddRequest.tenant:type_name -> loft.TenantRef
-	48, // 21: loft.TenantContractAddRequest.date_effective:type_name -> google.protobuf.Timestamp
-	48, // 22: loft.TenantContractAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	18, // 23: loft.TenantContractGetRequest.ref:type_name -> loft.TenantContractRef
-	19, // 24: loft.TenantContractGetRequest.select:type_name -> loft.TenantContractSelect
-	49, // 25: loft.TenantContractSelect.tenant:type_name -> loft.TenantSelect
-	18, // 26: loft.TenantContractPatchRequest.ref:type_name -> loft.TenantContractRef
-	48, // 27: loft.TenantContractPatchRequest.date_effective:type_name -> google.protobuf.Timestamp
-	18, // 28: loft.TenantContractApplyRequest.ref:type_name -> loft.TenantContractRef
-	51, // 29: loft.TenantContractApplyRequest.patch:type_name -> patch.Patch
-	25, // 30: loft.TenantContractListRequest.filters:type_name -> loft.TenantContractFilter
-	53, // 31: loft.TenantContractListResponse.items:type_name -> loft.TenantContract
-	18, // 32: loft.TenantContractFilter.ref:type_name -> loft.TenantContractRef
-	46, // 33: loft.LegalHoldAddRequest.tenant:type_name -> loft.TenantRef
-	48, // 34: loft.LegalHoldAddRequest.date_lifted:type_name -> google.protobuf.Timestamp
-	48, // 35: loft.LegalHoldAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	28, // 36: loft.LegalHoldGetRequest.ref:type_name -> loft.LegalHoldRef
-	29, // 37: loft.LegalHoldGetRequest.select:type_name -> loft.LegalHoldSelect
-	49, // 38: loft.LegalHoldSelect.tenant:type_name -> loft.TenantSelect
-	28, // 39: loft.LegalHoldPatchRequest.ref:type_name -> loft.LegalHoldRef
-	48, // 40: loft.LegalHoldPatchRequest.date_lifted:type_name -> google.protobuf.Timestamp
-	28, // 41: loft.LegalHoldApplyRequest.ref:type_name -> loft.LegalHoldRef
-	51, // 42: loft.LegalHoldApplyRequest.patch:type_name -> patch.Patch
-	35, // 43: loft.LegalHoldListRequest.filters:type_name -> loft.LegalHoldFilter
-	54, // 44: loft.LegalHoldListResponse.items:type_name -> loft.LegalHold
-	28, // 45: loft.LegalHoldFilter.ref:type_name -> loft.LegalHoldRef
-	46, // 46: loft.AccessReviewAddRequest.tenant:type_name -> loft.TenantRef
-	48, // 47: loft.AccessReviewAddRequest.date_start:type_name -> google.protobuf.Timestamp
-	48, // 48: loft.AccessReviewAddRequest.date_end:type_name -> google.protobuf.Timestamp
-	47, // 49: loft.AccessReviewAddRequest.reviewer:type_name -> loft.HolderRef
-	48, // 50: loft.AccessReviewAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	38, // 51: loft.AccessReviewGetRequest.ref:type_name -> loft.AccessReviewRef
-	39, // 52: loft.AccessReviewGetRequest.select:type_name -> loft.AccessReviewSelect
-	49, // 53: loft.AccessReviewSelect.tenant:type_name -> loft.TenantSelect
-	50, // 54: loft.AccessReviewSelect.reviewer:type_name -> loft.HolderSelect
-	38, // 55: loft.AccessReviewPatchRequest.ref:type_name -> loft.AccessReviewRef
-	38, // 56: loft.AccessReviewApplyRequest.ref:type_name -> loft.AccessReviewRef
-	51, // 57: loft.AccessReviewApplyRequest.patch:type_name -> patch.Patch
-	45, // 58: loft.AccessReviewListRequest.filters:type_name -> loft.AccessReviewFilter
-	55, // 59: loft.AccessReviewListResponse.items:type_name -> loft.AccessReview
-	0,  // 60: loft.NotificationService.Add:input_type -> loft.NotificationAddRequest
-	1,  // 61: loft.NotificationService.Get:input_type -> loft.NotificationGetRequest
-	4,  // 62: loft.NotificationService.Patch:input_type -> loft.NotificationPatchRequest
-	5,  // 63: loft.NotificationService.Apply:input_type -> loft.NotificationApplyRequest
-	2,  // 64: loft.NotificationService.Erase:input_type -> loft.NotificationRef
-	7,  // 65: loft.NotificationService.List:input_type -> loft.NotificationListRequest
-	10, // 66: loft.NotificationService.Inbox:input_type -> loft.NotificationInboxRequest
-	12, // 67: loft.NotificationService.MarkRead:input_type -> loft.NotificationMarkReadRequest
-	14, // 68: loft.NotificationService.SetMail:input_type -> loft.NotificationSetMailRequest
-	16, // 69: loft.TenantContractService.Add:input_type -> loft.TenantContractAddRequest
-	17, // 70: loft.TenantContractService.Get:input_type -> loft.TenantContractGetRequest
-	20, // 71: loft.TenantContractService.Patch:input_type -> loft.TenantContractPatchRequest
-	21, // 72: loft.TenantContractService.Apply:input_type -> loft.TenantContractApplyRequest
-	18, // 73: loft.TenantContractService.Erase:input_type -> loft.TenantContractRef
-	23, // 74: loft.TenantContractService.List:input_type -> loft.TenantContractListRequest
-	26, // 75: loft.LegalHoldService.Add:input_type -> loft.LegalHoldAddRequest
-	27, // 76: loft.LegalHoldService.Get:input_type -> loft.LegalHoldGetRequest
-	30, // 77: loft.LegalHoldService.Patch:input_type -> loft.LegalHoldPatchRequest
-	31, // 78: loft.LegalHoldService.Apply:input_type -> loft.LegalHoldApplyRequest
-	28, // 79: loft.LegalHoldService.Erase:input_type -> loft.LegalHoldRef
-	33, // 80: loft.LegalHoldService.List:input_type -> loft.LegalHoldListRequest
-	36, // 81: loft.AccessReviewService.Add:input_type -> loft.AccessReviewAddRequest
-	37, // 82: loft.AccessReviewService.Get:input_type -> loft.AccessReviewGetRequest
-	40, // 83: loft.AccessReviewService.Patch:input_type -> loft.AccessReviewPatchRequest
-	41, // 84: loft.AccessReviewService.Apply:input_type -> loft.AccessReviewApplyRequest
-	38, // 85: loft.AccessReviewService.Erase:input_type -> loft.AccessReviewRef
-	43, // 86: loft.AccessReviewService.List:input_type -> loft.AccessReviewListRequest
-	52, // 87: loft.NotificationService.Add:output_type -> loft.Notification
-	52, // 88: loft.NotificationService.Get:output_type -> loft.Notification
-	52, // 89: loft.NotificationService.Patch:output_type -> loft.Notification
-	52, // 90: loft.NotificationService.Apply:output_type -> loft.Notification
-	6,  // 91: loft.NotificationService.Erase:output_type -> loft.NotificationEraseResponse
-	8,  // 92: loft.NotificationService.List:output_type -> loft.NotificationListResponse
-	11, // 93: loft.NotificationService.Inbox:output_type -> loft.NotificationInboxResponse
-	13, // 94: loft.NotificationService.MarkRead:output_type -> loft.NotificationMarkReadResponse
-	15, // 95: loft.NotificationService.SetMail:output_type -> loft.NotificationSetMailResponse
-	53, // 96: loft.TenantContractService.Add:output_type -> loft.TenantContract
-	53, // 97: loft.TenantContractService.Get:output_type -> loft.TenantContract
-	53, // 98: loft.TenantContractService.Patch:output_type -> loft.TenantContract
-	53, // 99: loft.TenantContractService.Apply:output_type -> loft.TenantContract
-	22, // 100: loft.TenantContractService.Erase:output_type -> loft.TenantContractEraseResponse
-	24, // 101: loft.TenantContractService.List:output_type -> loft.TenantContractListResponse
-	54, // 102: loft.LegalHoldService.Add:output_type -> loft.LegalHold
-	54, // 103: loft.LegalHoldService.Get:output_type -> loft.LegalHold
-	54, // 104: loft.LegalHoldService.Patch:output_type -> loft.LegalHold
-	54, // 105: loft.LegalHoldService.Apply:output_type -> loft.LegalHold
-	32, // 106: loft.LegalHoldService.Erase:output_type -> loft.LegalHoldEraseResponse
-	34, // 107: loft.LegalHoldService.List:output_type -> loft.LegalHoldListResponse
-	55, // 108: loft.AccessReviewService.Add:output_type -> loft.AccessReview
-	55, // 109: loft.AccessReviewService.Get:output_type -> loft.AccessReview
-	55, // 110: loft.AccessReviewService.Patch:output_type -> loft.AccessReview
-	55, // 111: loft.AccessReviewService.Apply:output_type -> loft.AccessReview
-	42, // 112: loft.AccessReviewService.Erase:output_type -> loft.AccessReviewEraseResponse
-	44, // 113: loft.AccessReviewService.List:output_type -> loft.AccessReviewListResponse
-	87, // [87:114] is the sub-list for method output_type
-	60, // [60:87] is the sub-list for method input_type
-	60, // [60:60] is the sub-list for extension type_name
-	60, // [60:60] is the sub-list for extension extendee
-	0,  // [0:60] is the sub-list for field type_name
+	44, // 10: loft.NotificationPatchRequest.date_read:type_name -> google.protobuf.Timestamp
+	44, // 11: loft.NotificationPatchRequest.date_mailed:type_name -> google.protobuf.Timestamp
+	44, // 12: loft.NotificationPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	8,  // 13: loft.NotificationListRequest.filters:type_name -> loft.NotificationFilter
+	3,  // 14: loft.NotificationListRequest.select:type_name -> loft.NotificationSelect
+	47, // 15: loft.NotificationListResponse.items:type_name -> loft.Notification
+	2,  // 16: loft.NotificationFilter.ref:type_name -> loft.NotificationRef
+	43, // 17: loft.NotificationFilter.holder:type_name -> loft.HolderRef
+	47, // 18: loft.NotificationInboxResponse.items:type_name -> loft.Notification
+	42, // 19: loft.TenantContractAddRequest.tenant:type_name -> loft.TenantRef
+	44, // 20: loft.TenantContractAddRequest.date_effective:type_name -> google.protobuf.Timestamp
+	44, // 21: loft.TenantContractAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	17, // 22: loft.TenantContractGetRequest.ref:type_name -> loft.TenantContractRef
+	18, // 23: loft.TenantContractGetRequest.select:type_name -> loft.TenantContractSelect
+	45, // 24: loft.TenantContractSelect.tenant:type_name -> loft.TenantSelect
+	17, // 25: loft.TenantContractPatchRequest.ref:type_name -> loft.TenantContractRef
+	44, // 26: loft.TenantContractPatchRequest.date_effective:type_name -> google.protobuf.Timestamp
+	23, // 27: loft.TenantContractListRequest.filters:type_name -> loft.TenantContractFilter
+	18, // 28: loft.TenantContractListRequest.select:type_name -> loft.TenantContractSelect
+	48, // 29: loft.TenantContractListResponse.items:type_name -> loft.TenantContract
+	17, // 30: loft.TenantContractFilter.ref:type_name -> loft.TenantContractRef
+	42, // 31: loft.LegalHoldAddRequest.tenant:type_name -> loft.TenantRef
+	44, // 32: loft.LegalHoldAddRequest.date_lifted:type_name -> google.protobuf.Timestamp
+	44, // 33: loft.LegalHoldAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	26, // 34: loft.LegalHoldGetRequest.ref:type_name -> loft.LegalHoldRef
+	27, // 35: loft.LegalHoldGetRequest.select:type_name -> loft.LegalHoldSelect
+	45, // 36: loft.LegalHoldSelect.tenant:type_name -> loft.TenantSelect
+	26, // 37: loft.LegalHoldPatchRequest.ref:type_name -> loft.LegalHoldRef
+	44, // 38: loft.LegalHoldPatchRequest.date_lifted:type_name -> google.protobuf.Timestamp
+	32, // 39: loft.LegalHoldListRequest.filters:type_name -> loft.LegalHoldFilter
+	27, // 40: loft.LegalHoldListRequest.select:type_name -> loft.LegalHoldSelect
+	49, // 41: loft.LegalHoldListResponse.items:type_name -> loft.LegalHold
+	26, // 42: loft.LegalHoldFilter.ref:type_name -> loft.LegalHoldRef
+	42, // 43: loft.AccessReviewAddRequest.tenant:type_name -> loft.TenantRef
+	44, // 44: loft.AccessReviewAddRequest.date_start:type_name -> google.protobuf.Timestamp
+	44, // 45: loft.AccessReviewAddRequest.date_end:type_name -> google.protobuf.Timestamp
+	43, // 46: loft.AccessReviewAddRequest.reviewer:type_name -> loft.HolderRef
+	44, // 47: loft.AccessReviewAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	35, // 48: loft.AccessReviewGetRequest.ref:type_name -> loft.AccessReviewRef
+	36, // 49: loft.AccessReviewGetRequest.select:type_name -> loft.AccessReviewSelect
+	45, // 50: loft.AccessReviewSelect.tenant:type_name -> loft.TenantSelect
+	46, // 51: loft.AccessReviewSelect.reviewer:type_name -> loft.HolderSelect
+	35, // 52: loft.AccessReviewPatchRequest.ref:type_name -> loft.AccessReviewRef
+	41, // 53: loft.AccessReviewListRequest.filters:type_name -> loft.AccessReviewFilter
+	36, // 54: loft.AccessReviewListRequest.select:type_name -> loft.AccessReviewSelect
+	50, // 55: loft.AccessReviewListResponse.items:type_name -> loft.AccessReview
+	0,  // 56: loft.NotificationService.Add:input_type -> loft.NotificationAddRequest
+	1,  // 57: loft.NotificationService.Get:input_type -> loft.NotificationGetRequest
+	4,  // 58: loft.NotificationService.Patch:input_type -> loft.NotificationPatchRequest
+	2,  // 59: loft.NotificationService.Erase:input_type -> loft.NotificationRef
+	6,  // 60: loft.NotificationService.List:input_type -> loft.NotificationListRequest
+	9,  // 61: loft.NotificationService.Inbox:input_type -> loft.NotificationInboxRequest
+	11, // 62: loft.NotificationService.MarkRead:input_type -> loft.NotificationMarkReadRequest
+	13, // 63: loft.NotificationService.SetMail:input_type -> loft.NotificationSetMailRequest
+	15, // 64: loft.TenantContractService.Add:input_type -> loft.TenantContractAddRequest
+	16, // 65: loft.TenantContractService.Get:input_type -> loft.TenantContractGetRequest
+	19, // 66: loft.TenantContractService.Patch:input_type -> loft.TenantContractPatchRequest
+	17, // 67: loft.TenantContractService.Erase:input_type -> loft.TenantContractRef
+	21, // 68: loft.TenantContractService.List:input_type -> loft.TenantContractListRequest
+	24, // 69: loft.LegalHoldService.Add:input_type -> loft.LegalHoldAddRequest
+	25, // 70: loft.LegalHoldService.Get:input_type -> loft.LegalHoldGetRequest
+	28, // 71: loft.LegalHoldService.Patch:input_type -> loft.LegalHoldPatchRequest
+	26, // 72: loft.LegalHoldService.Erase:input_type -> loft.LegalHoldRef
+	30, // 73: loft.LegalHoldService.List:input_type -> loft.LegalHoldListRequest
+	33, // 74: loft.AccessReviewService.Add:input_type -> loft.AccessReviewAddRequest
+	34, // 75: loft.AccessReviewService.Get:input_type -> loft.AccessReviewGetRequest
+	37, // 76: loft.AccessReviewService.Patch:input_type -> loft.AccessReviewPatchRequest
+	35, // 77: loft.AccessReviewService.Erase:input_type -> loft.AccessReviewRef
+	39, // 78: loft.AccessReviewService.List:input_type -> loft.AccessReviewListRequest
+	47, // 79: loft.NotificationService.Add:output_type -> loft.Notification
+	47, // 80: loft.NotificationService.Get:output_type -> loft.Notification
+	47, // 81: loft.NotificationService.Patch:output_type -> loft.Notification
+	5,  // 82: loft.NotificationService.Erase:output_type -> loft.NotificationEraseResponse
+	7,  // 83: loft.NotificationService.List:output_type -> loft.NotificationListResponse
+	10, // 84: loft.NotificationService.Inbox:output_type -> loft.NotificationInboxResponse
+	12, // 85: loft.NotificationService.MarkRead:output_type -> loft.NotificationMarkReadResponse
+	14, // 86: loft.NotificationService.SetMail:output_type -> loft.NotificationSetMailResponse
+	48, // 87: loft.TenantContractService.Add:output_type -> loft.TenantContract
+	48, // 88: loft.TenantContractService.Get:output_type -> loft.TenantContract
+	48, // 89: loft.TenantContractService.Patch:output_type -> loft.TenantContract
+	20, // 90: loft.TenantContractService.Erase:output_type -> loft.TenantContractEraseResponse
+	22, // 91: loft.TenantContractService.List:output_type -> loft.TenantContractListResponse
+	49, // 92: loft.LegalHoldService.Add:output_type -> loft.LegalHold
+	49, // 93: loft.LegalHoldService.Get:output_type -> loft.LegalHold
+	49, // 94: loft.LegalHoldService.Patch:output_type -> loft.LegalHold
+	29, // 95: loft.LegalHoldService.Erase:output_type -> loft.LegalHoldEraseResponse
+	31, // 96: loft.LegalHoldService.List:output_type -> loft.LegalHoldListResponse
+	50, // 97: loft.AccessReviewService.Add:output_type -> loft.AccessReview
+	50, // 98: loft.AccessReviewService.Get:output_type -> loft.AccessReview
+	50, // 99: loft.AccessReviewService.Patch:output_type -> loft.AccessReview
+	38, // 100: loft.AccessReviewService.Erase:output_type -> loft.AccessReviewEraseResponse
+	40, // 101: loft.AccessReviewService.List:output_type -> loft.AccessReviewListResponse
+	79, // [79:102] is the sub-list for method output_type
+	56, // [56:79] is the sub-list for method input_type
+	56, // [56:56] is the sub-list for extension type_name
+	56, // [56:56] is the sub-list for extension extendee
+	0,  // [0:56] is the sub-list for field type_name
 }
 
 func init() { file_loft_ops_svc_g_proto_init() }
@@ -6774,13 +6505,13 @@ func file_loft_ops_svc_g_proto_init() {
 	file_loft_ops_svc_g_proto_msgTypes[2].OneofWrappers = []any{
 		(*notificationRef_Id)(nil),
 	}
-	file_loft_ops_svc_g_proto_msgTypes[18].OneofWrappers = []any{
+	file_loft_ops_svc_g_proto_msgTypes[17].OneofWrappers = []any{
 		(*tenantContractRef_Id)(nil),
 	}
-	file_loft_ops_svc_g_proto_msgTypes[28].OneofWrappers = []any{
+	file_loft_ops_svc_g_proto_msgTypes[26].OneofWrappers = []any{
 		(*legalHoldRef_Id)(nil),
 	}
-	file_loft_ops_svc_g_proto_msgTypes[38].OneofWrappers = []any{
+	file_loft_ops_svc_g_proto_msgTypes[35].OneofWrappers = []any{
 		(*accessReviewRef_Id)(nil),
 	}
 	type x struct{}
@@ -6789,7 +6520,7 @@ func file_loft_ops_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_ops_svc_g_proto_rawDesc), len(file_loft_ops_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   46,
+			NumMessages:   42,
 			NumExtensions: 0,
 			NumServices:   4,
 		},

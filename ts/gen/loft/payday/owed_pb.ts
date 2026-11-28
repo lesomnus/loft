@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file loft/payday/owed.proto.
  */
 export const file_loft_payday_owed: GenFile = /*@__PURE__*/
-  fileDesc("ChZsb2Z0L3BheWRheS9vd2VkLnByb3RvEgRsb2Z0IrwBCgRPd2VkEhcKAmlkGAEgASgMQgvqghYHEEAoAYIBABIWCgZvYmplY3QYCCABKAxCBuqCFgIQQBIPCgdoZWxkX2J5GAkgAygMEjsKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCCeqCFgVAAYIBADo1yvwVIhogEgRvd2VkGhAKDGRhdGVfY3JlYXRlZBAPGgYKAmlkEAGKuxYLCP4BQgIKAEgIKgBCH1oYZ2l0aHViLmNvbS9sZXNvbW51cy9sb2Z0kgMCCAJiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_orm, file_payday]);
+  fileDesc("ChZsb2Z0L3BheWRheS9vd2VkLnByb3RvEgRsb2Z0IsQBCgRPd2VkEhcKAmlkGAEgASgMQgvqghYHEEAoAYIBABIWCgZvYmplY3QYCCABKAxCBuqCFgIQQBIXCgdoZWxkX2J5GAkgAygMQgbqghYCEEASOwoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIJ6oIWBUABggEAOjXK/BUiGiASBG93ZWQaEAoMZGF0ZV9jcmVhdGVkEA8aBgoCaWQQAYq7FgsI/gFCAgoASAgqAEIfWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnSSAwIIAmIIZWRpdGlvbnNw6Ac", [file_google_protobuf_timestamp, file_orm, file_payday]);
 
 /**
  * Owed is an erasure owed: the archive's half of forgetting one object, which

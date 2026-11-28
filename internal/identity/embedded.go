@@ -118,12 +118,22 @@ func (e *embedded) Close() error {
 	return e.rs.Close()
 }
 
-// agent writes the `loft` holder, the role it holds and the binding into a
-// tenant, through the deployment's own door, as each is not there already: and
-// the role carries every method this build asks ([AgentMethods]), which a
-// process ensures the first time it asks as Loft in the tenant. It refuses a
-// tenant that is not there rather than making one, since a tenant is a
-// customer.
+// agent installs Loft in a tenant as an app, through the deployment's own
+// door, as `roster app install` does it at an external roster (roster's
+// `cli.InstallApp`), with the same lists: the `loft` holder; `loft-app`, a
+// role of roster's naming [AllowMethods], bound to it; `loft-everything`, a
+// role of Loft's naming [LoftMethods], bound to it, which is what lets Loft's
+// own roles be written and bound there; and roster's `app-administrator`
+// bound for Loft, which is how Loft writes, widens and binds them. Nobody is
+// named to administer it: Loft binds its own roles here, and there are no
+// screens to do it by. There is no control plane here, so no nomination and
+// no key: Loft is answered as the holder by the plain header on a listener
+// nothing else reaches.
+//
+// Installing again leaves `loft-app` as the tenant has it, so what this build
+// asks and the role does not name yet is added to it here, as the process
+// first asks as Loft in the tenant. It refuses a tenant that is not there
+// rather than making one, since a tenant is a customer.
 func (e *embedded) agent(ctx context.Context, tenant string) error {
 	ctx, cancel := unframed(ctx)
 	defer cancel()
@@ -136,57 +146,33 @@ func (e *embedded) agent(ctx context.Context, tenant string) error {
 
 		return err
 	}
-	tref := rstr.TenantRef_builder{Id: t.GetId()}.Build()
-	h, err := own.Holder().Get(ctx, rstr.HolderGetRequest_builder{
-		Ref: rstr.HolderRef_builder{Slug: rstr.HolderRefBySlug_builder{Alias: z.Ptr(Agent), Tenant: tref}.Build()}.Build(),
-	}.Build())
+	said, err := rostercli.InstallApp(ctx, e.rs, rostercli.AppInstall{
+		Name:   Agent,
+		Tenant: tenant,
+		Allow:  AllowMethods,
+		Serves: []string{LoftMethods},
+	})
 	if err != nil {
-		if status.Code(err) != codes.NotFound {
-			return err
-		}
-		h, err = own.Holder().Add(ctx, rstr.HolderAddRequest_builder{Tenant: tref, Alias: Agent, Name: "Loft"}.Build())
-		if err != nil {
-			return fmt.Errorf("holder %s: %w", Agent, err)
-		}
+		return fmt.Errorf("installing Loft in %s: %w", tenant, err)
 	}
+	e.log.DebugContext(ctx, "identity: Loft is an app of the tenant", "tenant", tenant, "said", strings.Join(said, " "))
+
 	r, err := own.Role().Get(ctx, rstr.RoleGetRequest_builder{
-		Ref: rstr.RoleRef_builder{Slug: rstr.RoleRefBySlug_builder{Alias: z.Ptr(Agent), Tenant: tref}.Build()}.Build(),
+		Ref: rstr.RoleRef_builder{Slug: rstr.RoleRefBySlug_builder{
+			Alias:  z.Ptr(rostercli.AppRole(Agent)),
+			Tenant: rstr.TenantRef_builder{Id: t.GetId()}.Build(),
+		}.Build()}.Build(),
 	}.Build())
 	if err != nil {
-		if status.Code(err) != codes.NotFound {
-			return err
-		}
-		r, err = own.Role().Add(ctx, rstr.RoleAddRequest_builder{
-			Tenant: tref, Alias: Agent, Name: "what Loft asks roster", Methods: AgentMethods,
-		}.Build())
-		if err != nil {
-			return fmt.Errorf("role %s: %w", Agent, err)
-		}
-	} else if missing := slices.DeleteFunc(slices.Clone(AgentMethods), func(m string) bool { return slices.Contains(r.GetMethods(), m) }); len(missing) > 0 {
-		// The role carries what this build asks: what it does not carry yet
-		// is added.
+		return fmt.Errorf("role %s: %w", rostercli.AppRole(Agent), err)
+	}
+	if missing := slices.DeleteFunc(slices.Clone(AllowMethods), func(m string) bool { return slices.Contains(r.GetMethods(), m) }); len(missing) > 0 {
 		if _, err := own.Role().Patch(ctx, rstr.RolePatchRequest_builder{
 			Ref:              rstr.RoleRef_builder{Id: r.GetId()}.Build(),
 			Methods:          append(slices.Clone(r.GetMethods()), missing...),
 			DateUpdatedForce: z.Ptr(true),
 		}.Build()); err != nil {
-			return fmt.Errorf("role %s: %w", Agent, err)
-		}
-	}
-	vs, err := own.Binding().List(ctx, rstr.BindingListRequest_builder{
-		Filters: []*rstr.BindingFilter{rstr.BindingFilter_builder{
-			Role:   rstr.RoleRef_builder{Id: r.GetId()}.Build(),
-			Holder: rstr.HolderRef_builder{Id: h.GetId()}.Build(),
-		}.Build()},
-	}.Build())
-	if err != nil {
-		return err
-	}
-	if len(vs.GetItems()) == 0 {
-		if _, err := own.Binding().Add(ctx, rstr.BindingAddRequest_builder{
-			Role: rstr.RoleRef_builder{Id: r.GetId()}.Build(), Holder: rstr.HolderRef_builder{Id: h.GetId()}.Build(),
-		}.Build()); err != nil && status.Code(err) != codes.AlreadyExists {
-			return fmt.Errorf("binding: %w", err)
+			return fmt.Errorf("role %s: %w", rostercli.AppRole(Agent), err)
 		}
 	}
 
@@ -353,7 +339,7 @@ func (s *Store) IssuePassword(ctx context.Context, holder pdid.Id) (string, erro
 
 func (s *Store) issue(ctx context.Context, holder pdid.Id) (string, error) {
 	res, err := s.em.rs.Ungated.Credential().Issue(ctx, rstr.CredentialIssueRequest_builder{
-		Ref: rstr.HolderRef_builder{Id: holder.Bytes()}.Build(), Kind: "password",
+		Holder: rstr.HolderRef_builder{Id: holder.Bytes()}.Build(), Kind: "password",
 	}.Build())
 	if err != nil {
 		return "", err
@@ -372,7 +358,7 @@ func (s *Store) SetPassword(ctx context.Context, holder pdid.Id, password string
 	ctx, cancel := unframed(ctx)
 	defer cancel()
 	_, err := s.em.rs.Ungated.Credential().Set(ctx, rstr.CredentialSetRequest_builder{
-		Ref: rstr.HolderRef_builder{Id: holder.Bytes()}.Build(), Kind: "password", Secret: []byte(password),
+		Holder: rstr.HolderRef_builder{Id: holder.Bytes()}.Build(), Kind: "password", Secret: []byte(password),
 	}.Build())
 
 	return err
@@ -571,7 +557,7 @@ func (s *Store) Adopt(ctx context.Context, people []Adoptee, password string) (A
 			secret, err = s.issue(ctx, p.Id)
 		} else {
 			_, err = own.Credential().Set(ctx, rstr.CredentialSetRequest_builder{
-				Ref: rstr.HolderRef_builder{Id: p.Id.Bytes()}.Build(), Kind: "password", Secret: []byte(secret),
+				Holder: rstr.HolderRef_builder{Id: p.Id.Bytes()}.Build(), Kind: "password", Secret: []byte(secret),
 			}.Build())
 		}
 		if err != nil {

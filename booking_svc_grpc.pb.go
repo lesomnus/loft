@@ -22,7 +22,6 @@ const (
 	BookableService_Add_FullMethodName          = "/loft.BookableService/Add"
 	BookableService_Get_FullMethodName          = "/loft.BookableService/Get"
 	BookableService_Patch_FullMethodName        = "/loft.BookableService/Patch"
-	BookableService_Apply_FullMethodName        = "/loft.BookableService/Apply"
 	BookableService_Erase_FullMethodName        = "/loft.BookableService/Erase"
 	BookableService_List_FullMethodName         = "/loft.BookableService/List"
 	BookableService_Watch_FullMethodName        = "/loft.BookableService/Watch"
@@ -42,23 +41,29 @@ type BookableServiceClient interface {
 	Get(ctx context.Context, in *BookableGetRequest, opts ...grpc.CallOption) (*Bookable, error)
 	// Patch updates an existing Bookable
 	Patch(ctx context.Context, in *BookablePatchRequest, opts ...grpc.CallOption) (*Bookable, error)
-	// Apply applies a patch document to an existing Bookable
-	Apply(ctx context.Context, in *BookableApplyRequest, opts ...grpc.CallOption) (*Bookable, error)
 	// Erase deletes a Bookable
 	Erase(ctx context.Context, in *BookableRef, opts ...grpc.CallOption) (*BookableEraseResponse, error)
 	// List reads Bookables a page at a time.
 	List(ctx context.Context, in *BookableListRequest, opts ...grpc.CallOption) (*BookableListResponse, error)
 	// Watch the Bookables this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(ctx context.Context, in *BookableWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[BookableWatchResponse], error)
 	Update(ctx context.Context, in *BookableUpdateRequest, opts ...grpc.CallOption) (*Bookable, error)
 	// Availability answers when resources are taken between two moments.
@@ -106,16 +111,6 @@ func (c *bookableServiceClient) Patch(ctx context.Context, in *BookablePatchRequ
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Bookable)
 	err := c.cc.Invoke(ctx, BookableService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *bookableServiceClient) Apply(ctx context.Context, in *BookableApplyRequest, opts ...grpc.CallOption) (*Bookable, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Bookable)
-	err := c.cc.Invoke(ctx, BookableService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -211,23 +206,29 @@ type BookableServiceServer interface {
 	Get(context.Context, *BookableGetRequest) (*Bookable, error)
 	// Patch updates an existing Bookable
 	Patch(context.Context, *BookablePatchRequest) (*Bookable, error)
-	// Apply applies a patch document to an existing Bookable
-	Apply(context.Context, *BookableApplyRequest) (*Bookable, error)
 	// Erase deletes a Bookable
 	Erase(context.Context, *BookableRef) (*BookableEraseResponse, error)
 	// List reads Bookables a page at a time.
 	List(context.Context, *BookableListRequest) (*BookableListResponse, error)
 	// Watch the Bookables this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(*BookableWatchRequest, grpc.ServerStreamingServer[BookableWatchResponse]) error
 	Update(context.Context, *BookableUpdateRequest) (*Bookable, error)
 	// Availability answers when resources are taken between two moments.
@@ -259,9 +260,6 @@ func (UnimplementedBookableServiceServer) Get(context.Context, *BookableGetReque
 }
 func (UnimplementedBookableServiceServer) Patch(context.Context, *BookablePatchRequest) (*Bookable, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedBookableServiceServer) Apply(context.Context, *BookableApplyRequest) (*Bookable, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedBookableServiceServer) Erase(context.Context, *BookableRef) (*BookableEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -355,24 +353,6 @@ func _BookableService_Patch_Handler(srv interface{}, ctx context.Context, dec fu
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(BookableServiceServer).Patch(ctx, req.(*BookablePatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _BookableService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(BookableApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(BookableServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: BookableService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(BookableServiceServer).Apply(ctx, req.(*BookableApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -516,10 +496,6 @@ var BookableService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _BookableService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _BookableService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _BookableService_Erase_Handler,
 		},
@@ -558,7 +534,6 @@ const (
 	ReservationService_Add_FullMethodName      = "/loft.ReservationService/Add"
 	ReservationService_Get_FullMethodName      = "/loft.ReservationService/Get"
 	ReservationService_Patch_FullMethodName    = "/loft.ReservationService/Patch"
-	ReservationService_Apply_FullMethodName    = "/loft.ReservationService/Apply"
 	ReservationService_Erase_FullMethodName    = "/loft.ReservationService/Erase"
 	ReservationService_List_FullMethodName     = "/loft.ReservationService/List"
 	ReservationService_Watch_FullMethodName    = "/loft.ReservationService/Watch"
@@ -583,23 +558,29 @@ type ReservationServiceClient interface {
 	Get(ctx context.Context, in *ReservationGetRequest, opts ...grpc.CallOption) (*Reservation, error)
 	// Patch updates an existing Reservation
 	Patch(ctx context.Context, in *ReservationPatchRequest, opts ...grpc.CallOption) (*Reservation, error)
-	// Apply applies a patch document to an existing Reservation
-	Apply(ctx context.Context, in *ReservationApplyRequest, opts ...grpc.CallOption) (*Reservation, error)
 	// Erase deletes a Reservation
 	Erase(ctx context.Context, in *ReservationRef, opts ...grpc.CallOption) (*ReservationEraseResponse, error)
 	// List reads Reservations a page at a time.
 	List(ctx context.Context, in *ReservationListRequest, opts ...grpc.CallOption) (*ReservationListResponse, error)
 	// Watch the Reservations this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(ctx context.Context, in *ReservationWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ReservationWatchResponse], error)
 	// Confirm turns a hold into a request or a confirmed reservation.
 	Confirm(ctx context.Context, in *ReservationDecideRequest, opts ...grpc.CallOption) (*Reservation, error)
@@ -655,16 +636,6 @@ func (c *reservationServiceClient) Patch(ctx context.Context, in *ReservationPat
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Reservation)
 	err := c.cc.Invoke(ctx, ReservationService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *reservationServiceClient) Apply(ctx context.Context, in *ReservationApplyRequest, opts ...grpc.CallOption) (*Reservation, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Reservation)
-	err := c.cc.Invoke(ctx, ReservationService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -810,23 +781,29 @@ type ReservationServiceServer interface {
 	Get(context.Context, *ReservationGetRequest) (*Reservation, error)
 	// Patch updates an existing Reservation
 	Patch(context.Context, *ReservationPatchRequest) (*Reservation, error)
-	// Apply applies a patch document to an existing Reservation
-	Apply(context.Context, *ReservationApplyRequest) (*Reservation, error)
 	// Erase deletes a Reservation
 	Erase(context.Context, *ReservationRef) (*ReservationEraseResponse, error)
 	// List reads Reservations a page at a time.
 	List(context.Context, *ReservationListRequest) (*ReservationListResponse, error)
 	// Watch the Reservations this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(*ReservationWatchRequest, grpc.ServerStreamingServer[ReservationWatchResponse]) error
 	// Confirm turns a hold into a request or a confirmed reservation.
 	Confirm(context.Context, *ReservationDecideRequest) (*Reservation, error)
@@ -866,9 +843,6 @@ func (UnimplementedReservationServiceServer) Get(context.Context, *ReservationGe
 }
 func (UnimplementedReservationServiceServer) Patch(context.Context, *ReservationPatchRequest) (*Reservation, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedReservationServiceServer) Apply(context.Context, *ReservationApplyRequest) (*Reservation, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedReservationServiceServer) Erase(context.Context, *ReservationRef) (*ReservationEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -977,24 +951,6 @@ func _ReservationService_Patch_Handler(srv interface{}, ctx context.Context, dec
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ReservationServiceServer).Patch(ctx, req.(*ReservationPatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _ReservationService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ReservationApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ReservationServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ReservationService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ReservationServiceServer).Apply(ctx, req.(*ReservationApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1228,10 +1184,6 @@ var ReservationService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ReservationService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _ReservationService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _ReservationService_Erase_Handler,
 		},
@@ -1290,7 +1242,6 @@ const (
 	ReservationItemService_Add_FullMethodName   = "/loft.ReservationItemService/Add"
 	ReservationItemService_Get_FullMethodName   = "/loft.ReservationItemService/Get"
 	ReservationItemService_Patch_FullMethodName = "/loft.ReservationItemService/Patch"
-	ReservationItemService_Apply_FullMethodName = "/loft.ReservationItemService/Apply"
 	ReservationItemService_Erase_FullMethodName = "/loft.ReservationItemService/Erase"
 	ReservationItemService_List_FullMethodName  = "/loft.ReservationItemService/List"
 )
@@ -1305,8 +1256,6 @@ type ReservationItemServiceClient interface {
 	Get(ctx context.Context, in *ReservationItemGetRequest, opts ...grpc.CallOption) (*ReservationItem, error)
 	// Patch updates an existing ReservationItem
 	Patch(ctx context.Context, in *ReservationItemPatchRequest, opts ...grpc.CallOption) (*ReservationItem, error)
-	// Apply applies a patch document to an existing ReservationItem
-	Apply(ctx context.Context, in *ReservationItemApplyRequest, opts ...grpc.CallOption) (*ReservationItem, error)
 	// Erase deletes a ReservationItem
 	Erase(ctx context.Context, in *ReservationItemRef, opts ...grpc.CallOption) (*ReservationItemEraseResponse, error)
 	// List reads ReservationItems a page at a time.
@@ -1351,16 +1300,6 @@ func (c *reservationItemServiceClient) Patch(ctx context.Context, in *Reservatio
 	return out, nil
 }
 
-func (c *reservationItemServiceClient) Apply(ctx context.Context, in *ReservationItemApplyRequest, opts ...grpc.CallOption) (*ReservationItem, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ReservationItem)
-	err := c.cc.Invoke(ctx, ReservationItemService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *reservationItemServiceClient) Erase(ctx context.Context, in *ReservationItemRef, opts ...grpc.CallOption) (*ReservationItemEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ReservationItemEraseResponse)
@@ -1391,8 +1330,6 @@ type ReservationItemServiceServer interface {
 	Get(context.Context, *ReservationItemGetRequest) (*ReservationItem, error)
 	// Patch updates an existing ReservationItem
 	Patch(context.Context, *ReservationItemPatchRequest) (*ReservationItem, error)
-	// Apply applies a patch document to an existing ReservationItem
-	Apply(context.Context, *ReservationItemApplyRequest) (*ReservationItem, error)
 	// Erase deletes a ReservationItem
 	Erase(context.Context, *ReservationItemRef) (*ReservationItemEraseResponse, error)
 	// List reads ReservationItems a page at a time.
@@ -1415,9 +1352,6 @@ func (UnimplementedReservationItemServiceServer) Get(context.Context, *Reservati
 }
 func (UnimplementedReservationItemServiceServer) Patch(context.Context, *ReservationItemPatchRequest) (*ReservationItem, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedReservationItemServiceServer) Apply(context.Context, *ReservationItemApplyRequest) (*ReservationItem, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedReservationItemServiceServer) Erase(context.Context, *ReservationItemRef) (*ReservationItemEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -1501,24 +1435,6 @@ func _ReservationItemService_Patch_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ReservationItemService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ReservationItemApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ReservationItemServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ReservationItemService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ReservationItemServiceServer).Apply(ctx, req.(*ReservationItemApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _ReservationItemService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ReservationItemRef)
 	if err := dec(in); err != nil {
@@ -1575,10 +1491,6 @@ var ReservationItemService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ReservationItemService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _ReservationItemService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _ReservationItemService_Erase_Handler,
 		},
@@ -1595,7 +1507,6 @@ const (
 	AllocationService_Add_FullMethodName   = "/loft.AllocationService/Add"
 	AllocationService_Get_FullMethodName   = "/loft.AllocationService/Get"
 	AllocationService_Patch_FullMethodName = "/loft.AllocationService/Patch"
-	AllocationService_Apply_FullMethodName = "/loft.AllocationService/Apply"
 	AllocationService_Erase_FullMethodName = "/loft.AllocationService/Erase"
 	AllocationService_List_FullMethodName  = "/loft.AllocationService/List"
 )
@@ -1610,8 +1521,6 @@ type AllocationServiceClient interface {
 	Get(ctx context.Context, in *AllocationGetRequest, opts ...grpc.CallOption) (*Allocation, error)
 	// Patch updates an existing Allocation
 	Patch(ctx context.Context, in *AllocationPatchRequest, opts ...grpc.CallOption) (*Allocation, error)
-	// Apply applies a patch document to an existing Allocation
-	Apply(ctx context.Context, in *AllocationApplyRequest, opts ...grpc.CallOption) (*Allocation, error)
 	// Erase deletes a Allocation
 	Erase(ctx context.Context, in *AllocationRef, opts ...grpc.CallOption) (*AllocationEraseResponse, error)
 	// List reads Allocations a page at a time.
@@ -1656,16 +1565,6 @@ func (c *allocationServiceClient) Patch(ctx context.Context, in *AllocationPatch
 	return out, nil
 }
 
-func (c *allocationServiceClient) Apply(ctx context.Context, in *AllocationApplyRequest, opts ...grpc.CallOption) (*Allocation, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Allocation)
-	err := c.cc.Invoke(ctx, AllocationService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *allocationServiceClient) Erase(ctx context.Context, in *AllocationRef, opts ...grpc.CallOption) (*AllocationEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(AllocationEraseResponse)
@@ -1696,8 +1595,6 @@ type AllocationServiceServer interface {
 	Get(context.Context, *AllocationGetRequest) (*Allocation, error)
 	// Patch updates an existing Allocation
 	Patch(context.Context, *AllocationPatchRequest) (*Allocation, error)
-	// Apply applies a patch document to an existing Allocation
-	Apply(context.Context, *AllocationApplyRequest) (*Allocation, error)
 	// Erase deletes a Allocation
 	Erase(context.Context, *AllocationRef) (*AllocationEraseResponse, error)
 	// List reads Allocations a page at a time.
@@ -1720,9 +1617,6 @@ func (UnimplementedAllocationServiceServer) Get(context.Context, *AllocationGetR
 }
 func (UnimplementedAllocationServiceServer) Patch(context.Context, *AllocationPatchRequest) (*Allocation, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedAllocationServiceServer) Apply(context.Context, *AllocationApplyRequest) (*Allocation, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedAllocationServiceServer) Erase(context.Context, *AllocationRef) (*AllocationEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -1805,24 +1699,6 @@ func _AllocationService_Patch_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AllocationService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(AllocationApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AllocationServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AllocationService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AllocationServiceServer).Apply(ctx, req.(*AllocationApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _AllocationService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(AllocationRef)
 	if err := dec(in); err != nil {
@@ -1877,10 +1753,6 @@ var AllocationService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _AllocationService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _AllocationService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

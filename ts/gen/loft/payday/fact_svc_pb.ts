@@ -10,15 +10,14 @@ import type { Fact, FactSchema } from "./fact_pb.js";
 import { file_loft_payday_fact } from "./fact_pb.js";
 import type { TenantRef, TenantSelect } from "./tenant_svc_pb.js";
 import { file_loft_payday_tenant_svc_g } from "./tenant_svc_pb.js";
-import type { Patch } from "../../patch/patch_pb.js";
-import { file_patch_patch } from "../../patch/patch_pb.js";
+import { file_orm } from "../../orm_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file loft/payday/fact_svc.g.proto.
  */
 export const file_loft_payday_fact_svc_g: GenFile = /*@__PURE__*/
-  fileDesc("Chxsb2Z0L3BheWRheS9mYWN0X3N2Yy5nLnByb3RvEgRsb2Z0Iv0CCg5GYWN0QWRkUmVxdWVzdBIKCgJpZBgBIAEoDBIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZhIZCgpzdWJqZWN0X2lkGAggASgMQgWqAQIIAhISCgNrZXkYCSABKAlCBaoBAggCEhQKBXZhbHVlGAogASgJQgWqAQIIAhIbCgxmaWVsZF9udW1iZXIYDCABKA1CBaoBAggCEjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFQoGZG9tYWluGBAgASgNQgWqAQIIAhIuCgpkYXRlX3N0YXJ0GBEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIXCghldmVudF9pZBgTIAEoDEIFqgECCAISMwoPZGF0ZV9zdXBlcnNlZGVkGBQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCg1zdXBlcnNlZGVkX2J5GBUgASgMIjkKEkZhY3RBZGRNYW55UmVxdWVzdBIjCgVpdGVtcxgBIAMoCzIULmxvZnQuRmFjdEFkZFJlcXVlc3QiMAoTRmFjdEFkZE1hbnlSZXNwb25zZRIZCgVpdGVtcxgBIAMoCzIKLmxvZnQuRmFjdCJOCg5GYWN0R2V0UmVxdWVzdBIaCgNyZWYYASABKAsyDS5sb2Z0LkZhY3RSZWYSIAoGc2VsZWN0GAIgASgLMhAubG9mdC5GYWN0U2VsZWN0Ih4KB0ZhY3RSZWYSDAoCaWQYASABKAxIAEIFCgNrZXkilQIKCkZhY3RTZWxlY3QSCwoDYWxsGAEgASgIEiIKBnRlbmFudBgCIAEoCzISLmxvZnQuVGVuYW50U2VsZWN0EhIKCnN1YmplY3RfaWQYCCABKAgSCwoDa2V5GAkgASgIEg0KBXZhbHVlGAogASgIEhQKDGZpZWxkX251bWJlchgMIAEoCBIUCgxkYXRlX3VwZGF0ZWQYDSABKAgSFAoMZGF0ZV9jcmVhdGVkGA8gASgIEg4KBmRvbWFpbhgQIAEoCBISCgpkYXRlX3N0YXJ0GBEgASgIEhAKCGV2ZW50X2lkGBMgASgIEhcKD2RhdGVfc3VwZXJzZWRlZBgUIAEoCBIVCg1zdXBlcnNlZGVkX2J5GBUgASgIIpoDChBGYWN0UGF0Y2hSZXF1ZXN0EhoKA3JlZhgBIAEoCzINLmxvZnQuRmFjdFJlZhISCgpzdWJqZWN0X2lkGBAgASgMEgsKA2tleRgSIAEoCRINCgV2YWx1ZRgUIAEoCRIUCgxmaWVsZF9udW1iZXIYGCABKA0SMAoMZGF0ZV91cGRhdGVkGBogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaChJkYXRlX3VwZGF0ZWRfZm9yY2UYGyABKAgSDgoGZG9tYWluGCAgASgNEi4KCmRhdGVfc3RhcnQYIiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCGV2ZW50X2lkGCYgASgMEjMKD2RhdGVfc3VwZXJzZWRlZBgoIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHAoUZGF0ZV9zdXBlcnNlZGVkX251bGwYKSABKAgSFQoNc3VwZXJzZWRlZF9ieRgqIAEoDBIaChJzdXBlcnNlZGVkX2J5X251bGwYKyABKAgiSwoQRmFjdEFwcGx5UmVxdWVzdBIaCgNyZWYYASABKAsyDS5sb2Z0LkZhY3RSZWYSGwoFcGF0Y2gYAiABKAsyDC5wYXRjaC5QYXRjaCJ3Cg9GYWN0TGlzdFJlcXVlc3QSIQoHZmlsdGVycxgBIAMoCzIQLmxvZnQuRmFjdEZpbHRlchITCgRzaXplGAIgASgFQgWqAQIIAhIUCgVhZnRlchgDIAEoCUIFqgECCAISFgoHcmV2ZXJzZRgEIAEoCEIFqgECCAIiQgoQRmFjdExpc3RSZXNwb25zZRIZCgVpdGVtcxgBIAMoCzIKLmxvZnQuRmFjdBITCgRuZXh0GAIgASgJQgWqAQIIAiJSCgpGYWN0RmlsdGVyEhoKA3JlZhgBIAEoCzINLmxvZnQuRmFjdFJlZhISCgpzdWJqZWN0X2lkGAIgASgMEhQKDGZpZWxkX251bWJlchgDIAEoDTKwAgoLRmFjdFNlcnZpY2USJwoDQWRkEhQubG9mdC5GYWN0QWRkUmVxdWVzdBoKLmxvZnQuRmFjdBI+CgdBZGRNYW55EhgubG9mdC5GYWN0QWRkTWFueVJlcXVlc3QaGS5sb2Z0LkZhY3RBZGRNYW55UmVzcG9uc2USJwoDR2V0EhQubG9mdC5GYWN0R2V0UmVxdWVzdBoKLmxvZnQuRmFjdBIrCgVQYXRjaBIWLmxvZnQuRmFjdFBhdGNoUmVxdWVzdBoKLmxvZnQuRmFjdBIrCgVBcHBseRIWLmxvZnQuRmFjdEFwcGx5UmVxdWVzdBoKLmxvZnQuRmFjdBI1CgRMaXN0EhUubG9mdC5GYWN0TGlzdFJlcXVlc3QaFi5sb2Z0LkZhY3RMaXN0UmVzcG9uc2VCGloYZ2l0aHViLmNvbS9sZXNvbW51cy9sb2Z0YghlZGl0aW9uc3DoBw", [file_google_protobuf_timestamp, file_loft_payday_fact, file_loft_payday_tenant_svc_g, file_patch_patch]);
+  fileDesc("Chxsb2Z0L3BheWRheS9mYWN0X3N2Yy5nLnByb3RvEgRsb2Z0IpkDCg5GYWN0QWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAEh8KBnRlbmFudBgCIAEoCzIPLmxvZnQuVGVuYW50UmVmEh8KCnN1YmplY3RfaWQYCCABKAxCC6oBAggC6oIWAhBAEhIKA2tleRgJIAEoCUIFqgECCAISFAoFdmFsdWUYCiABKAlCBaoBAggCEhsKDGZpZWxkX251bWJlchgMIAEoDUIFqgECCAISMAoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIVCgZkb21haW4YECABKA1CBaoBAggCEi4KCmRhdGVfc3RhcnQYESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KCGV2ZW50X2lkGBMgASgMQguqAQIIAuqCFgIQQBIzCg9kYXRlX3N1cGVyc2VkZWQYFCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KDXN1cGVyc2VkZWRfYnkYFSABKAxCBuqCFgIQQCI5ChJGYWN0QWRkTWFueVJlcXVlc3QSIwoFaXRlbXMYASADKAsyFC5sb2Z0LkZhY3RBZGRSZXF1ZXN0IjAKE0ZhY3RBZGRNYW55UmVzcG9uc2USGQoFaXRlbXMYASADKAsyCi5sb2Z0LkZhY3QiTgoORmFjdEdldFJlcXVlc3QSGgoDcmVmGAEgASgLMg0ubG9mdC5GYWN0UmVmEiAKBnNlbGVjdBgCIAEoCzIQLmxvZnQuRmFjdFNlbGVjdCImCgdGYWN0UmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkilQIKCkZhY3RTZWxlY3QSCwoDYWxsGAEgASgIEiIKBnRlbmFudBgCIAEoCzISLmxvZnQuVGVuYW50U2VsZWN0EhIKCnN1YmplY3RfaWQYCCABKAgSCwoDa2V5GAkgASgIEg0KBXZhbHVlGAogASgIEhQKDGZpZWxkX251bWJlchgMIAEoCBIUCgxkYXRlX3VwZGF0ZWQYDSABKAgSFAoMZGF0ZV9jcmVhdGVkGA8gASgIEg4KBmRvbWFpbhgQIAEoCBISCgpkYXRlX3N0YXJ0GBEgASgIEhAKCGV2ZW50X2lkGBMgASgIEhcKD2RhdGVfc3VwZXJzZWRlZBgUIAEoCBIVCg1zdXBlcnNlZGVkX2J5GBUgASgIIrIDChBGYWN0UGF0Y2hSZXF1ZXN0EhoKA3JlZhgBIAEoCzINLmxvZnQuRmFjdFJlZhIaCgpzdWJqZWN0X2lkGBAgASgMQgbqghYCEEASCwoDa2V5GBIgASgJEg0KBXZhbHVlGBQgASgJEhQKDGZpZWxkX251bWJlchgYIAEoDRIwCgxkYXRlX3VwZGF0ZWQYGiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmRhdGVfdXBkYXRlZF9mb3JjZRgbIAEoCBIOCgZkb21haW4YICABKA0SLgoKZGF0ZV9zdGFydBgiIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoIZXZlbnRfaWQYJiABKAxCBuqCFgIQQBIzCg9kYXRlX3N1cGVyc2VkZWQYKCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhwKFGRhdGVfc3VwZXJzZWRlZF9udWxsGCkgASgIEh0KDXN1cGVyc2VkZWRfYnkYKiABKAxCBuqCFgIQQBIaChJzdXBlcnNlZGVkX2J5X251bGwYKyABKAgimQEKD0ZhY3RMaXN0UmVxdWVzdBIhCgdmaWx0ZXJzGAEgAygLMhAubG9mdC5GYWN0RmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAhIgCgZzZWxlY3QYBiABKAsyEC5sb2Z0LkZhY3RTZWxlY3QiQgoQRmFjdExpc3RSZXNwb25zZRIZCgVpdGVtcxgBIAMoCzIKLmxvZnQuRmFjdBITCgRuZXh0GAIgASgJQgWqAQIIAiJaCgpGYWN0RmlsdGVyEhoKA3JlZhgBIAEoCzINLmxvZnQuRmFjdFJlZhIaCgpzdWJqZWN0X2lkGAIgASgMQgbqghYCEEASFAoMZmllbGRfbnVtYmVyGAMgASgNMoMCCgtGYWN0U2VydmljZRInCgNBZGQSFC5sb2Z0LkZhY3RBZGRSZXF1ZXN0GgoubG9mdC5GYWN0Ej4KB0FkZE1hbnkSGC5sb2Z0LkZhY3RBZGRNYW55UmVxdWVzdBoZLmxvZnQuRmFjdEFkZE1hbnlSZXNwb25zZRInCgNHZXQSFC5sb2Z0LkZhY3RHZXRSZXF1ZXN0GgoubG9mdC5GYWN0EisKBVBhdGNoEhYubG9mdC5GYWN0UGF0Y2hSZXF1ZXN0GgoubG9mdC5GYWN0EjUKBExpc3QSFS5sb2Z0LkZhY3RMaXN0UmVxdWVzdBoWLmxvZnQuRmFjdExpc3RSZXNwb25zZUIaWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnRiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_loft_payday_fact, file_loft_payday_tenant_svc_g, file_orm]);
 
 /**
  * @generated from message loft.FactAddRequest
@@ -355,28 +354,6 @@ export const FactPatchRequestSchema: GenMessage<FactPatchRequest> = /*@__PURE__*
   messageDesc(file_loft_payday_fact_svc_g, 6);
 
 /**
- * @generated from message loft.FactApplyRequest
- */
-export type FactApplyRequest = Message<"loft.FactApplyRequest"> & {
-  /**
-   * @generated from field: loft.FactRef ref = 1;
-   */
-  ref?: FactRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.FactApplyRequest.
- * Use `create(FactApplyRequestSchema)` to create a new message.
- */
-export const FactApplyRequestSchema: GenMessage<FactApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_payday_fact_svc_g, 7);
-
-/**
  * @generated from message loft.FactListRequest
  */
 export type FactListRequest = Message<"loft.FactListRequest"> & {
@@ -416,6 +393,20 @@ export type FactListRequest = Message<"loft.FactListRequest"> & {
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.FactSelect select = 6;
+   */
+  select?: FactSelect | undefined;
 };
 
 /**
@@ -423,7 +414,7 @@ export type FactListRequest = Message<"loft.FactListRequest"> & {
  * Use `create(FactListRequestSchema)` to create a new message.
  */
 export const FactListRequestSchema: GenMessage<FactListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_payday_fact_svc_g, 8);
+  messageDesc(file_loft_payday_fact_svc_g, 7);
 
 /**
  * @generated from message loft.FactListResponse
@@ -453,7 +444,7 @@ export type FactListResponse = Message<"loft.FactListResponse"> & {
  * Use `create(FactListResponseSchema)` to create a new message.
  */
 export const FactListResponseSchema: GenMessage<FactListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_payday_fact_svc_g, 9);
+  messageDesc(file_loft_payday_fact_svc_g, 8);
 
 /**
  * @generated from message loft.FactFilter
@@ -480,7 +471,7 @@ export type FactFilter = Message<"loft.FactFilter"> & {
  * Use `create(FactFilterSchema)` to create a new message.
  */
 export const FactFilterSchema: GenMessage<FactFilter> = /*@__PURE__*/
-  messageDesc(file_loft_payday_fact_svc_g, 10);
+  messageDesc(file_loft_payday_fact_svc_g, 9);
 
 /**
  * @generated from service loft.FactService
@@ -524,16 +515,6 @@ export const FactService: GenService<{
   patch: {
     methodKind: "unary";
     input: typeof FactPatchRequestSchema;
-    output: typeof FactSchema;
-  },
-  /**
-   * Apply applies a patch document to an existing Fact
-   *
-   * @generated from rpc loft.FactService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof FactApplyRequestSchema;
     output: typeof FactSchema;
   },
   /**

@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file loft/payday/outbox.proto.
  */
 export const file_loft_payday_outbox: GenFile = /*@__PURE__*/
-  fileDesc("Chhsb2Z0L3BheWRheS9vdXRib3gucHJvdG8SBGxvZnQilQIKBk91dGJveBIXCgJpZBgBIAEoDEIL6oIWBxBAKAGCAQASGQoJdGVuYW50X2lkGAIgASgMQgbqghYCEEASGAoIYWN0b3JfaWQYCCABKAxCBuqCFgIQQBIOCgZtZXRob2QYCSABKAkSCgoCYnkYCiABKAkSGQoJb2JqZWN0X2lkGAsgASgMQgbqghYCEEASDQoFcGF0Y2gYDCABKAwSOwoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIJ6oIWBUABggEAEhUKBWV2ZW50GBAgASgMQgbqghYCOAE6I8r8FREaDxIFcXVldWUaBgoCaWQQAYq7FgoIBEICCgBIBCoAQh9aGGdpdGh1Yi5jb20vbGVzb21udXMvbG9mdJIDAggCYghlZGl0aW9uc3DoBw", [file_google_protobuf_timestamp, file_orm, file_payday]);
+  fileDesc("Chhsb2Z0L3BheWRheS9vdXRib3gucHJvdG8SBGxvZnQixQIKBk91dGJveBIXCgJpZBgBIAEoDEIL6oIWBxBAKAGCAQASGQoJdGVuYW50X2lkGAIgASgMQgbqghYCEEASGAoIYWN0b3JfaWQYCCABKAxCBuqCFgIQQBIOCgZtZXRob2QYCSABKAkSCgoCYnkYCiABKAkSGQoJb2JqZWN0X2lkGAsgASgMQgbqghYCEEASDQoFcGF0Y2gYDCABKAwSOwoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIJ6oIWBUABggEAEhUKBWV2ZW50GBAgASgMQgbqghYCOAESFgoGcm91dGVzGBEgASgMQgbqghYCOAESFgoGc2lnbmFsGBIgASgMQgbqghYCOAE6I8r8FREaDxIFcXVldWUaBgoCaWQQAYq7FgoIBEICCgBIBCoAQh9aGGdpdGh1Yi5jb20vbGVzb21udXMvbG9mdJIDAggCYghlZGl0aW9uc3DoBw", [file_google_protobuf_timestamp, file_orm, file_payday]);
 
 /**
  * Outbox is a write that has to be published even if this process does not
@@ -131,6 +131,20 @@ export type Outbox = Message<"loft.Outbox"> & {
    * @generated from field: bytes event = 16;
    */
   event: Uint8Array;
+
+  /**
+   * Internal routing metadata captured with the write. Absent routes on old
+   * rows mean unknown scope and must use broad delivery. Signal carries only
+   * invalidation metadata, never request credentials or mutation patches.
+   *
+   * @generated from field: bytes routes = 17;
+   */
+  routes: Uint8Array;
+
+  /**
+   * @generated from field: bytes signal = 18;
+   */
+  signal: Uint8Array;
 };
 
 /**

@@ -32,6 +32,7 @@ import (
 	rostercli "github.com/lesomnus/roster/cli"
 	rostercmd "github.com/lesomnus/roster/cmd"
 	"github.com/lesomnus/roster/rstr"
+	rostercore "github.com/lesomnus/roster/server/core"
 	"github.com/lesomnus/roster/server/vouch"
 )
 
@@ -82,7 +83,7 @@ func TestTheRosterInThisProcessIsLoftsOwn(t *testing.T) {
 		x.ErrorIs(err, ErrRefused, "nobody by that name is the same answer as a wrong password")
 	})
 
-	t.Run("as Loft's own holder there, with what it asks and no more", func(t *testing.T) {
+	t.Run("Loft is an app there, installed as at a roster beside it", func(t *testing.T) {
 		x := require.New(t)
 
 		own := s.em.rs.Ungated
@@ -91,16 +92,35 @@ func TestTheRosterInThisProcessIsLoftsOwn(t *testing.T) {
 			Ref: rstr.HolderRef_builder{Slug: rstr.HolderRefBySlug_builder{Alias: z.Ptr(Agent), Tenant: tref}.Build()}.Build(),
 		}.Build())
 		x.NoError(err)
-		r, err := own.Role().Get(ctx, rstr.RoleGetRequest_builder{
-			Ref: rstr.RoleRef_builder{Slug: rstr.RoleRefBySlug_builder{Alias: z.Ptr(Agent), Tenant: tref}.Build()}.Build(),
-		}.Build())
-		x.NoError(err)
-		x.ElementsMatch(AgentMethods, r.GetMethods())
-		vs, err := own.Binding().List(ctx, rstr.BindingListRequest_builder{
-			Filters: []*rstr.BindingFilter{rstr.BindingFilter_builder{Holder: rstr.HolderRef_builder{Id: h.GetId()}.Build()}.Build()},
-		}.Build())
-		x.NoError(err)
-		x.Len(vs.GetItems(), 1)
+		role := func(alias string) *rstr.Role {
+			r, err := own.Role().Get(ctx, rstr.RoleGetRequest_builder{
+				Ref: rstr.RoleRef_builder{Slug: rstr.RoleRefBySlug_builder{Alias: z.Ptr(alias), Tenant: tref}.Build()}.Build(),
+			}.Build())
+			x.NoError(err, alias)
+			return r
+		}
+		app := role(rostercli.AppRole(Agent))
+		x.ElementsMatch(AllowMethods, app.GetMethods(), "roster's role for Loft names what it asks roster, and not the verbs over its own roles")
+		x.False(app.HasApp(), "loft-app is roster's")
+		everything := role(rostercli.EveryRole(Agent))
+		x.Equal([]string{LoftMethods}, everything.GetMethods())
+		x.Equal(h.GetId(), everything.GetApp().GetId(), "loft-everything is Loft's")
+		administers := role(rostercore.AppAdministrator)
+
+		bound := func(r *rstr.Role) [][]byte {
+			vs, err := own.Binding().List(ctx, rstr.BindingListRequest_builder{
+				Filters: []*rstr.BindingFilter{rstr.BindingFilter_builder{Role: rstr.RoleRef_builder{Id: r.GetId()}.Build()}.Build()},
+			}.Build())
+			x.NoError(err)
+			out := [][]byte{}
+			for _, v := range vs.GetItems() {
+				out = append(out, v.GetHolder().GetId())
+			}
+			return out
+		}
+		x.Equal([][]byte{h.GetId()}, bound(app))
+		x.Equal([][]byte{h.GetId()}, bound(everything), "nobody is named to administer Loft on the roster in this process")
+		x.Equal([][]byte{h.GetId()}, bound(administers), "app-administrator, for Loft, is Loft's alone")
 	})
 
 	t.Run("the tenant is where everybody is", func(t *testing.T) {
@@ -353,16 +373,18 @@ func newExternal(t *testing.T) *external {
 	e.kim, err = pdid.From(kim.GetId())
 	x.NoError(err)
 	_, err = s.Ungated.Credential().Set(ctx, rstr.CredentialSetRequest_builder{
-		Ref: rstr.HolderRef_builder{Id: e.kim.Bytes()}.Build(), Kind: "password", Secret: []byte(pw),
+		Holder: rstr.HolderRef_builder{Id: e.kim.Bytes()}.Build(), Kind: "password", Secret: []byte(pw),
 	}.Build())
 	x.NoError(err)
 	x.NoError(s.Close())
 
 	// What docs/apps.md says an app that serves one tenant is given: it is
-	// installed into that tenant -- acme, and not beta -- with its methods
-	// for acme's administrators to hand on, and the key is the tenant's own,
-	// on the holder installing it made.
-	x.NoError(rostercli.NewCmdApp(&c).Run(ctx, []string{"install", "--tenant", "acme", "--role", strings.Join(AgentMethods, ","), "--administer", LoftMethods, Agent}))
+	// installed into that tenant -- acme, and not beta -- serving its methods
+	// there, administered by acme's administrator, and the key is the
+	// tenant's own, on the holder installing it made. The roster operator
+	// `init` made is who is at the shell.
+	c.Client.As = "admin"
+	x.NoError(rostercli.NewCmdApp(&c).Run(ctx, []string{"install", "--tenant", "acme", "--allow", strings.Join(AllowMethods, ","), "--serves", LoftMethods, "--administer", RosterAdministrator, Agent}))
 	e.key = stdoutOf(t, rostercli.NewCmdKey(&c), "add", "--tenant", "acme", "--holder", Agent, "--name", "loft", "--allow", strings.Join(AgentMethods, ","))
 	e.admin = stdoutOf(t, rostercli.NewCmdKey(&c), "add", "--tenant", "acme", "--holder", "admin", "--name", "admin", "--allow", "/roster.*/*")
 	e.operator = stdoutOf(t, rostercli.NewCmdControl(&c), "key", "add", "--allow",
@@ -727,21 +749,23 @@ func TestAPasswordAloneIsNoSignInForSomebodyWithASecondFactor(t *testing.T) {
 	e := newExternal(t)
 
 	res, err := e.s.Ungated.Credential().Enrol(ctx, rstr.CredentialEnrolRequest_builder{
-		Ref:    rstr.HolderRef_builder{Id: e.kim.Bytes()}.Build(),
+		Holder: rstr.HolderRef_builder{Id: e.kim.Bytes()}.Build(),
 		Kind:   vouch.KindTotp,
 		Issuer: "roster",
 	}.Build())
 	x.NoError(err)
 	seed, err := base32.StdEncoding.WithPadding(base32.NoPadding).DecodeString(res.GetSeed())
 	x.NoError(err)
-	// Confirmed the way an enrolment is: one code verified against it.
+	// Confirmed the way an enrolment is: one code verified against it. A
+	// code alone signs nobody in, so roster says it was satisfied, and not
+	// ok.
 	ok, err := vouch.New(e.s.Ungated, e.s.Ungated, vouch.WithKeys(e.s.Keyring)).Verify(ctx, rstr.VouchVerifyRequest_builder{
 		Who:    rstr.VouchWho_builder{Id: e.kim.Bytes()}.Build(),
 		Kind:   vouch.KindTotp,
 		Secret: []byte(vouch.CodeAt(seed, time.Now().Unix()/30)),
 	}.Build())
 	x.NoError(err)
-	x.True(ok.GetOk())
+	x.Equal([]string{vouch.KindTotp}, ok.GetSatisfied())
 
 	_, err = e.open(t, e.key, "").Verify(ctx, "kim", pw)
 	x.ErrorIs(err, ErrSecondFactor)

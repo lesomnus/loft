@@ -8,6 +8,8 @@ import (
 	"github.com/lesomnus/otx/log"
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/roster/standing"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	"github.com/lesomnus/loft/internal/ent"
 	"github.com/lesomnus/loft/internal/ent/holder"
@@ -49,6 +51,13 @@ type NobodyError struct{ Members int }
 
 func (e *NobodyError) Error() string {
 	return fmt.Sprintf("roster has none of the %d member(s) here, which is more likely `auth.roster.tenant` or the key than all of them leaving; nothing was marked", e.Members)
+}
+
+// GRPCStatus is what an operator who asked for it is answered: the
+// deployment's state refuses it, in these words. An error with no status is
+// answered as payday's own failure, and its words go to the log alone.
+func (e *NobodyError) GRPCStatus() *status.Status {
+	return status.New(codes.FailedPrecondition, e.Error())
 }
 
 // Reconcile asks roster about every member here, and -- with `apply` -- marks

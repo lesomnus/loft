@@ -7,7 +7,7 @@
 package loft
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1804,99 +1804,6 @@ func (b0 WorkOrderPatchRequest_builder) Build() *WorkOrderPatchRequest {
 	return m0
 }
 
-type WorkOrderApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *WorkOrderRef          `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *WorkOrderApplyRequest) Reset() {
-	*x = WorkOrderApplyRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WorkOrderApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WorkOrderApplyRequest) ProtoMessage() {}
-
-func (x *WorkOrderApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *WorkOrderApplyRequest) GetRef() *WorkOrderRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *WorkOrderApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *WorkOrderApplyRequest) SetRef(v *WorkOrderRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *WorkOrderApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *WorkOrderApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *WorkOrderApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *WorkOrderApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *WorkOrderApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type WorkOrderApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *WorkOrderRef
-	Patch *patchpb.Patch
-}
-
-func (b0 WorkOrderApplyRequest_builder) Build() *WorkOrderApplyRequest {
-	m0 := &WorkOrderApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type WorkOrderEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -1908,7 +1815,7 @@ type WorkOrderEraseResponse struct {
 
 func (x *WorkOrderEraseResponse) Reset() {
 	*x = WorkOrderEraseResponse{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[6]
+	mi := &file_loft_work_svc_g_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1920,7 +1827,7 @@ func (x *WorkOrderEraseResponse) String() string {
 func (*WorkOrderEraseResponse) ProtoMessage() {}
 
 func (x *WorkOrderEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[6]
+	mi := &file_loft_work_svc_g_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1983,13 +1890,14 @@ type WorkOrderListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *WorkOrderSelect       `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *WorkOrderListRequest) Reset() {
 	*x = WorkOrderListRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[7]
+	mi := &file_loft_work_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2001,7 +1909,7 @@ func (x *WorkOrderListRequest) String() string {
 func (*WorkOrderListRequest) ProtoMessage() {}
 
 func (x *WorkOrderListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[7]
+	mi := &file_loft_work_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2042,6 +1950,13 @@ func (x *WorkOrderListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *WorkOrderListRequest) GetSelect() *WorkOrderSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *WorkOrderListRequest) SetFilters(v []*WorkOrderFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -2056,6 +1971,21 @@ func (x *WorkOrderListRequest) SetAfter(v string) {
 
 func (x *WorkOrderListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *WorkOrderListRequest) SetSelect(v *WorkOrderSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *WorkOrderListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *WorkOrderListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type WorkOrderListRequest_builder struct {
@@ -2078,6 +2008,15 @@ type WorkOrderListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *WorkOrderSelect
 }
 
 func (b0 WorkOrderListRequest_builder) Build() *WorkOrderListRequest {
@@ -2088,6 +2027,7 @@ func (b0 WorkOrderListRequest_builder) Build() *WorkOrderListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -2101,7 +2041,7 @@ type WorkOrderListResponse struct {
 
 func (x *WorkOrderListResponse) Reset() {
 	*x = WorkOrderListResponse{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[8]
+	mi := &file_loft_work_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2113,7 +2053,7 @@ func (x *WorkOrderListResponse) String() string {
 func (*WorkOrderListResponse) ProtoMessage() {}
 
 func (x *WorkOrderListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[8]
+	mi := &file_loft_work_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2186,7 +2126,7 @@ type WorkOrderFilter struct {
 
 func (x *WorkOrderFilter) Reset() {
 	*x = WorkOrderFilter{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[9]
+	mi := &file_loft_work_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2198,7 +2138,7 @@ func (x *WorkOrderFilter) String() string {
 func (*WorkOrderFilter) ProtoMessage() {}
 
 func (x *WorkOrderFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[9]
+	mi := &file_loft_work_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2367,7 +2307,7 @@ type WorkOrderWatchRequest struct {
 
 func (x *WorkOrderWatchRequest) Reset() {
 	*x = WorkOrderWatchRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[10]
+	mi := &file_loft_work_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2379,7 +2319,7 @@ func (x *WorkOrderWatchRequest) String() string {
 func (*WorkOrderWatchRequest) ProtoMessage() {}
 
 func (x *WorkOrderWatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[10]
+	mi := &file_loft_work_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2417,13 +2357,15 @@ func (x *WorkOrderWatchRequest) SetSkipSnapshot(v bool) {
 type WorkOrderWatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Which rows to watch, in the same words List takes them: what is watched is
-	// what that list would answer with, now and afterwards.
+	// Which rows to watch, each named by its filter's ref. A filter that names
+	// no row is refused, though List takes it: what a stream is about is the
+	// rows its filters name, resolved once when it opens, and not what a List
+	// of the same filters would answer later. The first message is that List's
+	// answer now.
 	//
-	// Required, and bounded the way a List is -- for a heavier reason. A list
-	// runs its filters once; a watch runs them again for every write that touches
-	// the entity, for as long as the stream is open. A watch with no filters is
-	// the whole table, forever, which is the one shape that has no cap at all.
+	// Required, and bounded as a List's filters are. A watch with no filters
+	// would be the whole table, forever, which is the one shape that has no cap
+	// at all.
 	Filters []*WorkOrderFilter
 	// Skip what is there now and send only what changes from here.
 	//
@@ -2451,7 +2393,7 @@ type WorkOrderWatchResponse struct {
 
 func (x *WorkOrderWatchResponse) Reset() {
 	*x = WorkOrderWatchResponse{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[11]
+	mi := &file_loft_work_svc_g_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2463,7 +2405,7 @@ func (x *WorkOrderWatchResponse) String() string {
 func (*WorkOrderWatchResponse) ProtoMessage() {}
 
 func (x *WorkOrderWatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[11]
+	mi := &file_loft_work_svc_g_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2515,7 +2457,7 @@ type WorkOrderWatchItem struct {
 
 func (x *WorkOrderWatchItem) Reset() {
 	*x = WorkOrderWatchItem{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[12]
+	mi := &file_loft_work_svc_g_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2527,7 +2469,7 @@ func (x *WorkOrderWatchItem) String() string {
 func (*WorkOrderWatchItem) ProtoMessage() {}
 
 func (x *WorkOrderWatchItem) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[12]
+	mi := &file_loft_work_svc_g_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2604,7 +2546,7 @@ type WorkOrderWatchItem_builder struct {
 	// Which row. Always said, since one that is gone still has to be named.
 	Id []byte
 	// The row as it is now, and **absent when it is no longer one this caller may
-	// see**: erased, or moved out of the filters this stream named.
+	// see** as a write to it left it: erased, or out of this caller's sight.
 	//
 	// Absence is the whole of how a removal is said. There is no flag for it, and
 	// there is deliberately no way to tell those two apart -- a stream that
@@ -2612,7 +2554,8 @@ type WorkOrderWatchItem_builder struct {
 	// about rows that stopped being theirs, which is the thing the wall is for.
 	//
 	// It is only ever said about a row this stream has already carried. One that
-	// never matched is not news.
+	// never matched is not news. And only of a row a write touched: a row that
+	// left this caller's sight because what they may see changed is not said.
 	Value *WorkOrder
 	// The RPC that changed it, by the name gRPC knows it by. It is what the
 	// caller of *that* RPC asked for and not the write it became, so an RPC
@@ -2653,7 +2596,7 @@ type WorkOrderUpdateRequest struct {
 
 func (x *WorkOrderUpdateRequest) Reset() {
 	*x = WorkOrderUpdateRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[13]
+	mi := &file_loft_work_svc_g_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2665,7 +2608,7 @@ func (x *WorkOrderUpdateRequest) String() string {
 func (*WorkOrderUpdateRequest) ProtoMessage() {}
 
 func (x *WorkOrderUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[13]
+	mi := &file_loft_work_svc_g_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2853,7 +2796,7 @@ type WorkOrderCompleteRequest struct {
 
 func (x *WorkOrderCompleteRequest) Reset() {
 	*x = WorkOrderCompleteRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[14]
+	mi := &file_loft_work_svc_g_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2865,7 +2808,7 @@ func (x *WorkOrderCompleteRequest) String() string {
 func (*WorkOrderCompleteRequest) ProtoMessage() {}
 
 func (x *WorkOrderCompleteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[14]
+	mi := &file_loft_work_svc_g_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2976,7 +2919,7 @@ type PurchaseAddRequest struct {
 
 func (x *PurchaseAddRequest) Reset() {
 	*x = PurchaseAddRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[15]
+	mi := &file_loft_work_svc_g_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2988,7 +2931,7 @@ func (x *PurchaseAddRequest) String() string {
 func (*PurchaseAddRequest) ProtoMessage() {}
 
 func (x *PurchaseAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[15]
+	mi := &file_loft_work_svc_g_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3269,7 +3212,7 @@ type PurchaseLineSpec struct {
 
 func (x *PurchaseLineSpec) Reset() {
 	*x = PurchaseLineSpec{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[16]
+	mi := &file_loft_work_svc_g_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3281,7 +3224,7 @@ func (x *PurchaseLineSpec) String() string {
 func (*PurchaseLineSpec) ProtoMessage() {}
 
 func (x *PurchaseLineSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[16]
+	mi := &file_loft_work_svc_g_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3392,7 +3335,7 @@ type PurchaseGetRequest struct {
 
 func (x *PurchaseGetRequest) Reset() {
 	*x = PurchaseGetRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[17]
+	mi := &file_loft_work_svc_g_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3404,7 +3347,7 @@ func (x *PurchaseGetRequest) String() string {
 func (*PurchaseGetRequest) ProtoMessage() {}
 
 func (x *PurchaseGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[17]
+	mi := &file_loft_work_svc_g_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3484,7 +3427,7 @@ type PurchaseRef struct {
 
 func (x *PurchaseRef) Reset() {
 	*x = PurchaseRef{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[18]
+	mi := &file_loft_work_svc_g_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3496,7 +3439,7 @@ func (x *PurchaseRef) String() string {
 func (*PurchaseRef) ProtoMessage() {}
 
 func (x *PurchaseRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[18]
+	mi := &file_loft_work_svc_g_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3584,7 +3527,7 @@ func (b0 PurchaseRef_builder) Build() *PurchaseRef {
 type case_PurchaseRef_Key protoreflect.FieldNumber
 
 func (x case_PurchaseRef_Key) String() string {
-	md := file_loft_work_svc_g_proto_msgTypes[18].Descriptor()
+	md := file_loft_work_svc_g_proto_msgTypes[17].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -3625,7 +3568,7 @@ type PurchaseSelect struct {
 
 func (x *PurchaseSelect) Reset() {
 	*x = PurchaseSelect{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[19]
+	mi := &file_loft_work_svc_g_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3637,7 +3580,7 @@ func (x *PurchaseSelect) String() string {
 func (*PurchaseSelect) ProtoMessage() {}
 
 func (x *PurchaseSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[19]
+	mi := &file_loft_work_svc_g_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4080,7 +4023,7 @@ type PurchasePatchRequest struct {
 
 func (x *PurchasePatchRequest) Reset() {
 	*x = PurchasePatchRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[20]
+	mi := &file_loft_work_svc_g_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4092,7 +4035,7 @@ func (x *PurchasePatchRequest) String() string {
 func (*PurchasePatchRequest) ProtoMessage() {}
 
 func (x *PurchasePatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[20]
+	mi := &file_loft_work_svc_g_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4531,99 +4474,6 @@ func (b0 PurchasePatchRequest_builder) Build() *PurchasePatchRequest {
 	return m0
 }
 
-type PurchaseApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *PurchaseRef           `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *PurchaseApplyRequest) Reset() {
-	*x = PurchaseApplyRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[21]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PurchaseApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PurchaseApplyRequest) ProtoMessage() {}
-
-func (x *PurchaseApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[21]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *PurchaseApplyRequest) GetRef() *PurchaseRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *PurchaseApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *PurchaseApplyRequest) SetRef(v *PurchaseRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *PurchaseApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *PurchaseApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *PurchaseApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *PurchaseApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *PurchaseApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type PurchaseApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *PurchaseRef
-	Patch *patchpb.Patch
-}
-
-func (b0 PurchaseApplyRequest_builder) Build() *PurchaseApplyRequest {
-	m0 := &PurchaseApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type PurchaseEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -4635,7 +4485,7 @@ type PurchaseEraseResponse struct {
 
 func (x *PurchaseEraseResponse) Reset() {
 	*x = PurchaseEraseResponse{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[22]
+	mi := &file_loft_work_svc_g_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4647,7 +4497,7 @@ func (x *PurchaseEraseResponse) String() string {
 func (*PurchaseEraseResponse) ProtoMessage() {}
 
 func (x *PurchaseEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[22]
+	mi := &file_loft_work_svc_g_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4710,13 +4560,14 @@ type PurchaseListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *PurchaseSelect        `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *PurchaseListRequest) Reset() {
 	*x = PurchaseListRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[23]
+	mi := &file_loft_work_svc_g_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4728,7 +4579,7 @@ func (x *PurchaseListRequest) String() string {
 func (*PurchaseListRequest) ProtoMessage() {}
 
 func (x *PurchaseListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[23]
+	mi := &file_loft_work_svc_g_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4769,6 +4620,13 @@ func (x *PurchaseListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *PurchaseListRequest) GetSelect() *PurchaseSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *PurchaseListRequest) SetFilters(v []*PurchaseFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -4783,6 +4641,21 @@ func (x *PurchaseListRequest) SetAfter(v string) {
 
 func (x *PurchaseListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *PurchaseListRequest) SetSelect(v *PurchaseSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *PurchaseListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *PurchaseListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type PurchaseListRequest_builder struct {
@@ -4805,6 +4678,15 @@ type PurchaseListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *PurchaseSelect
 }
 
 func (b0 PurchaseListRequest_builder) Build() *PurchaseListRequest {
@@ -4815,6 +4697,7 @@ func (b0 PurchaseListRequest_builder) Build() *PurchaseListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -4828,7 +4711,7 @@ type PurchaseListResponse struct {
 
 func (x *PurchaseListResponse) Reset() {
 	*x = PurchaseListResponse{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[24]
+	mi := &file_loft_work_svc_g_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4840,7 +4723,7 @@ func (x *PurchaseListResponse) String() string {
 func (*PurchaseListResponse) ProtoMessage() {}
 
 func (x *PurchaseListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[24]
+	mi := &file_loft_work_svc_g_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4911,7 +4794,7 @@ type PurchaseFilter struct {
 
 func (x *PurchaseFilter) Reset() {
 	*x = PurchaseFilter{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[25]
+	mi := &file_loft_work_svc_g_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4923,7 +4806,7 @@ func (x *PurchaseFilter) String() string {
 func (*PurchaseFilter) ProtoMessage() {}
 
 func (x *PurchaseFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[25]
+	mi := &file_loft_work_svc_g_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5036,7 +4919,7 @@ type PurchaseWatchRequest struct {
 
 func (x *PurchaseWatchRequest) Reset() {
 	*x = PurchaseWatchRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[26]
+	mi := &file_loft_work_svc_g_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5048,7 +4931,7 @@ func (x *PurchaseWatchRequest) String() string {
 func (*PurchaseWatchRequest) ProtoMessage() {}
 
 func (x *PurchaseWatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[26]
+	mi := &file_loft_work_svc_g_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5086,13 +4969,15 @@ func (x *PurchaseWatchRequest) SetSkipSnapshot(v bool) {
 type PurchaseWatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Which rows to watch, in the same words List takes them: what is watched is
-	// what that list would answer with, now and afterwards.
+	// Which rows to watch, each named by its filter's ref. A filter that names
+	// no row is refused, though List takes it: what a stream is about is the
+	// rows its filters name, resolved once when it opens, and not what a List
+	// of the same filters would answer later. The first message is that List's
+	// answer now.
 	//
-	// Required, and bounded the way a List is -- for a heavier reason. A list
-	// runs its filters once; a watch runs them again for every write that touches
-	// the entity, for as long as the stream is open. A watch with no filters is
-	// the whole table, forever, which is the one shape that has no cap at all.
+	// Required, and bounded as a List's filters are. A watch with no filters
+	// would be the whole table, forever, which is the one shape that has no cap
+	// at all.
 	Filters []*PurchaseFilter
 	// Skip what is there now and send only what changes from here.
 	//
@@ -5120,7 +5005,7 @@ type PurchaseWatchResponse struct {
 
 func (x *PurchaseWatchResponse) Reset() {
 	*x = PurchaseWatchResponse{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[27]
+	mi := &file_loft_work_svc_g_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5132,7 +5017,7 @@ func (x *PurchaseWatchResponse) String() string {
 func (*PurchaseWatchResponse) ProtoMessage() {}
 
 func (x *PurchaseWatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[27]
+	mi := &file_loft_work_svc_g_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5184,7 +5069,7 @@ type PurchaseWatchItem struct {
 
 func (x *PurchaseWatchItem) Reset() {
 	*x = PurchaseWatchItem{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[28]
+	mi := &file_loft_work_svc_g_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5196,7 +5081,7 @@ func (x *PurchaseWatchItem) String() string {
 func (*PurchaseWatchItem) ProtoMessage() {}
 
 func (x *PurchaseWatchItem) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[28]
+	mi := &file_loft_work_svc_g_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5273,7 +5158,7 @@ type PurchaseWatchItem_builder struct {
 	// Which row. Always said, since one that is gone still has to be named.
 	Id []byte
 	// The row as it is now, and **absent when it is no longer one this caller may
-	// see**: erased, or moved out of the filters this stream named.
+	// see** as a write to it left it: erased, or out of this caller's sight.
 	//
 	// Absence is the whole of how a removal is said. There is no flag for it, and
 	// there is deliberately no way to tell those two apart -- a stream that
@@ -5281,7 +5166,8 @@ type PurchaseWatchItem_builder struct {
 	// about rows that stopped being theirs, which is the thing the wall is for.
 	//
 	// It is only ever said about a row this stream has already carried. One that
-	// never matched is not news.
+	// never matched is not news. And only of a row a write touched: a row that
+	// left this caller's sight because what they may see changed is not said.
 	Value *Purchase
 	// The RPC that changed it, by the name gRPC knows it by. It is what the
 	// caller of *that* RPC asked for and not the write it became, so an RPC
@@ -5317,7 +5203,7 @@ type PurchaseReceiveRequest struct {
 
 func (x *PurchaseReceiveRequest) Reset() {
 	*x = PurchaseReceiveRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[29]
+	mi := &file_loft_work_svc_g_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5329,7 +5215,7 @@ func (x *PurchaseReceiveRequest) String() string {
 func (*PurchaseReceiveRequest) ProtoMessage() {}
 
 func (x *PurchaseReceiveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[29]
+	mi := &file_loft_work_svc_g_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5448,7 +5334,7 @@ type PurchaseReceiveResponse struct {
 
 func (x *PurchaseReceiveResponse) Reset() {
 	*x = PurchaseReceiveResponse{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[30]
+	mi := &file_loft_work_svc_g_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5460,7 +5346,7 @@ func (x *PurchaseReceiveResponse) String() string {
 func (*PurchaseReceiveResponse) ProtoMessage() {}
 
 func (x *PurchaseReceiveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[30]
+	mi := &file_loft_work_svc_g_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5555,7 +5441,7 @@ type PurchaseLineAddRequest struct {
 
 func (x *PurchaseLineAddRequest) Reset() {
 	*x = PurchaseLineAddRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[31]
+	mi := &file_loft_work_svc_g_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5567,7 +5453,7 @@ func (x *PurchaseLineAddRequest) String() string {
 func (*PurchaseLineAddRequest) ProtoMessage() {}
 
 func (x *PurchaseLineAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[31]
+	mi := &file_loft_work_svc_g_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5793,7 +5679,7 @@ type PurchaseLineGetRequest struct {
 
 func (x *PurchaseLineGetRequest) Reset() {
 	*x = PurchaseLineGetRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[32]
+	mi := &file_loft_work_svc_g_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5805,7 +5691,7 @@ func (x *PurchaseLineGetRequest) String() string {
 func (*PurchaseLineGetRequest) ProtoMessage() {}
 
 func (x *PurchaseLineGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[32]
+	mi := &file_loft_work_svc_g_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5885,7 +5771,7 @@ type PurchaseLineRef struct {
 
 func (x *PurchaseLineRef) Reset() {
 	*x = PurchaseLineRef{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[33]
+	mi := &file_loft_work_svc_g_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5897,7 +5783,7 @@ func (x *PurchaseLineRef) String() string {
 func (*PurchaseLineRef) ProtoMessage() {}
 
 func (x *PurchaseLineRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[33]
+	mi := &file_loft_work_svc_g_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5985,7 +5871,7 @@ func (b0 PurchaseLineRef_builder) Build() *PurchaseLineRef {
 type case_PurchaseLineRef_Key protoreflect.FieldNumber
 
 func (x case_PurchaseLineRef_Key) String() string {
-	md := file_loft_work_svc_g_proto_msgTypes[33].Descriptor()
+	md := file_loft_work_svc_g_proto_msgTypes[31].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -6023,7 +5909,7 @@ type PurchaseLineSelect struct {
 
 func (x *PurchaseLineSelect) Reset() {
 	*x = PurchaseLineSelect{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[34]
+	mi := &file_loft_work_svc_g_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6035,7 +5921,7 @@ func (x *PurchaseLineSelect) String() string {
 func (*PurchaseLineSelect) ProtoMessage() {}
 
 func (x *PurchaseLineSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[34]
+	mi := &file_loft_work_svc_g_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6382,7 +6268,7 @@ type PurchaseLinePatchRequest struct {
 
 func (x *PurchaseLinePatchRequest) Reset() {
 	*x = PurchaseLinePatchRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[35]
+	mi := &file_loft_work_svc_g_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6394,7 +6280,7 @@ func (x *PurchaseLinePatchRequest) String() string {
 func (*PurchaseLinePatchRequest) ProtoMessage() {}
 
 func (x *PurchaseLinePatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[35]
+	mi := &file_loft_work_svc_g_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6714,99 +6600,6 @@ func (b0 PurchaseLinePatchRequest_builder) Build() *PurchaseLinePatchRequest {
 	return m0
 }
 
-type PurchaseLineApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *PurchaseLineRef       `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *PurchaseLineApplyRequest) Reset() {
-	*x = PurchaseLineApplyRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[36]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PurchaseLineApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PurchaseLineApplyRequest) ProtoMessage() {}
-
-func (x *PurchaseLineApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[36]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *PurchaseLineApplyRequest) GetRef() *PurchaseLineRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *PurchaseLineApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *PurchaseLineApplyRequest) SetRef(v *PurchaseLineRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *PurchaseLineApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *PurchaseLineApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *PurchaseLineApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *PurchaseLineApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *PurchaseLineApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type PurchaseLineApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *PurchaseLineRef
-	Patch *patchpb.Patch
-}
-
-func (b0 PurchaseLineApplyRequest_builder) Build() *PurchaseLineApplyRequest {
-	m0 := &PurchaseLineApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type PurchaseLineEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -6818,7 +6611,7 @@ type PurchaseLineEraseResponse struct {
 
 func (x *PurchaseLineEraseResponse) Reset() {
 	*x = PurchaseLineEraseResponse{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[37]
+	mi := &file_loft_work_svc_g_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6830,7 +6623,7 @@ func (x *PurchaseLineEraseResponse) String() string {
 func (*PurchaseLineEraseResponse) ProtoMessage() {}
 
 func (x *PurchaseLineEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[37]
+	mi := &file_loft_work_svc_g_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6893,13 +6686,14 @@ type PurchaseLineListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *PurchaseLineSelect    `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *PurchaseLineListRequest) Reset() {
 	*x = PurchaseLineListRequest{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[38]
+	mi := &file_loft_work_svc_g_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6911,7 +6705,7 @@ func (x *PurchaseLineListRequest) String() string {
 func (*PurchaseLineListRequest) ProtoMessage() {}
 
 func (x *PurchaseLineListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[38]
+	mi := &file_loft_work_svc_g_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6952,6 +6746,13 @@ func (x *PurchaseLineListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *PurchaseLineListRequest) GetSelect() *PurchaseLineSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *PurchaseLineListRequest) SetFilters(v []*PurchaseLineFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -6966,6 +6767,21 @@ func (x *PurchaseLineListRequest) SetAfter(v string) {
 
 func (x *PurchaseLineListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *PurchaseLineListRequest) SetSelect(v *PurchaseLineSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *PurchaseLineListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *PurchaseLineListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type PurchaseLineListRequest_builder struct {
@@ -6988,6 +6804,15 @@ type PurchaseLineListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *PurchaseLineSelect
 }
 
 func (b0 PurchaseLineListRequest_builder) Build() *PurchaseLineListRequest {
@@ -6998,6 +6823,7 @@ func (b0 PurchaseLineListRequest_builder) Build() *PurchaseLineListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -7011,7 +6837,7 @@ type PurchaseLineListResponse struct {
 
 func (x *PurchaseLineListResponse) Reset() {
 	*x = PurchaseLineListResponse{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[39]
+	mi := &file_loft_work_svc_g_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7023,7 +6849,7 @@ func (x *PurchaseLineListResponse) String() string {
 func (*PurchaseLineListResponse) ProtoMessage() {}
 
 func (x *PurchaseLineListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[39]
+	mi := &file_loft_work_svc_g_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7092,7 +6918,7 @@ type PurchaseLineFilter struct {
 
 func (x *PurchaseLineFilter) Reset() {
 	*x = PurchaseLineFilter{}
-	mi := &file_loft_work_svc_g_proto_msgTypes[40]
+	mi := &file_loft_work_svc_g_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7104,7 +6930,7 @@ func (x *PurchaseLineFilter) String() string {
 func (*PurchaseLineFilter) ProtoMessage() {}
 
 func (x *PurchaseLineFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_work_svc_g_proto_msgTypes[40]
+	mi := &file_loft_work_svc_g_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7203,9 +7029,9 @@ var File_loft_work_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_work_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x15loft/work_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x10loft/asset.proto\x1a\x16loft/asset_svc.g.proto\x1a\x18loft/catalog_svc.g.proto\x1a\x14loft/org_svc.g.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\x0floft/work.proto\x1a\x11patch/patch.proto\"\x87\x05\n" +
-	"\x13WorkOrderAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x15loft/work_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x10loft/asset.proto\x1a\x16loft/asset_svc.g.proto\x1a\x18loft/catalog_svc.g.proto\x1a\x14loft/org_svc.g.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\x0floft/work.proto\x1a\torm.proto\"\x8f\x05\n" +
+	"\x13WorkOrderAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12$\n" +
@@ -7226,9 +7052,9 @@ const file_loft_work_svc_g_proto_rawDesc = "" +
 	"every_days\x18\x15 \x01(\x05B\x05\xaa\x01\x02\b\x02R\teveryDays\"j\n" +
 	"\x13WorkOrderGetRequest\x12$\n" +
 	"\x03ref\x18\x01 \x01(\v2\x12.loft.WorkOrderRefR\x03ref\x12-\n" +
-	"\x06select\x18\x02 \x01(\v2\x15.loft.WorkOrderSelectR\x06select\"'\n" +
-	"\fWorkOrderRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x15.loft.WorkOrderSelectR\x06select\"/\n" +
+	"\fWorkOrderRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xaa\x04\n" +
 	"\x0fWorkOrderSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -7276,17 +7102,15 @@ const file_loft_work_svc_g_proto_rawDesc = "" +
 	"\x13date_completed_null\x18' \x01(\bR\x11dateCompletedNull\x12\x1a\n" +
 	"\bblocking\x18( \x01(\bR\bblocking\x12\x1d\n" +
 	"\n" +
-	"every_days\x18* \x01(\x05R\teveryDays\"a\n" +
-	"\x15WorkOrderApplyRequest\x12$\n" +
-	"\x03ref\x18\x01 \x01(\v2\x12.loft.WorkOrderRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"0\n" +
+	"every_days\x18* \x01(\x05R\teveryDays\"0\n" +
 	"\x16WorkOrderEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa0\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xcf\x01\n" +
 	"\x14WorkOrderListRequest\x12/\n" +
 	"\afilters\x18\x01 \x03(\v2\x15.loft.WorkOrderFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"Y\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12-\n" +
+	"\x06select\x18\x06 \x01(\v2\x15.loft.WorkOrderSelectR\x06select\"Y\n" +
 	"\x15WorkOrderListResponse\x12%\n" +
 	"\x05items\x18\x01 \x03(\v2\x0f.loft.WorkOrderR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xb1\x01\n" +
@@ -7320,9 +7144,9 @@ const file_loft_work_svc_g_proto_rawDesc = "" +
 	"\x03ref\x18\x01 \x01(\v2\x12.loft.WorkOrderRefR\x03ref\x12\x1d\n" +
 	"\x06reason\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x06reason\x12\x19\n" +
 	"\x04cost\x18\x03 \x01(\x03B\x05\xaa\x01\x02\b\x02R\x04cost\x12#\n" +
-	"\tcondition\x18\x04 \x01(\tB\x05\xaa\x01\x02\b\x02R\tcondition\"\x9c\x04\n" +
-	"\x12PurchaseAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\tcondition\x18\x04 \x01(\tB\x05\xaa\x01\x02\b\x02R\tcondition\"\xa4\x04\n" +
+	"\x12PurchaseAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12&\n" +
@@ -7345,9 +7169,9 @@ const file_loft_work_svc_g_proto_rawDesc = "" +
 	"receive_as\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\treceiveAs\"g\n" +
 	"\x12PurchaseGetRequest\x12#\n" +
 	"\x03ref\x18\x01 \x01(\v2\x11.loft.PurchaseRefR\x03ref\x12,\n" +
-	"\x06select\x18\x02 \x01(\v2\x14.loft.PurchaseSelectR\x06select\"&\n" +
-	"\vPurchaseRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x14.loft.PurchaseSelectR\x06select\".\n" +
+	"\vPurchaseRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xb8\x03\n" +
 	"\x0ePurchaseSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -7382,17 +7206,15 @@ const file_loft_work_svc_g_proto_rawDesc = "" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
 	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12\x1a\n" +
 	"\bcurrency\x18  \x01(\tR\bcurrency\x12\x14\n" +
-	"\x05total\x18\" \x01(\x03R\x05total\"_\n" +
-	"\x14PurchaseApplyRequest\x12#\n" +
-	"\x03ref\x18\x01 \x01(\v2\x11.loft.PurchaseRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"/\n" +
+	"\x05total\x18\" \x01(\x03R\x05total\"/\n" +
 	"\x15PurchaseEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x9e\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xcc\x01\n" +
 	"\x13PurchaseListRequest\x12.\n" +
 	"\afilters\x18\x01 \x03(\v2\x14.loft.PurchaseFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"W\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12,\n" +
+	"\x06select\x18\x06 \x01(\v2\x14.loft.PurchaseSelectR\x06select\"W\n" +
 	"\x14PurchaseListResponse\x12$\n" +
 	"\x05items\x18\x01 \x03(\v2\x0e.loft.PurchaseR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"u\n" +
@@ -7418,9 +7240,9 @@ const file_loft_work_svc_g_proto_rawDesc = "" +
 	"\x17PurchaseReceiveResponse\x12*\n" +
 	"\bpurchase\x18\x01 \x01(\v2\x0e.loft.PurchaseR\bpurchase\x12#\n" +
 	"\x06assets\x18\x02 \x03(\v2\v.loft.AssetR\x06assets\x12\x1f\n" +
-	"\astocked\x18\x03 \x01(\rB\x05\xaa\x01\x02\b\x02R\astocked\"\xa5\x03\n" +
-	"\x16PurchaseLineAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\astocked\x18\x03 \x01(\rB\x05\xaa\x01\x02\b\x02R\astocked\"\xad\x03\n" +
+	"\x16PurchaseLineAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12-\n" +
 	"\bpurchase\x18\b \x01(\v2\x11.loft.PurchaseRefR\bpurchase\x12(\n" +
@@ -7434,9 +7256,9 @@ const file_loft_work_svc_g_proto_rawDesc = "" +
 	"receive_as\x18\x10 \x01(\tB\x05\xaa\x01\x02\b\x02R\treceiveAs\"s\n" +
 	"\x16PurchaseLineGetRequest\x12'\n" +
 	"\x03ref\x18\x01 \x01(\v2\x15.loft.PurchaseLineRefR\x03ref\x120\n" +
-	"\x06select\x18\x02 \x01(\v2\x18.loft.PurchaseLineSelectR\x06select\"*\n" +
-	"\x0fPurchaseLineRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x18.loft.PurchaseLineSelectR\x06select\"2\n" +
+	"\x0fPurchaseLineRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\x90\x03\n" +
 	"\x12PurchaseLineSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -7464,245 +7286,227 @@ const file_loft_work_svc_g_proto_rawDesc = "" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
 	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12\x1d\n" +
 	"\n" +
-	"receive_as\x18  \x01(\tR\treceiveAs\"g\n" +
-	"\x18PurchaseLineApplyRequest\x12'\n" +
-	"\x03ref\x18\x01 \x01(\v2\x15.loft.PurchaseLineRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"3\n" +
+	"receive_as\x18  \x01(\tR\treceiveAs\"3\n" +
 	"\x19PurchaseLineEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa6\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xd8\x01\n" +
 	"\x17PurchaseLineListRequest\x122\n" +
 	"\afilters\x18\x01 \x03(\v2\x18.loft.PurchaseLineFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"_\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x120\n" +
+	"\x06select\x18\x06 \x01(\v2\x18.loft.PurchaseLineSelectR\x06select\"_\n" +
 	"\x18PurchaseLineListResponse\x12(\n" +
 	"\x05items\x18\x01 \x03(\v2\x12.loft.PurchaseLineR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x96\x01\n" +
 	"\x12PurchaseLineFilter\x12'\n" +
 	"\x03ref\x18\x01 \x01(\v2\x15.loft.PurchaseLineRefR\x03ref\x12-\n" +
 	"\bpurchase\x18\x02 \x01(\v2\x11.loft.PurchaseRefR\bpurchase\x12(\n" +
-	"\x05model\x18\x03 \x01(\v2\x12.loft.ItemModelRefR\x05model2\xd9\x04\n" +
+	"\x05model\x18\x03 \x01(\v2\x12.loft.ItemModelRefR\x05model2\xa2\x04\n" +
 	"\x10WorkOrderService\x121\n" +
 	"\x03Add\x12\x19.loft.WorkOrderAddRequest\x1a\x0f.loft.WorkOrder\x121\n" +
 	"\x03Get\x12\x19.loft.WorkOrderGetRequest\x1a\x0f.loft.WorkOrder\x125\n" +
-	"\x05Patch\x12\x1b.loft.WorkOrderPatchRequest\x1a\x0f.loft.WorkOrder\x125\n" +
-	"\x05Apply\x12\x1b.loft.WorkOrderApplyRequest\x1a\x0f.loft.WorkOrder\x129\n" +
+	"\x05Patch\x12\x1b.loft.WorkOrderPatchRequest\x1a\x0f.loft.WorkOrder\x129\n" +
 	"\x05Erase\x12\x12.loft.WorkOrderRef\x1a\x1c.loft.WorkOrderEraseResponse\x12?\n" +
 	"\x04List\x12\x1a.loft.WorkOrderListRequest\x1a\x1b.loft.WorkOrderListResponse\x12D\n" +
 	"\x05Watch\x12\x1b.loft.WorkOrderWatchRequest\x1a\x1c.loft.WorkOrderWatchResponse0\x01\x127\n" +
 	"\x06Update\x12\x1c.loft.WorkOrderUpdateRequest\x1a\x0f.loft.WorkOrder\x12;\n" +
 	"\bComplete\x12\x1e.loft.WorkOrderCompleteRequest\x1a\x0f.loft.WorkOrder\x129\n" +
-	"\x06Cancel\x12\x1e.loft.WorkOrderCompleteRequest\x1a\x0f.loft.WorkOrder2\xe1\x03\n" +
+	"\x06Cancel\x12\x1e.loft.WorkOrderCompleteRequest\x1a\x0f.loft.WorkOrder2\xac\x03\n" +
 	"\x0fPurchaseService\x12/\n" +
 	"\x03Add\x12\x18.loft.PurchaseAddRequest\x1a\x0e.loft.Purchase\x12/\n" +
 	"\x03Get\x12\x18.loft.PurchaseGetRequest\x1a\x0e.loft.Purchase\x123\n" +
-	"\x05Patch\x12\x1a.loft.PurchasePatchRequest\x1a\x0e.loft.Purchase\x123\n" +
-	"\x05Apply\x12\x1a.loft.PurchaseApplyRequest\x1a\x0e.loft.Purchase\x127\n" +
+	"\x05Patch\x12\x1a.loft.PurchasePatchRequest\x1a\x0e.loft.Purchase\x127\n" +
 	"\x05Erase\x12\x11.loft.PurchaseRef\x1a\x1b.loft.PurchaseEraseResponse\x12=\n" +
 	"\x04List\x12\x19.loft.PurchaseListRequest\x1a\x1a.loft.PurchaseListResponse\x12B\n" +
 	"\x05Watch\x12\x1a.loft.PurchaseWatchRequest\x1a\x1b.loft.PurchaseWatchResponse0\x01\x12F\n" +
-	"\aReceive\x12\x1c.loft.PurchaseReceiveRequest\x1a\x1d.loft.PurchaseReceiveResponse2\x89\x03\n" +
+	"\aReceive\x12\x1c.loft.PurchaseReceiveRequest\x1a\x1d.loft.PurchaseReceiveResponse2\xcc\x02\n" +
 	"\x13PurchaseLineService\x127\n" +
 	"\x03Add\x12\x1c.loft.PurchaseLineAddRequest\x1a\x12.loft.PurchaseLine\x127\n" +
 	"\x03Get\x12\x1c.loft.PurchaseLineGetRequest\x1a\x12.loft.PurchaseLine\x12;\n" +
-	"\x05Patch\x12\x1e.loft.PurchaseLinePatchRequest\x1a\x12.loft.PurchaseLine\x12;\n" +
-	"\x05Apply\x12\x1e.loft.PurchaseLineApplyRequest\x1a\x12.loft.PurchaseLine\x12?\n" +
+	"\x05Patch\x12\x1e.loft.PurchaseLinePatchRequest\x1a\x12.loft.PurchaseLine\x12?\n" +
 	"\x05Erase\x12\x15.loft.PurchaseLineRef\x1a\x1f.loft.PurchaseLineEraseResponse\x12E\n" +
 	"\x04List\x12\x1d.loft.PurchaseLineListRequest\x1a\x1e.loft.PurchaseLineListResponseB\x1aZ\x18github.com/lesomnus/loftb\beditionsp\xe8\a"
 
-var file_loft_work_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
+var file_loft_work_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
 var file_loft_work_svc_g_proto_goTypes = []any{
 	(*WorkOrderAddRequest)(nil),       // 0: loft.WorkOrderAddRequest
 	(*WorkOrderGetRequest)(nil),       // 1: loft.WorkOrderGetRequest
 	(*WorkOrderRef)(nil),              // 2: loft.WorkOrderRef
 	(*WorkOrderSelect)(nil),           // 3: loft.WorkOrderSelect
 	(*WorkOrderPatchRequest)(nil),     // 4: loft.WorkOrderPatchRequest
-	(*WorkOrderApplyRequest)(nil),     // 5: loft.WorkOrderApplyRequest
-	(*WorkOrderEraseResponse)(nil),    // 6: loft.WorkOrderEraseResponse
-	(*WorkOrderListRequest)(nil),      // 7: loft.WorkOrderListRequest
-	(*WorkOrderListResponse)(nil),     // 8: loft.WorkOrderListResponse
-	(*WorkOrderFilter)(nil),           // 9: loft.WorkOrderFilter
-	(*WorkOrderWatchRequest)(nil),     // 10: loft.WorkOrderWatchRequest
-	(*WorkOrderWatchResponse)(nil),    // 11: loft.WorkOrderWatchResponse
-	(*WorkOrderWatchItem)(nil),        // 12: loft.WorkOrderWatchItem
-	(*WorkOrderUpdateRequest)(nil),    // 13: loft.WorkOrderUpdateRequest
-	(*WorkOrderCompleteRequest)(nil),  // 14: loft.WorkOrderCompleteRequest
-	(*PurchaseAddRequest)(nil),        // 15: loft.PurchaseAddRequest
-	(*PurchaseLineSpec)(nil),          // 16: loft.PurchaseLineSpec
-	(*PurchaseGetRequest)(nil),        // 17: loft.PurchaseGetRequest
-	(*PurchaseRef)(nil),               // 18: loft.PurchaseRef
-	(*PurchaseSelect)(nil),            // 19: loft.PurchaseSelect
-	(*PurchasePatchRequest)(nil),      // 20: loft.PurchasePatchRequest
-	(*PurchaseApplyRequest)(nil),      // 21: loft.PurchaseApplyRequest
-	(*PurchaseEraseResponse)(nil),     // 22: loft.PurchaseEraseResponse
-	(*PurchaseListRequest)(nil),       // 23: loft.PurchaseListRequest
-	(*PurchaseListResponse)(nil),      // 24: loft.PurchaseListResponse
-	(*PurchaseFilter)(nil),            // 25: loft.PurchaseFilter
-	(*PurchaseWatchRequest)(nil),      // 26: loft.PurchaseWatchRequest
-	(*PurchaseWatchResponse)(nil),     // 27: loft.PurchaseWatchResponse
-	(*PurchaseWatchItem)(nil),         // 28: loft.PurchaseWatchItem
-	(*PurchaseReceiveRequest)(nil),    // 29: loft.PurchaseReceiveRequest
-	(*PurchaseReceiveResponse)(nil),   // 30: loft.PurchaseReceiveResponse
-	(*PurchaseLineAddRequest)(nil),    // 31: loft.PurchaseLineAddRequest
-	(*PurchaseLineGetRequest)(nil),    // 32: loft.PurchaseLineGetRequest
-	(*PurchaseLineRef)(nil),           // 33: loft.PurchaseLineRef
-	(*PurchaseLineSelect)(nil),        // 34: loft.PurchaseLineSelect
-	(*PurchaseLinePatchRequest)(nil),  // 35: loft.PurchaseLinePatchRequest
-	(*PurchaseLineApplyRequest)(nil),  // 36: loft.PurchaseLineApplyRequest
-	(*PurchaseLineEraseResponse)(nil), // 37: loft.PurchaseLineEraseResponse
-	(*PurchaseLineListRequest)(nil),   // 38: loft.PurchaseLineListRequest
-	(*PurchaseLineListResponse)(nil),  // 39: loft.PurchaseLineListResponse
-	(*PurchaseLineFilter)(nil),        // 40: loft.PurchaseLineFilter
-	(*TenantRef)(nil),                 // 41: loft.TenantRef
-	(*AssetRef)(nil),                  // 42: loft.AssetRef
-	(*timestamppb.Timestamp)(nil),     // 43: google.protobuf.Timestamp
-	(*PartyRef)(nil),                  // 44: loft.PartyRef
-	(*TenantSelect)(nil),              // 45: loft.TenantSelect
-	(*AssetSelect)(nil),               // 46: loft.AssetSelect
-	(*PartySelect)(nil),               // 47: loft.PartySelect
-	(*patchpb.Patch)(nil),             // 48: patch.Patch
-	(*WorkOrder)(nil),                 // 49: loft.WorkOrder
-	(*ItemModelRef)(nil),              // 50: loft.ItemModelRef
-	(*Purchase)(nil),                  // 51: loft.Purchase
-	(*Asset)(nil),                     // 52: loft.Asset
-	(*ItemModelSelect)(nil),           // 53: loft.ItemModelSelect
-	(*PurchaseLine)(nil),              // 54: loft.PurchaseLine
+	(*WorkOrderEraseResponse)(nil),    // 5: loft.WorkOrderEraseResponse
+	(*WorkOrderListRequest)(nil),      // 6: loft.WorkOrderListRequest
+	(*WorkOrderListResponse)(nil),     // 7: loft.WorkOrderListResponse
+	(*WorkOrderFilter)(nil),           // 8: loft.WorkOrderFilter
+	(*WorkOrderWatchRequest)(nil),     // 9: loft.WorkOrderWatchRequest
+	(*WorkOrderWatchResponse)(nil),    // 10: loft.WorkOrderWatchResponse
+	(*WorkOrderWatchItem)(nil),        // 11: loft.WorkOrderWatchItem
+	(*WorkOrderUpdateRequest)(nil),    // 12: loft.WorkOrderUpdateRequest
+	(*WorkOrderCompleteRequest)(nil),  // 13: loft.WorkOrderCompleteRequest
+	(*PurchaseAddRequest)(nil),        // 14: loft.PurchaseAddRequest
+	(*PurchaseLineSpec)(nil),          // 15: loft.PurchaseLineSpec
+	(*PurchaseGetRequest)(nil),        // 16: loft.PurchaseGetRequest
+	(*PurchaseRef)(nil),               // 17: loft.PurchaseRef
+	(*PurchaseSelect)(nil),            // 18: loft.PurchaseSelect
+	(*PurchasePatchRequest)(nil),      // 19: loft.PurchasePatchRequest
+	(*PurchaseEraseResponse)(nil),     // 20: loft.PurchaseEraseResponse
+	(*PurchaseListRequest)(nil),       // 21: loft.PurchaseListRequest
+	(*PurchaseListResponse)(nil),      // 22: loft.PurchaseListResponse
+	(*PurchaseFilter)(nil),            // 23: loft.PurchaseFilter
+	(*PurchaseWatchRequest)(nil),      // 24: loft.PurchaseWatchRequest
+	(*PurchaseWatchResponse)(nil),     // 25: loft.PurchaseWatchResponse
+	(*PurchaseWatchItem)(nil),         // 26: loft.PurchaseWatchItem
+	(*PurchaseReceiveRequest)(nil),    // 27: loft.PurchaseReceiveRequest
+	(*PurchaseReceiveResponse)(nil),   // 28: loft.PurchaseReceiveResponse
+	(*PurchaseLineAddRequest)(nil),    // 29: loft.PurchaseLineAddRequest
+	(*PurchaseLineGetRequest)(nil),    // 30: loft.PurchaseLineGetRequest
+	(*PurchaseLineRef)(nil),           // 31: loft.PurchaseLineRef
+	(*PurchaseLineSelect)(nil),        // 32: loft.PurchaseLineSelect
+	(*PurchaseLinePatchRequest)(nil),  // 33: loft.PurchaseLinePatchRequest
+	(*PurchaseLineEraseResponse)(nil), // 34: loft.PurchaseLineEraseResponse
+	(*PurchaseLineListRequest)(nil),   // 35: loft.PurchaseLineListRequest
+	(*PurchaseLineListResponse)(nil),  // 36: loft.PurchaseLineListResponse
+	(*PurchaseLineFilter)(nil),        // 37: loft.PurchaseLineFilter
+	(*TenantRef)(nil),                 // 38: loft.TenantRef
+	(*AssetRef)(nil),                  // 39: loft.AssetRef
+	(*timestamppb.Timestamp)(nil),     // 40: google.protobuf.Timestamp
+	(*PartyRef)(nil),                  // 41: loft.PartyRef
+	(*TenantSelect)(nil),              // 42: loft.TenantSelect
+	(*AssetSelect)(nil),               // 43: loft.AssetSelect
+	(*PartySelect)(nil),               // 44: loft.PartySelect
+	(*WorkOrder)(nil),                 // 45: loft.WorkOrder
+	(*ItemModelRef)(nil),              // 46: loft.ItemModelRef
+	(*Purchase)(nil),                  // 47: loft.Purchase
+	(*Asset)(nil),                     // 48: loft.Asset
+	(*ItemModelSelect)(nil),           // 49: loft.ItemModelSelect
+	(*PurchaseLine)(nil),              // 50: loft.PurchaseLine
 }
 var file_loft_work_svc_g_proto_depIdxs = []int32{
-	41,  // 0: loft.WorkOrderAddRequest.tenant:type_name -> loft.TenantRef
-	42,  // 1: loft.WorkOrderAddRequest.asset:type_name -> loft.AssetRef
-	43,  // 2: loft.WorkOrderAddRequest.date_start:type_name -> google.protobuf.Timestamp
-	43,  // 3: loft.WorkOrderAddRequest.date_end:type_name -> google.protobuf.Timestamp
-	43,  // 4: loft.WorkOrderAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	44,  // 5: loft.WorkOrderAddRequest.vendor:type_name -> loft.PartyRef
-	43,  // 6: loft.WorkOrderAddRequest.date_completed:type_name -> google.protobuf.Timestamp
-	2,   // 7: loft.WorkOrderGetRequest.ref:type_name -> loft.WorkOrderRef
-	3,   // 8: loft.WorkOrderGetRequest.select:type_name -> loft.WorkOrderSelect
-	45,  // 9: loft.WorkOrderSelect.tenant:type_name -> loft.TenantSelect
-	46,  // 10: loft.WorkOrderSelect.asset:type_name -> loft.AssetSelect
-	47,  // 11: loft.WorkOrderSelect.vendor:type_name -> loft.PartySelect
-	2,   // 12: loft.WorkOrderPatchRequest.ref:type_name -> loft.WorkOrderRef
-	43,  // 13: loft.WorkOrderPatchRequest.date_start:type_name -> google.protobuf.Timestamp
-	43,  // 14: loft.WorkOrderPatchRequest.date_end:type_name -> google.protobuf.Timestamp
-	43,  // 15: loft.WorkOrderPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	44,  // 16: loft.WorkOrderPatchRequest.vendor:type_name -> loft.PartyRef
-	43,  // 17: loft.WorkOrderPatchRequest.date_completed:type_name -> google.protobuf.Timestamp
-	2,   // 18: loft.WorkOrderApplyRequest.ref:type_name -> loft.WorkOrderRef
-	48,  // 19: loft.WorkOrderApplyRequest.patch:type_name -> patch.Patch
-	9,   // 20: loft.WorkOrderListRequest.filters:type_name -> loft.WorkOrderFilter
-	49,  // 21: loft.WorkOrderListResponse.items:type_name -> loft.WorkOrder
-	2,   // 22: loft.WorkOrderFilter.ref:type_name -> loft.WorkOrderRef
-	42,  // 23: loft.WorkOrderFilter.asset:type_name -> loft.AssetRef
-	44,  // 24: loft.WorkOrderFilter.vendor:type_name -> loft.PartyRef
-	9,   // 25: loft.WorkOrderWatchRequest.filters:type_name -> loft.WorkOrderFilter
-	12,  // 26: loft.WorkOrderWatchResponse.items:type_name -> loft.WorkOrderWatchItem
-	49,  // 27: loft.WorkOrderWatchItem.value:type_name -> loft.WorkOrder
-	2,   // 28: loft.WorkOrderUpdateRequest.ref:type_name -> loft.WorkOrderRef
-	43,  // 29: loft.WorkOrderUpdateRequest.date_start:type_name -> google.protobuf.Timestamp
-	43,  // 30: loft.WorkOrderUpdateRequest.date_end:type_name -> google.protobuf.Timestamp
-	2,   // 31: loft.WorkOrderCompleteRequest.ref:type_name -> loft.WorkOrderRef
-	41,  // 32: loft.PurchaseAddRequest.tenant:type_name -> loft.TenantRef
-	44,  // 33: loft.PurchaseAddRequest.vendor:type_name -> loft.PartyRef
-	43,  // 34: loft.PurchaseAddRequest.date_ordered:type_name -> google.protobuf.Timestamp
-	43,  // 35: loft.PurchaseAddRequest.date_received:type_name -> google.protobuf.Timestamp
-	43,  // 36: loft.PurchaseAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	16,  // 37: loft.PurchaseAddRequest.lines:type_name -> loft.PurchaseLineSpec
-	50,  // 38: loft.PurchaseLineSpec.model:type_name -> loft.ItemModelRef
-	18,  // 39: loft.PurchaseGetRequest.ref:type_name -> loft.PurchaseRef
-	19,  // 40: loft.PurchaseGetRequest.select:type_name -> loft.PurchaseSelect
-	45,  // 41: loft.PurchaseSelect.tenant:type_name -> loft.TenantSelect
-	47,  // 42: loft.PurchaseSelect.vendor:type_name -> loft.PartySelect
-	18,  // 43: loft.PurchasePatchRequest.ref:type_name -> loft.PurchaseRef
-	44,  // 44: loft.PurchasePatchRequest.vendor:type_name -> loft.PartyRef
-	43,  // 45: loft.PurchasePatchRequest.date_ordered:type_name -> google.protobuf.Timestamp
-	43,  // 46: loft.PurchasePatchRequest.date_received:type_name -> google.protobuf.Timestamp
-	43,  // 47: loft.PurchasePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	18,  // 48: loft.PurchaseApplyRequest.ref:type_name -> loft.PurchaseRef
-	48,  // 49: loft.PurchaseApplyRequest.patch:type_name -> patch.Patch
-	25,  // 50: loft.PurchaseListRequest.filters:type_name -> loft.PurchaseFilter
-	51,  // 51: loft.PurchaseListResponse.items:type_name -> loft.Purchase
-	18,  // 52: loft.PurchaseFilter.ref:type_name -> loft.PurchaseRef
-	44,  // 53: loft.PurchaseFilter.vendor:type_name -> loft.PartyRef
-	25,  // 54: loft.PurchaseWatchRequest.filters:type_name -> loft.PurchaseFilter
-	28,  // 55: loft.PurchaseWatchResponse.items:type_name -> loft.PurchaseWatchItem
-	51,  // 56: loft.PurchaseWatchItem.value:type_name -> loft.Purchase
-	18,  // 57: loft.PurchaseReceiveRequest.ref:type_name -> loft.PurchaseRef
-	42,  // 58: loft.PurchaseReceiveRequest.into:type_name -> loft.AssetRef
-	43,  // 59: loft.PurchaseReceiveRequest.date_occurred:type_name -> google.protobuf.Timestamp
-	51,  // 60: loft.PurchaseReceiveResponse.purchase:type_name -> loft.Purchase
-	52,  // 61: loft.PurchaseReceiveResponse.assets:type_name -> loft.Asset
-	41,  // 62: loft.PurchaseLineAddRequest.tenant:type_name -> loft.TenantRef
-	18,  // 63: loft.PurchaseLineAddRequest.purchase:type_name -> loft.PurchaseRef
-	50,  // 64: loft.PurchaseLineAddRequest.model:type_name -> loft.ItemModelRef
-	43,  // 65: loft.PurchaseLineAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	33,  // 66: loft.PurchaseLineGetRequest.ref:type_name -> loft.PurchaseLineRef
-	34,  // 67: loft.PurchaseLineGetRequest.select:type_name -> loft.PurchaseLineSelect
-	45,  // 68: loft.PurchaseLineSelect.tenant:type_name -> loft.TenantSelect
-	19,  // 69: loft.PurchaseLineSelect.purchase:type_name -> loft.PurchaseSelect
-	53,  // 70: loft.PurchaseLineSelect.model:type_name -> loft.ItemModelSelect
-	33,  // 71: loft.PurchaseLinePatchRequest.ref:type_name -> loft.PurchaseLineRef
-	50,  // 72: loft.PurchaseLinePatchRequest.model:type_name -> loft.ItemModelRef
-	43,  // 73: loft.PurchaseLinePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	33,  // 74: loft.PurchaseLineApplyRequest.ref:type_name -> loft.PurchaseLineRef
-	48,  // 75: loft.PurchaseLineApplyRequest.patch:type_name -> patch.Patch
-	40,  // 76: loft.PurchaseLineListRequest.filters:type_name -> loft.PurchaseLineFilter
-	54,  // 77: loft.PurchaseLineListResponse.items:type_name -> loft.PurchaseLine
-	33,  // 78: loft.PurchaseLineFilter.ref:type_name -> loft.PurchaseLineRef
-	18,  // 79: loft.PurchaseLineFilter.purchase:type_name -> loft.PurchaseRef
-	50,  // 80: loft.PurchaseLineFilter.model:type_name -> loft.ItemModelRef
-	0,   // 81: loft.WorkOrderService.Add:input_type -> loft.WorkOrderAddRequest
-	1,   // 82: loft.WorkOrderService.Get:input_type -> loft.WorkOrderGetRequest
-	4,   // 83: loft.WorkOrderService.Patch:input_type -> loft.WorkOrderPatchRequest
-	5,   // 84: loft.WorkOrderService.Apply:input_type -> loft.WorkOrderApplyRequest
-	2,   // 85: loft.WorkOrderService.Erase:input_type -> loft.WorkOrderRef
-	7,   // 86: loft.WorkOrderService.List:input_type -> loft.WorkOrderListRequest
-	10,  // 87: loft.WorkOrderService.Watch:input_type -> loft.WorkOrderWatchRequest
-	13,  // 88: loft.WorkOrderService.Update:input_type -> loft.WorkOrderUpdateRequest
-	14,  // 89: loft.WorkOrderService.Complete:input_type -> loft.WorkOrderCompleteRequest
-	14,  // 90: loft.WorkOrderService.Cancel:input_type -> loft.WorkOrderCompleteRequest
-	15,  // 91: loft.PurchaseService.Add:input_type -> loft.PurchaseAddRequest
-	17,  // 92: loft.PurchaseService.Get:input_type -> loft.PurchaseGetRequest
-	20,  // 93: loft.PurchaseService.Patch:input_type -> loft.PurchasePatchRequest
-	21,  // 94: loft.PurchaseService.Apply:input_type -> loft.PurchaseApplyRequest
-	18,  // 95: loft.PurchaseService.Erase:input_type -> loft.PurchaseRef
-	23,  // 96: loft.PurchaseService.List:input_type -> loft.PurchaseListRequest
-	26,  // 97: loft.PurchaseService.Watch:input_type -> loft.PurchaseWatchRequest
-	29,  // 98: loft.PurchaseService.Receive:input_type -> loft.PurchaseReceiveRequest
-	31,  // 99: loft.PurchaseLineService.Add:input_type -> loft.PurchaseLineAddRequest
-	32,  // 100: loft.PurchaseLineService.Get:input_type -> loft.PurchaseLineGetRequest
-	35,  // 101: loft.PurchaseLineService.Patch:input_type -> loft.PurchaseLinePatchRequest
-	36,  // 102: loft.PurchaseLineService.Apply:input_type -> loft.PurchaseLineApplyRequest
-	33,  // 103: loft.PurchaseLineService.Erase:input_type -> loft.PurchaseLineRef
-	38,  // 104: loft.PurchaseLineService.List:input_type -> loft.PurchaseLineListRequest
-	49,  // 105: loft.WorkOrderService.Add:output_type -> loft.WorkOrder
-	49,  // 106: loft.WorkOrderService.Get:output_type -> loft.WorkOrder
-	49,  // 107: loft.WorkOrderService.Patch:output_type -> loft.WorkOrder
-	49,  // 108: loft.WorkOrderService.Apply:output_type -> loft.WorkOrder
-	6,   // 109: loft.WorkOrderService.Erase:output_type -> loft.WorkOrderEraseResponse
-	8,   // 110: loft.WorkOrderService.List:output_type -> loft.WorkOrderListResponse
-	11,  // 111: loft.WorkOrderService.Watch:output_type -> loft.WorkOrderWatchResponse
-	49,  // 112: loft.WorkOrderService.Update:output_type -> loft.WorkOrder
-	49,  // 113: loft.WorkOrderService.Complete:output_type -> loft.WorkOrder
-	49,  // 114: loft.WorkOrderService.Cancel:output_type -> loft.WorkOrder
-	51,  // 115: loft.PurchaseService.Add:output_type -> loft.Purchase
-	51,  // 116: loft.PurchaseService.Get:output_type -> loft.Purchase
-	51,  // 117: loft.PurchaseService.Patch:output_type -> loft.Purchase
-	51,  // 118: loft.PurchaseService.Apply:output_type -> loft.Purchase
-	22,  // 119: loft.PurchaseService.Erase:output_type -> loft.PurchaseEraseResponse
-	24,  // 120: loft.PurchaseService.List:output_type -> loft.PurchaseListResponse
-	27,  // 121: loft.PurchaseService.Watch:output_type -> loft.PurchaseWatchResponse
-	30,  // 122: loft.PurchaseService.Receive:output_type -> loft.PurchaseReceiveResponse
-	54,  // 123: loft.PurchaseLineService.Add:output_type -> loft.PurchaseLine
-	54,  // 124: loft.PurchaseLineService.Get:output_type -> loft.PurchaseLine
-	54,  // 125: loft.PurchaseLineService.Patch:output_type -> loft.PurchaseLine
-	54,  // 126: loft.PurchaseLineService.Apply:output_type -> loft.PurchaseLine
-	37,  // 127: loft.PurchaseLineService.Erase:output_type -> loft.PurchaseLineEraseResponse
-	39,  // 128: loft.PurchaseLineService.List:output_type -> loft.PurchaseLineListResponse
-	105, // [105:129] is the sub-list for method output_type
-	81,  // [81:105] is the sub-list for method input_type
-	81,  // [81:81] is the sub-list for extension type_name
-	81,  // [81:81] is the sub-list for extension extendee
-	0,   // [0:81] is the sub-list for field type_name
+	38, // 0: loft.WorkOrderAddRequest.tenant:type_name -> loft.TenantRef
+	39, // 1: loft.WorkOrderAddRequest.asset:type_name -> loft.AssetRef
+	40, // 2: loft.WorkOrderAddRequest.date_start:type_name -> google.protobuf.Timestamp
+	40, // 3: loft.WorkOrderAddRequest.date_end:type_name -> google.protobuf.Timestamp
+	40, // 4: loft.WorkOrderAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	41, // 5: loft.WorkOrderAddRequest.vendor:type_name -> loft.PartyRef
+	40, // 6: loft.WorkOrderAddRequest.date_completed:type_name -> google.protobuf.Timestamp
+	2,  // 7: loft.WorkOrderGetRequest.ref:type_name -> loft.WorkOrderRef
+	3,  // 8: loft.WorkOrderGetRequest.select:type_name -> loft.WorkOrderSelect
+	42, // 9: loft.WorkOrderSelect.tenant:type_name -> loft.TenantSelect
+	43, // 10: loft.WorkOrderSelect.asset:type_name -> loft.AssetSelect
+	44, // 11: loft.WorkOrderSelect.vendor:type_name -> loft.PartySelect
+	2,  // 12: loft.WorkOrderPatchRequest.ref:type_name -> loft.WorkOrderRef
+	40, // 13: loft.WorkOrderPatchRequest.date_start:type_name -> google.protobuf.Timestamp
+	40, // 14: loft.WorkOrderPatchRequest.date_end:type_name -> google.protobuf.Timestamp
+	40, // 15: loft.WorkOrderPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	41, // 16: loft.WorkOrderPatchRequest.vendor:type_name -> loft.PartyRef
+	40, // 17: loft.WorkOrderPatchRequest.date_completed:type_name -> google.protobuf.Timestamp
+	8,  // 18: loft.WorkOrderListRequest.filters:type_name -> loft.WorkOrderFilter
+	3,  // 19: loft.WorkOrderListRequest.select:type_name -> loft.WorkOrderSelect
+	45, // 20: loft.WorkOrderListResponse.items:type_name -> loft.WorkOrder
+	2,  // 21: loft.WorkOrderFilter.ref:type_name -> loft.WorkOrderRef
+	39, // 22: loft.WorkOrderFilter.asset:type_name -> loft.AssetRef
+	41, // 23: loft.WorkOrderFilter.vendor:type_name -> loft.PartyRef
+	8,  // 24: loft.WorkOrderWatchRequest.filters:type_name -> loft.WorkOrderFilter
+	11, // 25: loft.WorkOrderWatchResponse.items:type_name -> loft.WorkOrderWatchItem
+	45, // 26: loft.WorkOrderWatchItem.value:type_name -> loft.WorkOrder
+	2,  // 27: loft.WorkOrderUpdateRequest.ref:type_name -> loft.WorkOrderRef
+	40, // 28: loft.WorkOrderUpdateRequest.date_start:type_name -> google.protobuf.Timestamp
+	40, // 29: loft.WorkOrderUpdateRequest.date_end:type_name -> google.protobuf.Timestamp
+	2,  // 30: loft.WorkOrderCompleteRequest.ref:type_name -> loft.WorkOrderRef
+	38, // 31: loft.PurchaseAddRequest.tenant:type_name -> loft.TenantRef
+	41, // 32: loft.PurchaseAddRequest.vendor:type_name -> loft.PartyRef
+	40, // 33: loft.PurchaseAddRequest.date_ordered:type_name -> google.protobuf.Timestamp
+	40, // 34: loft.PurchaseAddRequest.date_received:type_name -> google.protobuf.Timestamp
+	40, // 35: loft.PurchaseAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	15, // 36: loft.PurchaseAddRequest.lines:type_name -> loft.PurchaseLineSpec
+	46, // 37: loft.PurchaseLineSpec.model:type_name -> loft.ItemModelRef
+	17, // 38: loft.PurchaseGetRequest.ref:type_name -> loft.PurchaseRef
+	18, // 39: loft.PurchaseGetRequest.select:type_name -> loft.PurchaseSelect
+	42, // 40: loft.PurchaseSelect.tenant:type_name -> loft.TenantSelect
+	44, // 41: loft.PurchaseSelect.vendor:type_name -> loft.PartySelect
+	17, // 42: loft.PurchasePatchRequest.ref:type_name -> loft.PurchaseRef
+	41, // 43: loft.PurchasePatchRequest.vendor:type_name -> loft.PartyRef
+	40, // 44: loft.PurchasePatchRequest.date_ordered:type_name -> google.protobuf.Timestamp
+	40, // 45: loft.PurchasePatchRequest.date_received:type_name -> google.protobuf.Timestamp
+	40, // 46: loft.PurchasePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	23, // 47: loft.PurchaseListRequest.filters:type_name -> loft.PurchaseFilter
+	18, // 48: loft.PurchaseListRequest.select:type_name -> loft.PurchaseSelect
+	47, // 49: loft.PurchaseListResponse.items:type_name -> loft.Purchase
+	17, // 50: loft.PurchaseFilter.ref:type_name -> loft.PurchaseRef
+	41, // 51: loft.PurchaseFilter.vendor:type_name -> loft.PartyRef
+	23, // 52: loft.PurchaseWatchRequest.filters:type_name -> loft.PurchaseFilter
+	26, // 53: loft.PurchaseWatchResponse.items:type_name -> loft.PurchaseWatchItem
+	47, // 54: loft.PurchaseWatchItem.value:type_name -> loft.Purchase
+	17, // 55: loft.PurchaseReceiveRequest.ref:type_name -> loft.PurchaseRef
+	39, // 56: loft.PurchaseReceiveRequest.into:type_name -> loft.AssetRef
+	40, // 57: loft.PurchaseReceiveRequest.date_occurred:type_name -> google.protobuf.Timestamp
+	47, // 58: loft.PurchaseReceiveResponse.purchase:type_name -> loft.Purchase
+	48, // 59: loft.PurchaseReceiveResponse.assets:type_name -> loft.Asset
+	38, // 60: loft.PurchaseLineAddRequest.tenant:type_name -> loft.TenantRef
+	17, // 61: loft.PurchaseLineAddRequest.purchase:type_name -> loft.PurchaseRef
+	46, // 62: loft.PurchaseLineAddRequest.model:type_name -> loft.ItemModelRef
+	40, // 63: loft.PurchaseLineAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	31, // 64: loft.PurchaseLineGetRequest.ref:type_name -> loft.PurchaseLineRef
+	32, // 65: loft.PurchaseLineGetRequest.select:type_name -> loft.PurchaseLineSelect
+	42, // 66: loft.PurchaseLineSelect.tenant:type_name -> loft.TenantSelect
+	18, // 67: loft.PurchaseLineSelect.purchase:type_name -> loft.PurchaseSelect
+	49, // 68: loft.PurchaseLineSelect.model:type_name -> loft.ItemModelSelect
+	31, // 69: loft.PurchaseLinePatchRequest.ref:type_name -> loft.PurchaseLineRef
+	46, // 70: loft.PurchaseLinePatchRequest.model:type_name -> loft.ItemModelRef
+	40, // 71: loft.PurchaseLinePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	37, // 72: loft.PurchaseLineListRequest.filters:type_name -> loft.PurchaseLineFilter
+	32, // 73: loft.PurchaseLineListRequest.select:type_name -> loft.PurchaseLineSelect
+	50, // 74: loft.PurchaseLineListResponse.items:type_name -> loft.PurchaseLine
+	31, // 75: loft.PurchaseLineFilter.ref:type_name -> loft.PurchaseLineRef
+	17, // 76: loft.PurchaseLineFilter.purchase:type_name -> loft.PurchaseRef
+	46, // 77: loft.PurchaseLineFilter.model:type_name -> loft.ItemModelRef
+	0,  // 78: loft.WorkOrderService.Add:input_type -> loft.WorkOrderAddRequest
+	1,  // 79: loft.WorkOrderService.Get:input_type -> loft.WorkOrderGetRequest
+	4,  // 80: loft.WorkOrderService.Patch:input_type -> loft.WorkOrderPatchRequest
+	2,  // 81: loft.WorkOrderService.Erase:input_type -> loft.WorkOrderRef
+	6,  // 82: loft.WorkOrderService.List:input_type -> loft.WorkOrderListRequest
+	9,  // 83: loft.WorkOrderService.Watch:input_type -> loft.WorkOrderWatchRequest
+	12, // 84: loft.WorkOrderService.Update:input_type -> loft.WorkOrderUpdateRequest
+	13, // 85: loft.WorkOrderService.Complete:input_type -> loft.WorkOrderCompleteRequest
+	13, // 86: loft.WorkOrderService.Cancel:input_type -> loft.WorkOrderCompleteRequest
+	14, // 87: loft.PurchaseService.Add:input_type -> loft.PurchaseAddRequest
+	16, // 88: loft.PurchaseService.Get:input_type -> loft.PurchaseGetRequest
+	19, // 89: loft.PurchaseService.Patch:input_type -> loft.PurchasePatchRequest
+	17, // 90: loft.PurchaseService.Erase:input_type -> loft.PurchaseRef
+	21, // 91: loft.PurchaseService.List:input_type -> loft.PurchaseListRequest
+	24, // 92: loft.PurchaseService.Watch:input_type -> loft.PurchaseWatchRequest
+	27, // 93: loft.PurchaseService.Receive:input_type -> loft.PurchaseReceiveRequest
+	29, // 94: loft.PurchaseLineService.Add:input_type -> loft.PurchaseLineAddRequest
+	30, // 95: loft.PurchaseLineService.Get:input_type -> loft.PurchaseLineGetRequest
+	33, // 96: loft.PurchaseLineService.Patch:input_type -> loft.PurchaseLinePatchRequest
+	31, // 97: loft.PurchaseLineService.Erase:input_type -> loft.PurchaseLineRef
+	35, // 98: loft.PurchaseLineService.List:input_type -> loft.PurchaseLineListRequest
+	45, // 99: loft.WorkOrderService.Add:output_type -> loft.WorkOrder
+	45, // 100: loft.WorkOrderService.Get:output_type -> loft.WorkOrder
+	45, // 101: loft.WorkOrderService.Patch:output_type -> loft.WorkOrder
+	5,  // 102: loft.WorkOrderService.Erase:output_type -> loft.WorkOrderEraseResponse
+	7,  // 103: loft.WorkOrderService.List:output_type -> loft.WorkOrderListResponse
+	10, // 104: loft.WorkOrderService.Watch:output_type -> loft.WorkOrderWatchResponse
+	45, // 105: loft.WorkOrderService.Update:output_type -> loft.WorkOrder
+	45, // 106: loft.WorkOrderService.Complete:output_type -> loft.WorkOrder
+	45, // 107: loft.WorkOrderService.Cancel:output_type -> loft.WorkOrder
+	47, // 108: loft.PurchaseService.Add:output_type -> loft.Purchase
+	47, // 109: loft.PurchaseService.Get:output_type -> loft.Purchase
+	47, // 110: loft.PurchaseService.Patch:output_type -> loft.Purchase
+	20, // 111: loft.PurchaseService.Erase:output_type -> loft.PurchaseEraseResponse
+	22, // 112: loft.PurchaseService.List:output_type -> loft.PurchaseListResponse
+	25, // 113: loft.PurchaseService.Watch:output_type -> loft.PurchaseWatchResponse
+	28, // 114: loft.PurchaseService.Receive:output_type -> loft.PurchaseReceiveResponse
+	50, // 115: loft.PurchaseLineService.Add:output_type -> loft.PurchaseLine
+	50, // 116: loft.PurchaseLineService.Get:output_type -> loft.PurchaseLine
+	50, // 117: loft.PurchaseLineService.Patch:output_type -> loft.PurchaseLine
+	34, // 118: loft.PurchaseLineService.Erase:output_type -> loft.PurchaseLineEraseResponse
+	36, // 119: loft.PurchaseLineService.List:output_type -> loft.PurchaseLineListResponse
+	99, // [99:120] is the sub-list for method output_type
+	78, // [78:99] is the sub-list for method input_type
+	78, // [78:78] is the sub-list for extension type_name
+	78, // [78:78] is the sub-list for extension extendee
+	0,  // [0:78] is the sub-list for field type_name
 }
 
 func init() { file_loft_work_svc_g_proto_init() }
@@ -7719,10 +7523,10 @@ func file_loft_work_svc_g_proto_init() {
 	file_loft_work_svc_g_proto_msgTypes[2].OneofWrappers = []any{
 		(*workOrderRef_Id)(nil),
 	}
-	file_loft_work_svc_g_proto_msgTypes[18].OneofWrappers = []any{
+	file_loft_work_svc_g_proto_msgTypes[17].OneofWrappers = []any{
 		(*purchaseRef_Id)(nil),
 	}
-	file_loft_work_svc_g_proto_msgTypes[33].OneofWrappers = []any{
+	file_loft_work_svc_g_proto_msgTypes[31].OneofWrappers = []any{
 		(*purchaseLineRef_Id)(nil),
 	}
 	type x struct{}
@@ -7731,7 +7535,7 @@ func file_loft_work_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_work_svc_g_proto_rawDesc), len(file_loft_work_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   41,
+			NumMessages:   38,
 			NumExtensions: 0,
 			NumServices:   3,
 		},

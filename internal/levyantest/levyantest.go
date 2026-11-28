@@ -259,7 +259,7 @@ func (v *Levyan) Grant(tenant pdid.Id, key string, until time.Time) []byte {
 		Key:         key,
 		Version:     1,
 		On:          proto.Bool(true),
-		DateExpires: timestamppb.New(until),
+		DateExpired: timestamppb.New(until),
 	}.Build())
 	return id
 }
@@ -284,7 +284,7 @@ func (v *Levyan) End(id []byte) {
 		return
 	}
 	g.SetVersion(g.GetVersion() + 1)
-	g.SetDateExpires(timestamppb.Now())
+	g.SetDateExpired(timestamppb.Now())
 	v.Put(g)
 }
 
@@ -477,7 +477,7 @@ func (v *Levyan) Reset() {
 	v.mu.Lock()
 	ending := [][]byte{}
 	for _, g := range v.grants {
-		if g.GetOn() && (!g.HasDateExpires() || g.GetDateExpires().AsTime().After(now)) {
+		if g.GetOn() && (!g.HasDateExpired() || g.GetDateExpired().AsTime().After(now)) {
 			ending = append(ending, g.GetId())
 		}
 	}

@@ -22,7 +22,6 @@ const (
 	AssetTypeService_Add_FullMethodName    = "/loft.AssetTypeService/Add"
 	AssetTypeService_Get_FullMethodName    = "/loft.AssetTypeService/Get"
 	AssetTypeService_Patch_FullMethodName  = "/loft.AssetTypeService/Patch"
-	AssetTypeService_Apply_FullMethodName  = "/loft.AssetTypeService/Apply"
 	AssetTypeService_Erase_FullMethodName  = "/loft.AssetTypeService/Erase"
 	AssetTypeService_List_FullMethodName   = "/loft.AssetTypeService/List"
 	AssetTypeService_Watch_FullMethodName  = "/loft.AssetTypeService/Watch"
@@ -39,23 +38,29 @@ type AssetTypeServiceClient interface {
 	Get(ctx context.Context, in *AssetTypeGetRequest, opts ...grpc.CallOption) (*AssetType, error)
 	// Patch updates an existing AssetType
 	Patch(ctx context.Context, in *AssetTypePatchRequest, opts ...grpc.CallOption) (*AssetType, error)
-	// Apply applies a patch document to an existing AssetType
-	Apply(ctx context.Context, in *AssetTypeApplyRequest, opts ...grpc.CallOption) (*AssetType, error)
 	// Erase deletes a AssetType
 	Erase(ctx context.Context, in *AssetTypeRef, opts ...grpc.CallOption) (*AssetTypeEraseResponse, error)
 	// List reads AssetTypes a page at a time.
 	List(ctx context.Context, in *AssetTypeListRequest, opts ...grpc.CallOption) (*AssetTypeListResponse, error)
 	// Watch the AssetTypes this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(ctx context.Context, in *AssetTypeWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[AssetTypeWatchResponse], error)
 	Update(ctx context.Context, in *AssetTypeUpdateRequest, opts ...grpc.CallOption) (*AssetType, error)
 }
@@ -92,16 +97,6 @@ func (c *assetTypeServiceClient) Patch(ctx context.Context, in *AssetTypePatchRe
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(AssetType)
 	err := c.cc.Invoke(ctx, AssetTypeService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *assetTypeServiceClient) Apply(ctx context.Context, in *AssetTypeApplyRequest, opts ...grpc.CallOption) (*AssetType, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(AssetType)
-	err := c.cc.Invoke(ctx, AssetTypeService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -167,23 +162,29 @@ type AssetTypeServiceServer interface {
 	Get(context.Context, *AssetTypeGetRequest) (*AssetType, error)
 	// Patch updates an existing AssetType
 	Patch(context.Context, *AssetTypePatchRequest) (*AssetType, error)
-	// Apply applies a patch document to an existing AssetType
-	Apply(context.Context, *AssetTypeApplyRequest) (*AssetType, error)
 	// Erase deletes a AssetType
 	Erase(context.Context, *AssetTypeRef) (*AssetTypeEraseResponse, error)
 	// List reads AssetTypes a page at a time.
 	List(context.Context, *AssetTypeListRequest) (*AssetTypeListResponse, error)
 	// Watch the AssetTypes this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(*AssetTypeWatchRequest, grpc.ServerStreamingServer[AssetTypeWatchResponse]) error
 	Update(context.Context, *AssetTypeUpdateRequest) (*AssetType, error)
 	mustEmbedUnimplementedAssetTypeServiceServer()
@@ -204,9 +205,6 @@ func (UnimplementedAssetTypeServiceServer) Get(context.Context, *AssetTypeGetReq
 }
 func (UnimplementedAssetTypeServiceServer) Patch(context.Context, *AssetTypePatchRequest) (*AssetType, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedAssetTypeServiceServer) Apply(context.Context, *AssetTypeApplyRequest) (*AssetType, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedAssetTypeServiceServer) Erase(context.Context, *AssetTypeRef) (*AssetTypeEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -291,24 +289,6 @@ func _AssetTypeService_Patch_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AssetTypeServiceServer).Patch(ctx, req.(*AssetTypePatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AssetTypeService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(AssetTypeApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AssetTypeServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AssetTypeService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AssetTypeServiceServer).Apply(ctx, req.(*AssetTypeApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -398,10 +378,6 @@ var AssetTypeService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _AssetTypeService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _AssetTypeService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _AssetTypeService_Erase_Handler,
 		},
@@ -428,7 +404,6 @@ const (
 	ItemModelService_Add_FullMethodName    = "/loft.ItemModelService/Add"
 	ItemModelService_Get_FullMethodName    = "/loft.ItemModelService/Get"
 	ItemModelService_Patch_FullMethodName  = "/loft.ItemModelService/Patch"
-	ItemModelService_Apply_FullMethodName  = "/loft.ItemModelService/Apply"
 	ItemModelService_Erase_FullMethodName  = "/loft.ItemModelService/Erase"
 	ItemModelService_List_FullMethodName   = "/loft.ItemModelService/List"
 	ItemModelService_Watch_FullMethodName  = "/loft.ItemModelService/Watch"
@@ -446,23 +421,29 @@ type ItemModelServiceClient interface {
 	Get(ctx context.Context, in *ItemModelGetRequest, opts ...grpc.CallOption) (*ItemModel, error)
 	// Patch updates an existing ItemModel
 	Patch(ctx context.Context, in *ItemModelPatchRequest, opts ...grpc.CallOption) (*ItemModel, error)
-	// Apply applies a patch document to an existing ItemModel
-	Apply(ctx context.Context, in *ItemModelApplyRequest, opts ...grpc.CallOption) (*ItemModel, error)
 	// Erase deletes a ItemModel
 	Erase(ctx context.Context, in *ItemModelRef, opts ...grpc.CallOption) (*ItemModelEraseResponse, error)
 	// List reads ItemModels a page at a time.
 	List(ctx context.Context, in *ItemModelListRequest, opts ...grpc.CallOption) (*ItemModelListResponse, error)
 	// Watch the ItemModels this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(ctx context.Context, in *ItemModelWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ItemModelWatchResponse], error)
 	Update(ctx context.Context, in *ItemModelUpdateRequest, opts ...grpc.CallOption) (*ItemModel, error)
 	// Search finds models by what a person types: a name, who makes it, a
@@ -503,16 +484,6 @@ func (c *itemModelServiceClient) Patch(ctx context.Context, in *ItemModelPatchRe
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ItemModel)
 	err := c.cc.Invoke(ctx, ItemModelService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *itemModelServiceClient) Apply(ctx context.Context, in *ItemModelApplyRequest, opts ...grpc.CallOption) (*ItemModel, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ItemModel)
-	err := c.cc.Invoke(ctx, ItemModelService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -588,23 +559,29 @@ type ItemModelServiceServer interface {
 	Get(context.Context, *ItemModelGetRequest) (*ItemModel, error)
 	// Patch updates an existing ItemModel
 	Patch(context.Context, *ItemModelPatchRequest) (*ItemModel, error)
-	// Apply applies a patch document to an existing ItemModel
-	Apply(context.Context, *ItemModelApplyRequest) (*ItemModel, error)
 	// Erase deletes a ItemModel
 	Erase(context.Context, *ItemModelRef) (*ItemModelEraseResponse, error)
 	// List reads ItemModels a page at a time.
 	List(context.Context, *ItemModelListRequest) (*ItemModelListResponse, error)
 	// Watch the ItemModels this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(*ItemModelWatchRequest, grpc.ServerStreamingServer[ItemModelWatchResponse]) error
 	Update(context.Context, *ItemModelUpdateRequest) (*ItemModel, error)
 	// Search finds models by what a person types: a name, who makes it, a
@@ -629,9 +606,6 @@ func (UnimplementedItemModelServiceServer) Get(context.Context, *ItemModelGetReq
 }
 func (UnimplementedItemModelServiceServer) Patch(context.Context, *ItemModelPatchRequest) (*ItemModel, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedItemModelServiceServer) Apply(context.Context, *ItemModelApplyRequest) (*ItemModel, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedItemModelServiceServer) Erase(context.Context, *ItemModelRef) (*ItemModelEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -719,24 +693,6 @@ func _ItemModelService_Patch_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ItemModelServiceServer).Patch(ctx, req.(*ItemModelPatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _ItemModelService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ItemModelApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ItemModelServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ItemModelService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ItemModelServiceServer).Apply(ctx, req.(*ItemModelApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -842,10 +798,6 @@ var ItemModelService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _ItemModelService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _ItemModelService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

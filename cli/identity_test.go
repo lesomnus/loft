@@ -236,7 +236,10 @@ func external(t *testing.T, acme pdid.Id) (addr, key string, s *rostercmd.Server
 	x.NoError(err)
 	x.NoError(s.Close())
 
-	x.NoError(rostercli.NewCmdApp(&c).Run(ctx, []string{"install", "--tenant", "acme", "--role", strings.Join(identity.AgentMethods, ","), identity.Agent}))
+	// As the operator `init` made, administered by the tenant's own
+	// administrator (docs/dev/identity.md).
+	c.Client.As = "admin"
+	x.NoError(rostercli.NewCmdApp(&c).Run(ctx, []string{"install", "--tenant", "acme", "--allow", strings.Join(identity.AllowMethods, ","), "--serves", identity.LoftMethods, "--administer", identity.RosterAdministrator, identity.Agent}))
 	out, err := ran(t, rostercli.NewCmdKey(&c), "add", "--tenant", "acme", "--holder", identity.Agent, "--name", "loft", "--allow", strings.Join(identity.AgentMethods, ","))
 	x.NoError(err, out)
 	key = strings.TrimSpace(out)

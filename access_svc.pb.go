@@ -7,6 +7,7 @@
 package loft
 
 import (
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -681,6 +682,7 @@ type AccessListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *AccessSelect          `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -740,6 +742,13 @@ func (x *AccessListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *AccessListRequest) GetSelect() *AccessSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *AccessListRequest) SetFilters(v []*AccessFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -754,6 +763,21 @@ func (x *AccessListRequest) SetAfter(v string) {
 
 func (x *AccessListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *AccessListRequest) SetSelect(v *AccessSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *AccessListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *AccessListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type AccessListRequest_builder struct {
@@ -776,6 +800,15 @@ type AccessListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *AccessSelect
 }
 
 func (b0 AccessListRequest_builder) Build() *AccessListRequest {
@@ -786,6 +819,7 @@ func (b0 AccessListRequest_builder) Build() *AccessListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1661,12 +1695,12 @@ var File_loft_payday_access_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_payday_access_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1eloft/payday/access_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18loft/payday/access.proto\"a\n" +
+	"\x1eloft/payday/access_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18loft/payday/access.proto\x1a\torm.proto\"a\n" +
 	"\x10AccessGetRequest\x12!\n" +
 	"\x03ref\x18\x01 \x01(\v2\x0f.loft.AccessRefR\x03ref\x12*\n" +
-	"\x06select\x18\x02 \x01(\v2\x12.loft.AccessSelectR\x06select\"$\n" +
-	"\tAccessRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x12.loft.AccessSelectR\x06select\",\n" +
+	"\tAccessRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xf1\x02\n" +
 	"\fAccessSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12\x1b\n" +
@@ -1682,19 +1716,20 @@ const file_loft_payday_access_svc_g_proto_rawDesc = "" +
 	"\x05value\x18\x11 \x01(\bR\x05value\x12\x16\n" +
 	"\x06domain\x18\x13 \x01(\bR\x06domain\x12\x1a\n" +
 	"\bsubjects\x18\x14 \x01(\bR\bsubjects\x12#\n" +
-	"\rsubject_count\x18\x15 \x01(\bR\fsubjectCount\"\x9a\x01\n" +
+	"\rsubject_count\x18\x15 \x01(\bR\fsubjectCount\"\xc6\x01\n" +
 	"\x11AccessListRequest\x12,\n" +
 	"\afilters\x18\x01 \x03(\v2\x12.loft.AccessFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"S\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12*\n" +
+	"\x06select\x18\x06 \x01(\v2\x12.loft.AccessSelectR\x06select\"S\n" +
 	"\x12AccessListResponse\x12\"\n" +
 	"\x05items\x18\x01 \x03(\v2\f.loft.AccessR\x05items\x12\x19\n" +
-	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x82\x01\n" +
-	"\fAccessFilter\x12\x19\n" +
-	"\bactor_id\x18\x01 \x01(\fR\aactorId\x12\x1b\n" +
-	"\ttenant_id\x18\x02 \x01(\fR\btenantId\x12&\n" +
-	"\x0factor_tenant_id\x18\x03 \x01(\fR\ractorTenantId\x12\x12\n" +
+	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x9a\x01\n" +
+	"\fAccessFilter\x12!\n" +
+	"\bactor_id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\aactorId\x12#\n" +
+	"\ttenant_id\x18\x02 \x01(\fB\x06\xea\x82\x16\x02\x10@R\btenantId\x12.\n" +
+	"\x0factor_tenant_id\x18\x03 \x01(\fB\x06\xea\x82\x16\x02\x10@R\ractorTenantId\x12\x12\n" +
 	"\x04kind\x18\x04 \x01(\tR\x04kind\"\x94\x02\n" +
 	"\x13AccessReviewRequest\x127\n" +
 	"\tdate_from\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\bdateFrom\x123\n" +
@@ -1752,23 +1787,24 @@ var file_loft_payday_access_svc_g_proto_depIdxs = []int32{
 	1,  // 0: loft.AccessGetRequest.ref:type_name -> loft.AccessRef
 	2,  // 1: loft.AccessGetRequest.select:type_name -> loft.AccessSelect
 	5,  // 2: loft.AccessListRequest.filters:type_name -> loft.AccessFilter
-	10, // 3: loft.AccessListResponse.items:type_name -> loft.Access
-	11, // 4: loft.AccessReviewRequest.date_from:type_name -> google.protobuf.Timestamp
-	11, // 5: loft.AccessReviewRequest.date_to:type_name -> google.protobuf.Timestamp
-	8,  // 6: loft.AccessReviewResponse.items:type_name -> loft.AccessEntry
-	11, // 7: loft.AccessEntry.date_created:type_name -> google.protobuf.Timestamp
-	9,  // 8: loft.AccessEntry.subjects:type_name -> loft.AccessSubject
-	0,  // 9: loft.AccessService.Get:input_type -> loft.AccessGetRequest
-	3,  // 10: loft.AccessService.List:input_type -> loft.AccessListRequest
-	6,  // 11: loft.AccessService.Review:input_type -> loft.AccessReviewRequest
-	10, // 12: loft.AccessService.Get:output_type -> loft.Access
-	4,  // 13: loft.AccessService.List:output_type -> loft.AccessListResponse
-	7,  // 14: loft.AccessService.Review:output_type -> loft.AccessReviewResponse
-	12, // [12:15] is the sub-list for method output_type
-	9,  // [9:12] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	2,  // 3: loft.AccessListRequest.select:type_name -> loft.AccessSelect
+	10, // 4: loft.AccessListResponse.items:type_name -> loft.Access
+	11, // 5: loft.AccessReviewRequest.date_from:type_name -> google.protobuf.Timestamp
+	11, // 6: loft.AccessReviewRequest.date_to:type_name -> google.protobuf.Timestamp
+	8,  // 7: loft.AccessReviewResponse.items:type_name -> loft.AccessEntry
+	11, // 8: loft.AccessEntry.date_created:type_name -> google.protobuf.Timestamp
+	9,  // 9: loft.AccessEntry.subjects:type_name -> loft.AccessSubject
+	0,  // 10: loft.AccessService.Get:input_type -> loft.AccessGetRequest
+	3,  // 11: loft.AccessService.List:input_type -> loft.AccessListRequest
+	6,  // 12: loft.AccessService.Review:input_type -> loft.AccessReviewRequest
+	10, // 13: loft.AccessService.Get:output_type -> loft.Access
+	4,  // 14: loft.AccessService.List:output_type -> loft.AccessListResponse
+	7,  // 15: loft.AccessService.Review:output_type -> loft.AccessReviewResponse
+	13, // [13:16] is the sub-list for method output_type
+	10, // [10:13] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_loft_payday_access_svc_g_proto_init() }
