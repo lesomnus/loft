@@ -206,8 +206,8 @@ jobs:
       - name: this build, the one it comes after, and the oldest a deployment runs
         env:
           BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          # The build staging runs, 6c6644f (2026-11-11), of compatibility
-          # epoch 2. It moves when staging moves: to what staging runs once it
+          # The build staging runs, 1b05c7e (2026-11-12), of compatibility
+          # epoch 7. It moves when staging moves: to what staging runs once it
           # runs it.
           OLDEST: 1b05c7ec17d38f74a599654f1c5251b17dae425c
         run: |

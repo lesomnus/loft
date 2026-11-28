@@ -37,7 +37,6 @@ import (
 	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/lesomnus/loft/internal/loftest"
 	"github.com/lesomnus/loft/server/admin"
-	"github.com/lesomnus/loft/server/bare"
 	"github.com/lesomnus/loft/server/operator"
 	"github.com/lesomnus/loft/server/pd"
 )
@@ -323,9 +322,7 @@ func TestRowsFromBeforeSealsAreSealedByAnAcceptance(t *testing.T) {
 	}
 	newest, err := d.s.Ent.Audit.Query().Where(entaudit.ObjectId(owner.Id)).Order(entaudit.ByDateCreated(entsql.OrderDesc())).First(ctx)
 	x.NoError(err)
-	q := d.s.Ent.Holder.Query().Where(holder.IdEQ(owner.Id))
-	bare.HolderSelectInit(q, nil)
-	row, err := q.Only(ctx)
+	row, err := d.s.Ent.Holder.Query().Where(holder.IdEQ(owner.Id)).Only(ctx)
 	x.NoError(err)
 	sum, err := cs.Digest.Of(pdid.Id(owner.Id), row.Proto(), newest.DigestFields, payaudit.Line{Id: newest.Id, Created: newest.DateCreated, Action: newest.Action})
 	x.NoError(err)
