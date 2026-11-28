@@ -16,15 +16,14 @@ import type { Tenant } from "./payday/tenant_pb.js";
 import { file_loft_payday_tenant } from "./payday/tenant_pb.js";
 import type { TenantRef, TenantSelect } from "./payday/tenant_svc_pb.js";
 import { file_loft_payday_tenant_svc_g } from "./payday/tenant_svc_pb.js";
-import type { Patch } from "../patch/patch_pb.js";
-import { file_patch_patch } from "../patch/patch_pb.js";
+import { file_orm } from "../orm_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file loft/org_svc.g.proto.
  */
 export const file_loft_org_svc_g: GenFile = /*@__PURE__*/
-  fileDesc("ChRsb2Z0L29yZ19zdmMuZy5wcm90bxIEbG9mdCKGAwoPUGFydHlBZGRSZXF1ZXN0EgoKAmlkGAEgASgMEh8KBnRlbmFudBgCIAEoCzIPLmxvZnQuVGVuYW50UmVmEhMKBG5hbWUYBSABKAlCBaoBAggCEhMKBGRlc2MYBiABKAlCBaoBAggCEjEKBmxhYmVscxgHIAMoCzIhLmxvZnQuUGFydHlBZGRSZXF1ZXN0LkxhYmVsc0VudHJ5EhMKBGtpbmQYCCABKAlCBaoBAggCEhEKCXBhcmVudF9pZBgJIAEoDBIfCgZob2xkZXIYCiABKAsyDy5sb2Z0LkhvbGRlclJlZhIUCgVlbWFpbBgLIAEoCUIFqgECCAISFAoFcGhvbmUYDCABKAlCBaoBAggCEjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoEY29kZRgQIAEoCUIFqgECCAIaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJRCg9QYXJ0eUdldFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZhIhCgZzZWxlY3QYAiABKAsyES5sb2Z0LlBhcnR5U2VsZWN0IkkKCFBhcnR5UmVmEgwKAmlkGAEgASgMSAASKAoGaG9sZGVyGAogASgLMhYubG9mdC5QYXJ0eVJlZkJ5SG9sZGVySABCBQoDa2V5IjMKEFBhcnR5UmVmQnlIb2xkZXISHwoGaG9sZGVyGAogASgLMg8ubG9mdC5Ib2xkZXJSZWYinAIKC1BhcnR5U2VsZWN0EgsKA2FsbBgBIAEoCBIiCgZ0ZW5hbnQYAiABKAsyEi5sb2Z0LlRlbmFudFNlbGVjdBIMCgRuYW1lGAUgASgIEgwKBGRlc2MYBiABKAgSDgoGbGFiZWxzGAcgASgIEgwKBGtpbmQYCCABKAgSEQoJcGFyZW50X2lkGAkgASgIEiIKBmhvbGRlchgKIAEoCzISLmxvZnQuSG9sZGVyU2VsZWN0Eg0KBWVtYWlsGAsgASgIEg0KBXBob25lGAwgASgIEhQKDGRhdGVfdXBkYXRlZBgNIAEoCBITCgtkYXRlX2VyYXNlZBgOIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgSDAoEY29kZRgQIAEoCCKZAwoRUGFydHlQYXRjaFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZhIMCgRuYW1lGAogASgJEgwKBGRlc2MYDCABKAkSMwoGbGFiZWxzGA4gAygLMiMubG9mdC5QYXJ0eVBhdGNoUmVxdWVzdC5MYWJlbHNFbnRyeRIMCgRraW5kGBAgASgJEhEKCXBhcmVudF9pZBgSIAEoDBIWCg5wYXJlbnRfaWRfbnVsbBgTIAEoCBIfCgZob2xkZXIYFCABKAsyDy5sb2Z0LkhvbGRlclJlZhITCgtob2xkZXJfbnVsbBgVIAEoCBINCgVlbWFpbBgWIAEoCRINCgVwaG9uZRgYIAEoCRIwCgxkYXRlX3VwZGF0ZWQYGiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmRhdGVfdXBkYXRlZF9mb3JjZRgbIAEoCBIMCgRjb2RlGCAgASgJGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiTQoRUGFydHlBcHBseVJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZhIbCgVwYXRjaBgCIAEoCzIMLnBhdGNoLlBhdGNoIiQKElBhcnR5RXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgieQoQUGFydHlMaXN0UmVxdWVzdBIiCgdmaWx0ZXJzGAEgAygLMhEubG9mdC5QYXJ0eUZpbHRlchITCgRzaXplGAIgASgFQgWqAQIIAhIUCgVhZnRlchgDIAEoCUIFqgECCAISFgoHcmV2ZXJzZRgEIAEoCEIFqgECCAIiRAoRUGFydHlMaXN0UmVzcG9uc2USGgoFaXRlbXMYASADKAsyCy5sb2Z0LlBhcnR5EhMKBG5leHQYAiABKAlCBaoBAggCIsoBCgtQYXJ0eUZpbHRlchIbCgNyZWYYASABKAsyDi5sb2Z0LlBhcnR5UmVmEgwKBGtpbmQYAiABKAkSEQoJcGFyZW50X2lkGAMgASgMEh8KBmhvbGRlchgEIAEoCzIPLmxvZnQuSG9sZGVyUmVmEi0KBmxhYmVscxgFIAMoCzIdLmxvZnQuUGFydHlGaWx0ZXIuTGFiZWxzRW50cnkaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJVChFQYXJ0eVdhdGNoUmVxdWVzdBIiCgdmaWx0ZXJzGAEgAygLMhEubG9mdC5QYXJ0eUZpbHRlchIcCg1za2lwX3NuYXBzaG90GAIgASgIQgWqAQIIAiI5ChJQYXJ0eVdhdGNoUmVzcG9uc2USIwoFaXRlbXMYASADKAsyFC5sb2Z0LlBhcnR5V2F0Y2hJdGVtIk8KDlBhcnR5V2F0Y2hJdGVtEgoKAmlkGAEgASgMEhoKBXZhbHVlGAIgASgLMgsubG9mdC5QYXJ0eRIVCgZhY3Rpb24YAyABKAlCBaoBAggCIhAKDlBhcnR5TWVSZXF1ZXN0ItQCCg9QYXJ0eU1lUmVzcG9uc2USHAoGaG9sZGVyGAEgASgLMgwubG9mdC5Ib2xkZXISGgoFcGFydHkYAiABKAsyCy5sb2Z0LlBhcnR5EhwKBnRlbmFudBgDIAEoCzIMLmxvZnQuVGVuYW50Eg8KB21ldGhvZHMYESADKAkSGgoLYWNjb3VudF91cmwYCCABKAlCBaoBAggCEhoKC2NvbnNvbGVfdXJsGBAgASgJQgWqAQIIAhIXCgh0aW1lem9uZRgJIAEoCUIFqgECCAISFwoIY3VycmVuY3kYCiABKAlCBaoBAggCEhsKDHJlc3RvcmVfZGF5cxgLIAEoDUIFqgECCAISHQoOd29ya3NwYWNlX25hbWUYDSABKAlCBaoBAggCEhkKCnJlc3RyaWN0ZWQYDiABKAhCBaoBAggCEhcKCHJlYWRvbmx5GA8gASgIQgWqAQIIAiLMAgoSUGFydHlVcGRhdGVSZXF1ZXN0EhsKA3JlZhgBIAEoCzIOLmxvZnQuUGFydHlSZWYSEwoEbmFtZRgCIAEoCUIFqgECCAISEwoEZGVzYxgDIAEoCUIFqgECCAISEwoEa2luZBgEIAEoCUIFqgECCAISGAoJcGFyZW50X2lkGAUgASgMQgWqAQIIAhIaCgtwYXJlbnRfbnVsbBgGIAEoCEIFqgECCAISFAoFZW1haWwYByABKAlCBaoBAggCEhQKBXBob25lGAggASgJQgWqAQIIAhITCgRjb2RlGAkgASgJQgWqAQIIAhI0CgZsYWJlbHMYCiADKAsyJC5sb2Z0LlBhcnR5VXBkYXRlUmVxdWVzdC5MYWJlbHNFbnRyeRotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIjcKGFBhcnR5UHNldWRvbnltaXplUmVxdWVzdBIbCgNyZWYYASABKAsyDi5sb2Z0LlBhcnR5UmVmIlYKFlBhcnR5TGlua01lbWJlclJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZhIfCgZob2xkZXIYAiABKAsyDy5sb2Z0LkhvbGRlclJlZiI3ChhQYXJ0eVVubGlua01lbWJlclJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZiJnChJQYXJ0eVNlYXJjaFJlcXVlc3QSEAoBcRgBIAEoCUIFqgECCAISEwoEa2luZBgCIAEoCUIFqgECCAISEwoEc2l6ZRgDIAEoDUIFqgECCAISFQoGb2Zmc2V0GAQgASgNQgWqAQIIAiJHChNQYXJ0eVNlYXJjaFJlc3BvbnNlEhoKBWl0ZW1zGAEgAygLMgsubG9mdC5QYXJ0eRIUCgV0b3RhbBgCIAEoDUIFqgECCAIywgUKDFBhcnR5U2VydmljZRIpCgNBZGQSFS5sb2Z0LlBhcnR5QWRkUmVxdWVzdBoLLmxvZnQuUGFydHkSKQoDR2V0EhUubG9mdC5QYXJ0eUdldFJlcXVlc3QaCy5sb2Z0LlBhcnR5Ei0KBVBhdGNoEhcubG9mdC5QYXJ0eVBhdGNoUmVxdWVzdBoLLmxvZnQuUGFydHkSLQoFQXBwbHkSFy5sb2Z0LlBhcnR5QXBwbHlSZXF1ZXN0GgsubG9mdC5QYXJ0eRIxCgVFcmFzZRIOLmxvZnQuUGFydHlSZWYaGC5sb2Z0LlBhcnR5RXJhc2VSZXNwb25zZRI3CgRMaXN0EhYubG9mdC5QYXJ0eUxpc3RSZXF1ZXN0GhcubG9mdC5QYXJ0eUxpc3RSZXNwb25zZRI8CgVXYXRjaBIXLmxvZnQuUGFydHlXYXRjaFJlcXVlc3QaGC5sb2Z0LlBhcnR5V2F0Y2hSZXNwb25zZTABEjEKAk1lEhQubG9mdC5QYXJ0eU1lUmVxdWVzdBoVLmxvZnQuUGFydHlNZVJlc3BvbnNlEi8KBlVwZGF0ZRIYLmxvZnQuUGFydHlVcGRhdGVSZXF1ZXN0GgsubG9mdC5QYXJ0eRI7CgxQc2V1ZG9ueW1pemUSHi5sb2Z0LlBhcnR5UHNldWRvbnltaXplUmVxdWVzdBoLLmxvZnQuUGFydHkSNwoKTGlua01lbWJlchIcLmxvZnQuUGFydHlMaW5rTWVtYmVyUmVxdWVzdBoLLmxvZnQuUGFydHkSOwoMVW5saW5rTWVtYmVyEh4ubG9mdC5QYXJ0eVVubGlua01lbWJlclJlcXVlc3QaCy5sb2Z0LlBhcnR5Ej0KBlNlYXJjaBIYLmxvZnQuUGFydHlTZWFyY2hSZXF1ZXN0GhkubG9mdC5QYXJ0eVNlYXJjaFJlc3BvbnNlMhAKDlNlc3Npb25TZXJ2aWNlMhEKD0NsaUxvZ2luU2VydmljZTIWChRTaWduSW5GYWlsdXJlU2VydmljZUIaWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnRiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_loft_org, file_loft_payday_holder, file_loft_payday_holder_svc_g, file_loft_payday_tenant, file_loft_payday_tenant_svc_g, file_patch_patch]);
+  fileDesc("ChRsb2Z0L29yZ19zdmMuZy5wcm90bxIEbG9mdCKWAwoPUGFydHlBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEASHwoGdGVuYW50GAIgASgLMg8ubG9mdC5UZW5hbnRSZWYSEwoEbmFtZRgFIAEoCUIFqgECCAISEwoEZGVzYxgGIAEoCUIFqgECCAISMQoGbGFiZWxzGAcgAygLMiEubG9mdC5QYXJ0eUFkZFJlcXVlc3QuTGFiZWxzRW50cnkSEwoEa2luZBgIIAEoCUIFqgECCAISGQoJcGFyZW50X2lkGAkgASgMQgbqghYCEEASHwoGaG9sZGVyGAogASgLMg8ubG9mdC5Ib2xkZXJSZWYSFAoFZW1haWwYCyABKAlCBaoBAggCEhQKBXBob25lGAwgASgJQgWqAQIIAhIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhMKBGNvZGUYECABKAlCBaoBAggCGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiUQoPUGFydHlHZXRSZXF1ZXN0EhsKA3JlZhgBIAEoCzIOLmxvZnQuUGFydHlSZWYSIQoGc2VsZWN0GAIgASgLMhEubG9mdC5QYXJ0eVNlbGVjdCJRCghQYXJ0eVJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASAASKAoGaG9sZGVyGAogASgLMhYubG9mdC5QYXJ0eVJlZkJ5SG9sZGVySABCBQoDa2V5IjMKEFBhcnR5UmVmQnlIb2xkZXISHwoGaG9sZGVyGAogASgLMg8ubG9mdC5Ib2xkZXJSZWYinAIKC1BhcnR5U2VsZWN0EgsKA2FsbBgBIAEoCBIiCgZ0ZW5hbnQYAiABKAsyEi5sb2Z0LlRlbmFudFNlbGVjdBIMCgRuYW1lGAUgASgIEgwKBGRlc2MYBiABKAgSDgoGbGFiZWxzGAcgASgIEgwKBGtpbmQYCCABKAgSEQoJcGFyZW50X2lkGAkgASgIEiIKBmhvbGRlchgKIAEoCzISLmxvZnQuSG9sZGVyU2VsZWN0Eg0KBWVtYWlsGAsgASgIEg0KBXBob25lGAwgASgIEhQKDGRhdGVfdXBkYXRlZBgNIAEoCBITCgtkYXRlX2VyYXNlZBgOIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgSDAoEY29kZRgQIAEoCCKhAwoRUGFydHlQYXRjaFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZhIMCgRuYW1lGAogASgJEgwKBGRlc2MYDCABKAkSMwoGbGFiZWxzGA4gAygLMiMubG9mdC5QYXJ0eVBhdGNoUmVxdWVzdC5MYWJlbHNFbnRyeRIMCgRraW5kGBAgASgJEhkKCXBhcmVudF9pZBgSIAEoDEIG6oIWAhBAEhYKDnBhcmVudF9pZF9udWxsGBMgASgIEh8KBmhvbGRlchgUIAEoCzIPLmxvZnQuSG9sZGVyUmVmEhMKC2hvbGRlcl9udWxsGBUgASgIEg0KBWVtYWlsGBYgASgJEg0KBXBob25lGBggASgJEjAKDGRhdGVfdXBkYXRlZBgaIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSZGF0ZV91cGRhdGVkX2ZvcmNlGBsgASgIEgwKBGNvZGUYICABKAkaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIkChJQYXJ0eUVyYXNlUmVzcG9uc2USDgoGZXJhc2VkGAEgASgIIpwBChBQYXJ0eUxpc3RSZXF1ZXN0EiIKB2ZpbHRlcnMYASADKAsyES5sb2Z0LlBhcnR5RmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAhIhCgZzZWxlY3QYBiABKAsyES5sb2Z0LlBhcnR5U2VsZWN0IkQKEVBhcnR5TGlzdFJlc3BvbnNlEhoKBWl0ZW1zGAEgAygLMgsubG9mdC5QYXJ0eRITCgRuZXh0GAIgASgJQgWqAQIIAiLSAQoLUGFydHlGaWx0ZXISGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZhIMCgRraW5kGAIgASgJEhkKCXBhcmVudF9pZBgDIAEoDEIG6oIWAhBAEh8KBmhvbGRlchgEIAEoCzIPLmxvZnQuSG9sZGVyUmVmEi0KBmxhYmVscxgFIAMoCzIdLmxvZnQuUGFydHlGaWx0ZXIuTGFiZWxzRW50cnkaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJVChFQYXJ0eVdhdGNoUmVxdWVzdBIiCgdmaWx0ZXJzGAEgAygLMhEubG9mdC5QYXJ0eUZpbHRlchIcCg1za2lwX3NuYXBzaG90GAIgASgIQgWqAQIIAiI5ChJQYXJ0eVdhdGNoUmVzcG9uc2USIwoFaXRlbXMYASADKAsyFC5sb2Z0LlBhcnR5V2F0Y2hJdGVtIk8KDlBhcnR5V2F0Y2hJdGVtEgoKAmlkGAEgASgMEhoKBXZhbHVlGAIgASgLMgsubG9mdC5QYXJ0eRIVCgZhY3Rpb24YAyABKAlCBaoBAggCIhAKDlBhcnR5TWVSZXF1ZXN0ItQCCg9QYXJ0eU1lUmVzcG9uc2USHAoGaG9sZGVyGAEgASgLMgwubG9mdC5Ib2xkZXISGgoFcGFydHkYAiABKAsyCy5sb2Z0LlBhcnR5EhwKBnRlbmFudBgDIAEoCzIMLmxvZnQuVGVuYW50Eg8KB21ldGhvZHMYESADKAkSGgoLYWNjb3VudF91cmwYCCABKAlCBaoBAggCEhoKC2NvbnNvbGVfdXJsGBAgASgJQgWqAQIIAhIXCgh0aW1lem9uZRgJIAEoCUIFqgECCAISFwoIY3VycmVuY3kYCiABKAlCBaoBAggCEhsKDHJlc3RvcmVfZGF5cxgLIAEoDUIFqgECCAISHQoOd29ya3NwYWNlX25hbWUYDSABKAlCBaoBAggCEhkKCnJlc3RyaWN0ZWQYDiABKAhCBaoBAggCEhcKCHJlYWRvbmx5GA8gASgIQgWqAQIIAiLMAgoSUGFydHlVcGRhdGVSZXF1ZXN0EhsKA3JlZhgBIAEoCzIOLmxvZnQuUGFydHlSZWYSEwoEbmFtZRgCIAEoCUIFqgECCAISEwoEZGVzYxgDIAEoCUIFqgECCAISEwoEa2luZBgEIAEoCUIFqgECCAISGAoJcGFyZW50X2lkGAUgASgMQgWqAQIIAhIaCgtwYXJlbnRfbnVsbBgGIAEoCEIFqgECCAISFAoFZW1haWwYByABKAlCBaoBAggCEhQKBXBob25lGAggASgJQgWqAQIIAhITCgRjb2RlGAkgASgJQgWqAQIIAhI0CgZsYWJlbHMYCiADKAsyJC5sb2Z0LlBhcnR5VXBkYXRlUmVxdWVzdC5MYWJlbHNFbnRyeRotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIjcKGFBhcnR5UHNldWRvbnltaXplUmVxdWVzdBIbCgNyZWYYASABKAsyDi5sb2Z0LlBhcnR5UmVmIlYKFlBhcnR5TGlua01lbWJlclJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZhIfCgZob2xkZXIYAiABKAsyDy5sb2Z0LkhvbGRlclJlZiI3ChhQYXJ0eVVubGlua01lbWJlclJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZiJnChJQYXJ0eVNlYXJjaFJlcXVlc3QSEAoBcRgBIAEoCUIFqgECCAISEwoEa2luZBgCIAEoCUIFqgECCAISEwoEc2l6ZRgDIAEoDUIFqgECCAISFQoGb2Zmc2V0GAQgASgNQgWqAQIIAiJHChNQYXJ0eVNlYXJjaFJlc3BvbnNlEhoKBWl0ZW1zGAEgAygLMgsubG9mdC5QYXJ0eRIUCgV0b3RhbBgCIAEoDUIFqgECCAIykwUKDFBhcnR5U2VydmljZRIpCgNBZGQSFS5sb2Z0LlBhcnR5QWRkUmVxdWVzdBoLLmxvZnQuUGFydHkSKQoDR2V0EhUubG9mdC5QYXJ0eUdldFJlcXVlc3QaCy5sb2Z0LlBhcnR5Ei0KBVBhdGNoEhcubG9mdC5QYXJ0eVBhdGNoUmVxdWVzdBoLLmxvZnQuUGFydHkSMQoFRXJhc2USDi5sb2Z0LlBhcnR5UmVmGhgubG9mdC5QYXJ0eUVyYXNlUmVzcG9uc2USNwoETGlzdBIWLmxvZnQuUGFydHlMaXN0UmVxdWVzdBoXLmxvZnQuUGFydHlMaXN0UmVzcG9uc2USPAoFV2F0Y2gSFy5sb2Z0LlBhcnR5V2F0Y2hSZXF1ZXN0GhgubG9mdC5QYXJ0eVdhdGNoUmVzcG9uc2UwARIxCgJNZRIULmxvZnQuUGFydHlNZVJlcXVlc3QaFS5sb2Z0LlBhcnR5TWVSZXNwb25zZRIvCgZVcGRhdGUSGC5sb2Z0LlBhcnR5VXBkYXRlUmVxdWVzdBoLLmxvZnQuUGFydHkSOwoMUHNldWRvbnltaXplEh4ubG9mdC5QYXJ0eVBzZXVkb255bWl6ZVJlcXVlc3QaCy5sb2Z0LlBhcnR5EjcKCkxpbmtNZW1iZXISHC5sb2Z0LlBhcnR5TGlua01lbWJlclJlcXVlc3QaCy5sb2Z0LlBhcnR5EjsKDFVubGlua01lbWJlchIeLmxvZnQuUGFydHlVbmxpbmtNZW1iZXJSZXF1ZXN0GgsubG9mdC5QYXJ0eRI9CgZTZWFyY2gSGC5sb2Z0LlBhcnR5U2VhcmNoUmVxdWVzdBoZLmxvZnQuUGFydHlTZWFyY2hSZXNwb25zZTIQCg5TZXNzaW9uU2VydmljZTIRCg9DbGlMb2dpblNlcnZpY2UyFgoUU2lnbkluRmFpbHVyZVNlcnZpY2VCGloYZ2l0aHViLmNvbS9sZXNvbW51cy9sb2Z0YghlZGl0aW9uc3DoBw", [file_google_protobuf_timestamp, file_loft_org, file_loft_payday_holder, file_loft_payday_holder_svc_g, file_loft_payday_tenant, file_loft_payday_tenant_svc_g, file_orm]);
 
 /**
  * @generated from message loft.PartyAddRequest
@@ -355,28 +354,6 @@ export const PartyPatchRequestSchema: GenMessage<PartyPatchRequest> = /*@__PURE_
   messageDesc(file_loft_org_svc_g, 5);
 
 /**
- * @generated from message loft.PartyApplyRequest
- */
-export type PartyApplyRequest = Message<"loft.PartyApplyRequest"> & {
-  /**
-   * @generated from field: loft.PartyRef ref = 1;
-   */
-  ref?: PartyRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.PartyApplyRequest.
- * Use `create(PartyApplyRequestSchema)` to create a new message.
- */
-export const PartyApplyRequestSchema: GenMessage<PartyApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 6);
-
-/**
  * @generated from message loft.PartyEraseResponse
  */
 export type PartyEraseResponse = Message<"loft.PartyEraseResponse"> & {
@@ -397,7 +374,7 @@ export type PartyEraseResponse = Message<"loft.PartyEraseResponse"> & {
  * Use `create(PartyEraseResponseSchema)` to create a new message.
  */
 export const PartyEraseResponseSchema: GenMessage<PartyEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 7);
+  messageDesc(file_loft_org_svc_g, 6);
 
 /**
  * @generated from message loft.PartyListRequest
@@ -439,6 +416,20 @@ export type PartyListRequest = Message<"loft.PartyListRequest"> & {
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.PartySelect select = 6;
+   */
+  select?: PartySelect | undefined;
 };
 
 /**
@@ -446,7 +437,7 @@ export type PartyListRequest = Message<"loft.PartyListRequest"> & {
  * Use `create(PartyListRequestSchema)` to create a new message.
  */
 export const PartyListRequestSchema: GenMessage<PartyListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 8);
+  messageDesc(file_loft_org_svc_g, 7);
 
 /**
  * @generated from message loft.PartyListResponse
@@ -476,7 +467,7 @@ export type PartyListResponse = Message<"loft.PartyListResponse"> & {
  * Use `create(PartyListResponseSchema)` to create a new message.
  */
 export const PartyListResponseSchema: GenMessage<PartyListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 9);
+  messageDesc(file_loft_org_svc_g, 8);
 
 /**
  * @generated from message loft.PartyFilter
@@ -513,20 +504,22 @@ export type PartyFilter = Message<"loft.PartyFilter"> & {
  * Use `create(PartyFilterSchema)` to create a new message.
  */
 export const PartyFilterSchema: GenMessage<PartyFilter> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 10);
+  messageDesc(file_loft_org_svc_g, 9);
 
 /**
  * @generated from message loft.PartyWatchRequest
  */
 export type PartyWatchRequest = Message<"loft.PartyWatchRequest"> & {
   /**
-   * Which rows to watch, in the same words List takes them: what is watched is
-   * what that list would answer with, now and afterwards.
+   * Which rows to watch, each named by its filter's ref. A filter that names
+   * no row is refused, though List takes it: what a stream is about is the
+   * rows its filters name, resolved once when it opens, and not what a List
+   * of the same filters would answer later. The first message is that List's
+   * answer now.
    *
-   * Required, and bounded the way a List is -- for a heavier reason. A list
-   * runs its filters once; a watch runs them again for every write that touches
-   * the entity, for as long as the stream is open. A watch with no filters is
-   * the whole table, forever, which is the one shape that has no cap at all.
+   * Required, and bounded as a List's filters are. A watch with no filters
+   * would be the whole table, forever, which is the one shape that has no cap
+   * at all.
    *
    * @generated from field: repeated loft.PartyFilter filters = 1;
    */
@@ -549,7 +542,7 @@ export type PartyWatchRequest = Message<"loft.PartyWatchRequest"> & {
  * Use `create(PartyWatchRequestSchema)` to create a new message.
  */
 export const PartyWatchRequestSchema: GenMessage<PartyWatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 11);
+  messageDesc(file_loft_org_svc_g, 10);
 
 /**
  * @generated from message loft.PartyWatchResponse
@@ -568,7 +561,7 @@ export type PartyWatchResponse = Message<"loft.PartyWatchResponse"> & {
  * Use `create(PartyWatchResponseSchema)` to create a new message.
  */
 export const PartyWatchResponseSchema: GenMessage<PartyWatchResponse> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 12);
+  messageDesc(file_loft_org_svc_g, 11);
 
 /**
  * @generated from message loft.PartyWatchItem
@@ -583,7 +576,7 @@ export type PartyWatchItem = Message<"loft.PartyWatchItem"> & {
 
   /**
    * The row as it is now, and **absent when it is no longer one this caller may
-   * see**: erased, or moved out of the filters this stream named.
+   * see** as a write to it left it: erased, or out of this caller's sight.
    *
    * Absence is the whole of how a removal is said. There is no flag for it, and
    * there is deliberately no way to tell those two apart -- a stream that
@@ -591,7 +584,8 @@ export type PartyWatchItem = Message<"loft.PartyWatchItem"> & {
    * about rows that stopped being theirs, which is the thing the wall is for.
    *
    * It is only ever said about a row this stream has already carried. One that
-   * never matched is not news.
+   * never matched is not news. And only of a row a write touched: a row that
+   * left this caller's sight because what they may see changed is not said.
    *
    * @generated from field: loft.Party value = 2;
    */
@@ -615,7 +609,7 @@ export type PartyWatchItem = Message<"loft.PartyWatchItem"> & {
  * Use `create(PartyWatchItemSchema)` to create a new message.
  */
 export const PartyWatchItemSchema: GenMessage<PartyWatchItem> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 13);
+  messageDesc(file_loft_org_svc_g, 12);
 
 /**
  * @generated from message loft.PartyMeRequest
@@ -628,7 +622,7 @@ export type PartyMeRequest = Message<"loft.PartyMeRequest"> & {
  * Use `create(PartyMeRequestSchema)` to create a new message.
  */
 export const PartyMeRequestSchema: GenMessage<PartyMeRequest> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 14);
+  messageDesc(file_loft_org_svc_g, 13);
 
 /**
  * @generated from message loft.PartyMeResponse
@@ -739,7 +733,7 @@ export type PartyMeResponse = Message<"loft.PartyMeResponse"> & {
  * Use `create(PartyMeResponseSchema)` to create a new message.
  */
 export const PartyMeResponseSchema: GenMessage<PartyMeResponse> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 15);
+  messageDesc(file_loft_org_svc_g, 14);
 
 /**
  * @generated from message loft.PartyUpdateRequest
@@ -801,7 +795,7 @@ export type PartyUpdateRequest = Message<"loft.PartyUpdateRequest"> & {
  * Use `create(PartyUpdateRequestSchema)` to create a new message.
  */
 export const PartyUpdateRequestSchema: GenMessage<PartyUpdateRequest> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 16);
+  messageDesc(file_loft_org_svc_g, 15);
 
 /**
  * @generated from message loft.PartyPseudonymizeRequest
@@ -818,7 +812,7 @@ export type PartyPseudonymizeRequest = Message<"loft.PartyPseudonymizeRequest"> 
  * Use `create(PartyPseudonymizeRequestSchema)` to create a new message.
  */
 export const PartyPseudonymizeRequestSchema: GenMessage<PartyPseudonymizeRequest> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 17);
+  messageDesc(file_loft_org_svc_g, 16);
 
 /**
  * @generated from message loft.PartyLinkMemberRequest
@@ -845,7 +839,7 @@ export type PartyLinkMemberRequest = Message<"loft.PartyLinkMemberRequest"> & {
  * Use `create(PartyLinkMemberRequestSchema)` to create a new message.
  */
 export const PartyLinkMemberRequestSchema: GenMessage<PartyLinkMemberRequest> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 18);
+  messageDesc(file_loft_org_svc_g, 17);
 
 /**
  * @generated from message loft.PartyUnlinkMemberRequest
@@ -862,7 +856,7 @@ export type PartyUnlinkMemberRequest = Message<"loft.PartyUnlinkMemberRequest"> 
  * Use `create(PartyUnlinkMemberRequestSchema)` to create a new message.
  */
 export const PartyUnlinkMemberRequestSchema: GenMessage<PartyUnlinkMemberRequest> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 19);
+  messageDesc(file_loft_org_svc_g, 18);
 
 /**
  * @generated from message loft.PartySearchRequest
@@ -896,7 +890,7 @@ export type PartySearchRequest = Message<"loft.PartySearchRequest"> & {
  * Use `create(PartySearchRequestSchema)` to create a new message.
  */
 export const PartySearchRequestSchema: GenMessage<PartySearchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 20);
+  messageDesc(file_loft_org_svc_g, 19);
 
 /**
  * @generated from message loft.PartySearchResponse
@@ -918,7 +912,7 @@ export type PartySearchResponse = Message<"loft.PartySearchResponse"> & {
  * Use `create(PartySearchResponseSchema)` to create a new message.
  */
 export const PartySearchResponseSchema: GenMessage<PartySearchResponse> = /*@__PURE__*/
-  messageDesc(file_loft_org_svc_g, 21);
+  messageDesc(file_loft_org_svc_g, 20);
 
 /**
  * @generated from service loft.PartyService
@@ -955,16 +949,6 @@ export const PartyService: GenService<{
     output: typeof PartySchema;
   },
   /**
-   * Apply applies a patch document to an existing Party
-   *
-   * @generated from rpc loft.PartyService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof PartyApplyRequestSchema;
-    output: typeof PartySchema;
-  },
-  /**
    * Erase deletes a Party
    *
    * @generated from rpc loft.PartyService.Erase
@@ -987,15 +971,23 @@ export const PartyService: GenService<{
   /**
    * Watch the Partys this caller may see, as they are now and as they change.
    *
-   * What arrives is **state and never a delta**, so a client converges rather
-   * than replays: it keeps what it was last told about a row and replaces it.
-   * An event it did not receive is one it does not need, since the next one
-   * about that row carries the whole of it.
+   * What arrives is **state and never a delta**: an item is the whole of a row
+   * as this caller's Get reads it when the item is sent, and a client replaces
+   * what it held of that row. An item is sent when a write touches a row the
+   * stream is about, so a row erased, or taken out of this caller's sight by a
+   * write, arrives with no value. A row that leaves this caller's sight with no
+   * write to it -- what they may see changed, not the row -- is not said, and a
+   * client goes on holding it for as long as the stream is open.
+   *
+   * A stream that cannot keep up is ended, and is not let skip: an open stream
+   * has missed nothing. One that ended has, and asking again is how it is put
+   * right, since the first message of the new one is everything that matches
+   * then; a row that stopped matching in between is in no message of either.
    *
    * The first message is everything that matches right now, so a client does
    * not have to List first and race the subscription. A row may arrive twice --
    * once in that first message and once as a change that happened while it was
-   * being read -- and that is harmless for the same reason.
+   * being read -- and that is harmless, since each is the whole row.
    *
    * @generated from rpc loft.PartyService.Watch
    */

@@ -8,15 +8,14 @@ import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Tenant, TenantSchema } from "./tenant_pb.js";
 import { file_loft_payday_tenant } from "./tenant_pb.js";
-import type { Patch } from "../../patch/patch_pb.js";
-import { file_patch_patch } from "../../patch/patch_pb.js";
+import { file_orm } from "../../orm_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file loft/payday/tenant_svc.g.proto.
  */
 export const file_loft_payday_tenant_svc_g: GenFile = /*@__PURE__*/
-  fileDesc("Ch5sb2Z0L3BheWRheS90ZW5hbnRfc3ZjLmcucHJvdG8SBGxvZnQi2AUKEFRlbmFudEFkZFJlcXVlc3QSCgoCaWQYASABKAwSFAoFYWxpYXMYBCABKAlCBaoBAggCEhMKBG5hbWUYBSABKAlCBaoBAggCEhMKBGRlc2MYBiABKAlCBaoBAggCEjIKBmxhYmVscxgHIAMoCzIiLmxvZnQuVGVuYW50QWRkUmVxdWVzdC5MYWJlbHNFbnRyeRIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2RhdGVfY2xvc2VkGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIYCgljbG9zZWRfYnkYCSABKAlCBaoBAggCEhsKDGNsb3NlX3JlYXNvbhgKIAEoCUIFqgECCAISMAoMZGF0ZV9kZXN0cm95GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCgh0aW1lem9uZRgMIAEoCRIQCghjdXJyZW5jeRgQIAEoCRIXCg9ub19zaG93X21pbnV0ZXMYESABKAUSEQoJa2VlcF9kYXlzGBIgASgNEhgKEGFjY2Vzc19rZWVwX2RheXMYEyABKA0SFAoMcmVzdG9yZV9kYXlzGBQgASgNEhgKEGtlZXBfZGF5c19iZWZvcmUYFSABKA0SNwoTZGF0ZV9rZWVwX3Nob3J0ZW5lZBgWIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHwoXYWNjZXNzX2tlZXBfZGF5c19iZWZvcmUYFyABKA0SPgoaZGF0ZV9hY2Nlc3Nfa2VlcF9zaG9ydGVuZWQYGCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhUKDXJvbGVzX3JlbGVhc2UYGSABKA0aLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJUChBUZW5hbnRHZXRSZXF1ZXN0EhwKA3JlZhgBIAEoCzIPLmxvZnQuVGVuYW50UmVmEiIKBnNlbGVjdBgCIAEoCzISLmxvZnQuVGVuYW50U2VsZWN0IjEKCVRlbmFudFJlZhIMCgJpZBgBIAEoDEgAEg8KBWFsaWFzGAQgASgJSABCBQoDa2V5IukDCgxUZW5hbnRTZWxlY3QSCwoDYWxsGAEgASgIEg0KBWFsaWFzGAQgASgIEgwKBG5hbWUYBSABKAgSDAoEZGVzYxgGIAEoCBIOCgZsYWJlbHMYByABKAgSFAoMZGF0ZV91cGRhdGVkGA0gASgIEhQKDGRhdGVfY3JlYXRlZBgPIAEoCBITCgtkYXRlX2Nsb3NlZBgIIAEoCBIRCgljbG9zZWRfYnkYCSABKAgSFAoMY2xvc2VfcmVhc29uGAogASgIEhQKDGRhdGVfZGVzdHJveRgLIAEoCBIQCgh0aW1lem9uZRgMIAEoCBIQCghjdXJyZW5jeRgQIAEoCBIXCg9ub19zaG93X21pbnV0ZXMYESABKAgSEQoJa2VlcF9kYXlzGBIgASgIEhgKEGFjY2Vzc19rZWVwX2RheXMYEyABKAgSFAoMcmVzdG9yZV9kYXlzGBQgASgIEhgKEGtlZXBfZGF5c19iZWZvcmUYFSABKAgSGwoTZGF0ZV9rZWVwX3Nob3J0ZW5lZBgWIAEoCBIfChdhY2Nlc3Nfa2VlcF9kYXlzX2JlZm9yZRgXIAEoCBIiChpkYXRlX2FjY2Vzc19rZWVwX3Nob3J0ZW5lZBgYIAEoCBIVCg1yb2xlc19yZWxlYXNlGBkgASgIIucGChJUZW5hbnRQYXRjaFJlcXVlc3QSHAoDcmVmGAEgASgLMg8ubG9mdC5UZW5hbnRSZWYSDQoFYWxpYXMYCCABKAkSDAoEbmFtZRgKIAEoCRIMCgRkZXNjGAwgASgJEjQKBmxhYmVscxgOIAMoCzIkLmxvZnQuVGVuYW50UGF0Y2hSZXF1ZXN0LkxhYmVsc0VudHJ5EjAKDGRhdGVfdXBkYXRlZBgaIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSZGF0ZV91cGRhdGVkX2ZvcmNlGBsgASgIEi8KC2RhdGVfY2xvc2VkGBAgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIYChBkYXRlX2Nsb3NlZF9udWxsGBEgASgIEhEKCWNsb3NlZF9ieRgSIAEoCRIUCgxjbG9zZV9yZWFzb24YFCABKAkSMAoMZGF0ZV9kZXN0cm95GBYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIZChFkYXRlX2Rlc3Ryb3lfbnVsbBgXIAEoCBIQCgh0aW1lem9uZRgYIAEoCRIQCghjdXJyZW5jeRggIAEoCRIXCg9ub19zaG93X21pbnV0ZXMYIiABKAUSEQoJa2VlcF9kYXlzGCQgASgNEhgKEGFjY2Vzc19rZWVwX2RheXMYJiABKA0SFAoMcmVzdG9yZV9kYXlzGCggASgNEhgKEGtlZXBfZGF5c19iZWZvcmUYKiABKA0SNwoTZGF0ZV9rZWVwX3Nob3J0ZW5lZBgsIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASIAoYZGF0ZV9rZWVwX3Nob3J0ZW5lZF9udWxsGC0gASgIEh8KF2FjY2Vzc19rZWVwX2RheXNfYmVmb3JlGC4gASgNEj4KGmRhdGVfYWNjZXNzX2tlZXBfc2hvcnRlbmVkGDAgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBInCh9kYXRlX2FjY2Vzc19rZWVwX3Nob3J0ZW5lZF9udWxsGDEgASgIEhUKDXJvbGVzX3JlbGVhc2UYMiABKA0aLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJPChJUZW5hbnRBcHBseVJlcXVlc3QSHAoDcmVmGAEgASgLMg8ubG9mdC5UZW5hbnRSZWYSGwoFcGF0Y2gYAiABKAsyDC5wYXRjaC5QYXRjaCIlChNUZW5hbnRFcmFzZVJlc3BvbnNlEg4KBmVyYXNlZBgBIAEoCCJ7ChFUZW5hbnRMaXN0UmVxdWVzdBIjCgdmaWx0ZXJzGAEgAygLMhIubG9mdC5UZW5hbnRGaWx0ZXISEwoEc2l6ZRgCIAEoBUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCEhYKB3JldmVyc2UYBCABKAhCBaoBAggCIkYKElRlbmFudExpc3RSZXNwb25zZRIbCgVpdGVtcxgBIAMoCzIMLmxvZnQuVGVuYW50EhMKBG5leHQYAiABKAlCBaoBAggCIiwKDFRlbmFudEZpbHRlchIcCgNyZWYYASABKAsyDy5sb2Z0LlRlbmFudFJlZiJhChJUZW5hbnRDbG9zZVJlcXVlc3QSHAoDcmVmGAEgASgLMg8ubG9mdC5UZW5hbnRSZWYSFgoHY29uZmlybRgCIAEoCUIFqgECCAISFQoGcmVhc29uGAMgASgJQgWqAQIIAiI0ChRUZW5hbnRSZXN0b3JlUmVxdWVzdBIcCgNyZWYYASABKAsyDy5sb2Z0LlRlbmFudFJlZiLEAQoWVGVuYW50Q29uZmlndXJlUmVxdWVzdBIcCgNyZWYYASABKAsyDy5sb2Z0LlRlbmFudFJlZhIQCgh0aW1lem9uZRgCIAEoCRIQCghjdXJyZW5jeRgDIAEoCRIXCg9ub19zaG93X21pbnV0ZXMYBCABKAUSEQoJa2VlcF9kYXlzGAUgASgNEhgKEGFjY2Vzc19rZWVwX2RheXMYBiABKA0SFAoMcmVzdG9yZV9kYXlzGAcgASgNEgwKBG5hbWUYCCABKAkiYQoUVGVuYW50UHJldmlld1JlcXVlc3QSHAoDcmVmGAEgASgLMg8ubG9mdC5UZW5hbnRSZWYSEQoJa2VlcF9kYXlzGAIgASgNEhgKEGFjY2Vzc19rZWVwX2RheXMYAyABKA0ipQMKFVRlbmFudFByZXZpZXdSZXNwb25zZRIUCgVhcHBseRgBIAEoCEIFqgECCAISGQoKZ3JhY2VfZGF5cxgCIAEoDUIFqgECCAISGAoJa2VlcF9kYXlzGAMgASgNQgWqAQIIAhI3ChNkYXRlX2tlZXBfZWZmZWN0aXZlGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI+CgprZWVwX3Rha2VzGAUgAygLMioubG9mdC5UZW5hbnRQcmV2aWV3UmVzcG9uc2UuS2VlcFRha2VzRW50cnkSHwoQYWNjZXNzX2tlZXBfZGF5cxgGIAEoDUIFqgECCAISPgoaZGF0ZV9hY2Nlc3Nfa2VlcF9lZmZlY3RpdmUYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiAKEWFjY2Vzc19mbG9vcl9kYXlzGAggASgNQgWqAQIIAhITCgRoZWxkGAkgASgIQgWqAQIIAhowCg5LZWVwVGFrZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKA06AjgBIjMKE1RlbmFudEV4cG9ydFJlcXVlc3QSHAoDcmVmGAEgASgLMg8ubG9mdC5UZW5hbnRSZWYiXQoUVGVuYW50RXhwb3J0UmVzcG9uc2USEwoEZGF0YRgBIAEoDEIFqgECCAISEwoEbmFtZRgCIAEoCUIFqgECCAISGwoMY29udGVudF90eXBlGAMgASgJQgWqAQIIAjLhBAoNVGVuYW50U2VydmljZRIrCgNBZGQSFi5sb2Z0LlRlbmFudEFkZFJlcXVlc3QaDC5sb2Z0LlRlbmFudBIrCgNHZXQSFi5sb2Z0LlRlbmFudEdldFJlcXVlc3QaDC5sb2Z0LlRlbmFudBIvCgVQYXRjaBIYLmxvZnQuVGVuYW50UGF0Y2hSZXF1ZXN0GgwubG9mdC5UZW5hbnQSLwoFQXBwbHkSGC5sb2Z0LlRlbmFudEFwcGx5UmVxdWVzdBoMLmxvZnQuVGVuYW50EjMKBUVyYXNlEg8ubG9mdC5UZW5hbnRSZWYaGS5sb2Z0LlRlbmFudEVyYXNlUmVzcG9uc2USOQoETGlzdBIXLmxvZnQuVGVuYW50TGlzdFJlcXVlc3QaGC5sb2Z0LlRlbmFudExpc3RSZXNwb25zZRIvCgVDbG9zZRIYLmxvZnQuVGVuYW50Q2xvc2VSZXF1ZXN0GgwubG9mdC5UZW5hbnQSMwoHUmVzdG9yZRIaLmxvZnQuVGVuYW50UmVzdG9yZVJlcXVlc3QaDC5sb2Z0LlRlbmFudBI3CglDb25maWd1cmUSHC5sb2Z0LlRlbmFudENvbmZpZ3VyZVJlcXVlc3QaDC5sb2Z0LlRlbmFudBJCCgdQcmV2aWV3EhoubG9mdC5UZW5hbnRQcmV2aWV3UmVxdWVzdBobLmxvZnQuVGVuYW50UHJldmlld1Jlc3BvbnNlEkEKBkV4cG9ydBIZLmxvZnQuVGVuYW50RXhwb3J0UmVxdWVzdBoaLmxvZnQuVGVuYW50RXhwb3J0UmVzcG9uc2UwAUIaWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnRiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_loft_payday_tenant, file_patch_patch]);
+  fileDesc("Ch5sb2Z0L3BheWRheS90ZW5hbnRfc3ZjLmcucHJvdG8SBGxvZnQi4AUKEFRlbmFudEFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQBIUCgVhbGlhcxgEIAEoCUIFqgECCAISEwoEbmFtZRgFIAEoCUIFqgECCAISEwoEZGVzYxgGIAEoCUIFqgECCAISMgoGbGFiZWxzGAcgAygLMiIubG9mdC5UZW5hbnRBZGRSZXF1ZXN0LkxhYmVsc0VudHJ5EjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLZGF0ZV9jbG9zZWQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKCWNsb3NlZF9ieRgJIAEoCUIFqgECCAISGwoMY2xvc2VfcmVhc29uGAogASgJQgWqAQIIAhIwCgxkYXRlX2Rlc3Ryb3kYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhAKCHRpbWV6b25lGAwgASgJEhAKCGN1cnJlbmN5GBAgASgJEhcKD25vX3Nob3dfbWludXRlcxgRIAEoBRIRCglrZWVwX2RheXMYEiABKA0SGAoQYWNjZXNzX2tlZXBfZGF5cxgTIAEoDRIUCgxyZXN0b3JlX2RheXMYFCABKA0SGAoQa2VlcF9kYXlzX2JlZm9yZRgVIAEoDRI3ChNkYXRlX2tlZXBfc2hvcnRlbmVkGBYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIfChdhY2Nlc3Nfa2VlcF9kYXlzX2JlZm9yZRgXIAEoDRI+ChpkYXRlX2FjY2Vzc19rZWVwX3Nob3J0ZW5lZBgYIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFQoNcm9sZXNfcmVsZWFzZRgZIAEoDRotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIlQKEFRlbmFudEdldFJlcXVlc3QSHAoDcmVmGAEgASgLMg8ubG9mdC5UZW5hbnRSZWYSIgoGc2VsZWN0GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QiOQoJVGVuYW50UmVmEhQKAmlkGAEgASgMQgbqghYCEEBIABIPCgVhbGlhcxgEIAEoCUgAQgUKA2tleSLpAwoMVGVuYW50U2VsZWN0EgsKA2FsbBgBIAEoCBINCgVhbGlhcxgEIAEoCBIMCgRuYW1lGAUgASgIEgwKBGRlc2MYBiABKAgSDgoGbGFiZWxzGAcgASgIEhQKDGRhdGVfdXBkYXRlZBgNIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgSEwoLZGF0ZV9jbG9zZWQYCCABKAgSEQoJY2xvc2VkX2J5GAkgASgIEhQKDGNsb3NlX3JlYXNvbhgKIAEoCBIUCgxkYXRlX2Rlc3Ryb3kYCyABKAgSEAoIdGltZXpvbmUYDCABKAgSEAoIY3VycmVuY3kYECABKAgSFwoPbm9fc2hvd19taW51dGVzGBEgASgIEhEKCWtlZXBfZGF5cxgSIAEoCBIYChBhY2Nlc3Nfa2VlcF9kYXlzGBMgASgIEhQKDHJlc3RvcmVfZGF5cxgUIAEoCBIYChBrZWVwX2RheXNfYmVmb3JlGBUgASgIEhsKE2RhdGVfa2VlcF9zaG9ydGVuZWQYFiABKAgSHwoXYWNjZXNzX2tlZXBfZGF5c19iZWZvcmUYFyABKAgSIgoaZGF0ZV9hY2Nlc3Nfa2VlcF9zaG9ydGVuZWQYGCABKAgSFQoNcm9sZXNfcmVsZWFzZRgZIAEoCCLnBgoSVGVuYW50UGF0Y2hSZXF1ZXN0EhwKA3JlZhgBIAEoCzIPLmxvZnQuVGVuYW50UmVmEg0KBWFsaWFzGAggASgJEgwKBG5hbWUYCiABKAkSDAoEZGVzYxgMIAEoCRI0CgZsYWJlbHMYDiADKAsyJC5sb2Z0LlRlbmFudFBhdGNoUmVxdWVzdC5MYWJlbHNFbnRyeRIwCgxkYXRlX3VwZGF0ZWQYGiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmRhdGVfdXBkYXRlZF9mb3JjZRgbIAEoCBIvCgtkYXRlX2Nsb3NlZBgQIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQZGF0ZV9jbG9zZWRfbnVsbBgRIAEoCBIRCgljbG9zZWRfYnkYEiABKAkSFAoMY2xvc2VfcmVhc29uGBQgASgJEjAKDGRhdGVfZGVzdHJveRgWIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGQoRZGF0ZV9kZXN0cm95X251bGwYFyABKAgSEAoIdGltZXpvbmUYGCABKAkSEAoIY3VycmVuY3kYICABKAkSFwoPbm9fc2hvd19taW51dGVzGCIgASgFEhEKCWtlZXBfZGF5cxgkIAEoDRIYChBhY2Nlc3Nfa2VlcF9kYXlzGCYgASgNEhQKDHJlc3RvcmVfZGF5cxgoIAEoDRIYChBrZWVwX2RheXNfYmVmb3JlGCogASgNEjcKE2RhdGVfa2VlcF9zaG9ydGVuZWQYLCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiAKGGRhdGVfa2VlcF9zaG9ydGVuZWRfbnVsbBgtIAEoCBIfChdhY2Nlc3Nfa2VlcF9kYXlzX2JlZm9yZRguIAEoDRI+ChpkYXRlX2FjY2Vzc19rZWVwX3Nob3J0ZW5lZBgwIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwofZGF0ZV9hY2Nlc3Nfa2VlcF9zaG9ydGVuZWRfbnVsbBgxIAEoCBIVCg1yb2xlc19yZWxlYXNlGDIgASgNGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiJQoTVGVuYW50RXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAginwEKEVRlbmFudExpc3RSZXF1ZXN0EiMKB2ZpbHRlcnMYASADKAsyEi5sb2Z0LlRlbmFudEZpbHRlchITCgRzaXplGAIgASgFQgWqAQIIAhIUCgVhZnRlchgDIAEoCUIFqgECCAISFgoHcmV2ZXJzZRgEIAEoCEIFqgECCAISIgoGc2VsZWN0GAYgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QiRgoSVGVuYW50TGlzdFJlc3BvbnNlEhsKBWl0ZW1zGAEgAygLMgwubG9mdC5UZW5hbnQSEwoEbmV4dBgCIAEoCUIFqgECCAIiLAoMVGVuYW50RmlsdGVyEhwKA3JlZhgBIAEoCzIPLmxvZnQuVGVuYW50UmVmImEKElRlbmFudENsb3NlUmVxdWVzdBIcCgNyZWYYASABKAsyDy5sb2Z0LlRlbmFudFJlZhIWCgdjb25maXJtGAIgASgJQgWqAQIIAhIVCgZyZWFzb24YAyABKAlCBaoBAggCIjQKFFRlbmFudFJlc3RvcmVSZXF1ZXN0EhwKA3JlZhgBIAEoCzIPLmxvZnQuVGVuYW50UmVmIsQBChZUZW5hbnRDb25maWd1cmVSZXF1ZXN0EhwKA3JlZhgBIAEoCzIPLmxvZnQuVGVuYW50UmVmEhAKCHRpbWV6b25lGAIgASgJEhAKCGN1cnJlbmN5GAMgASgJEhcKD25vX3Nob3dfbWludXRlcxgEIAEoBRIRCglrZWVwX2RheXMYBSABKA0SGAoQYWNjZXNzX2tlZXBfZGF5cxgGIAEoDRIUCgxyZXN0b3JlX2RheXMYByABKA0SDAoEbmFtZRgIIAEoCSJhChRUZW5hbnRQcmV2aWV3UmVxdWVzdBIcCgNyZWYYASABKAsyDy5sb2Z0LlRlbmFudFJlZhIRCglrZWVwX2RheXMYAiABKA0SGAoQYWNjZXNzX2tlZXBfZGF5cxgDIAEoDSKlAwoVVGVuYW50UHJldmlld1Jlc3BvbnNlEhQKBWFwcGx5GAEgASgIQgWqAQIIAhIZCgpncmFjZV9kYXlzGAIgASgNQgWqAQIIAhIYCglrZWVwX2RheXMYAyABKA1CBaoBAggCEjcKE2RhdGVfa2VlcF9lZmZlY3RpdmUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEj4KCmtlZXBfdGFrZXMYBSADKAsyKi5sb2Z0LlRlbmFudFByZXZpZXdSZXNwb25zZS5LZWVwVGFrZXNFbnRyeRIfChBhY2Nlc3Nfa2VlcF9kYXlzGAYgASgNQgWqAQIIAhI+ChpkYXRlX2FjY2Vzc19rZWVwX2VmZmVjdGl2ZRgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASIAoRYWNjZXNzX2Zsb29yX2RheXMYCCABKA1CBaoBAggCEhMKBGhlbGQYCSABKAhCBaoBAggCGjAKDktlZXBUYWtlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoDToCOAEiMwoTVGVuYW50RXhwb3J0UmVxdWVzdBIcCgNyZWYYASABKAsyDy5sb2Z0LlRlbmFudFJlZiJdChRUZW5hbnRFeHBvcnRSZXNwb25zZRITCgRkYXRhGAEgASgMQgWqAQIIAhITCgRuYW1lGAIgASgJQgWqAQIIAhIbCgxjb250ZW50X3R5cGUYAyABKAlCBaoBAggCMrAECg1UZW5hbnRTZXJ2aWNlEisKA0FkZBIWLmxvZnQuVGVuYW50QWRkUmVxdWVzdBoMLmxvZnQuVGVuYW50EisKA0dldBIWLmxvZnQuVGVuYW50R2V0UmVxdWVzdBoMLmxvZnQuVGVuYW50Ei8KBVBhdGNoEhgubG9mdC5UZW5hbnRQYXRjaFJlcXVlc3QaDC5sb2Z0LlRlbmFudBIzCgVFcmFzZRIPLmxvZnQuVGVuYW50UmVmGhkubG9mdC5UZW5hbnRFcmFzZVJlc3BvbnNlEjkKBExpc3QSFy5sb2Z0LlRlbmFudExpc3RSZXF1ZXN0GhgubG9mdC5UZW5hbnRMaXN0UmVzcG9uc2USLwoFQ2xvc2USGC5sb2Z0LlRlbmFudENsb3NlUmVxdWVzdBoMLmxvZnQuVGVuYW50EjMKB1Jlc3RvcmUSGi5sb2Z0LlRlbmFudFJlc3RvcmVSZXF1ZXN0GgwubG9mdC5UZW5hbnQSNwoJQ29uZmlndXJlEhwubG9mdC5UZW5hbnRDb25maWd1cmVSZXF1ZXN0GgwubG9mdC5UZW5hbnQSQgoHUHJldmlldxIaLmxvZnQuVGVuYW50UHJldmlld1JlcXVlc3QaGy5sb2Z0LlRlbmFudFByZXZpZXdSZXNwb25zZRJBCgZFeHBvcnQSGS5sb2Z0LlRlbmFudEV4cG9ydFJlcXVlc3QaGi5sb2Z0LlRlbmFudEV4cG9ydFJlc3BvbnNlMAFCGloYZ2l0aHViLmNvbS9sZXNvbW51cy9sb2Z0YghlZGl0aW9uc3DoBw", [file_google_protobuf_timestamp, file_loft_payday_tenant, file_orm]);
 
 /**
  * @generated from message loft.TenantAddRequest
@@ -485,28 +484,6 @@ export const TenantPatchRequestSchema: GenMessage<TenantPatchRequest> = /*@__PUR
   messageDesc(file_loft_payday_tenant_svc_g, 4);
 
 /**
- * @generated from message loft.TenantApplyRequest
- */
-export type TenantApplyRequest = Message<"loft.TenantApplyRequest"> & {
-  /**
-   * @generated from field: loft.TenantRef ref = 1;
-   */
-  ref?: TenantRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.TenantApplyRequest.
- * Use `create(TenantApplyRequestSchema)` to create a new message.
- */
-export const TenantApplyRequestSchema: GenMessage<TenantApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_payday_tenant_svc_g, 5);
-
-/**
  * @generated from message loft.TenantEraseResponse
  */
 export type TenantEraseResponse = Message<"loft.TenantEraseResponse"> & {
@@ -527,7 +504,7 @@ export type TenantEraseResponse = Message<"loft.TenantEraseResponse"> & {
  * Use `create(TenantEraseResponseSchema)` to create a new message.
  */
 export const TenantEraseResponseSchema: GenMessage<TenantEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_payday_tenant_svc_g, 6);
+  messageDesc(file_loft_payday_tenant_svc_g, 5);
 
 /**
  * @generated from message loft.TenantListRequest
@@ -569,6 +546,20 @@ export type TenantListRequest = Message<"loft.TenantListRequest"> & {
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.TenantSelect select = 6;
+   */
+  select?: TenantSelect | undefined;
 };
 
 /**
@@ -576,7 +567,7 @@ export type TenantListRequest = Message<"loft.TenantListRequest"> & {
  * Use `create(TenantListRequestSchema)` to create a new message.
  */
 export const TenantListRequestSchema: GenMessage<TenantListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_payday_tenant_svc_g, 7);
+  messageDesc(file_loft_payday_tenant_svc_g, 6);
 
 /**
  * @generated from message loft.TenantListResponse
@@ -606,7 +597,7 @@ export type TenantListResponse = Message<"loft.TenantListResponse"> & {
  * Use `create(TenantListResponseSchema)` to create a new message.
  */
 export const TenantListResponseSchema: GenMessage<TenantListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_payday_tenant_svc_g, 8);
+  messageDesc(file_loft_payday_tenant_svc_g, 7);
 
 /**
  * @generated from message loft.TenantFilter
@@ -623,7 +614,7 @@ export type TenantFilter = Message<"loft.TenantFilter"> & {
  * Use `create(TenantFilterSchema)` to create a new message.
  */
 export const TenantFilterSchema: GenMessage<TenantFilter> = /*@__PURE__*/
-  messageDesc(file_loft_payday_tenant_svc_g, 9);
+  messageDesc(file_loft_payday_tenant_svc_g, 8);
 
 /**
  * @generated from message loft.TenantCloseRequest
@@ -650,7 +641,7 @@ export type TenantCloseRequest = Message<"loft.TenantCloseRequest"> & {
  * Use `create(TenantCloseRequestSchema)` to create a new message.
  */
 export const TenantCloseRequestSchema: GenMessage<TenantCloseRequest> = /*@__PURE__*/
-  messageDesc(file_loft_payday_tenant_svc_g, 10);
+  messageDesc(file_loft_payday_tenant_svc_g, 9);
 
 /**
  * @generated from message loft.TenantRestoreRequest
@@ -667,7 +658,7 @@ export type TenantRestoreRequest = Message<"loft.TenantRestoreRequest"> & {
  * Use `create(TenantRestoreRequestSchema)` to create a new message.
  */
 export const TenantRestoreRequestSchema: GenMessage<TenantRestoreRequest> = /*@__PURE__*/
-  messageDesc(file_loft_payday_tenant_svc_g, 11);
+  messageDesc(file_loft_payday_tenant_svc_g, 10);
 
 /**
  * @generated from message loft.TenantConfigureRequest
@@ -737,7 +728,7 @@ export type TenantConfigureRequest = Message<"loft.TenantConfigureRequest"> & {
  * Use `create(TenantConfigureRequestSchema)` to create a new message.
  */
 export const TenantConfigureRequestSchema: GenMessage<TenantConfigureRequest> = /*@__PURE__*/
-  messageDesc(file_loft_payday_tenant_svc_g, 12);
+  messageDesc(file_loft_payday_tenant_svc_g, 11);
 
 /**
  * @generated from message loft.TenantPreviewRequest
@@ -764,7 +755,7 @@ export type TenantPreviewRequest = Message<"loft.TenantPreviewRequest"> & {
  * Use `create(TenantPreviewRequestSchema)` to create a new message.
  */
 export const TenantPreviewRequestSchema: GenMessage<TenantPreviewRequest> = /*@__PURE__*/
-  messageDesc(file_loft_payday_tenant_svc_g, 13);
+  messageDesc(file_loft_payday_tenant_svc_g, 12);
 
 /**
  * TenantPreviewResponse is how long the workspace would keep its history and
@@ -849,7 +840,7 @@ export type TenantPreviewResponse = Message<"loft.TenantPreviewResponse"> & {
  * Use `create(TenantPreviewResponseSchema)` to create a new message.
  */
 export const TenantPreviewResponseSchema: GenMessage<TenantPreviewResponse> = /*@__PURE__*/
-  messageDesc(file_loft_payday_tenant_svc_g, 14);
+  messageDesc(file_loft_payday_tenant_svc_g, 13);
 
 /**
  * @generated from message loft.TenantExportRequest
@@ -866,7 +857,7 @@ export type TenantExportRequest = Message<"loft.TenantExportRequest"> & {
  * Use `create(TenantExportRequestSchema)` to create a new message.
  */
 export const TenantExportRequestSchema: GenMessage<TenantExportRequest> = /*@__PURE__*/
-  messageDesc(file_loft_payday_tenant_svc_g, 15);
+  messageDesc(file_loft_payday_tenant_svc_g, 14);
 
 /**
  * TenantExportResponse is a part of an export: the first says what the file
@@ -898,7 +889,7 @@ export type TenantExportResponse = Message<"loft.TenantExportResponse"> & {
  * Use `create(TenantExportResponseSchema)` to create a new message.
  */
 export const TenantExportResponseSchema: GenMessage<TenantExportResponse> = /*@__PURE__*/
-  messageDesc(file_loft_payday_tenant_svc_g, 16);
+  messageDesc(file_loft_payday_tenant_svc_g, 15);
 
 /**
  * @generated from service loft.TenantService
@@ -932,16 +923,6 @@ export const TenantService: GenService<{
   patch: {
     methodKind: "unary";
     input: typeof TenantPatchRequestSchema;
-    output: typeof TenantSchema;
-  },
-  /**
-   * Apply applies a patch document to an existing Tenant
-   *
-   * @generated from rpc loft.TenantService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof TenantApplyRequestSchema;
     output: typeof TenantSchema;
   },
   /**

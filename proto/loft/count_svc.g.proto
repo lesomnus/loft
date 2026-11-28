@@ -5,7 +5,7 @@ import "google/protobuf/timestamp.proto";
 import "loft/asset_svc.g.proto";
 import "loft/count.proto";
 import "loft/payday/tenant_svc.g.proto";
-import "patch/patch.proto";
+import "orm.proto";
 
 option go_package = "github.com/lesomnus/loft";
 
@@ -16,23 +16,29 @@ service InventoryCountService {
   rpc Get(InventoryCountGetRequest) returns (InventoryCount);
   // Patch updates an existing InventoryCount
   rpc Patch(InventoryCountPatchRequest) returns (InventoryCount);
-  // Apply applies a patch document to an existing InventoryCount
-  rpc Apply(InventoryCountApplyRequest) returns (InventoryCount);
   // Erase deletes a InventoryCount
   rpc Erase(InventoryCountRef) returns (InventoryCountEraseResponse);
   // List reads InventoryCounts a page at a time.
   rpc List(InventoryCountListRequest) returns (InventoryCountListResponse);
   // Watch the InventoryCounts this caller may see, as they are now and as they change.
   //
-  // What arrives is **state and never a delta**, so a client converges rather
-  // than replays: it keeps what it was last told about a row and replaces it.
-  // An event it did not receive is one it does not need, since the next one
-  // about that row carries the whole of it.
+  // What arrives is **state and never a delta**: an item is the whole of a row
+  // as this caller's Get reads it when the item is sent, and a client replaces
+  // what it held of that row. An item is sent when a write touches a row the
+  // stream is about, so a row erased, or taken out of this caller's sight by a
+  // write, arrives with no value. A row that leaves this caller's sight with no
+  // write to it -- what they may see changed, not the row -- is not said, and a
+  // client goes on holding it for as long as the stream is open.
+  //
+  // A stream that cannot keep up is ended, and is not let skip: an open stream
+  // has missed nothing. One that ended has, and asking again is how it is put
+  // right, since the first message of the new one is everything that matches
+  // then; a row that stopped matching in between is in no message of either.
   //
   // The first message is everything that matches right now, so a client does
   // not have to List first and race the subscription. A row may arrive twice --
   // once in that first message and once as a change that happened while it was
-  // being read -- and that is harmless for the same reason.
+  // being read -- and that is harmless, since each is the whole row.
   rpc Watch(InventoryCountWatchRequest) returns (stream InventoryCountWatchResponse);
   // Scan records that something was seen, where. Offline scans arrive with the
   // device's `date_seen` and their own op, so a replay is the same scan.
@@ -60,28 +66,34 @@ service CountFindingService {
   rpc Get(CountFindingGetRequest) returns (CountFinding);
   // Patch updates an existing CountFinding
   rpc Patch(CountFindingPatchRequest) returns (CountFinding);
-  // Apply applies a patch document to an existing CountFinding
-  rpc Apply(CountFindingApplyRequest) returns (CountFinding);
   // Erase deletes a CountFinding
   rpc Erase(CountFindingRef) returns (CountFindingEraseResponse);
   // List reads CountFindings a page at a time.
   rpc List(CountFindingListRequest) returns (CountFindingListResponse);
   // Watch the CountFindings this caller may see, as they are now and as they change.
   //
-  // What arrives is **state and never a delta**, so a client converges rather
-  // than replays: it keeps what it was last told about a row and replaces it.
-  // An event it did not receive is one it does not need, since the next one
-  // about that row carries the whole of it.
+  // What arrives is **state and never a delta**: an item is the whole of a row
+  // as this caller's Get reads it when the item is sent, and a client replaces
+  // what it held of that row. An item is sent when a write touches a row the
+  // stream is about, so a row erased, or taken out of this caller's sight by a
+  // write, arrives with no value. A row that leaves this caller's sight with no
+  // write to it -- what they may see changed, not the row -- is not said, and a
+  // client goes on holding it for as long as the stream is open.
+  //
+  // A stream that cannot keep up is ended, and is not let skip: an open stream
+  // has missed nothing. One that ended has, and asking again is how it is put
+  // right, since the first message of the new one is everything that matches
+  // then; a row that stopped matching in between is in no message of either.
   //
   // The first message is everything that matches right now, so a client does
   // not have to List first and race the subscription. A row may arrive twice --
   // once in that first message and once as a change that happened while it was
-  // being read -- and that is harmless for the same reason.
+  // being read -- and that is harmless, since each is the whole row.
   rpc Watch(CountFindingWatchRequest) returns (stream CountFindingWatchResponse);
 }
 
 message InventoryCountAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   string name = 5 [features.field_presence = IMPLICIT];
   string desc = 6 [features.field_presence = IMPLICIT];
@@ -89,7 +101,7 @@ message InventoryCountAddRequest {
   string status = 9 [features.field_presence = IMPLICIT];
   google.protobuf.Timestamp date_started = 10;
   google.protobuf.Timestamp date_closed = 11;
-  bytes started_by = 12;
+  bytes started_by = 12 [(orm.field) = {type: TYPE_UUID}];
   google.protobuf.Timestamp date_created = 15;
   bool self_service = 16 [features.field_presence = IMPLICIT];
   uint64 findings_version = 17 [features.field_presence = IMPLICIT];
@@ -102,7 +114,7 @@ message InventoryCountGetRequest {
 
 message InventoryCountRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -135,7 +147,7 @@ message InventoryCountPatchRequest {
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and date_closed clears.
   bool date_closed_null = 23;
-  bytes started_by = 24;
+  bytes started_by = 24 [(orm.field) = {type: TYPE_UUID}];
   // Clear started_by instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
@@ -157,11 +169,6 @@ message InventoryCountPatchRequest {
   bool date_updated_force = 27;
   bool self_service = 32;
   uint64 findings_version = 34;
-}
-
-message InventoryCountApplyRequest {
-  InventoryCountRef ref = 1;
-  patch.Patch patch = 2;
 }
 
 message InventoryCountEraseResponse {
@@ -194,6 +201,16 @@ message InventoryCountListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  InventoryCountSelect select = 6;
 }
 
 message InventoryCountListResponse {
@@ -216,13 +233,15 @@ message InventoryCountFilter {
 }
 
 message InventoryCountWatchRequest {
-  // Which rows to watch, in the same words List takes them: what is watched is
-  // what that list would answer with, now and afterwards.
+  // Which rows to watch, each named by its filter's ref. A filter that names
+  // no row is refused, though List takes it: what a stream is about is the
+  // rows its filters name, resolved once when it opens, and not what a List
+  // of the same filters would answer later. The first message is that List's
+  // answer now.
   //
-  // Required, and bounded the way a List is -- for a heavier reason. A list
-  // runs its filters once; a watch runs them again for every write that touches
-  // the entity, for as long as the stream is open. A watch with no filters is
-  // the whole table, forever, which is the one shape that has no cap at all.
+  // Required, and bounded as a List's filters are. A watch with no filters
+  // would be the whole table, forever, which is the one shape that has no cap
+  // at all.
   repeated InventoryCountFilter filters = 1;
 
   // Skip what is there now and send only what changes from here.
@@ -243,7 +262,7 @@ message InventoryCountWatchItem {
   bytes id = 1;
 
   // The row as it is now, and **absent when it is no longer one this caller may
-  // see**: erased, or moved out of the filters this stream named.
+  // see** as a write to it left it: erased, or out of this caller's sight.
   //
   // Absence is the whole of how a removal is said. There is no flag for it, and
   // there is deliberately no way to tell those two apart -- a stream that
@@ -251,7 +270,8 @@ message InventoryCountWatchItem {
   // about rows that stopped being theirs, which is the thing the wall is for.
   //
   // It is only ever said about a row this stream has already carried. One that
-  // never matched is not news.
+  // never matched is not news. And only of a row a write touched: a row that
+  // left this caller's sight because what they may see changed is not said.
   InventoryCount value = 2;
 
   // The RPC that changed it, by the name gRPC knows it by. It is what the
@@ -298,7 +318,7 @@ message InventoryCountResolveRequest {
 
 message CountFindingRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -348,18 +368,18 @@ message InventoryCountResult {
 }
 
 message CountFindingAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   string desc = 6 [features.field_presence = IMPLICIT];
   InventoryCountRef count = 8;
   AssetRef asset = 9;
-  bytes label_id = 10;
+  bytes label_id = 10 [(orm.field) = {type: TYPE_UUID}];
   string kind = 11 [features.field_presence = IMPLICIT];
-  bytes observed_parent_id = 12;
+  bytes observed_parent_id = 12 [(orm.field) = {type: TYPE_UUID}];
   google.protobuf.Timestamp date_created = 15;
-  bytes expected_parent_id = 16;
+  bytes expected_parent_id = 16 [(orm.field) = {type: TYPE_UUID}];
   google.protobuf.Timestamp date_seen = 17;
-  bytes recorded_by = 18;
+  bytes recorded_by = 18 [(orm.field) = {type: TYPE_UUID}];
   string resolution = 19 [features.field_presence = IMPLICIT];
   google.protobuf.Timestamp date_resolved = 20;
 }
@@ -390,14 +410,14 @@ message CountFindingSelect {
 message CountFindingPatchRequest {
   CountFindingRef ref = 1;
   string desc = 12;
-  bytes label_id = 20;
+  bytes label_id = 20 [(orm.field) = {type: TYPE_UUID}];
   // Clear label_id instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and label_id clears.
   bool label_id_null = 21;
   string kind = 22;
-  bytes observed_parent_id = 24;
+  bytes observed_parent_id = 24 [(orm.field) = {type: TYPE_UUID}];
   // Clear observed_parent_id instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
@@ -417,14 +437,14 @@ message CountFindingPatchRequest {
   // refused rather than assumed, because an unset field cannot be told
   // apart from a caller who never considered locking at all.
   bool date_updated_force = 27;
-  bytes expected_parent_id = 32;
+  bytes expected_parent_id = 32 [(orm.field) = {type: TYPE_UUID}];
   // Clear expected_parent_id instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and expected_parent_id clears.
   bool expected_parent_id_null = 33;
   google.protobuf.Timestamp date_seen = 34;
-  bytes recorded_by = 36;
+  bytes recorded_by = 36 [(orm.field) = {type: TYPE_UUID}];
   // Clear recorded_by instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
@@ -437,11 +457,6 @@ message CountFindingPatchRequest {
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and date_resolved clears.
   bool date_resolved_null = 41;
-}
-
-message CountFindingApplyRequest {
-  CountFindingRef ref = 1;
-  patch.Patch patch = 2;
 }
 
 message CountFindingEraseResponse {
@@ -474,6 +489,16 @@ message CountFindingListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  CountFindingSelect select = 6;
 }
 
 message CountFindingListResponse {
@@ -498,13 +523,15 @@ message CountFindingFilter {
 }
 
 message CountFindingWatchRequest {
-  // Which rows to watch, in the same words List takes them: what is watched is
-  // what that list would answer with, now and afterwards.
+  // Which rows to watch, each named by its filter's ref. A filter that names
+  // no row is refused, though List takes it: what a stream is about is the
+  // rows its filters name, resolved once when it opens, and not what a List
+  // of the same filters would answer later. The first message is that List's
+  // answer now.
   //
-  // Required, and bounded the way a List is -- for a heavier reason. A list
-  // runs its filters once; a watch runs them again for every write that touches
-  // the entity, for as long as the stream is open. A watch with no filters is
-  // the whole table, forever, which is the one shape that has no cap at all.
+  // Required, and bounded as a List's filters are. A watch with no filters
+  // would be the whole table, forever, which is the one shape that has no cap
+  // at all.
   repeated CountFindingFilter filters = 1;
 
   // Skip what is there now and send only what changes from here.
@@ -525,7 +552,7 @@ message CountFindingWatchItem {
   bytes id = 1;
 
   // The row as it is now, and **absent when it is no longer one this caller may
-  // see**: erased, or moved out of the filters this stream named.
+  // see** as a write to it left it: erased, or out of this caller's sight.
   //
   // Absence is the whole of how a removal is said. There is no flag for it, and
   // there is deliberately no way to tell those two apart -- a stream that
@@ -533,7 +560,8 @@ message CountFindingWatchItem {
   // about rows that stopped being theirs, which is the thing the wall is for.
   //
   // It is only ever said about a row this stream has already carried. One that
-  // never matched is not news.
+  // never matched is not news. And only of a row a write touched: a row that
+  // left this caller's sight because what they may see changed is not said.
   CountFinding value = 2;
 
   // The RPC that changed it, by the name gRPC knows it by. It is what the

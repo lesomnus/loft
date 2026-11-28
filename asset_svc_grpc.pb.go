@@ -23,7 +23,6 @@ const (
 	AssetService_AddMany_FullMethodName       = "/loft.AssetService/AddMany"
 	AssetService_Get_FullMethodName           = "/loft.AssetService/Get"
 	AssetService_Patch_FullMethodName         = "/loft.AssetService/Patch"
-	AssetService_Apply_FullMethodName         = "/loft.AssetService/Apply"
 	AssetService_Erase_FullMethodName         = "/loft.AssetService/Erase"
 	AssetService_List_FullMethodName          = "/loft.AssetService/List"
 	AssetService_Watch_FullMethodName         = "/loft.AssetService/Watch"
@@ -56,23 +55,29 @@ type AssetServiceClient interface {
 	Get(ctx context.Context, in *AssetGetRequest, opts ...grpc.CallOption) (*Asset, error)
 	// Patch updates an existing Asset
 	Patch(ctx context.Context, in *AssetPatchRequest, opts ...grpc.CallOption) (*Asset, error)
-	// Apply applies a patch document to an existing Asset
-	Apply(ctx context.Context, in *AssetApplyRequest, opts ...grpc.CallOption) (*Asset, error)
 	// Erase deletes a Asset
 	Erase(ctx context.Context, in *AssetRef, opts ...grpc.CallOption) (*AssetEraseResponse, error)
 	// List reads Assets a page at a time.
 	List(ctx context.Context, in *AssetListRequest, opts ...grpc.CallOption) (*AssetListResponse, error)
 	// Watch the Assets this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(ctx context.Context, in *AssetWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[AssetWatchResponse], error)
 	// Move puts an asset inside another from a moment on: on a shelf, into a
 	// computer, into a rack at a U position. Without `to` it takes it out of
@@ -175,16 +180,6 @@ func (c *assetServiceClient) Patch(ctx context.Context, in *AssetPatchRequest, o
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Asset)
 	err := c.cc.Invoke(ctx, AssetService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *assetServiceClient) Apply(ctx context.Context, in *AssetApplyRequest, opts ...grpc.CallOption) (*Asset, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Asset)
-	err := c.cc.Invoke(ctx, AssetService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -392,23 +387,29 @@ type AssetServiceServer interface {
 	Get(context.Context, *AssetGetRequest) (*Asset, error)
 	// Patch updates an existing Asset
 	Patch(context.Context, *AssetPatchRequest) (*Asset, error)
-	// Apply applies a patch document to an existing Asset
-	Apply(context.Context, *AssetApplyRequest) (*Asset, error)
 	// Erase deletes a Asset
 	Erase(context.Context, *AssetRef) (*AssetEraseResponse, error)
 	// List reads Assets a page at a time.
 	List(context.Context, *AssetListRequest) (*AssetListResponse, error)
 	// Watch the Assets this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(*AssetWatchRequest, grpc.ServerStreamingServer[AssetWatchResponse]) error
 	// Move puts an asset inside another from a moment on: on a shelf, into a
 	// computer, into a rack at a U position. Without `to` it takes it out of
@@ -488,9 +489,6 @@ func (UnimplementedAssetServiceServer) Get(context.Context, *AssetGetRequest) (*
 }
 func (UnimplementedAssetServiceServer) Patch(context.Context, *AssetPatchRequest) (*Asset, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedAssetServiceServer) Apply(context.Context, *AssetApplyRequest) (*Asset, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedAssetServiceServer) Erase(context.Context, *AssetRef) (*AssetEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -635,24 +633,6 @@ func _AssetService_Patch_Handler(srv interface{}, ctx context.Context, dec func(
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AssetServiceServer).Patch(ctx, req.(*AssetPatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AssetService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(AssetApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AssetServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AssetService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AssetServiceServer).Apply(ctx, req.(*AssetApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -998,10 +978,6 @@ var AssetService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _AssetService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _AssetService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _AssetService_Erase_Handler,
 		},
@@ -1204,7 +1180,6 @@ const (
 	LabelService_Add_FullMethodName     = "/loft.LabelService/Add"
 	LabelService_Get_FullMethodName     = "/loft.LabelService/Get"
 	LabelService_Patch_FullMethodName   = "/loft.LabelService/Patch"
-	LabelService_Apply_FullMethodName   = "/loft.LabelService/Apply"
 	LabelService_Erase_FullMethodName   = "/loft.LabelService/Erase"
 	LabelService_List_FullMethodName    = "/loft.LabelService/List"
 	LabelService_Watch_FullMethodName   = "/loft.LabelService/Watch"
@@ -1224,23 +1199,29 @@ type LabelServiceClient interface {
 	Get(ctx context.Context, in *LabelGetRequest, opts ...grpc.CallOption) (*Label, error)
 	// Patch updates an existing Label
 	Patch(ctx context.Context, in *LabelPatchRequest, opts ...grpc.CallOption) (*Label, error)
-	// Apply applies a patch document to an existing Label
-	Apply(ctx context.Context, in *LabelApplyRequest, opts ...grpc.CallOption) (*Label, error)
 	// Erase deletes a Label
 	Erase(ctx context.Context, in *LabelRef, opts ...grpc.CallOption) (*LabelEraseResponse, error)
 	// List reads Labels a page at a time.
 	List(ctx context.Context, in *LabelListRequest, opts ...grpc.CallOption) (*LabelListResponse, error)
 	// Watch the Labels this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(ctx context.Context, in *LabelWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LabelWatchResponse], error)
 	// Print makes labels, with this deployment's own address: new ones to bind
 	// later, or one for each asset given, bound already.
@@ -1283,16 +1264,6 @@ func (c *labelServiceClient) Patch(ctx context.Context, in *LabelPatchRequest, o
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Label)
 	err := c.cc.Invoke(ctx, LabelService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *labelServiceClient) Apply(ctx context.Context, in *LabelApplyRequest, opts ...grpc.CallOption) (*Label, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Label)
-	err := c.cc.Invoke(ctx, LabelService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1388,23 +1359,29 @@ type LabelServiceServer interface {
 	Get(context.Context, *LabelGetRequest) (*Label, error)
 	// Patch updates an existing Label
 	Patch(context.Context, *LabelPatchRequest) (*Label, error)
-	// Apply applies a patch document to an existing Label
-	Apply(context.Context, *LabelApplyRequest) (*Label, error)
 	// Erase deletes a Label
 	Erase(context.Context, *LabelRef) (*LabelEraseResponse, error)
 	// List reads Labels a page at a time.
 	List(context.Context, *LabelListRequest) (*LabelListResponse, error)
 	// Watch the Labels this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(*LabelWatchRequest, grpc.ServerStreamingServer[LabelWatchResponse]) error
 	// Print makes labels, with this deployment's own address: new ones to bind
 	// later, or one for each asset given, bound already.
@@ -1431,9 +1408,6 @@ func (UnimplementedLabelServiceServer) Get(context.Context, *LabelGetRequest) (*
 }
 func (UnimplementedLabelServiceServer) Patch(context.Context, *LabelPatchRequest) (*Label, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedLabelServiceServer) Apply(context.Context, *LabelApplyRequest) (*Label, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedLabelServiceServer) Erase(context.Context, *LabelRef) (*LabelEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -1527,24 +1501,6 @@ func _LabelService_Patch_Handler(srv interface{}, ctx context.Context, dec func(
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(LabelServiceServer).Patch(ctx, req.(*LabelPatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _LabelService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(LabelApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(LabelServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: LabelService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(LabelServiceServer).Apply(ctx, req.(*LabelApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1688,10 +1644,6 @@ var LabelService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _LabelService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _LabelService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _LabelService_Erase_Handler,
 		},
@@ -1730,7 +1682,6 @@ const (
 	AttachmentService_Add_FullMethodName    = "/loft.AttachmentService/Add"
 	AttachmentService_Get_FullMethodName    = "/loft.AttachmentService/Get"
 	AttachmentService_Patch_FullMethodName  = "/loft.AttachmentService/Patch"
-	AttachmentService_Apply_FullMethodName  = "/loft.AttachmentService/Apply"
 	AttachmentService_Erase_FullMethodName  = "/loft.AttachmentService/Erase"
 	AttachmentService_List_FullMethodName   = "/loft.AttachmentService/List"
 	AttachmentService_Watch_FullMethodName  = "/loft.AttachmentService/Watch"
@@ -1748,23 +1699,29 @@ type AttachmentServiceClient interface {
 	Get(ctx context.Context, in *AttachmentGetRequest, opts ...grpc.CallOption) (*Attachment, error)
 	// Patch updates an existing Attachment
 	Patch(ctx context.Context, in *AttachmentPatchRequest, opts ...grpc.CallOption) (*Attachment, error)
-	// Apply applies a patch document to an existing Attachment
-	Apply(ctx context.Context, in *AttachmentApplyRequest, opts ...grpc.CallOption) (*Attachment, error)
 	// Erase deletes a Attachment
 	Erase(ctx context.Context, in *AttachmentRef, opts ...grpc.CallOption) (*AttachmentEraseResponse, error)
 	// List reads Attachments a page at a time.
 	List(ctx context.Context, in *AttachmentListRequest, opts ...grpc.CallOption) (*AttachmentListResponse, error)
 	// Watch the Attachments this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(ctx context.Context, in *AttachmentWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[AttachmentWatchResponse], error)
 	Upload(ctx context.Context, in *AttachmentUploadRequest, opts ...grpc.CallOption) (*Attachment, error)
 	// Url answers a short-lived signed address to download the file.
@@ -1803,16 +1760,6 @@ func (c *attachmentServiceClient) Patch(ctx context.Context, in *AttachmentPatch
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Attachment)
 	err := c.cc.Invoke(ctx, AttachmentService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *attachmentServiceClient) Apply(ctx context.Context, in *AttachmentApplyRequest, opts ...grpc.CallOption) (*Attachment, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Attachment)
-	err := c.cc.Invoke(ctx, AttachmentService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1888,23 +1835,29 @@ type AttachmentServiceServer interface {
 	Get(context.Context, *AttachmentGetRequest) (*Attachment, error)
 	// Patch updates an existing Attachment
 	Patch(context.Context, *AttachmentPatchRequest) (*Attachment, error)
-	// Apply applies a patch document to an existing Attachment
-	Apply(context.Context, *AttachmentApplyRequest) (*Attachment, error)
 	// Erase deletes a Attachment
 	Erase(context.Context, *AttachmentRef) (*AttachmentEraseResponse, error)
 	// List reads Attachments a page at a time.
 	List(context.Context, *AttachmentListRequest) (*AttachmentListResponse, error)
 	// Watch the Attachments this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(*AttachmentWatchRequest, grpc.ServerStreamingServer[AttachmentWatchResponse]) error
 	Upload(context.Context, *AttachmentUploadRequest) (*Attachment, error)
 	// Url answers a short-lived signed address to download the file.
@@ -1927,9 +1880,6 @@ func (UnimplementedAttachmentServiceServer) Get(context.Context, *AttachmentGetR
 }
 func (UnimplementedAttachmentServiceServer) Patch(context.Context, *AttachmentPatchRequest) (*Attachment, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedAttachmentServiceServer) Apply(context.Context, *AttachmentApplyRequest) (*Attachment, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedAttachmentServiceServer) Erase(context.Context, *AttachmentRef) (*AttachmentEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -2017,24 +1967,6 @@ func _AttachmentService_Patch_Handler(srv interface{}, ctx context.Context, dec 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(AttachmentServiceServer).Patch(ctx, req.(*AttachmentPatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AttachmentService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(AttachmentApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AttachmentServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AttachmentService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AttachmentServiceServer).Apply(ctx, req.(*AttachmentApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2140,10 +2072,6 @@ var AttachmentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _AttachmentService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _AttachmentService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

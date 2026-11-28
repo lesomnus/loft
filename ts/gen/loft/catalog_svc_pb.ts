@@ -10,15 +10,14 @@ import type { AssetType, AssetTypeSchema, ItemModel, ItemModelSchema, ModelSpec,
 import { file_loft_catalog } from "./catalog_pb.js";
 import type { TenantRef, TenantSelect } from "./payday/tenant_svc_pb.js";
 import { file_loft_payday_tenant_svc_g } from "./payday/tenant_svc_pb.js";
-import type { Patch } from "../patch/patch_pb.js";
-import { file_patch_patch } from "../patch/patch_pb.js";
+import { file_orm } from "../orm_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file loft/catalog_svc.g.proto.
  */
 export const file_loft_catalog_svc_g: GenFile = /*@__PURE__*/
-  fileDesc("Chhsb2Z0L2NhdGFsb2dfc3ZjLmcucHJvdG8SBGxvZnQi6QIKE0Fzc2V0VHlwZUFkZFJlcXVlc3QSCgoCaWQYASABKAwSHwoGdGVuYW50GAIgASgLMg8ubG9mdC5UZW5hbnRSZWYSEwoEbmFtZRgFIAEoCUIFqgECCAISEwoEZGVzYxgGIAEoCUIFqgECCAISNQoGbGFiZWxzGAcgAygLMiUubG9mdC5Bc3NldFR5cGVBZGRSZXF1ZXN0LkxhYmVsc0VudHJ5EhEKCXBhcmVudF9pZBgIIAEoDBITCgRraW5kGAkgASgJQgWqAQIIAhIcCgRzcGVjGAogASgLMg4ubG9mdC5UeXBlU3BlYxIdCg5zY2hlbWFfdmVyc2lvbhgLIAEoDUIFqgECCAISMAoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIl0KE0Fzc2V0VHlwZUdldFJlcXVlc3QSHwoDcmVmGAEgASgLMhIubG9mdC5Bc3NldFR5cGVSZWYSJQoGc2VsZWN0GAIgASgLMhUubG9mdC5Bc3NldFR5cGVTZWxlY3QiIwoMQXNzZXRUeXBlUmVmEgwKAmlkGAEgASgMSABCBQoDa2V5IvYBCg9Bc3NldFR5cGVTZWxlY3QSCwoDYWxsGAEgASgIEiIKBnRlbmFudBgCIAEoCzISLmxvZnQuVGVuYW50U2VsZWN0EgwKBG5hbWUYBSABKAgSDAoEZGVzYxgGIAEoCBIOCgZsYWJlbHMYByABKAgSEQoJcGFyZW50X2lkGAggASgIEgwKBGtpbmQYCSABKAgSDAoEc3BlYxgKIAEoCBIWCg5zY2hlbWFfdmVyc2lvbhgLIAEoCBIUCgxkYXRlX3VwZGF0ZWQYDSABKAgSEwoLZGF0ZV9lcmFzZWQYDiABKAgSFAoMZGF0ZV9jcmVhdGVkGA8gASgIIowDChVBc3NldFR5cGVQYXRjaFJlcXVlc3QSHwoDcmVmGAEgASgLMhIubG9mdC5Bc3NldFR5cGVSZWYSDAoEbmFtZRgKIAEoCRIMCgRkZXNjGAwgASgJEjcKBmxhYmVscxgOIAMoCzInLmxvZnQuQXNzZXRUeXBlUGF0Y2hSZXF1ZXN0LkxhYmVsc0VudHJ5EhEKCXBhcmVudF9pZBgQIAEoDBIWCg5wYXJlbnRfaWRfbnVsbBgRIAEoCBIMCgRraW5kGBIgASgJEhwKBHNwZWMYFCABKAsyDi5sb2Z0LlR5cGVTcGVjEhEKCXNwZWNfbnVsbBgVIAEoCBIWCg5zY2hlbWFfdmVyc2lvbhgWIAEoDRIwCgxkYXRlX3VwZGF0ZWQYGiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmRhdGVfdXBkYXRlZF9mb3JjZRgbIAEoCBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIlUKFUFzc2V0VHlwZUFwcGx5UmVxdWVzdBIfCgNyZWYYASABKAsyEi5sb2Z0LkFzc2V0VHlwZVJlZhIbCgVwYXRjaBgCIAEoCzIMLnBhdGNoLlBhdGNoIigKFkFzc2V0VHlwZUVyYXNlUmVzcG9uc2USDgoGZXJhc2VkGAEgASgIIoEBChRBc3NldFR5cGVMaXN0UmVxdWVzdBImCgdmaWx0ZXJzGAEgAygLMhUubG9mdC5Bc3NldFR5cGVGaWx0ZXISEwoEc2l6ZRgCIAEoBUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCEhYKB3JldmVyc2UYBCABKAhCBaoBAggCIkwKFUFzc2V0VHlwZUxpc3RSZXNwb25zZRIeCgVpdGVtcxgBIAMoCzIPLmxvZnQuQXNzZXRUeXBlEhMKBG5leHQYAiABKAlCBaoBAggCIlMKD0Fzc2V0VHlwZUZpbHRlchIfCgNyZWYYASABKAsyEi5sb2Z0LkFzc2V0VHlwZVJlZhIMCgRraW5kGAIgASgJEhEKCXBhcmVudF9pZBgDIAEoDCJdChVBc3NldFR5cGVXYXRjaFJlcXVlc3QSJgoHZmlsdGVycxgBIAMoCzIVLmxvZnQuQXNzZXRUeXBlRmlsdGVyEhwKDXNraXBfc25hcHNob3QYAiABKAhCBaoBAggCIkEKFkFzc2V0VHlwZVdhdGNoUmVzcG9uc2USJwoFaXRlbXMYASADKAsyGC5sb2Z0LkFzc2V0VHlwZVdhdGNoSXRlbSJXChJBc3NldFR5cGVXYXRjaEl0ZW0SCgoCaWQYASABKAwSHgoFdmFsdWUYAiABKAsyDy5sb2Z0LkFzc2V0VHlwZRIVCgZhY3Rpb24YAyABKAlCBaoBAggCIswBChZBc3NldFR5cGVVcGRhdGVSZXF1ZXN0Eh8KA3JlZhgBIAEoCzISLmxvZnQuQXNzZXRUeXBlUmVmEhMKBG5hbWUYAiABKAlCBaoBAggCEhMKBGRlc2MYAyABKAlCBaoBAggCEhgKCXBhcmVudF9pZBgEIAEoDEIFqgECCAISGgoLcGFyZW50X251bGwYBSABKAhCBaoBAggCEhMKBGtpbmQYBiABKAlCBaoBAggCEhwKBHNwZWMYByABKAsyDi5sb2Z0LlR5cGVTcGVjIvACChNJdGVtTW9kZWxBZGRSZXF1ZXN0EgoKAmlkGAEgASgMEh8KBnRlbmFudBgCIAEoCzIPLmxvZnQuVGVuYW50UmVmEhMKBG5hbWUYBSABKAlCBaoBAggCEhMKBGRlc2MYBiABKAlCBaoBAggCEjUKBmxhYmVscxgHIAMoCzIlLmxvZnQuSXRlbU1vZGVsQWRkUmVxdWVzdC5MYWJlbHNFbnRyeRIUCgVtYWtlchgIIAEoCUIFqgECCAISEwoEY29kZRgJIAEoCUIFqgECCAISIAoEdHlwZRgKIAEoCzISLmxvZnQuQXNzZXRUeXBlUmVmEh0KBHNwZWMYCyABKAsyDy5sb2Z0Lk1vZGVsU3BlYxIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiXQoTSXRlbU1vZGVsR2V0UmVxdWVzdBIfCgNyZWYYASABKAsyEi5sb2Z0Lkl0ZW1Nb2RlbFJlZhIlCgZzZWxlY3QYAiABKAsyFS5sb2Z0Lkl0ZW1Nb2RlbFNlbGVjdCIjCgxJdGVtTW9kZWxSZWYSDAoCaWQYASABKAxIAEIFCgNrZXki/wEKD0l0ZW1Nb2RlbFNlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSDAoEbmFtZRgFIAEoCBIMCgRkZXNjGAYgASgIEg4KBmxhYmVscxgHIAEoCBINCgVtYWtlchgIIAEoCBIMCgRjb2RlGAkgASgIEiMKBHR5cGUYCiABKAsyFS5sb2Z0LkFzc2V0VHlwZVNlbGVjdBIMCgRzcGVjGAsgASgIEhQKDGRhdGVfdXBkYXRlZBgNIAEoCBITCgtkYXRlX2VyYXNlZBgOIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgijgMKFUl0ZW1Nb2RlbFBhdGNoUmVxdWVzdBIfCgNyZWYYASABKAsyEi5sb2Z0Lkl0ZW1Nb2RlbFJlZhIMCgRuYW1lGAogASgJEgwKBGRlc2MYDCABKAkSNwoGbGFiZWxzGA4gAygLMicubG9mdC5JdGVtTW9kZWxQYXRjaFJlcXVlc3QuTGFiZWxzRW50cnkSDQoFbWFrZXIYECABKAkSDAoEY29kZRgSIAEoCRIgCgR0eXBlGBQgASgLMhIubG9mdC5Bc3NldFR5cGVSZWYSEQoJdHlwZV9udWxsGBUgASgIEh0KBHNwZWMYFiABKAsyDy5sb2Z0Lk1vZGVsU3BlYxIRCglzcGVjX251bGwYFyABKAgSMAoMZGF0ZV91cGRhdGVkGBogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaChJkYXRlX3VwZGF0ZWRfZm9yY2UYGyABKAgaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJVChVJdGVtTW9kZWxBcHBseVJlcXVlc3QSHwoDcmVmGAEgASgLMhIubG9mdC5JdGVtTW9kZWxSZWYSGwoFcGF0Y2gYAiABKAsyDC5wYXRjaC5QYXRjaCIoChZJdGVtTW9kZWxFcmFzZVJlc3BvbnNlEg4KBmVyYXNlZBgBIAEoCCKBAQoUSXRlbU1vZGVsTGlzdFJlcXVlc3QSJgoHZmlsdGVycxgBIAMoCzIVLmxvZnQuSXRlbU1vZGVsRmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAiJMChVJdGVtTW9kZWxMaXN0UmVzcG9uc2USHgoFaXRlbXMYASADKAsyDy5sb2Z0Lkl0ZW1Nb2RlbBITCgRuZXh0GAIgASgJQgWqAQIIAiJUCg9JdGVtTW9kZWxGaWx0ZXISHwoDcmVmGAEgASgLMhIubG9mdC5JdGVtTW9kZWxSZWYSIAoEdHlwZRgCIAEoCzISLmxvZnQuQXNzZXRUeXBlUmVmIl0KFUl0ZW1Nb2RlbFdhdGNoUmVxdWVzdBImCgdmaWx0ZXJzGAEgAygLMhUubG9mdC5JdGVtTW9kZWxGaWx0ZXISHAoNc2tpcF9zbmFwc2hvdBgCIAEoCEIFqgECCAIiQQoWSXRlbU1vZGVsV2F0Y2hSZXNwb25zZRInCgVpdGVtcxgBIAMoCzIYLmxvZnQuSXRlbU1vZGVsV2F0Y2hJdGVtIlcKEkl0ZW1Nb2RlbFdhdGNoSXRlbRIKCgJpZBgBIAEoDBIeCgV2YWx1ZRgCIAEoCzIPLmxvZnQuSXRlbU1vZGVsEhUKBmFjdGlvbhgDIAEoCUIFqgECCAIi6QEKFkl0ZW1Nb2RlbFVwZGF0ZVJlcXVlc3QSHwoDcmVmGAEgASgLMhIubG9mdC5JdGVtTW9kZWxSZWYSEwoEbmFtZRgCIAEoCUIFqgECCAISEwoEZGVzYxgDIAEoCUIFqgECCAISFAoFbWFrZXIYBCABKAlCBaoBAggCEhMKBGNvZGUYBSABKAlCBaoBAggCEiAKBHR5cGUYBiABKAsyEi5sb2Z0LkFzc2V0VHlwZVJlZhIYCgl0eXBlX251bGwYByABKAhCBaoBAggCEh0KBHNwZWMYCCABKAsyDy5sb2Z0Lk1vZGVsU3BlYyJ4ChZJdGVtTW9kZWxTZWFyY2hSZXF1ZXN0EhAKAXEYASABKAlCBaoBAggCEiAKBHR5cGUYAiABKAsyEi5sb2Z0LkFzc2V0VHlwZVJlZhITCgRzaXplGAMgASgNQgWqAQIIAhIVCgZvZmZzZXQYBCABKA1CBaoBAggCIk8KF0l0ZW1Nb2RlbFNlYXJjaFJlc3BvbnNlEh4KBWl0ZW1zGAEgAygLMg8ubG9mdC5JdGVtTW9kZWwSFAoFdG90YWwYAiABKA1CBaoBAggCMuEDChBBc3NldFR5cGVTZXJ2aWNlEjEKA0FkZBIZLmxvZnQuQXNzZXRUeXBlQWRkUmVxdWVzdBoPLmxvZnQuQXNzZXRUeXBlEjEKA0dldBIZLmxvZnQuQXNzZXRUeXBlR2V0UmVxdWVzdBoPLmxvZnQuQXNzZXRUeXBlEjUKBVBhdGNoEhsubG9mdC5Bc3NldFR5cGVQYXRjaFJlcXVlc3QaDy5sb2Z0LkFzc2V0VHlwZRI1CgVBcHBseRIbLmxvZnQuQXNzZXRUeXBlQXBwbHlSZXF1ZXN0Gg8ubG9mdC5Bc3NldFR5cGUSOQoFRXJhc2USEi5sb2Z0LkFzc2V0VHlwZVJlZhocLmxvZnQuQXNzZXRUeXBlRXJhc2VSZXNwb25zZRI/CgRMaXN0EhoubG9mdC5Bc3NldFR5cGVMaXN0UmVxdWVzdBobLmxvZnQuQXNzZXRUeXBlTGlzdFJlc3BvbnNlEkQKBVdhdGNoEhsubG9mdC5Bc3NldFR5cGVXYXRjaFJlcXVlc3QaHC5sb2Z0LkFzc2V0VHlwZVdhdGNoUmVzcG9uc2UwARI3CgZVcGRhdGUSHC5sb2Z0LkFzc2V0VHlwZVVwZGF0ZVJlcXVlc3QaDy5sb2Z0LkFzc2V0VHlwZTKoBAoQSXRlbU1vZGVsU2VydmljZRIxCgNBZGQSGS5sb2Z0Lkl0ZW1Nb2RlbEFkZFJlcXVlc3QaDy5sb2Z0Lkl0ZW1Nb2RlbBIxCgNHZXQSGS5sb2Z0Lkl0ZW1Nb2RlbEdldFJlcXVlc3QaDy5sb2Z0Lkl0ZW1Nb2RlbBI1CgVQYXRjaBIbLmxvZnQuSXRlbU1vZGVsUGF0Y2hSZXF1ZXN0Gg8ubG9mdC5JdGVtTW9kZWwSNQoFQXBwbHkSGy5sb2Z0Lkl0ZW1Nb2RlbEFwcGx5UmVxdWVzdBoPLmxvZnQuSXRlbU1vZGVsEjkKBUVyYXNlEhIubG9mdC5JdGVtTW9kZWxSZWYaHC5sb2Z0Lkl0ZW1Nb2RlbEVyYXNlUmVzcG9uc2USPwoETGlzdBIaLmxvZnQuSXRlbU1vZGVsTGlzdFJlcXVlc3QaGy5sb2Z0Lkl0ZW1Nb2RlbExpc3RSZXNwb25zZRJECgVXYXRjaBIbLmxvZnQuSXRlbU1vZGVsV2F0Y2hSZXF1ZXN0GhwubG9mdC5JdGVtTW9kZWxXYXRjaFJlc3BvbnNlMAESNwoGVXBkYXRlEhwubG9mdC5JdGVtTW9kZWxVcGRhdGVSZXF1ZXN0Gg8ubG9mdC5JdGVtTW9kZWwSRQoGU2VhcmNoEhwubG9mdC5JdGVtTW9kZWxTZWFyY2hSZXF1ZXN0Gh0ubG9mdC5JdGVtTW9kZWxTZWFyY2hSZXNwb25zZUIaWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnRiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_loft_catalog, file_loft_payday_tenant_svc_g, file_patch_patch]);
+  fileDesc("Chhsb2Z0L2NhdGFsb2dfc3ZjLmcucHJvdG8SBGxvZnQi+QIKE0Fzc2V0VHlwZUFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQBIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZhITCgRuYW1lGAUgASgJQgWqAQIIAhITCgRkZXNjGAYgASgJQgWqAQIIAhI1CgZsYWJlbHMYByADKAsyJS5sb2Z0LkFzc2V0VHlwZUFkZFJlcXVlc3QuTGFiZWxzRW50cnkSGQoJcGFyZW50X2lkGAggASgMQgbqghYCEEASEwoEa2luZBgJIAEoCUIFqgECCAISHAoEc3BlYxgKIAEoCzIOLmxvZnQuVHlwZVNwZWMSHQoOc2NoZW1hX3ZlcnNpb24YCyABKA1CBaoBAggCEjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJdChNBc3NldFR5cGVHZXRSZXF1ZXN0Eh8KA3JlZhgBIAEoCzISLmxvZnQuQXNzZXRUeXBlUmVmEiUKBnNlbGVjdBgCIAEoCzIVLmxvZnQuQXNzZXRUeXBlU2VsZWN0IisKDEFzc2V0VHlwZVJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5IvYBCg9Bc3NldFR5cGVTZWxlY3QSCwoDYWxsGAEgASgIEiIKBnRlbmFudBgCIAEoCzISLmxvZnQuVGVuYW50U2VsZWN0EgwKBG5hbWUYBSABKAgSDAoEZGVzYxgGIAEoCBIOCgZsYWJlbHMYByABKAgSEQoJcGFyZW50X2lkGAggASgIEgwKBGtpbmQYCSABKAgSDAoEc3BlYxgKIAEoCBIWCg5zY2hlbWFfdmVyc2lvbhgLIAEoCBIUCgxkYXRlX3VwZGF0ZWQYDSABKAgSEwoLZGF0ZV9lcmFzZWQYDiABKAgSFAoMZGF0ZV9jcmVhdGVkGA8gASgIIpQDChVBc3NldFR5cGVQYXRjaFJlcXVlc3QSHwoDcmVmGAEgASgLMhIubG9mdC5Bc3NldFR5cGVSZWYSDAoEbmFtZRgKIAEoCRIMCgRkZXNjGAwgASgJEjcKBmxhYmVscxgOIAMoCzInLmxvZnQuQXNzZXRUeXBlUGF0Y2hSZXF1ZXN0LkxhYmVsc0VudHJ5EhkKCXBhcmVudF9pZBgQIAEoDEIG6oIWAhBAEhYKDnBhcmVudF9pZF9udWxsGBEgASgIEgwKBGtpbmQYEiABKAkSHAoEc3BlYxgUIAEoCzIOLmxvZnQuVHlwZVNwZWMSEQoJc3BlY19udWxsGBUgASgIEhYKDnNjaGVtYV92ZXJzaW9uGBYgASgNEjAKDGRhdGVfdXBkYXRlZBgaIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSZGF0ZV91cGRhdGVkX2ZvcmNlGBsgASgIGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiKAoWQXNzZXRUeXBlRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiqAEKFEFzc2V0VHlwZUxpc3RSZXF1ZXN0EiYKB2ZpbHRlcnMYASADKAsyFS5sb2Z0LkFzc2V0VHlwZUZpbHRlchITCgRzaXplGAIgASgFQgWqAQIIAhIUCgVhZnRlchgDIAEoCUIFqgECCAISFgoHcmV2ZXJzZRgEIAEoCEIFqgECCAISJQoGc2VsZWN0GAYgASgLMhUubG9mdC5Bc3NldFR5cGVTZWxlY3QiTAoVQXNzZXRUeXBlTGlzdFJlc3BvbnNlEh4KBWl0ZW1zGAEgAygLMg8ubG9mdC5Bc3NldFR5cGUSEwoEbmV4dBgCIAEoCUIFqgECCAIiWwoPQXNzZXRUeXBlRmlsdGVyEh8KA3JlZhgBIAEoCzISLmxvZnQuQXNzZXRUeXBlUmVmEgwKBGtpbmQYAiABKAkSGQoJcGFyZW50X2lkGAMgASgMQgbqghYCEEAiXQoVQXNzZXRUeXBlV2F0Y2hSZXF1ZXN0EiYKB2ZpbHRlcnMYASADKAsyFS5sb2Z0LkFzc2V0VHlwZUZpbHRlchIcCg1za2lwX3NuYXBzaG90GAIgASgIQgWqAQIIAiJBChZBc3NldFR5cGVXYXRjaFJlc3BvbnNlEicKBWl0ZW1zGAEgAygLMhgubG9mdC5Bc3NldFR5cGVXYXRjaEl0ZW0iVwoSQXNzZXRUeXBlV2F0Y2hJdGVtEgoKAmlkGAEgASgMEh4KBXZhbHVlGAIgASgLMg8ubG9mdC5Bc3NldFR5cGUSFQoGYWN0aW9uGAMgASgJQgWqAQIIAiLMAQoWQXNzZXRUeXBlVXBkYXRlUmVxdWVzdBIfCgNyZWYYASABKAsyEi5sb2Z0LkFzc2V0VHlwZVJlZhITCgRuYW1lGAIgASgJQgWqAQIIAhITCgRkZXNjGAMgASgJQgWqAQIIAhIYCglwYXJlbnRfaWQYBCABKAxCBaoBAggCEhoKC3BhcmVudF9udWxsGAUgASgIQgWqAQIIAhITCgRraW5kGAYgASgJQgWqAQIIAhIcCgRzcGVjGAcgASgLMg4ubG9mdC5UeXBlU3BlYyL4AgoTSXRlbU1vZGVsQWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAEh8KBnRlbmFudBgCIAEoCzIPLmxvZnQuVGVuYW50UmVmEhMKBG5hbWUYBSABKAlCBaoBAggCEhMKBGRlc2MYBiABKAlCBaoBAggCEjUKBmxhYmVscxgHIAMoCzIlLmxvZnQuSXRlbU1vZGVsQWRkUmVxdWVzdC5MYWJlbHNFbnRyeRIUCgVtYWtlchgIIAEoCUIFqgECCAISEwoEY29kZRgJIAEoCUIFqgECCAISIAoEdHlwZRgKIAEoCzISLmxvZnQuQXNzZXRUeXBlUmVmEh0KBHNwZWMYCyABKAsyDy5sb2Z0Lk1vZGVsU3BlYxIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiXQoTSXRlbU1vZGVsR2V0UmVxdWVzdBIfCgNyZWYYASABKAsyEi5sb2Z0Lkl0ZW1Nb2RlbFJlZhIlCgZzZWxlY3QYAiABKAsyFS5sb2Z0Lkl0ZW1Nb2RlbFNlbGVjdCIrCgxJdGVtTW9kZWxSZWYSFAoCaWQYASABKAxCBuqCFgIQQEgAQgUKA2tleSL/AQoPSXRlbU1vZGVsU2VsZWN0EgsKA2FsbBgBIAEoCBIiCgZ0ZW5hbnQYAiABKAsyEi5sb2Z0LlRlbmFudFNlbGVjdBIMCgRuYW1lGAUgASgIEgwKBGRlc2MYBiABKAgSDgoGbGFiZWxzGAcgASgIEg0KBW1ha2VyGAggASgIEgwKBGNvZGUYCSABKAgSIwoEdHlwZRgKIAEoCzIVLmxvZnQuQXNzZXRUeXBlU2VsZWN0EgwKBHNwZWMYCyABKAgSFAoMZGF0ZV91cGRhdGVkGA0gASgIEhMKC2RhdGVfZXJhc2VkGA4gASgIEhQKDGRhdGVfY3JlYXRlZBgPIAEoCCKOAwoVSXRlbU1vZGVsUGF0Y2hSZXF1ZXN0Eh8KA3JlZhgBIAEoCzISLmxvZnQuSXRlbU1vZGVsUmVmEgwKBG5hbWUYCiABKAkSDAoEZGVzYxgMIAEoCRI3CgZsYWJlbHMYDiADKAsyJy5sb2Z0Lkl0ZW1Nb2RlbFBhdGNoUmVxdWVzdC5MYWJlbHNFbnRyeRINCgVtYWtlchgQIAEoCRIMCgRjb2RlGBIgASgJEiAKBHR5cGUYFCABKAsyEi5sb2Z0LkFzc2V0VHlwZVJlZhIRCgl0eXBlX251bGwYFSABKAgSHQoEc3BlYxgWIAEoCzIPLmxvZnQuTW9kZWxTcGVjEhEKCXNwZWNfbnVsbBgXIAEoCBIwCgxkYXRlX3VwZGF0ZWQYGiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmRhdGVfdXBkYXRlZF9mb3JjZRgbIAEoCBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIigKFkl0ZW1Nb2RlbEVyYXNlUmVzcG9uc2USDgoGZXJhc2VkGAEgASgIIqgBChRJdGVtTW9kZWxMaXN0UmVxdWVzdBImCgdmaWx0ZXJzGAEgAygLMhUubG9mdC5JdGVtTW9kZWxGaWx0ZXISEwoEc2l6ZRgCIAEoBUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCEhYKB3JldmVyc2UYBCABKAhCBaoBAggCEiUKBnNlbGVjdBgGIAEoCzIVLmxvZnQuSXRlbU1vZGVsU2VsZWN0IkwKFUl0ZW1Nb2RlbExpc3RSZXNwb25zZRIeCgVpdGVtcxgBIAMoCzIPLmxvZnQuSXRlbU1vZGVsEhMKBG5leHQYAiABKAlCBaoBAggCIlQKD0l0ZW1Nb2RlbEZpbHRlchIfCgNyZWYYASABKAsyEi5sb2Z0Lkl0ZW1Nb2RlbFJlZhIgCgR0eXBlGAIgASgLMhIubG9mdC5Bc3NldFR5cGVSZWYiXQoVSXRlbU1vZGVsV2F0Y2hSZXF1ZXN0EiYKB2ZpbHRlcnMYASADKAsyFS5sb2Z0Lkl0ZW1Nb2RlbEZpbHRlchIcCg1za2lwX3NuYXBzaG90GAIgASgIQgWqAQIIAiJBChZJdGVtTW9kZWxXYXRjaFJlc3BvbnNlEicKBWl0ZW1zGAEgAygLMhgubG9mdC5JdGVtTW9kZWxXYXRjaEl0ZW0iVwoSSXRlbU1vZGVsV2F0Y2hJdGVtEgoKAmlkGAEgASgMEh4KBXZhbHVlGAIgASgLMg8ubG9mdC5JdGVtTW9kZWwSFQoGYWN0aW9uGAMgASgJQgWqAQIIAiLpAQoWSXRlbU1vZGVsVXBkYXRlUmVxdWVzdBIfCgNyZWYYASABKAsyEi5sb2Z0Lkl0ZW1Nb2RlbFJlZhITCgRuYW1lGAIgASgJQgWqAQIIAhITCgRkZXNjGAMgASgJQgWqAQIIAhIUCgVtYWtlchgEIAEoCUIFqgECCAISEwoEY29kZRgFIAEoCUIFqgECCAISIAoEdHlwZRgGIAEoCzISLmxvZnQuQXNzZXRUeXBlUmVmEhgKCXR5cGVfbnVsbBgHIAEoCEIFqgECCAISHQoEc3BlYxgIIAEoCzIPLmxvZnQuTW9kZWxTcGVjIngKFkl0ZW1Nb2RlbFNlYXJjaFJlcXVlc3QSEAoBcRgBIAEoCUIFqgECCAISIAoEdHlwZRgCIAEoCzISLmxvZnQuQXNzZXRUeXBlUmVmEhMKBHNpemUYAyABKA1CBaoBAggCEhUKBm9mZnNldBgEIAEoDUIFqgECCAIiTwoXSXRlbU1vZGVsU2VhcmNoUmVzcG9uc2USHgoFaXRlbXMYASADKAsyDy5sb2Z0Lkl0ZW1Nb2RlbBIUCgV0b3RhbBgCIAEoDUIFqgECCAIyqgMKEEFzc2V0VHlwZVNlcnZpY2USMQoDQWRkEhkubG9mdC5Bc3NldFR5cGVBZGRSZXF1ZXN0Gg8ubG9mdC5Bc3NldFR5cGUSMQoDR2V0EhkubG9mdC5Bc3NldFR5cGVHZXRSZXF1ZXN0Gg8ubG9mdC5Bc3NldFR5cGUSNQoFUGF0Y2gSGy5sb2Z0LkFzc2V0VHlwZVBhdGNoUmVxdWVzdBoPLmxvZnQuQXNzZXRUeXBlEjkKBUVyYXNlEhIubG9mdC5Bc3NldFR5cGVSZWYaHC5sb2Z0LkFzc2V0VHlwZUVyYXNlUmVzcG9uc2USPwoETGlzdBIaLmxvZnQuQXNzZXRUeXBlTGlzdFJlcXVlc3QaGy5sb2Z0LkFzc2V0VHlwZUxpc3RSZXNwb25zZRJECgVXYXRjaBIbLmxvZnQuQXNzZXRUeXBlV2F0Y2hSZXF1ZXN0GhwubG9mdC5Bc3NldFR5cGVXYXRjaFJlc3BvbnNlMAESNwoGVXBkYXRlEhwubG9mdC5Bc3NldFR5cGVVcGRhdGVSZXF1ZXN0Gg8ubG9mdC5Bc3NldFR5cGUy8QMKEEl0ZW1Nb2RlbFNlcnZpY2USMQoDQWRkEhkubG9mdC5JdGVtTW9kZWxBZGRSZXF1ZXN0Gg8ubG9mdC5JdGVtTW9kZWwSMQoDR2V0EhkubG9mdC5JdGVtTW9kZWxHZXRSZXF1ZXN0Gg8ubG9mdC5JdGVtTW9kZWwSNQoFUGF0Y2gSGy5sb2Z0Lkl0ZW1Nb2RlbFBhdGNoUmVxdWVzdBoPLmxvZnQuSXRlbU1vZGVsEjkKBUVyYXNlEhIubG9mdC5JdGVtTW9kZWxSZWYaHC5sb2Z0Lkl0ZW1Nb2RlbEVyYXNlUmVzcG9uc2USPwoETGlzdBIaLmxvZnQuSXRlbU1vZGVsTGlzdFJlcXVlc3QaGy5sb2Z0Lkl0ZW1Nb2RlbExpc3RSZXNwb25zZRJECgVXYXRjaBIbLmxvZnQuSXRlbU1vZGVsV2F0Y2hSZXF1ZXN0GhwubG9mdC5JdGVtTW9kZWxXYXRjaFJlc3BvbnNlMAESNwoGVXBkYXRlEhwubG9mdC5JdGVtTW9kZWxVcGRhdGVSZXF1ZXN0Gg8ubG9mdC5JdGVtTW9kZWwSRQoGU2VhcmNoEhwubG9mdC5JdGVtTW9kZWxTZWFyY2hSZXF1ZXN0Gh0ubG9mdC5JdGVtTW9kZWxTZWFyY2hSZXNwb25zZUIaWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnRiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_loft_catalog, file_loft_payday_tenant_svc_g, file_orm]);
 
 /**
  * @generated from message loft.AssetTypeAddRequest
@@ -296,28 +295,6 @@ export const AssetTypePatchRequestSchema: GenMessage<AssetTypePatchRequest> = /*
   messageDesc(file_loft_catalog_svc_g, 4);
 
 /**
- * @generated from message loft.AssetTypeApplyRequest
- */
-export type AssetTypeApplyRequest = Message<"loft.AssetTypeApplyRequest"> & {
-  /**
-   * @generated from field: loft.AssetTypeRef ref = 1;
-   */
-  ref?: AssetTypeRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.AssetTypeApplyRequest.
- * Use `create(AssetTypeApplyRequestSchema)` to create a new message.
- */
-export const AssetTypeApplyRequestSchema: GenMessage<AssetTypeApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 5);
-
-/**
  * @generated from message loft.AssetTypeEraseResponse
  */
 export type AssetTypeEraseResponse = Message<"loft.AssetTypeEraseResponse"> & {
@@ -338,7 +315,7 @@ export type AssetTypeEraseResponse = Message<"loft.AssetTypeEraseResponse"> & {
  * Use `create(AssetTypeEraseResponseSchema)` to create a new message.
  */
 export const AssetTypeEraseResponseSchema: GenMessage<AssetTypeEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 6);
+  messageDesc(file_loft_catalog_svc_g, 5);
 
 /**
  * @generated from message loft.AssetTypeListRequest
@@ -380,6 +357,20 @@ export type AssetTypeListRequest = Message<"loft.AssetTypeListRequest"> & {
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.AssetTypeSelect select = 6;
+   */
+  select?: AssetTypeSelect | undefined;
 };
 
 /**
@@ -387,7 +378,7 @@ export type AssetTypeListRequest = Message<"loft.AssetTypeListRequest"> & {
  * Use `create(AssetTypeListRequestSchema)` to create a new message.
  */
 export const AssetTypeListRequestSchema: GenMessage<AssetTypeListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 7);
+  messageDesc(file_loft_catalog_svc_g, 6);
 
 /**
  * @generated from message loft.AssetTypeListResponse
@@ -417,7 +408,7 @@ export type AssetTypeListResponse = Message<"loft.AssetTypeListResponse"> & {
  * Use `create(AssetTypeListResponseSchema)` to create a new message.
  */
 export const AssetTypeListResponseSchema: GenMessage<AssetTypeListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 8);
+  messageDesc(file_loft_catalog_svc_g, 7);
 
 /**
  * @generated from message loft.AssetTypeFilter
@@ -444,20 +435,22 @@ export type AssetTypeFilter = Message<"loft.AssetTypeFilter"> & {
  * Use `create(AssetTypeFilterSchema)` to create a new message.
  */
 export const AssetTypeFilterSchema: GenMessage<AssetTypeFilter> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 9);
+  messageDesc(file_loft_catalog_svc_g, 8);
 
 /**
  * @generated from message loft.AssetTypeWatchRequest
  */
 export type AssetTypeWatchRequest = Message<"loft.AssetTypeWatchRequest"> & {
   /**
-   * Which rows to watch, in the same words List takes them: what is watched is
-   * what that list would answer with, now and afterwards.
+   * Which rows to watch, each named by its filter's ref. A filter that names
+   * no row is refused, though List takes it: what a stream is about is the
+   * rows its filters name, resolved once when it opens, and not what a List
+   * of the same filters would answer later. The first message is that List's
+   * answer now.
    *
-   * Required, and bounded the way a List is -- for a heavier reason. A list
-   * runs its filters once; a watch runs them again for every write that touches
-   * the entity, for as long as the stream is open. A watch with no filters is
-   * the whole table, forever, which is the one shape that has no cap at all.
+   * Required, and bounded as a List's filters are. A watch with no filters
+   * would be the whole table, forever, which is the one shape that has no cap
+   * at all.
    *
    * @generated from field: repeated loft.AssetTypeFilter filters = 1;
    */
@@ -480,7 +473,7 @@ export type AssetTypeWatchRequest = Message<"loft.AssetTypeWatchRequest"> & {
  * Use `create(AssetTypeWatchRequestSchema)` to create a new message.
  */
 export const AssetTypeWatchRequestSchema: GenMessage<AssetTypeWatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 10);
+  messageDesc(file_loft_catalog_svc_g, 9);
 
 /**
  * @generated from message loft.AssetTypeWatchResponse
@@ -499,7 +492,7 @@ export type AssetTypeWatchResponse = Message<"loft.AssetTypeWatchResponse"> & {
  * Use `create(AssetTypeWatchResponseSchema)` to create a new message.
  */
 export const AssetTypeWatchResponseSchema: GenMessage<AssetTypeWatchResponse> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 11);
+  messageDesc(file_loft_catalog_svc_g, 10);
 
 /**
  * @generated from message loft.AssetTypeWatchItem
@@ -514,7 +507,7 @@ export type AssetTypeWatchItem = Message<"loft.AssetTypeWatchItem"> & {
 
   /**
    * The row as it is now, and **absent when it is no longer one this caller may
-   * see**: erased, or moved out of the filters this stream named.
+   * see** as a write to it left it: erased, or out of this caller's sight.
    *
    * Absence is the whole of how a removal is said. There is no flag for it, and
    * there is deliberately no way to tell those two apart -- a stream that
@@ -522,7 +515,8 @@ export type AssetTypeWatchItem = Message<"loft.AssetTypeWatchItem"> & {
    * about rows that stopped being theirs, which is the thing the wall is for.
    *
    * It is only ever said about a row this stream has already carried. One that
-   * never matched is not news.
+   * never matched is not news. And only of a row a write touched: a row that
+   * left this caller's sight because what they may see changed is not said.
    *
    * @generated from field: loft.AssetType value = 2;
    */
@@ -546,7 +540,7 @@ export type AssetTypeWatchItem = Message<"loft.AssetTypeWatchItem"> & {
  * Use `create(AssetTypeWatchItemSchema)` to create a new message.
  */
 export const AssetTypeWatchItemSchema: GenMessage<AssetTypeWatchItem> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 12);
+  messageDesc(file_loft_catalog_svc_g, 11);
 
 /**
  * @generated from message loft.AssetTypeUpdateRequest
@@ -593,7 +587,7 @@ export type AssetTypeUpdateRequest = Message<"loft.AssetTypeUpdateRequest"> & {
  * Use `create(AssetTypeUpdateRequestSchema)` to create a new message.
  */
 export const AssetTypeUpdateRequestSchema: GenMessage<AssetTypeUpdateRequest> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 13);
+  messageDesc(file_loft_catalog_svc_g, 12);
 
 /**
  * @generated from message loft.ItemModelAddRequest
@@ -655,7 +649,7 @@ export type ItemModelAddRequest = Message<"loft.ItemModelAddRequest"> & {
  * Use `create(ItemModelAddRequestSchema)` to create a new message.
  */
 export const ItemModelAddRequestSchema: GenMessage<ItemModelAddRequest> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 14);
+  messageDesc(file_loft_catalog_svc_g, 13);
 
 /**
  * @generated from message loft.ItemModelGetRequest
@@ -677,7 +671,7 @@ export type ItemModelGetRequest = Message<"loft.ItemModelGetRequest"> & {
  * Use `create(ItemModelGetRequestSchema)` to create a new message.
  */
 export const ItemModelGetRequestSchema: GenMessage<ItemModelGetRequest> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 15);
+  messageDesc(file_loft_catalog_svc_g, 14);
 
 /**
  * @generated from message loft.ItemModelRef
@@ -700,7 +694,7 @@ export type ItemModelRef = Message<"loft.ItemModelRef"> & {
  * Use `create(ItemModelRefSchema)` to create a new message.
  */
 export const ItemModelRefSchema: GenMessage<ItemModelRef> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 16);
+  messageDesc(file_loft_catalog_svc_g, 15);
 
 /**
  * @generated from message loft.ItemModelSelect
@@ -772,7 +766,7 @@ export type ItemModelSelect = Message<"loft.ItemModelSelect"> & {
  * Use `create(ItemModelSelectSchema)` to create a new message.
  */
 export const ItemModelSelectSchema: GenMessage<ItemModelSelect> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 17);
+  messageDesc(file_loft_catalog_svc_g, 16);
 
 /**
  * @generated from message loft.ItemModelPatchRequest
@@ -868,29 +862,7 @@ export type ItemModelPatchRequest = Message<"loft.ItemModelPatchRequest"> & {
  * Use `create(ItemModelPatchRequestSchema)` to create a new message.
  */
 export const ItemModelPatchRequestSchema: GenMessage<ItemModelPatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 18);
-
-/**
- * @generated from message loft.ItemModelApplyRequest
- */
-export type ItemModelApplyRequest = Message<"loft.ItemModelApplyRequest"> & {
-  /**
-   * @generated from field: loft.ItemModelRef ref = 1;
-   */
-  ref?: ItemModelRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.ItemModelApplyRequest.
- * Use `create(ItemModelApplyRequestSchema)` to create a new message.
- */
-export const ItemModelApplyRequestSchema: GenMessage<ItemModelApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 19);
+  messageDesc(file_loft_catalog_svc_g, 17);
 
 /**
  * @generated from message loft.ItemModelEraseResponse
@@ -913,7 +885,7 @@ export type ItemModelEraseResponse = Message<"loft.ItemModelEraseResponse"> & {
  * Use `create(ItemModelEraseResponseSchema)` to create a new message.
  */
 export const ItemModelEraseResponseSchema: GenMessage<ItemModelEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 20);
+  messageDesc(file_loft_catalog_svc_g, 18);
 
 /**
  * @generated from message loft.ItemModelListRequest
@@ -955,6 +927,20 @@ export type ItemModelListRequest = Message<"loft.ItemModelListRequest"> & {
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.ItemModelSelect select = 6;
+   */
+  select?: ItemModelSelect | undefined;
 };
 
 /**
@@ -962,7 +948,7 @@ export type ItemModelListRequest = Message<"loft.ItemModelListRequest"> & {
  * Use `create(ItemModelListRequestSchema)` to create a new message.
  */
 export const ItemModelListRequestSchema: GenMessage<ItemModelListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 21);
+  messageDesc(file_loft_catalog_svc_g, 19);
 
 /**
  * @generated from message loft.ItemModelListResponse
@@ -992,7 +978,7 @@ export type ItemModelListResponse = Message<"loft.ItemModelListResponse"> & {
  * Use `create(ItemModelListResponseSchema)` to create a new message.
  */
 export const ItemModelListResponseSchema: GenMessage<ItemModelListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 22);
+  messageDesc(file_loft_catalog_svc_g, 20);
 
 /**
  * @generated from message loft.ItemModelFilter
@@ -1014,20 +1000,22 @@ export type ItemModelFilter = Message<"loft.ItemModelFilter"> & {
  * Use `create(ItemModelFilterSchema)` to create a new message.
  */
 export const ItemModelFilterSchema: GenMessage<ItemModelFilter> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 23);
+  messageDesc(file_loft_catalog_svc_g, 21);
 
 /**
  * @generated from message loft.ItemModelWatchRequest
  */
 export type ItemModelWatchRequest = Message<"loft.ItemModelWatchRequest"> & {
   /**
-   * Which rows to watch, in the same words List takes them: what is watched is
-   * what that list would answer with, now and afterwards.
+   * Which rows to watch, each named by its filter's ref. A filter that names
+   * no row is refused, though List takes it: what a stream is about is the
+   * rows its filters name, resolved once when it opens, and not what a List
+   * of the same filters would answer later. The first message is that List's
+   * answer now.
    *
-   * Required, and bounded the way a List is -- for a heavier reason. A list
-   * runs its filters once; a watch runs them again for every write that touches
-   * the entity, for as long as the stream is open. A watch with no filters is
-   * the whole table, forever, which is the one shape that has no cap at all.
+   * Required, and bounded as a List's filters are. A watch with no filters
+   * would be the whole table, forever, which is the one shape that has no cap
+   * at all.
    *
    * @generated from field: repeated loft.ItemModelFilter filters = 1;
    */
@@ -1050,7 +1038,7 @@ export type ItemModelWatchRequest = Message<"loft.ItemModelWatchRequest"> & {
  * Use `create(ItemModelWatchRequestSchema)` to create a new message.
  */
 export const ItemModelWatchRequestSchema: GenMessage<ItemModelWatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 24);
+  messageDesc(file_loft_catalog_svc_g, 22);
 
 /**
  * @generated from message loft.ItemModelWatchResponse
@@ -1069,7 +1057,7 @@ export type ItemModelWatchResponse = Message<"loft.ItemModelWatchResponse"> & {
  * Use `create(ItemModelWatchResponseSchema)` to create a new message.
  */
 export const ItemModelWatchResponseSchema: GenMessage<ItemModelWatchResponse> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 25);
+  messageDesc(file_loft_catalog_svc_g, 23);
 
 /**
  * @generated from message loft.ItemModelWatchItem
@@ -1084,7 +1072,7 @@ export type ItemModelWatchItem = Message<"loft.ItemModelWatchItem"> & {
 
   /**
    * The row as it is now, and **absent when it is no longer one this caller may
-   * see**: erased, or moved out of the filters this stream named.
+   * see** as a write to it left it: erased, or out of this caller's sight.
    *
    * Absence is the whole of how a removal is said. There is no flag for it, and
    * there is deliberately no way to tell those two apart -- a stream that
@@ -1092,7 +1080,8 @@ export type ItemModelWatchItem = Message<"loft.ItemModelWatchItem"> & {
    * about rows that stopped being theirs, which is the thing the wall is for.
    *
    * It is only ever said about a row this stream has already carried. One that
-   * never matched is not news.
+   * never matched is not news. And only of a row a write touched: a row that
+   * left this caller's sight because what they may see changed is not said.
    *
    * @generated from field: loft.ItemModel value = 2;
    */
@@ -1116,7 +1105,7 @@ export type ItemModelWatchItem = Message<"loft.ItemModelWatchItem"> & {
  * Use `create(ItemModelWatchItemSchema)` to create a new message.
  */
 export const ItemModelWatchItemSchema: GenMessage<ItemModelWatchItem> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 26);
+  messageDesc(file_loft_catalog_svc_g, 24);
 
 /**
  * @generated from message loft.ItemModelUpdateRequest
@@ -1168,7 +1157,7 @@ export type ItemModelUpdateRequest = Message<"loft.ItemModelUpdateRequest"> & {
  * Use `create(ItemModelUpdateRequestSchema)` to create a new message.
  */
 export const ItemModelUpdateRequestSchema: GenMessage<ItemModelUpdateRequest> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 27);
+  messageDesc(file_loft_catalog_svc_g, 25);
 
 /**
  * @generated from message loft.ItemModelSearchRequest
@@ -1202,7 +1191,7 @@ export type ItemModelSearchRequest = Message<"loft.ItemModelSearchRequest"> & {
  * Use `create(ItemModelSearchRequestSchema)` to create a new message.
  */
 export const ItemModelSearchRequestSchema: GenMessage<ItemModelSearchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 28);
+  messageDesc(file_loft_catalog_svc_g, 26);
 
 /**
  * @generated from message loft.ItemModelSearchResponse
@@ -1224,7 +1213,7 @@ export type ItemModelSearchResponse = Message<"loft.ItemModelSearchResponse"> & 
  * Use `create(ItemModelSearchResponseSchema)` to create a new message.
  */
 export const ItemModelSearchResponseSchema: GenMessage<ItemModelSearchResponse> = /*@__PURE__*/
-  messageDesc(file_loft_catalog_svc_g, 29);
+  messageDesc(file_loft_catalog_svc_g, 27);
 
 /**
  * @generated from service loft.AssetTypeService
@@ -1261,16 +1250,6 @@ export const AssetTypeService: GenService<{
     output: typeof AssetTypeSchema;
   },
   /**
-   * Apply applies a patch document to an existing AssetType
-   *
-   * @generated from rpc loft.AssetTypeService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof AssetTypeApplyRequestSchema;
-    output: typeof AssetTypeSchema;
-  },
-  /**
    * Erase deletes a AssetType
    *
    * @generated from rpc loft.AssetTypeService.Erase
@@ -1293,15 +1272,23 @@ export const AssetTypeService: GenService<{
   /**
    * Watch the AssetTypes this caller may see, as they are now and as they change.
    *
-   * What arrives is **state and never a delta**, so a client converges rather
-   * than replays: it keeps what it was last told about a row and replaces it.
-   * An event it did not receive is one it does not need, since the next one
-   * about that row carries the whole of it.
+   * What arrives is **state and never a delta**: an item is the whole of a row
+   * as this caller's Get reads it when the item is sent, and a client replaces
+   * what it held of that row. An item is sent when a write touches a row the
+   * stream is about, so a row erased, or taken out of this caller's sight by a
+   * write, arrives with no value. A row that leaves this caller's sight with no
+   * write to it -- what they may see changed, not the row -- is not said, and a
+   * client goes on holding it for as long as the stream is open.
+   *
+   * A stream that cannot keep up is ended, and is not let skip: an open stream
+   * has missed nothing. One that ended has, and asking again is how it is put
+   * right, since the first message of the new one is everything that matches
+   * then; a row that stopped matching in between is in no message of either.
    *
    * The first message is everything that matches right now, so a client does
    * not have to List first and race the subscription. A row may arrive twice --
    * once in that first message and once as a change that happened while it was
-   * being read -- and that is harmless for the same reason.
+   * being read -- and that is harmless, since each is the whole row.
    *
    * @generated from rpc loft.AssetTypeService.Watch
    */
@@ -1356,16 +1343,6 @@ export const ItemModelService: GenService<{
     output: typeof ItemModelSchema;
   },
   /**
-   * Apply applies a patch document to an existing ItemModel
-   *
-   * @generated from rpc loft.ItemModelService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof ItemModelApplyRequestSchema;
-    output: typeof ItemModelSchema;
-  },
-  /**
    * Erase deletes a ItemModel
    *
    * @generated from rpc loft.ItemModelService.Erase
@@ -1388,15 +1365,23 @@ export const ItemModelService: GenService<{
   /**
    * Watch the ItemModels this caller may see, as they are now and as they change.
    *
-   * What arrives is **state and never a delta**, so a client converges rather
-   * than replays: it keeps what it was last told about a row and replaces it.
-   * An event it did not receive is one it does not need, since the next one
-   * about that row carries the whole of it.
+   * What arrives is **state and never a delta**: an item is the whole of a row
+   * as this caller's Get reads it when the item is sent, and a client replaces
+   * what it held of that row. An item is sent when a write touches a row the
+   * stream is about, so a row erased, or taken out of this caller's sight by a
+   * write, arrives with no value. A row that leaves this caller's sight with no
+   * write to it -- what they may see changed, not the row -- is not said, and a
+   * client goes on holding it for as long as the stream is open.
+   *
+   * A stream that cannot keep up is ended, and is not let skip: an open stream
+   * has missed nothing. One that ended has, and asking again is how it is put
+   * right, since the first message of the new one is everything that matches
+   * then; a row that stopped matching in between is in no message of either.
    *
    * The first message is everything that matches right now, so a client does
    * not have to List first and race the subscription. A row may arrive twice --
    * once in that first message and once as a change that happened while it was
-   * being read -- and that is harmless for the same reason.
+   * being read -- and that is harmless, since each is the whole row.
    *
    * @generated from rpc loft.ItemModelService.Watch
    */

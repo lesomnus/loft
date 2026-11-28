@@ -16,15 +16,14 @@ import type { TenantRef, TenantSelect } from "./payday/tenant_svc_pb.js";
 import { file_loft_payday_tenant_svc_g } from "./payday/tenant_svc_pb.js";
 import type { Stock, StockMovement, StockMovementSchema, StockSchema } from "./stock_pb.js";
 import { file_loft_stock } from "./stock_pb.js";
-import type { Patch } from "../patch/patch_pb.js";
-import { file_patch_patch } from "../patch/patch_pb.js";
+import { file_orm } from "../orm_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file loft/stock_svc.g.proto.
  */
 export const file_loft_stock_svc_g: GenFile = /*@__PURE__*/
-  fileDesc("ChZsb2Z0L3N0b2NrX3N2Yy5nLnByb3RvEgRsb2Z0Iv0CCg9TdG9ja0FkZFJlcXVlc3QSCgoCaWQYASABKAwSHwoGdGVuYW50GAIgASgLMg8ubG9mdC5UZW5hbnRSZWYSEwoEbmFtZRgFIAEoCUIFqgECCAISMQoGbGFiZWxzGAcgAygLMiEubG9mdC5TdG9ja0FkZFJlcXVlc3QuTGFiZWxzRW50cnkSIQoFbW9kZWwYCCABKAsyEi5sb2Z0Lkl0ZW1Nb2RlbFJlZhIdCgVzcGFjZRgJIAEoCzIOLmxvZnQuQXNzZXRSZWYSFwoIcXVhbnRpdHkYCiABKANCBaoBAggCEhgKCXRocmVzaG9sZBgLIAEoA0IFqgECCAISEwoEdW5pdBgMIAEoCUIFqgECCAISMAoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIKCgJvcBhkIAEoDBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIlEKD1N0b2NrR2V0UmVxdWVzdBIbCgNyZWYYASABKAsyDi5sb2Z0LlN0b2NrUmVmEiEKBnNlbGVjdBgCIAEoCzIRLmxvZnQuU3RvY2tTZWxlY3QiHwoIU3RvY2tSZWYSDAoCaWQYASABKAxIAEIFCgNrZXkimAIKC1N0b2NrU2VsZWN0EgsKA2FsbBgBIAEoCBIiCgZ0ZW5hbnQYAiABKAsyEi5sb2Z0LlRlbmFudFNlbGVjdBIMCgRuYW1lGAUgASgIEg4KBmxhYmVscxgHIAEoCBIkCgVtb2RlbBgIIAEoCzIVLmxvZnQuSXRlbU1vZGVsU2VsZWN0EiAKBXNwYWNlGAkgASgLMhEubG9mdC5Bc3NldFNlbGVjdBIQCghxdWFudGl0eRgKIAEoCBIRCgl0aHJlc2hvbGQYCyABKAgSDAoEdW5pdBgMIAEoCBIUCgxkYXRlX3VwZGF0ZWQYDSABKAgSEwoLZGF0ZV9lcmFzZWQYDiABKAgSFAoMZGF0ZV9jcmVhdGVkGA8gASgIIqMCChFTdG9ja1BhdGNoUmVxdWVzdBIbCgNyZWYYASABKAsyDi5sb2Z0LlN0b2NrUmVmEgwKBG5hbWUYCiABKAkSMwoGbGFiZWxzGA4gAygLMiMubG9mdC5TdG9ja1BhdGNoUmVxdWVzdC5MYWJlbHNFbnRyeRIQCghxdWFudGl0eRgUIAEoAxIRCgl0aHJlc2hvbGQYFiABKAMSDAoEdW5pdBgYIAEoCRIwCgxkYXRlX3VwZGF0ZWQYGiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmRhdGVfdXBkYXRlZF9mb3JjZRgbIAEoCBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIk0KEVN0b2NrQXBwbHlSZXF1ZXN0EhsKA3JlZhgBIAEoCzIOLmxvZnQuU3RvY2tSZWYSGwoFcGF0Y2gYAiABKAsyDC5wYXRjaC5QYXRjaCIkChJTdG9ja0VyYXNlUmVzcG9uc2USDgoGZXJhc2VkGAEgASgIInkKEFN0b2NrTGlzdFJlcXVlc3QSIgoHZmlsdGVycxgBIAMoCzIRLmxvZnQuU3RvY2tGaWx0ZXISEwoEc2l6ZRgCIAEoBUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCEhYKB3JldmVyc2UYBCABKAhCBaoBAggCIkQKEVN0b2NrTGlzdFJlc3BvbnNlEhoKBWl0ZW1zGAEgAygLMgsubG9mdC5TdG9jaxITCgRuZXh0GAIgASgJQgWqAQIIAiJsCgtTdG9ja0ZpbHRlchIbCgNyZWYYASABKAsyDi5sb2Z0LlN0b2NrUmVmEiEKBW1vZGVsGAIgASgLMhIubG9mdC5JdGVtTW9kZWxSZWYSHQoFc3BhY2UYAyABKAsyDi5sb2Z0LkFzc2V0UmVmIlUKEVN0b2NrV2F0Y2hSZXF1ZXN0EiIKB2ZpbHRlcnMYASADKAsyES5sb2Z0LlN0b2NrRmlsdGVyEhwKDXNraXBfc25hcHNob3QYAiABKAhCBaoBAggCIjkKElN0b2NrV2F0Y2hSZXNwb25zZRIjCgVpdGVtcxgBIAMoCzIULmxvZnQuU3RvY2tXYXRjaEl0ZW0iTwoOU3RvY2tXYXRjaEl0ZW0SCgoCaWQYASABKAwSGgoFdmFsdWUYAiABKAsyCy5sb2Z0LlN0b2NrEhUKBmFjdGlvbhgDIAEoCUIFqgECCAIipwEKElN0b2NrQ2hhbmdlUmVxdWVzdBIbCgNyZWYYASABKAsyDi5sb2Z0LlN0b2NrUmVmEhcKCHF1YW50aXR5GAIgASgDQgWqAQIIAhIVCgZyZWFzb24YAyABKAlCBaoBAggCEjEKDWRhdGVfb2NjdXJyZWQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKAm9wGAUgASgMQgWqAQIIAiLFAQoUU3RvY2tUcmFuc2ZlclJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5TdG9ja1JlZhIaCgJ0bxgCIAEoCzIOLmxvZnQuQXNzZXRSZWYSFwoIcXVhbnRpdHkYAyABKANCBaoBAggCEhUKBnJlYXNvbhgEIAEoCUIFqgECCAISMQoNZGF0ZV9vY2N1cnJlZBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoCb3AYBiABKAxCBaoBAggCInkKE1N0b2NrQ29udmVydFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5TdG9ja1JlZhIXCghxdWFudGl0eRgCIAEoA0IFqgECCAISGQoKdGFnX3ByZWZpeBgDIAEoCUIFqgECCAISEQoCb3AYBCABKAxCBaoBAggCIk8KFFN0b2NrQ29udmVydFJlc3BvbnNlEhoKBXN0b2NrGAEgASgLMgsubG9mdC5TdG9jaxIbCgZhc3NldHMYAiADKAsyCy5sb2Z0LkFzc2V0Im4KEFN0b2NrRmxvd1JlcXVlc3QSLQoJZGF0ZV9mcm9tGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIrCgdkYXRlX3RvGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKRAQoRU3RvY2tGbG93UmVzcG9uc2USIAoEcm93cxgBIAMoCzISLmxvZnQuU3RvY2tGbG93Um93Ei0KCWRhdGVfZnJvbRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoHZGF0ZV90bxgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi2wMKDFN0b2NrRmxvd1JvdxIXCghzdG9ja19pZBgBIAEoDEIFqgECCAISEwoEbmFtZRgCIAEoCUIFqgECCAISEwoEdW5pdBgDIAEoCUIFqgECCAISFwoIc3BhY2VfaWQYBCABKAxCBaoBAggCEhkKCnNwYWNlX25hbWUYBSABKAlCBaoBAggCEhYKB29wZW5pbmcYBiABKANCBaoBAggCEhYKB2Nsb3NpbmcYByABKANCBaoBAggCEhcKCHJlY2VpdmVkGAggASgDQgWqAQIIAhIXCghyZXR1cm5lZBgJIAEoA0IFqgECCAISHQoOdHJhbnNmZXJyZWRfaW4YCiABKANCBaoBAggCEhoKC2FkanVzdGVkX3VwGAsgASgDQgWqAQIIAhIXCghjb25zdW1lZBgMIAEoA0IFqgECCAISFQoGaXNzdWVkGA0gASgDQgWqAQIIAhIeCg90cmFuc2ZlcnJlZF9vdXQYDiABKANCBaoBAggCEhgKCWNvbnZlcnRlZBgPIAEoA0IFqgECCAISHAoNYWRqdXN0ZWRfZG93bhgQIAEoA0IFqgECCAISFgoHY2FtZV9pbhgRIAEoA0IFqgECCAISFwoId2VudF9vdXQYEiABKANCBaoBAggCIrgCChdTdG9ja01vdmVtZW50QWRkUmVxdWVzdBIKCgJpZBgBIAEoDBIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZhIdCgVzdG9jaxgIIAEoCzIOLmxvZnQuU3RvY2tSZWYSFAoFZGVsdGEYCSABKANCBaoBAggCEhUKBnJlYXNvbhgKIAEoCUIFqgECCAISDgoGcmVmX2lkGAsgASgMEjEKDWRhdGVfb2NjdXJyZWQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFwoIZXZlbnRfaWQYECABKAxCBaoBAggCEhYKB2JhbGFuY2UYESABKANCBaoBAggCImkKF1N0b2NrTW92ZW1lbnRHZXRSZXF1ZXN0EiMKA3JlZhgBIAEoCzIWLmxvZnQuU3RvY2tNb3ZlbWVudFJlZhIpCgZzZWxlY3QYAiABKAsyGS5sb2Z0LlN0b2NrTW92ZW1lbnRTZWxlY3QiJwoQU3RvY2tNb3ZlbWVudFJlZhIMCgJpZBgBIAEoDEgAQgUKA2tleSL9AQoTU3RvY2tNb3ZlbWVudFNlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSIAoFc3RvY2sYCCABKAsyES5sb2Z0LlN0b2NrU2VsZWN0Eg0KBWRlbHRhGAkgASgIEg4KBnJlYXNvbhgKIAEoCBIOCgZyZWZfaWQYCyABKAgSFQoNZGF0ZV9vY2N1cnJlZBgMIAEoCBIUCgxkYXRlX3VwZGF0ZWQYDSABKAgSFAoMZGF0ZV9jcmVhdGVkGA8gASgIEhAKCGV2ZW50X2lkGBAgASgIEg8KB2JhbGFuY2UYESABKAgiqAIKGVN0b2NrTW92ZW1lbnRQYXRjaFJlcXVlc3QSIwoDcmVmGAEgASgLMhYubG9mdC5TdG9ja01vdmVtZW50UmVmEg0KBWRlbHRhGBIgASgDEg4KBnJlYXNvbhgUIAEoCRIOCgZyZWZfaWQYFiABKAwSEwoLcmVmX2lkX251bGwYFyABKAgSMQoNZGF0ZV9vY2N1cnJlZBgYIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMAoMZGF0ZV91cGRhdGVkGBogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaChJkYXRlX3VwZGF0ZWRfZm9yY2UYGyABKAgSEAoIZXZlbnRfaWQYICABKAwSDwoHYmFsYW5jZRgiIAEoAyJdChlTdG9ja01vdmVtZW50QXBwbHlSZXF1ZXN0EiMKA3JlZhgBIAEoCzIWLmxvZnQuU3RvY2tNb3ZlbWVudFJlZhIbCgVwYXRjaBgCIAEoCzIMLnBhdGNoLlBhdGNoIiwKGlN0b2NrTW92ZW1lbnRFcmFzZVJlc3BvbnNlEg4KBmVyYXNlZBgBIAEoCCKJAQoYU3RvY2tNb3ZlbWVudExpc3RSZXF1ZXN0EioKB2ZpbHRlcnMYASADKAsyGS5sb2Z0LlN0b2NrTW92ZW1lbnRGaWx0ZXISEwoEc2l6ZRgCIAEoBUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCEhYKB3JldmVyc2UYBCABKAhCBaoBAggCIlQKGVN0b2NrTW92ZW1lbnRMaXN0UmVzcG9uc2USIgoFaXRlbXMYASADKAsyEy5sb2Z0LlN0b2NrTW92ZW1lbnQSEwoEbmV4dBgCIAEoCUIFqgECCAIiaQoTU3RvY2tNb3ZlbWVudEZpbHRlchIjCgNyZWYYASABKAsyFi5sb2Z0LlN0b2NrTW92ZW1lbnRSZWYSHQoFc3RvY2sYAiABKAsyDi5sb2Z0LlN0b2NrUmVmEg4KBnJlYXNvbhgDIAEoCTLyBQoMU3RvY2tTZXJ2aWNlEikKA0FkZBIVLmxvZnQuU3RvY2tBZGRSZXF1ZXN0GgsubG9mdC5TdG9jaxIpCgNHZXQSFS5sb2Z0LlN0b2NrR2V0UmVxdWVzdBoLLmxvZnQuU3RvY2sSLQoFUGF0Y2gSFy5sb2Z0LlN0b2NrUGF0Y2hSZXF1ZXN0GgsubG9mdC5TdG9jaxItCgVBcHBseRIXLmxvZnQuU3RvY2tBcHBseVJlcXVlc3QaCy5sb2Z0LlN0b2NrEjEKBUVyYXNlEg4ubG9mdC5TdG9ja1JlZhoYLmxvZnQuU3RvY2tFcmFzZVJlc3BvbnNlEjcKBExpc3QSFi5sb2Z0LlN0b2NrTGlzdFJlcXVlc3QaFy5sb2Z0LlN0b2NrTGlzdFJlc3BvbnNlEjwKBVdhdGNoEhcubG9mdC5TdG9ja1dhdGNoUmVxdWVzdBoYLmxvZnQuU3RvY2tXYXRjaFJlc3BvbnNlMAESMAoHUmVjZWl2ZRIYLmxvZnQuU3RvY2tDaGFuZ2VSZXF1ZXN0GgsubG9mdC5TdG9jaxIwCgdDb25zdW1lEhgubG9mdC5TdG9ja0NoYW5nZVJlcXVlc3QaCy5sb2Z0LlN0b2NrEi8KBkFkanVzdBIYLmxvZnQuU3RvY2tDaGFuZ2VSZXF1ZXN0GgsubG9mdC5TdG9jaxIzCghUcmFuc2ZlchIaLmxvZnQuU3RvY2tUcmFuc2ZlclJlcXVlc3QaCy5sb2Z0LlN0b2NrEkAKB0NvbnZlcnQSGS5sb2Z0LlN0b2NrQ29udmVydFJlcXVlc3QaGi5sb2Z0LlN0b2NrQ29udmVydFJlc3BvbnNlEjcKBEZsb3cSFi5sb2Z0LlN0b2NrRmxvd1JlcXVlc3QaFy5sb2Z0LlN0b2NrRmxvd1Jlc3BvbnNlEj8KCkV4cG9ydEZsb3cSFi5sb2Z0LlN0b2NrRmxvd1JlcXVlc3QaGS5sb2Z0LkFzc2V0RXhwb3J0UmVzcG9uc2UylgMKFFN0b2NrTW92ZW1lbnRTZXJ2aWNlEjkKA0FkZBIdLmxvZnQuU3RvY2tNb3ZlbWVudEFkZFJlcXVlc3QaEy5sb2Z0LlN0b2NrTW92ZW1lbnQSOQoDR2V0Eh0ubG9mdC5TdG9ja01vdmVtZW50R2V0UmVxdWVzdBoTLmxvZnQuU3RvY2tNb3ZlbWVudBI9CgVQYXRjaBIfLmxvZnQuU3RvY2tNb3ZlbWVudFBhdGNoUmVxdWVzdBoTLmxvZnQuU3RvY2tNb3ZlbWVudBI9CgVBcHBseRIfLmxvZnQuU3RvY2tNb3ZlbWVudEFwcGx5UmVxdWVzdBoTLmxvZnQuU3RvY2tNb3ZlbWVudBJBCgVFcmFzZRIWLmxvZnQuU3RvY2tNb3ZlbWVudFJlZhogLmxvZnQuU3RvY2tNb3ZlbWVudEVyYXNlUmVzcG9uc2USRwoETGlzdBIeLmxvZnQuU3RvY2tNb3ZlbWVudExpc3RSZXF1ZXN0Gh8ubG9mdC5TdG9ja01vdmVtZW50TGlzdFJlc3BvbnNlQhpaGGdpdGh1Yi5jb20vbGVzb21udXMvbG9mdGIIZWRpdGlvbnNw6Ac", [file_google_protobuf_timestamp, file_loft_asset, file_loft_asset_svc_g, file_loft_catalog_svc_g, file_loft_payday_tenant_svc_g, file_loft_stock, file_patch_patch]);
+  fileDesc("ChZsb2Z0L3N0b2NrX3N2Yy5nLnByb3RvEgRsb2Z0IoUDCg9TdG9ja0FkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQBIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZhITCgRuYW1lGAUgASgJQgWqAQIIAhIxCgZsYWJlbHMYByADKAsyIS5sb2Z0LlN0b2NrQWRkUmVxdWVzdC5MYWJlbHNFbnRyeRIhCgVtb2RlbBgIIAEoCzISLmxvZnQuSXRlbU1vZGVsUmVmEh0KBXNwYWNlGAkgASgLMg4ubG9mdC5Bc3NldFJlZhIXCghxdWFudGl0eRgKIAEoA0IFqgECCAISGAoJdGhyZXNob2xkGAsgASgDQgWqAQIIAhITCgR1bml0GAwgASgJQgWqAQIIAhIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEgoKAm9wGGQgASgMGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiUQoPU3RvY2tHZXRSZXF1ZXN0EhsKA3JlZhgBIAEoCzIOLmxvZnQuU3RvY2tSZWYSIQoGc2VsZWN0GAIgASgLMhEubG9mdC5TdG9ja1NlbGVjdCInCghTdG9ja1JlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5IpgCCgtTdG9ja1NlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSDAoEbmFtZRgFIAEoCBIOCgZsYWJlbHMYByABKAgSJAoFbW9kZWwYCCABKAsyFS5sb2Z0Lkl0ZW1Nb2RlbFNlbGVjdBIgCgVzcGFjZRgJIAEoCzIRLmxvZnQuQXNzZXRTZWxlY3QSEAoIcXVhbnRpdHkYCiABKAgSEQoJdGhyZXNob2xkGAsgASgIEgwKBHVuaXQYDCABKAgSFAoMZGF0ZV91cGRhdGVkGA0gASgIEhMKC2RhdGVfZXJhc2VkGA4gASgIEhQKDGRhdGVfY3JlYXRlZBgPIAEoCCKjAgoRU3RvY2tQYXRjaFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5TdG9ja1JlZhIMCgRuYW1lGAogASgJEjMKBmxhYmVscxgOIAMoCzIjLmxvZnQuU3RvY2tQYXRjaFJlcXVlc3QuTGFiZWxzRW50cnkSEAoIcXVhbnRpdHkYFCABKAMSEQoJdGhyZXNob2xkGBYgASgDEgwKBHVuaXQYGCABKAkSMAoMZGF0ZV91cGRhdGVkGBogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaChJkYXRlX3VwZGF0ZWRfZm9yY2UYGyABKAgaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIkChJTdG9ja0VyYXNlUmVzcG9uc2USDgoGZXJhc2VkGAEgASgIIpwBChBTdG9ja0xpc3RSZXF1ZXN0EiIKB2ZpbHRlcnMYASADKAsyES5sb2Z0LlN0b2NrRmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAhIhCgZzZWxlY3QYBiABKAsyES5sb2Z0LlN0b2NrU2VsZWN0IkQKEVN0b2NrTGlzdFJlc3BvbnNlEhoKBWl0ZW1zGAEgAygLMgsubG9mdC5TdG9jaxITCgRuZXh0GAIgASgJQgWqAQIIAiJsCgtTdG9ja0ZpbHRlchIbCgNyZWYYASABKAsyDi5sb2Z0LlN0b2NrUmVmEiEKBW1vZGVsGAIgASgLMhIubG9mdC5JdGVtTW9kZWxSZWYSHQoFc3BhY2UYAyABKAsyDi5sb2Z0LkFzc2V0UmVmIlUKEVN0b2NrV2F0Y2hSZXF1ZXN0EiIKB2ZpbHRlcnMYASADKAsyES5sb2Z0LlN0b2NrRmlsdGVyEhwKDXNraXBfc25hcHNob3QYAiABKAhCBaoBAggCIjkKElN0b2NrV2F0Y2hSZXNwb25zZRIjCgVpdGVtcxgBIAMoCzIULmxvZnQuU3RvY2tXYXRjaEl0ZW0iTwoOU3RvY2tXYXRjaEl0ZW0SCgoCaWQYASABKAwSGgoFdmFsdWUYAiABKAsyCy5sb2Z0LlN0b2NrEhUKBmFjdGlvbhgDIAEoCUIFqgECCAIipwEKElN0b2NrQ2hhbmdlUmVxdWVzdBIbCgNyZWYYASABKAsyDi5sb2Z0LlN0b2NrUmVmEhcKCHF1YW50aXR5GAIgASgDQgWqAQIIAhIVCgZyZWFzb24YAyABKAlCBaoBAggCEjEKDWRhdGVfb2NjdXJyZWQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKAm9wGAUgASgMQgWqAQIIAiLFAQoUU3RvY2tUcmFuc2ZlclJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5TdG9ja1JlZhIaCgJ0bxgCIAEoCzIOLmxvZnQuQXNzZXRSZWYSFwoIcXVhbnRpdHkYAyABKANCBaoBAggCEhUKBnJlYXNvbhgEIAEoCUIFqgECCAISMQoNZGF0ZV9vY2N1cnJlZBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoCb3AYBiABKAxCBaoBAggCInkKE1N0b2NrQ29udmVydFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5TdG9ja1JlZhIXCghxdWFudGl0eRgCIAEoA0IFqgECCAISGQoKdGFnX3ByZWZpeBgDIAEoCUIFqgECCAISEQoCb3AYBCABKAxCBaoBAggCIk8KFFN0b2NrQ29udmVydFJlc3BvbnNlEhoKBXN0b2NrGAEgASgLMgsubG9mdC5TdG9jaxIbCgZhc3NldHMYAiADKAsyCy5sb2Z0LkFzc2V0Im4KEFN0b2NrRmxvd1JlcXVlc3QSLQoJZGF0ZV9mcm9tGAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIrCgdkYXRlX3RvGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKRAQoRU3RvY2tGbG93UmVzcG9uc2USIAoEcm93cxgBIAMoCzISLmxvZnQuU3RvY2tGbG93Um93Ei0KCWRhdGVfZnJvbRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoHZGF0ZV90bxgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi2wMKDFN0b2NrRmxvd1JvdxIXCghzdG9ja19pZBgBIAEoDEIFqgECCAISEwoEbmFtZRgCIAEoCUIFqgECCAISEwoEdW5pdBgDIAEoCUIFqgECCAISFwoIc3BhY2VfaWQYBCABKAxCBaoBAggCEhkKCnNwYWNlX25hbWUYBSABKAlCBaoBAggCEhYKB29wZW5pbmcYBiABKANCBaoBAggCEhYKB2Nsb3NpbmcYByABKANCBaoBAggCEhcKCHJlY2VpdmVkGAggASgDQgWqAQIIAhIXCghyZXR1cm5lZBgJIAEoA0IFqgECCAISHQoOdHJhbnNmZXJyZWRfaW4YCiABKANCBaoBAggCEhoKC2FkanVzdGVkX3VwGAsgASgDQgWqAQIIAhIXCghjb25zdW1lZBgMIAEoA0IFqgECCAISFQoGaXNzdWVkGA0gASgDQgWqAQIIAhIeCg90cmFuc2ZlcnJlZF9vdXQYDiABKANCBaoBAggCEhgKCWNvbnZlcnRlZBgPIAEoA0IFqgECCAISHAoNYWRqdXN0ZWRfZG93bhgQIAEoA0IFqgECCAISFgoHY2FtZV9pbhgRIAEoA0IFqgECCAISFwoId2VudF9vdXQYEiABKANCBaoBAggCIs4CChdTdG9ja01vdmVtZW50QWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAEh8KBnRlbmFudBgCIAEoCzIPLmxvZnQuVGVuYW50UmVmEh0KBXN0b2NrGAggASgLMg4ubG9mdC5TdG9ja1JlZhIUCgVkZWx0YRgJIAEoA0IFqgECCAISFQoGcmVhc29uGAogASgJQgWqAQIIAhIWCgZyZWZfaWQYCyABKAxCBuqCFgIQQBIxCg1kYXRlX29jY3VycmVkGAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KCGV2ZW50X2lkGBAgASgMQguqAQIIAuqCFgIQQBIWCgdiYWxhbmNlGBEgASgDQgWqAQIIAiJpChdTdG9ja01vdmVtZW50R2V0UmVxdWVzdBIjCgNyZWYYASABKAsyFi5sb2Z0LlN0b2NrTW92ZW1lbnRSZWYSKQoGc2VsZWN0GAIgASgLMhkubG9mdC5TdG9ja01vdmVtZW50U2VsZWN0Ii8KEFN0b2NrTW92ZW1lbnRSZWYSFAoCaWQYASABKAxCBuqCFgIQQEgAQgUKA2tleSL9AQoTU3RvY2tNb3ZlbWVudFNlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSIAoFc3RvY2sYCCABKAsyES5sb2Z0LlN0b2NrU2VsZWN0Eg0KBWRlbHRhGAkgASgIEg4KBnJlYXNvbhgKIAEoCBIOCgZyZWZfaWQYCyABKAgSFQoNZGF0ZV9vY2N1cnJlZBgMIAEoCBIUCgxkYXRlX3VwZGF0ZWQYDSABKAgSFAoMZGF0ZV9jcmVhdGVkGA8gASgIEhAKCGV2ZW50X2lkGBAgASgIEg8KB2JhbGFuY2UYESABKAgiuAIKGVN0b2NrTW92ZW1lbnRQYXRjaFJlcXVlc3QSIwoDcmVmGAEgASgLMhYubG9mdC5TdG9ja01vdmVtZW50UmVmEg0KBWRlbHRhGBIgASgDEg4KBnJlYXNvbhgUIAEoCRIWCgZyZWZfaWQYFiABKAxCBuqCFgIQQBITCgtyZWZfaWRfbnVsbBgXIAEoCBIxCg1kYXRlX29jY3VycmVkGBggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxkYXRlX3VwZGF0ZWQYGiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmRhdGVfdXBkYXRlZF9mb3JjZRgbIAEoCBIYCghldmVudF9pZBggIAEoDEIG6oIWAhBAEg8KB2JhbGFuY2UYIiABKAMiLAoaU3RvY2tNb3ZlbWVudEVyYXNlUmVzcG9uc2USDgoGZXJhc2VkGAEgASgIIrQBChhTdG9ja01vdmVtZW50TGlzdFJlcXVlc3QSKgoHZmlsdGVycxgBIAMoCzIZLmxvZnQuU3RvY2tNb3ZlbWVudEZpbHRlchITCgRzaXplGAIgASgFQgWqAQIIAhIUCgVhZnRlchgDIAEoCUIFqgECCAISFgoHcmV2ZXJzZRgEIAEoCEIFqgECCAISKQoGc2VsZWN0GAYgASgLMhkubG9mdC5TdG9ja01vdmVtZW50U2VsZWN0IlQKGVN0b2NrTW92ZW1lbnRMaXN0UmVzcG9uc2USIgoFaXRlbXMYASADKAsyEy5sb2Z0LlN0b2NrTW92ZW1lbnQSEwoEbmV4dBgCIAEoCUIFqgECCAIiaQoTU3RvY2tNb3ZlbWVudEZpbHRlchIjCgNyZWYYASABKAsyFi5sb2Z0LlN0b2NrTW92ZW1lbnRSZWYSHQoFc3RvY2sYAiABKAsyDi5sb2Z0LlN0b2NrUmVmEg4KBnJlYXNvbhgDIAEoCTLDBQoMU3RvY2tTZXJ2aWNlEikKA0FkZBIVLmxvZnQuU3RvY2tBZGRSZXF1ZXN0GgsubG9mdC5TdG9jaxIpCgNHZXQSFS5sb2Z0LlN0b2NrR2V0UmVxdWVzdBoLLmxvZnQuU3RvY2sSLQoFUGF0Y2gSFy5sb2Z0LlN0b2NrUGF0Y2hSZXF1ZXN0GgsubG9mdC5TdG9jaxIxCgVFcmFzZRIOLmxvZnQuU3RvY2tSZWYaGC5sb2Z0LlN0b2NrRXJhc2VSZXNwb25zZRI3CgRMaXN0EhYubG9mdC5TdG9ja0xpc3RSZXF1ZXN0GhcubG9mdC5TdG9ja0xpc3RSZXNwb25zZRI8CgVXYXRjaBIXLmxvZnQuU3RvY2tXYXRjaFJlcXVlc3QaGC5sb2Z0LlN0b2NrV2F0Y2hSZXNwb25zZTABEjAKB1JlY2VpdmUSGC5sb2Z0LlN0b2NrQ2hhbmdlUmVxdWVzdBoLLmxvZnQuU3RvY2sSMAoHQ29uc3VtZRIYLmxvZnQuU3RvY2tDaGFuZ2VSZXF1ZXN0GgsubG9mdC5TdG9jaxIvCgZBZGp1c3QSGC5sb2Z0LlN0b2NrQ2hhbmdlUmVxdWVzdBoLLmxvZnQuU3RvY2sSMwoIVHJhbnNmZXISGi5sb2Z0LlN0b2NrVHJhbnNmZXJSZXF1ZXN0GgsubG9mdC5TdG9jaxJACgdDb252ZXJ0EhkubG9mdC5TdG9ja0NvbnZlcnRSZXF1ZXN0GhoubG9mdC5TdG9ja0NvbnZlcnRSZXNwb25zZRI3CgRGbG93EhYubG9mdC5TdG9ja0Zsb3dSZXF1ZXN0GhcubG9mdC5TdG9ja0Zsb3dSZXNwb25zZRI/CgpFeHBvcnRGbG93EhYubG9mdC5TdG9ja0Zsb3dSZXF1ZXN0GhkubG9mdC5Bc3NldEV4cG9ydFJlc3BvbnNlMtcCChRTdG9ja01vdmVtZW50U2VydmljZRI5CgNBZGQSHS5sb2Z0LlN0b2NrTW92ZW1lbnRBZGRSZXF1ZXN0GhMubG9mdC5TdG9ja01vdmVtZW50EjkKA0dldBIdLmxvZnQuU3RvY2tNb3ZlbWVudEdldFJlcXVlc3QaEy5sb2Z0LlN0b2NrTW92ZW1lbnQSPQoFUGF0Y2gSHy5sb2Z0LlN0b2NrTW92ZW1lbnRQYXRjaFJlcXVlc3QaEy5sb2Z0LlN0b2NrTW92ZW1lbnQSQQoFRXJhc2USFi5sb2Z0LlN0b2NrTW92ZW1lbnRSZWYaIC5sb2Z0LlN0b2NrTW92ZW1lbnRFcmFzZVJlc3BvbnNlEkcKBExpc3QSHi5sb2Z0LlN0b2NrTW92ZW1lbnRMaXN0UmVxdWVzdBofLmxvZnQuU3RvY2tNb3ZlbWVudExpc3RSZXNwb25zZUIaWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnRiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_loft_asset, file_loft_asset_svc_g, file_loft_catalog_svc_g, file_loft_payday_tenant_svc_g, file_loft_stock, file_orm]);
 
 /**
  * @generated from message loft.StockAddRequest
@@ -277,28 +276,6 @@ export const StockPatchRequestSchema: GenMessage<StockPatchRequest> = /*@__PURE_
   messageDesc(file_loft_stock_svc_g, 4);
 
 /**
- * @generated from message loft.StockApplyRequest
- */
-export type StockApplyRequest = Message<"loft.StockApplyRequest"> & {
-  /**
-   * @generated from field: loft.StockRef ref = 1;
-   */
-  ref?: StockRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.StockApplyRequest.
- * Use `create(StockApplyRequestSchema)` to create a new message.
- */
-export const StockApplyRequestSchema: GenMessage<StockApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 5);
-
-/**
  * @generated from message loft.StockEraseResponse
  */
 export type StockEraseResponse = Message<"loft.StockEraseResponse"> & {
@@ -319,7 +296,7 @@ export type StockEraseResponse = Message<"loft.StockEraseResponse"> & {
  * Use `create(StockEraseResponseSchema)` to create a new message.
  */
 export const StockEraseResponseSchema: GenMessage<StockEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 6);
+  messageDesc(file_loft_stock_svc_g, 5);
 
 /**
  * @generated from message loft.StockListRequest
@@ -361,6 +338,20 @@ export type StockListRequest = Message<"loft.StockListRequest"> & {
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.StockSelect select = 6;
+   */
+  select?: StockSelect | undefined;
 };
 
 /**
@@ -368,7 +359,7 @@ export type StockListRequest = Message<"loft.StockListRequest"> & {
  * Use `create(StockListRequestSchema)` to create a new message.
  */
 export const StockListRequestSchema: GenMessage<StockListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 7);
+  messageDesc(file_loft_stock_svc_g, 6);
 
 /**
  * @generated from message loft.StockListResponse
@@ -398,7 +389,7 @@ export type StockListResponse = Message<"loft.StockListResponse"> & {
  * Use `create(StockListResponseSchema)` to create a new message.
  */
 export const StockListResponseSchema: GenMessage<StockListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 8);
+  messageDesc(file_loft_stock_svc_g, 7);
 
 /**
  * @generated from message loft.StockFilter
@@ -425,20 +416,22 @@ export type StockFilter = Message<"loft.StockFilter"> & {
  * Use `create(StockFilterSchema)` to create a new message.
  */
 export const StockFilterSchema: GenMessage<StockFilter> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 9);
+  messageDesc(file_loft_stock_svc_g, 8);
 
 /**
  * @generated from message loft.StockWatchRequest
  */
 export type StockWatchRequest = Message<"loft.StockWatchRequest"> & {
   /**
-   * Which rows to watch, in the same words List takes them: what is watched is
-   * what that list would answer with, now and afterwards.
+   * Which rows to watch, each named by its filter's ref. A filter that names
+   * no row is refused, though List takes it: what a stream is about is the
+   * rows its filters name, resolved once when it opens, and not what a List
+   * of the same filters would answer later. The first message is that List's
+   * answer now.
    *
-   * Required, and bounded the way a List is -- for a heavier reason. A list
-   * runs its filters once; a watch runs them again for every write that touches
-   * the entity, for as long as the stream is open. A watch with no filters is
-   * the whole table, forever, which is the one shape that has no cap at all.
+   * Required, and bounded as a List's filters are. A watch with no filters
+   * would be the whole table, forever, which is the one shape that has no cap
+   * at all.
    *
    * @generated from field: repeated loft.StockFilter filters = 1;
    */
@@ -461,7 +454,7 @@ export type StockWatchRequest = Message<"loft.StockWatchRequest"> & {
  * Use `create(StockWatchRequestSchema)` to create a new message.
  */
 export const StockWatchRequestSchema: GenMessage<StockWatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 10);
+  messageDesc(file_loft_stock_svc_g, 9);
 
 /**
  * @generated from message loft.StockWatchResponse
@@ -480,7 +473,7 @@ export type StockWatchResponse = Message<"loft.StockWatchResponse"> & {
  * Use `create(StockWatchResponseSchema)` to create a new message.
  */
 export const StockWatchResponseSchema: GenMessage<StockWatchResponse> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 11);
+  messageDesc(file_loft_stock_svc_g, 10);
 
 /**
  * @generated from message loft.StockWatchItem
@@ -495,7 +488,7 @@ export type StockWatchItem = Message<"loft.StockWatchItem"> & {
 
   /**
    * The row as it is now, and **absent when it is no longer one this caller may
-   * see**: erased, or moved out of the filters this stream named.
+   * see** as a write to it left it: erased, or out of this caller's sight.
    *
    * Absence is the whole of how a removal is said. There is no flag for it, and
    * there is deliberately no way to tell those two apart -- a stream that
@@ -503,7 +496,8 @@ export type StockWatchItem = Message<"loft.StockWatchItem"> & {
    * about rows that stopped being theirs, which is the thing the wall is for.
    *
    * It is only ever said about a row this stream has already carried. One that
-   * never matched is not news.
+   * never matched is not news. And only of a row a write touched: a row that
+   * left this caller's sight because what they may see changed is not said.
    *
    * @generated from field: loft.Stock value = 2;
    */
@@ -527,7 +521,7 @@ export type StockWatchItem = Message<"loft.StockWatchItem"> & {
  * Use `create(StockWatchItemSchema)` to create a new message.
  */
 export const StockWatchItemSchema: GenMessage<StockWatchItem> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 12);
+  messageDesc(file_loft_stock_svc_g, 11);
 
 /**
  * @generated from message loft.StockChangeRequest
@@ -564,7 +558,7 @@ export type StockChangeRequest = Message<"loft.StockChangeRequest"> & {
  * Use `create(StockChangeRequestSchema)` to create a new message.
  */
 export const StockChangeRequestSchema: GenMessage<StockChangeRequest> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 13);
+  messageDesc(file_loft_stock_svc_g, 12);
 
 /**
  * @generated from message loft.StockTransferRequest
@@ -606,7 +600,7 @@ export type StockTransferRequest = Message<"loft.StockTransferRequest"> & {
  * Use `create(StockTransferRequestSchema)` to create a new message.
  */
 export const StockTransferRequestSchema: GenMessage<StockTransferRequest> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 14);
+  messageDesc(file_loft_stock_svc_g, 13);
 
 /**
  * @generated from message loft.StockConvertRequest
@@ -640,7 +634,7 @@ export type StockConvertRequest = Message<"loft.StockConvertRequest"> & {
  * Use `create(StockConvertRequestSchema)` to create a new message.
  */
 export const StockConvertRequestSchema: GenMessage<StockConvertRequest> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 15);
+  messageDesc(file_loft_stock_svc_g, 14);
 
 /**
  * @generated from message loft.StockConvertResponse
@@ -662,7 +656,7 @@ export type StockConvertResponse = Message<"loft.StockConvertResponse"> & {
  * Use `create(StockConvertResponseSchema)` to create a new message.
  */
 export const StockConvertResponseSchema: GenMessage<StockConvertResponse> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 16);
+  messageDesc(file_loft_stock_svc_g, 15);
 
 /**
  * @generated from message loft.StockFlowRequest
@@ -687,7 +681,7 @@ export type StockFlowRequest = Message<"loft.StockFlowRequest"> & {
  * Use `create(StockFlowRequestSchema)` to create a new message.
  */
 export const StockFlowRequestSchema: GenMessage<StockFlowRequest> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 17);
+  messageDesc(file_loft_stock_svc_g, 16);
 
 /**
  * @generated from message loft.StockFlowResponse
@@ -718,7 +712,7 @@ export type StockFlowResponse = Message<"loft.StockFlowResponse"> & {
  * Use `create(StockFlowResponseSchema)` to create a new message.
  */
 export const StockFlowResponseSchema: GenMessage<StockFlowResponse> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 18);
+  messageDesc(file_loft_stock_svc_g, 17);
 
 /**
  * StockFlowRow is one stock over a period, in its own unit: what it had at
@@ -836,7 +830,7 @@ export type StockFlowRow = Message<"loft.StockFlowRow"> & {
  * Use `create(StockFlowRowSchema)` to create a new message.
  */
 export const StockFlowRowSchema: GenMessage<StockFlowRow> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 19);
+  messageDesc(file_loft_stock_svc_g, 18);
 
 /**
  * @generated from message loft.StockMovementAddRequest
@@ -898,7 +892,7 @@ export type StockMovementAddRequest = Message<"loft.StockMovementAddRequest"> & 
  * Use `create(StockMovementAddRequestSchema)` to create a new message.
  */
 export const StockMovementAddRequestSchema: GenMessage<StockMovementAddRequest> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 20);
+  messageDesc(file_loft_stock_svc_g, 19);
 
 /**
  * @generated from message loft.StockMovementGetRequest
@@ -920,7 +914,7 @@ export type StockMovementGetRequest = Message<"loft.StockMovementGetRequest"> & 
  * Use `create(StockMovementGetRequestSchema)` to create a new message.
  */
 export const StockMovementGetRequestSchema: GenMessage<StockMovementGetRequest> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 21);
+  messageDesc(file_loft_stock_svc_g, 20);
 
 /**
  * @generated from message loft.StockMovementRef
@@ -943,7 +937,7 @@ export type StockMovementRef = Message<"loft.StockMovementRef"> & {
  * Use `create(StockMovementRefSchema)` to create a new message.
  */
 export const StockMovementRefSchema: GenMessage<StockMovementRef> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 22);
+  messageDesc(file_loft_stock_svc_g, 21);
 
 /**
  * @generated from message loft.StockMovementSelect
@@ -1010,7 +1004,7 @@ export type StockMovementSelect = Message<"loft.StockMovementSelect"> & {
  * Use `create(StockMovementSelectSchema)` to create a new message.
  */
 export const StockMovementSelectSchema: GenMessage<StockMovementSelect> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 23);
+  messageDesc(file_loft_stock_svc_g, 22);
 
 /**
  * @generated from message loft.StockMovementPatchRequest
@@ -1091,29 +1085,7 @@ export type StockMovementPatchRequest = Message<"loft.StockMovementPatchRequest"
  * Use `create(StockMovementPatchRequestSchema)` to create a new message.
  */
 export const StockMovementPatchRequestSchema: GenMessage<StockMovementPatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 24);
-
-/**
- * @generated from message loft.StockMovementApplyRequest
- */
-export type StockMovementApplyRequest = Message<"loft.StockMovementApplyRequest"> & {
-  /**
-   * @generated from field: loft.StockMovementRef ref = 1;
-   */
-  ref?: StockMovementRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.StockMovementApplyRequest.
- * Use `create(StockMovementApplyRequestSchema)` to create a new message.
- */
-export const StockMovementApplyRequestSchema: GenMessage<StockMovementApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 25);
+  messageDesc(file_loft_stock_svc_g, 23);
 
 /**
  * @generated from message loft.StockMovementEraseResponse
@@ -1136,7 +1108,7 @@ export type StockMovementEraseResponse = Message<"loft.StockMovementEraseRespons
  * Use `create(StockMovementEraseResponseSchema)` to create a new message.
  */
 export const StockMovementEraseResponseSchema: GenMessage<StockMovementEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 26);
+  messageDesc(file_loft_stock_svc_g, 24);
 
 /**
  * @generated from message loft.StockMovementListRequest
@@ -1178,6 +1150,20 @@ export type StockMovementListRequest = Message<"loft.StockMovementListRequest"> 
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.StockMovementSelect select = 6;
+   */
+  select?: StockMovementSelect | undefined;
 };
 
 /**
@@ -1185,7 +1171,7 @@ export type StockMovementListRequest = Message<"loft.StockMovementListRequest"> 
  * Use `create(StockMovementListRequestSchema)` to create a new message.
  */
 export const StockMovementListRequestSchema: GenMessage<StockMovementListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 27);
+  messageDesc(file_loft_stock_svc_g, 25);
 
 /**
  * @generated from message loft.StockMovementListResponse
@@ -1215,7 +1201,7 @@ export type StockMovementListResponse = Message<"loft.StockMovementListResponse"
  * Use `create(StockMovementListResponseSchema)` to create a new message.
  */
 export const StockMovementListResponseSchema: GenMessage<StockMovementListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 28);
+  messageDesc(file_loft_stock_svc_g, 26);
 
 /**
  * @generated from message loft.StockMovementFilter
@@ -1242,7 +1228,7 @@ export type StockMovementFilter = Message<"loft.StockMovementFilter"> & {
  * Use `create(StockMovementFilterSchema)` to create a new message.
  */
 export const StockMovementFilterSchema: GenMessage<StockMovementFilter> = /*@__PURE__*/
-  messageDesc(file_loft_stock_svc_g, 29);
+  messageDesc(file_loft_stock_svc_g, 27);
 
 /**
  * @generated from service loft.StockService
@@ -1279,16 +1265,6 @@ export const StockService: GenService<{
     output: typeof StockSchema;
   },
   /**
-   * Apply applies a patch document to an existing Stock
-   *
-   * @generated from rpc loft.StockService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof StockApplyRequestSchema;
-    output: typeof StockSchema;
-  },
-  /**
    * Erase deletes a Stock
    *
    * @generated from rpc loft.StockService.Erase
@@ -1311,15 +1287,23 @@ export const StockService: GenService<{
   /**
    * Watch the Stocks this caller may see, as they are now and as they change.
    *
-   * What arrives is **state and never a delta**, so a client converges rather
-   * than replays: it keeps what it was last told about a row and replaces it.
-   * An event it did not receive is one it does not need, since the next one
-   * about that row carries the whole of it.
+   * What arrives is **state and never a delta**: an item is the whole of a row
+   * as this caller's Get reads it when the item is sent, and a client replaces
+   * what it held of that row. An item is sent when a write touches a row the
+   * stream is about, so a row erased, or taken out of this caller's sight by a
+   * write, arrives with no value. A row that leaves this caller's sight with no
+   * write to it -- what they may see changed, not the row -- is not said, and a
+   * client goes on holding it for as long as the stream is open.
+   *
+   * A stream that cannot keep up is ended, and is not let skip: an open stream
+   * has missed nothing. One that ended has, and asking again is how it is put
+   * right, since the first message of the new one is everything that matches
+   * then; a row that stopped matching in between is in no message of either.
    *
    * The first message is everything that matches right now, so a client does
    * not have to List first and race the subscription. A row may arrive twice --
    * once in that first message and once as a change that happened while it was
-   * being read -- and that is harmless for the same reason.
+   * being read -- and that is harmless, since each is the whole row.
    *
    * @generated from rpc loft.StockService.Watch
    */
@@ -1432,16 +1416,6 @@ export const StockMovementService: GenService<{
   patch: {
     methodKind: "unary";
     input: typeof StockMovementPatchRequestSchema;
-    output: typeof StockMovementSchema;
-  },
-  /**
-   * Apply applies a patch document to an existing StockMovement
-   *
-   * @generated from rpc loft.StockMovementService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof StockMovementApplyRequestSchema;
     output: typeof StockMovementSchema;
   },
   /**

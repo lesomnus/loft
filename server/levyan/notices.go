@@ -17,6 +17,7 @@ import (
 
 	"github.com/lesomnus/loft/internal/ent"
 	"github.com/lesomnus/loft/internal/ent/levyannotice"
+	"github.com/lesomnus/loft/internal/moment"
 	"github.com/lesomnus/loft/server/pd"
 )
 
@@ -115,14 +116,10 @@ type Notices struct {
 
 func (n *Notices) now() time.Time {
 	if n == nil || n.Now == nil {
-		return moment(time.Now())
+		return moment.Of(time.Now())
 	}
-	return moment(n.Now())
+	return moment.Of(n.Now())
 }
-
-// moment is a time as the database keeps one, and levyan: in UTC, to the
-// microsecond.
-func moment(v time.Time) time.Time { return v.UTC().Truncate(time.Microsecond) }
 
 // Close is `workspace` closed at `at`, which is what it says it was
 // (`Tenant.date_closed`): by an operator, or the deployment when nobody was
@@ -170,7 +167,7 @@ func (n *Notices) create(db *ent.Client, kind string, workspace pdid.Id, at time
 		SetId(pdid.New(pd.LevyanNoticeDomain).Uuid()).
 		SetKind(kind).
 		SetWorkspace(workspace.Uuid()).
-		SetDateOccurred(moment(at)).
+		SetDateOccurred(moment.Of(at)).
 		SetDateCreated(n.now()).
 		SetOrigin(origin).
 		SetRefused("")
@@ -232,9 +229,9 @@ type Teller struct {
 
 func (t *Teller) now() time.Time {
 	if t.Now == nil {
-		return moment(time.Now())
+		return moment.Of(time.Now())
 	}
-	return moment(t.Now())
+	return moment.Of(t.Now())
 }
 
 // Told is what one telling did.

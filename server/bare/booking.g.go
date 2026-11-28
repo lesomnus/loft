@@ -9,14 +9,11 @@ import (
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
 	allocation "github.com/lesomnus/loft/internal/ent/allocation"
-	asset "github.com/lesomnus/loft/internal/ent/asset"
 	bookable "github.com/lesomnus/loft/internal/ent/bookable"
-	party "github.com/lesomnus/loft/internal/ent/party"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
 	reservation "github.com/lesomnus/loft/internal/ent/reservation"
 	reservationitem "github.com/lesomnus/loft/internal/ent/reservationitem"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -40,11 +37,14 @@ type BookableServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewBookableServiceServer(db *ent.Client, opts ...Option) loft.BookableServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return BookableServiceServer{Store: s.Store}
 }
@@ -178,7 +178,7 @@ func (st BookableServiceServer) create(ctx context.Context, req *loft.BookableAd
 	q.SetBufferAfter(req.GetBufferAfter())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -194,7 +194,10 @@ func (st BookableServiceServer) create(ctx context.Context, req *loft.BookableAd
 }
 
 func (s BookableServiceServer) Add(ctx context.Context, req *loft.BookableAddRequest) (*loft.Bookable, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -209,7 +212,7 @@ func (s BookableServiceServer) Add(ctx context.Context, req *loft.BookableAddReq
 	}
 
 	var stored *ent.Bookable
-	if snapshotOptions(s.Rec, loft.BookableService_Add_FullMethodName).Value {
+	if s.images(loft.BookableService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -235,10 +238,11 @@ func (s BookableServiceServer) Add(ctx context.Context, req *loft.BookableAddReq
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.BookableService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.Bookable",
+		By:     loft.BookableService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -292,7 +296,9 @@ func (s BookableServiceServer) Get(ctx context.Context, req *loft.BookableGetReq
 	}
 
 	q := s.Db.Bookable.Query().Where(p)
-	BookableSelectInit(q, req.GetSelect())
+	if err := BookableSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -366,31 +372,61 @@ func BookableSelectedFields(m *loft.BookableSelect) []string {
 	return vs
 }
 
-func BookableSelect(q *ent.BookableQuery, m *loft.BookableSelect) {
+// BookableSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func BookableSelect(ctx context.Context, scope Scope, q *ent.BookableQuery, m *loft.BookableSelect) error {
 	if !m.GetAll() {
 		fields := BookableSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasAsset() {
+		p, err := AssetNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithAsset(func(q *ent.AssetQuery) {
-			q.Where(asset.DateErasedIsNil())
-			AssetSelect(q, m.GetAsset())
+			if p != nil {
+				q.Where(p)
+			}
+			err = AssetSelect(ctx, scope, q, m.GetAsset())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func BookableSelectInit(q *ent.BookableQuery, m *loft.BookableSelect) {
+// BookableSelectInit is [BookableSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func BookableSelectInit(ctx context.Context, scope Scope, q *ent.BookableQuery, m *loft.BookableSelect) error {
 	if m != nil {
-		BookableSelect(q, m)
+		return BookableSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s BookableServiceServer) Patch(ctx context.Context, req *loft.BookablePatchRequest) (*loft.Bookable, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(bookableOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -439,13 +475,6 @@ var bookableOrmEntity = ormpatch.MustEntityOf(loft.File_loft_booking_proto, "Boo
 var bookablePatchColumns = entpatch.Columns{
 	1: bookable.FieldId, 2: bookable.TenantColumn, 8: bookable.AssetColumn, 9: bookable.FieldTimezone, 10: bookable.FieldHours, 11: bookable.FieldBufferBefore, 12: bookable.FieldBufferAfter, 13: bookable.FieldDateUpdated, 14: bookable.FieldDateErased, 15: bookable.FieldDateCreated, 16: bookable.FieldApproval, 17: bookable.FieldMinMinutes, 18: bookable.FieldMaxMinutes, 19: bookable.FieldHorizonDays, 20: bookable.FieldUnits, 21: bookable.FieldExclusiveGroup, 22: bookable.FieldScheduleVersion, 23: bookable.FieldEnabled}
 
-func (s BookableServiceServer) Apply(ctx context.Context, req *loft.BookableApplyRequest) (*loft.Bookable, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.BookableService_Apply_FullMethodName)
-}
-
 func (s BookableServiceServer) apply(ctx context.Context, ref *loft.BookableRef, doc *patchpb.Patch, by string) (*loft.Bookable, error) {
 	plan := &ormpatch.Plan{Entity: bookableOrmEntity}
 	if doc != nil {
@@ -457,6 +486,14 @@ func (s BookableServiceServer) apply(ctx context.Context, ref *loft.BookableRef,
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, bookablePatchColumns, s.Db.Dialect())
@@ -467,7 +504,7 @@ func (s BookableServiceServer) apply(ctx context.Context, ref *loft.BookableRef,
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -488,7 +525,7 @@ func (s BookableServiceServer) apply(ctx context.Context, ref *loft.BookableRef,
 	}
 
 	var previous *loft.Bookable
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -557,7 +594,8 @@ func (s BookableServiceServer) apply(ctx context.Context, ref *loft.BookableRef,
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Bookable",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -574,6 +612,9 @@ func (s BookableServiceServer) apply(ctx context.Context, ref *loft.BookableRef,
 }
 
 func (s BookableServiceServer) Erase(ctx context.Context, req *loft.BookableRef) (*loft.BookableEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := BookablePick(req)
 	if err != nil {
 		return nil, err
@@ -583,7 +624,7 @@ func (s BookableServiceServer) Erase(ctx context.Context, req *loft.BookableRef)
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -594,8 +635,8 @@ func (s BookableServiceServer) Erase(ctx context.Context, req *loft.BookableRef)
 
 	var k any
 	var previous *loft.Bookable
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.BookableService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.BookableService_Erase_FullMethodName)
 		var v *ent.Bookable
 		var err error
 		if images.Previous {
@@ -626,7 +667,8 @@ func (s BookableServiceServer) Erase(ctx context.Context, req *loft.BookableRef)
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Bookable",
 			By:       loft.BookableService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -695,11 +737,14 @@ type ReservationServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewReservationServiceServer(db *ent.Client, opts ...Option) loft.ReservationServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return ReservationServiceServer{Store: s.Store}
 }
@@ -836,23 +881,23 @@ func (st ReservationServiceServer) create(ctx context.Context, req *loft.Reserva
 	}
 	q.SetStatus(req.GetStatus())
 	if req.HasDateStart() {
-		q.SetDateStart(req.GetDateStart().AsTime())
+		q.SetDateStart(written(req.GetDateStart().AsTime()))
 	} else {
 		q.SetDateStart(st.now())
 	}
 	if req.HasDateEnd() {
-		q.SetDateEnd(req.GetDateEnd().AsTime())
+		q.SetDateEnd(written(req.GetDateEnd().AsTime()))
 	} else {
 		q.SetDateEnd(st.now())
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
 	if req.HasDateExpires() {
-		q.SetDateExpires(req.GetDateExpires().AsTime())
+		q.SetDateExpires(written(req.GetDateExpires().AsTime()))
 	}
 	q.SetRrule(req.GetRrule())
 	if req.HasSeriesId() {
@@ -870,13 +915,16 @@ func (st ReservationServiceServer) create(ctx context.Context, req *loft.Reserva
 		}
 	}
 	if req.HasDateCheckedIn() {
-		q.SetDateCheckedIn(req.GetDateCheckedIn().AsTime())
+		q.SetDateCheckedIn(written(req.GetDateCheckedIn().AsTime()))
 	}
 	return q, ds, nil
 }
 
 func (s ReservationServiceServer) Add(ctx context.Context, req *loft.ReservationAddRequest) (*loft.Reservation, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -891,7 +939,7 @@ func (s ReservationServiceServer) Add(ctx context.Context, req *loft.Reservation
 	}
 
 	var stored *ent.Reservation
-	if snapshotOptions(s.Rec, loft.ReservationService_Add_FullMethodName).Value {
+	if s.images(loft.ReservationService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -917,10 +965,11 @@ func (s ReservationServiceServer) Add(ctx context.Context, req *loft.Reservation
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.ReservationService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.Reservation",
+		By:     loft.ReservationService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -974,7 +1023,9 @@ func (s ReservationServiceServer) Get(ctx context.Context, req *loft.Reservation
 	}
 
 	q := s.Db.Reservation.Query().Where(p)
-	ReservationSelectInit(q, req.GetSelect())
+	if err := ReservationSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -1045,31 +1096,61 @@ func ReservationSelectedFields(m *loft.ReservationSelect) []string {
 	return vs
 }
 
-func ReservationSelect(q *ent.ReservationQuery, m *loft.ReservationSelect) {
+// ReservationSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func ReservationSelect(ctx context.Context, scope Scope, q *ent.ReservationQuery, m *loft.ReservationSelect) error {
 	if !m.GetAll() {
 		fields := ReservationSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasParty() {
+		p, err := PartyNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithParty(func(q *ent.PartyQuery) {
-			q.Where(party.DateErasedIsNil())
-			PartySelect(q, m.GetParty())
+			if p != nil {
+				q.Where(p)
+			}
+			err = PartySelect(ctx, scope, q, m.GetParty())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func ReservationSelectInit(q *ent.ReservationQuery, m *loft.ReservationSelect) {
+// ReservationSelectInit is [ReservationSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func ReservationSelectInit(ctx context.Context, scope Scope, q *ent.ReservationQuery, m *loft.ReservationSelect) error {
 	if m != nil {
-		ReservationSelect(q, m)
+		return ReservationSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s ReservationServiceServer) Patch(ctx context.Context, req *loft.ReservationPatchRequest) (*loft.Reservation, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(reservationOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -1118,13 +1199,6 @@ var reservationOrmEntity = ormpatch.MustEntityOf(loft.File_loft_booking_proto, "
 var reservationPatchColumns = entpatch.Columns{
 	1: reservation.FieldId, 2: reservation.TenantColumn, 5: reservation.FieldName, 6: reservation.FieldDesc, 8: reservation.PartyColumn, 9: reservation.FieldRequestedBy, 10: reservation.FieldStatus, 11: reservation.FieldDateStart, 12: reservation.FieldDateEnd, 13: reservation.FieldDateUpdated, 14: reservation.FieldDateErased, 15: reservation.FieldDateCreated, 16: reservation.FieldDateExpires, 17: reservation.FieldRrule, 18: reservation.FieldSeriesId, 19: reservation.FieldDecidedBy, 20: reservation.FieldDateCheckedIn}
 
-func (s ReservationServiceServer) Apply(ctx context.Context, req *loft.ReservationApplyRequest) (*loft.Reservation, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.ReservationService_Apply_FullMethodName)
-}
-
 func (s ReservationServiceServer) apply(ctx context.Context, ref *loft.ReservationRef, doc *patchpb.Patch, by string) (*loft.Reservation, error) {
 	plan := &ormpatch.Plan{Entity: reservationOrmEntity}
 	if doc != nil {
@@ -1136,6 +1210,14 @@ func (s ReservationServiceServer) apply(ctx context.Context, ref *loft.Reservati
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 11, 12, 13, 14, 15, 16, 20:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, reservationPatchColumns, s.Db.Dialect())
@@ -1146,7 +1228,7 @@ func (s ReservationServiceServer) apply(ctx context.Context, ref *loft.Reservati
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1167,7 +1249,7 @@ func (s ReservationServiceServer) apply(ctx context.Context, ref *loft.Reservati
 	}
 
 	var previous *loft.Reservation
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -1236,7 +1318,8 @@ func (s ReservationServiceServer) apply(ctx context.Context, ref *loft.Reservati
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Reservation",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -1253,6 +1336,9 @@ func (s ReservationServiceServer) apply(ctx context.Context, ref *loft.Reservati
 }
 
 func (s ReservationServiceServer) Erase(ctx context.Context, req *loft.ReservationRef) (*loft.ReservationEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := ReservationPick(req)
 	if err != nil {
 		return nil, err
@@ -1262,7 +1348,7 @@ func (s ReservationServiceServer) Erase(ctx context.Context, req *loft.Reservati
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1273,8 +1359,8 @@ func (s ReservationServiceServer) Erase(ctx context.Context, req *loft.Reservati
 
 	var k any
 	var previous *loft.Reservation
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.ReservationService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.ReservationService_Erase_FullMethodName)
 		var v *ent.Reservation
 		var err error
 		if images.Previous {
@@ -1305,7 +1391,8 @@ func (s ReservationServiceServer) Erase(ctx context.Context, req *loft.Reservati
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Reservation",
 			By:       loft.ReservationService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -1365,11 +1452,14 @@ type ReservationItemServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewReservationItemServiceServer(db *ent.Client, opts ...Option) loft.ReservationItemServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return ReservationItemServiceServer{Store: s.Store}
 }
@@ -1516,7 +1606,7 @@ func (st ReservationItemServiceServer) create(ctx context.Context, req *loft.Res
 	q.SetUnits(req.GetUnits())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -1524,7 +1614,10 @@ func (st ReservationItemServiceServer) create(ctx context.Context, req *loft.Res
 }
 
 func (s ReservationItemServiceServer) Add(ctx context.Context, req *loft.ReservationItemAddRequest) (*loft.ReservationItem, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1539,7 +1632,7 @@ func (s ReservationItemServiceServer) Add(ctx context.Context, req *loft.Reserva
 	}
 
 	var stored *ent.ReservationItem
-	if snapshotOptions(s.Rec, loft.ReservationItemService_Add_FullMethodName).Value {
+	if s.images(loft.ReservationItemService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -1565,10 +1658,11 @@ func (s ReservationItemServiceServer) Add(ctx context.Context, req *loft.Reserva
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.ReservationItemService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.ReservationItem",
+		By:     loft.ReservationItemService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -1622,7 +1716,9 @@ func (s ReservationItemServiceServer) Get(ctx context.Context, req *loft.Reserva
 	}
 
 	q := s.Db.ReservationItem.Query().Where(p)
-	ReservationItemSelectInit(q, req.GetSelect())
+	if err := ReservationItemSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -1660,37 +1756,76 @@ func ReservationItemSelectedFields(m *loft.ReservationItemSelect) []string {
 	return vs
 }
 
-func ReservationItemSelect(q *ent.ReservationItemQuery, m *loft.ReservationItemSelect) {
+// ReservationItemSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func ReservationItemSelect(ctx context.Context, scope Scope, q *ent.ReservationItemQuery, m *loft.ReservationItemSelect) error {
 	if !m.GetAll() {
 		fields := ReservationItemSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasReservation() {
+		p, err := ReservationNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithReservation(func(q *ent.ReservationQuery) {
-			q.Where(reservation.DateErasedIsNil())
-			ReservationSelect(q, m.GetReservation())
+			if p != nil {
+				q.Where(p)
+			}
+			err = ReservationSelect(ctx, scope, q, m.GetReservation())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasResource() {
+		p, err := AssetNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithResource(func(q *ent.AssetQuery) {
-			q.Where(asset.DateErasedIsNil())
-			AssetSelect(q, m.GetResource())
+			if p != nil {
+				q.Where(p)
+			}
+			err = AssetSelect(ctx, scope, q, m.GetResource())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func ReservationItemSelectInit(q *ent.ReservationItemQuery, m *loft.ReservationItemSelect) {
+// ReservationItemSelectInit is [ReservationItemSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func ReservationItemSelectInit(ctx context.Context, scope Scope, q *ent.ReservationItemQuery, m *loft.ReservationItemSelect) error {
 	if m != nil {
-		ReservationItemSelect(q, m)
+		return ReservationItemSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s ReservationItemServiceServer) Patch(ctx context.Context, req *loft.ReservationItemPatchRequest) (*loft.ReservationItem, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(reservationItemOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -1739,13 +1874,6 @@ var reservationItemOrmEntity = ormpatch.MustEntityOf(loft.File_loft_booking_prot
 var reservationItemPatchColumns = entpatch.Columns{
 	1: reservationitem.FieldId, 2: reservationitem.TenantColumn, 8: reservationitem.ReservationColumn, 9: reservationitem.ResourceColumn, 10: reservationitem.FieldUnits, 13: reservationitem.FieldDateUpdated, 15: reservationitem.FieldDateCreated}
 
-func (s ReservationItemServiceServer) Apply(ctx context.Context, req *loft.ReservationItemApplyRequest) (*loft.ReservationItem, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.ReservationItemService_Apply_FullMethodName)
-}
-
 func (s ReservationItemServiceServer) apply(ctx context.Context, ref *loft.ReservationItemRef, doc *patchpb.Patch, by string) (*loft.ReservationItem, error) {
 	plan := &ormpatch.Plan{Entity: reservationItemOrmEntity}
 	if doc != nil {
@@ -1757,6 +1885,14 @@ func (s ReservationItemServiceServer) apply(ctx context.Context, ref *loft.Reser
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, reservationItemPatchColumns, s.Db.Dialect())
@@ -1767,7 +1903,7 @@ func (s ReservationItemServiceServer) apply(ctx context.Context, ref *loft.Reser
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1788,7 +1924,7 @@ func (s ReservationItemServiceServer) apply(ctx context.Context, ref *loft.Reser
 	}
 
 	var previous *loft.ReservationItem
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -1857,7 +1993,8 @@ func (s ReservationItemServiceServer) apply(ctx context.Context, ref *loft.Reser
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.ReservationItem",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -1874,6 +2011,9 @@ func (s ReservationItemServiceServer) apply(ctx context.Context, ref *loft.Reser
 }
 
 func (s ReservationItemServiceServer) Erase(ctx context.Context, req *loft.ReservationItemRef) (*loft.ReservationItemEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := ReservationItemPick(req)
 	if err != nil {
 		return nil, err
@@ -1883,7 +2023,7 @@ func (s ReservationItemServiceServer) Erase(ctx context.Context, req *loft.Reser
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1894,8 +2034,8 @@ func (s ReservationItemServiceServer) Erase(ctx context.Context, req *loft.Reser
 
 	var k any
 	var previous *loft.ReservationItem
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.ReservationItemService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.ReservationItemService_Erase_FullMethodName)
 		var v *ent.ReservationItem
 		var err error
 		if images.Previous {
@@ -1920,10 +2060,14 @@ func (s ReservationItemServiceServer) Erase(ctx context.Context, req *loft.Reser
 	tx.Writing()
 	n, err := st.Db.ReservationItem.Delete().Where(p).Exec(ctx)
 	if err != nil {
+		if err, ok := err.(*ent.ConstraintError); ok && sqlgraph.IsForeignKeyConstraintError(err) {
+			return nil, status.Error(codes.FailedPrecondition, "ReservationItem is still named by another row and cannot be erased")
+		}
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.ReservationItem",
 			By:       loft.ReservationItemService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -1965,11 +2109,14 @@ type AllocationServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewAllocationServiceServer(db *ent.Client, opts ...Option) loft.AllocationServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return AllocationServiceServer{Store: s.Store}
 }
@@ -2100,18 +2247,18 @@ func (st AllocationServiceServer) create(ctx context.Context, req *loft.Allocati
 		}
 	}
 	if req.HasDateStart() {
-		q.SetDateStart(req.GetDateStart().AsTime())
+		q.SetDateStart(written(req.GetDateStart().AsTime()))
 	} else {
 		q.SetDateStart(st.now())
 	}
 	if req.HasDateEnd() {
-		q.SetDateEnd(req.GetDateEnd().AsTime())
+		q.SetDateEnd(written(req.GetDateEnd().AsTime()))
 	} else {
 		q.SetDateEnd(st.now())
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -2122,7 +2269,10 @@ func (st AllocationServiceServer) create(ctx context.Context, req *loft.Allocati
 }
 
 func (s AllocationServiceServer) Add(ctx context.Context, req *loft.AllocationAddRequest) (*loft.Allocation, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -2137,7 +2287,7 @@ func (s AllocationServiceServer) Add(ctx context.Context, req *loft.AllocationAd
 	}
 
 	var stored *ent.Allocation
-	if snapshotOptions(s.Rec, loft.AllocationService_Add_FullMethodName).Value {
+	if s.images(loft.AllocationService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -2163,10 +2313,11 @@ func (s AllocationServiceServer) Add(ctx context.Context, req *loft.AllocationAd
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.AllocationService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.Allocation",
+		By:     loft.AllocationService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -2220,7 +2371,9 @@ func (s AllocationServiceServer) Get(ctx context.Context, req *loft.AllocationGe
 	}
 
 	q := s.Db.Allocation.Query().Where(p)
-	AllocationSelectInit(q, req.GetSelect())
+	if err := AllocationSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -2276,31 +2429,61 @@ func AllocationSelectedFields(m *loft.AllocationSelect) []string {
 	return vs
 }
 
-func AllocationSelect(q *ent.AllocationQuery, m *loft.AllocationSelect) {
+// AllocationSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func AllocationSelect(ctx context.Context, scope Scope, q *ent.AllocationQuery, m *loft.AllocationSelect) error {
 	if !m.GetAll() {
 		fields := AllocationSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasResource() {
+		p, err := AssetNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithResource(func(q *ent.AssetQuery) {
-			q.Where(asset.DateErasedIsNil())
-			AssetSelect(q, m.GetResource())
+			if p != nil {
+				q.Where(p)
+			}
+			err = AssetSelect(ctx, scope, q, m.GetResource())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func AllocationSelectInit(q *ent.AllocationQuery, m *loft.AllocationSelect) {
+// AllocationSelectInit is [AllocationSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func AllocationSelectInit(ctx context.Context, scope Scope, q *ent.AllocationQuery, m *loft.AllocationSelect) error {
 	if m != nil {
-		AllocationSelect(q, m)
+		return AllocationSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s AllocationServiceServer) Patch(ctx context.Context, req *loft.AllocationPatchRequest) (*loft.Allocation, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(allocationOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -2349,13 +2532,6 @@ var allocationOrmEntity = ormpatch.MustEntityOf(loft.File_loft_booking_proto, "A
 var allocationPatchColumns = entpatch.Columns{
 	1: allocation.FieldId, 2: allocation.TenantColumn, 8: allocation.ResourceColumn, 9: allocation.FieldKind, 10: allocation.FieldRefId, 11: allocation.FieldDateStart, 12: allocation.FieldDateEnd, 13: allocation.FieldDateUpdated, 15: allocation.FieldDateCreated, 16: allocation.FieldBlocking, 17: allocation.FieldExclusive, 18: allocation.FieldUnits}
 
-func (s AllocationServiceServer) Apply(ctx context.Context, req *loft.AllocationApplyRequest) (*loft.Allocation, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.AllocationService_Apply_FullMethodName)
-}
-
 func (s AllocationServiceServer) apply(ctx context.Context, ref *loft.AllocationRef, doc *patchpb.Patch, by string) (*loft.Allocation, error) {
 	plan := &ormpatch.Plan{Entity: allocationOrmEntity}
 	if doc != nil {
@@ -2367,6 +2543,14 @@ func (s AllocationServiceServer) apply(ctx context.Context, ref *loft.Allocation
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 11, 12, 13, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, allocationPatchColumns, s.Db.Dialect())
@@ -2377,7 +2561,7 @@ func (s AllocationServiceServer) apply(ctx context.Context, ref *loft.Allocation
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -2398,7 +2582,7 @@ func (s AllocationServiceServer) apply(ctx context.Context, ref *loft.Allocation
 	}
 
 	var previous *loft.Allocation
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -2467,7 +2651,8 @@ func (s AllocationServiceServer) apply(ctx context.Context, ref *loft.Allocation
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Allocation",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -2484,6 +2669,9 @@ func (s AllocationServiceServer) apply(ctx context.Context, ref *loft.Allocation
 }
 
 func (s AllocationServiceServer) Erase(ctx context.Context, req *loft.AllocationRef) (*loft.AllocationEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := AllocationPick(req)
 	if err != nil {
 		return nil, err
@@ -2493,7 +2681,7 @@ func (s AllocationServiceServer) Erase(ctx context.Context, req *loft.Allocation
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -2504,8 +2692,8 @@ func (s AllocationServiceServer) Erase(ctx context.Context, req *loft.Allocation
 
 	var k any
 	var previous *loft.Allocation
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.AllocationService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.AllocationService_Erase_FullMethodName)
 		var v *ent.Allocation
 		var err error
 		if images.Previous {
@@ -2530,10 +2718,14 @@ func (s AllocationServiceServer) Erase(ctx context.Context, req *loft.Allocation
 	tx.Writing()
 	n, err := st.Db.Allocation.Delete().Where(p).Exec(ctx)
 	if err != nil {
+		if err, ok := err.(*ent.ConstraintError); ok && sqlgraph.IsForeignKeyConstraintError(err) {
+			return nil, status.Error(codes.FailedPrecondition, "Allocation is still named by another row and cannot be erased")
+		}
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Allocation",
 			By:       loft.AllocationService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,

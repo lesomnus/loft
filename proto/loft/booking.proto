@@ -52,7 +52,7 @@ message Bookable {
   bool enabled = 23;
 
   option (orm.message) = {
-    rpc: {crud: true}
+    rpc: {add: {}, get: {}, patch: {}, erase: {}}
     indexes: [
       {
         name: "page"
@@ -141,7 +141,7 @@ message Reservation {
   google.protobuf.Timestamp date_checked_in = 20 [(orm.field) = {nullable: true}];
 
   option (orm.message) = {
-    rpc: {crud: true}
+    rpc: {add: {}, get: {}, patch: {}, erase: {}}
     indexes: [
       {
         name: "page"
@@ -193,7 +193,7 @@ message ReservationItem {
   }];
 
   option (orm.message) = {
-    rpc: {crud: true}
+    rpc: {add: {}, get: {}, patch: {}, erase: {}}
     indexes: [
       {
         name: "page"
@@ -256,7 +256,7 @@ message Allocation {
   uint32 units = 18;
 
   option (orm.message) = {
-    rpc: {crud: true}
+    rpc: {add: {}, get: {}, patch: {}, erase: {}}
     indexes: [
       {
         name: "page"

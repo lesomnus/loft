@@ -60,9 +60,11 @@ spin:
 #
 # `addr` is a roster deployment of its own. `key` is what Loft acts with there,
 # as `env:NAME`, `file:PATH` or the key itself: the `rt_` of the tenant this
-# deployment serves, on the holder installing Loft made there (`roster app
-# install --tenant acme ... loft`, then `roster key add --tenant acme --holder
-# loft`; roster's docs/apps.md, shape C).
+# deployment serves, on the holder installing Loft as an app made there
+# (`roster --as <operator> app install --tenant acme --allow ... --serves
+# '/loft.*/*' --administer admin loft`, then `roster --as <operator> key add
+# --tenant acme --holder loft`; roster's docs/apps.md, shape C, and
+# docs/dev/identity.md).
 #
 # `tenant` is the roster tenant this deployment serves (D85), which is its
 # workspace: `loft init` puts it up by the same identifier, and a holder of it
@@ -87,7 +89,7 @@ spin:
 #     # tenant: acme
 #     # account_url: https://id.example.com/
 #     # console_url: https://roster.example.com/
-#     # ca_file: /etc/loft/roster-ca.pem
+#     # ca: ${file:/etc/loft/roster-ca.pem}   # the PEM, or a reference to it
 #   # or, in this process on PostgreSQL:
 #   roster:
 #     db:
@@ -202,7 +204,7 @@ app:
   #     addr: 127.0.0.1:50051
   #     key: env:LOFT_LEVYAN_KEY
   #     insecure: true
-  #     # tls: {ca_file: /etc/loft/levyan-ca.pem}
+  #     # tls: {ca: "${file:/etc/loft/levyan-ca.pem}"}
   #     # timeout: 10s
 
 # How long the trail keeps a row. Every write this app makes is recorded, and

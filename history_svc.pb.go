@@ -7,7 +7,7 @@
 package loft
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1704,99 +1704,6 @@ func (b0 PlacementPatchRequest_builder) Build() *PlacementPatchRequest {
 	return m0
 }
 
-type PlacementApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *PlacementRef          `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *PlacementApplyRequest) Reset() {
-	*x = PlacementApplyRequest{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PlacementApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PlacementApplyRequest) ProtoMessage() {}
-
-func (x *PlacementApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *PlacementApplyRequest) GetRef() *PlacementRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *PlacementApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *PlacementApplyRequest) SetRef(v *PlacementRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *PlacementApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *PlacementApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *PlacementApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *PlacementApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *PlacementApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type PlacementApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *PlacementRef
-	Patch *patchpb.Patch
-}
-
-func (b0 PlacementApplyRequest_builder) Build() *PlacementApplyRequest {
-	m0 := &PlacementApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type PlacementEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -1808,7 +1715,7 @@ type PlacementEraseResponse struct {
 
 func (x *PlacementEraseResponse) Reset() {
 	*x = PlacementEraseResponse{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[8]
+	mi := &file_loft_history_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1820,7 +1727,7 @@ func (x *PlacementEraseResponse) String() string {
 func (*PlacementEraseResponse) ProtoMessage() {}
 
 func (x *PlacementEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[8]
+	mi := &file_loft_history_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1883,13 +1790,14 @@ type PlacementListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *PlacementSelect       `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *PlacementListRequest) Reset() {
 	*x = PlacementListRequest{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[9]
+	mi := &file_loft_history_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1901,7 +1809,7 @@ func (x *PlacementListRequest) String() string {
 func (*PlacementListRequest) ProtoMessage() {}
 
 func (x *PlacementListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[9]
+	mi := &file_loft_history_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1942,6 +1850,13 @@ func (x *PlacementListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *PlacementListRequest) GetSelect() *PlacementSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *PlacementListRequest) SetFilters(v []*PlacementFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1956,6 +1871,21 @@ func (x *PlacementListRequest) SetAfter(v string) {
 
 func (x *PlacementListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *PlacementListRequest) SetSelect(v *PlacementSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *PlacementListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *PlacementListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type PlacementListRequest_builder struct {
@@ -1978,6 +1908,15 @@ type PlacementListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *PlacementSelect
 }
 
 func (b0 PlacementListRequest_builder) Build() *PlacementListRequest {
@@ -1988,6 +1927,7 @@ func (b0 PlacementListRequest_builder) Build() *PlacementListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -2001,7 +1941,7 @@ type PlacementListResponse struct {
 
 func (x *PlacementListResponse) Reset() {
 	*x = PlacementListResponse{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[10]
+	mi := &file_loft_history_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2013,7 +1953,7 @@ func (x *PlacementListResponse) String() string {
 func (*PlacementListResponse) ProtoMessage() {}
 
 func (x *PlacementListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[10]
+	mi := &file_loft_history_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2082,7 +2022,7 @@ type PlacementFilter struct {
 
 func (x *PlacementFilter) Reset() {
 	*x = PlacementFilter{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[11]
+	mi := &file_loft_history_svc_g_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2094,7 +2034,7 @@ func (x *PlacementFilter) String() string {
 func (*PlacementFilter) ProtoMessage() {}
 
 func (x *PlacementFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[11]
+	mi := &file_loft_history_svc_g_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2212,7 +2152,7 @@ type LinkAddRequest struct {
 
 func (x *LinkAddRequest) Reset() {
 	*x = LinkAddRequest{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[12]
+	mi := &file_loft_history_svc_g_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2224,7 +2164,7 @@ func (x *LinkAddRequest) String() string {
 func (*LinkAddRequest) ProtoMessage() {}
 
 func (x *LinkAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[12]
+	mi := &file_loft_history_svc_g_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2544,7 +2484,7 @@ type LinkGetRequest struct {
 
 func (x *LinkGetRequest) Reset() {
 	*x = LinkGetRequest{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[13]
+	mi := &file_loft_history_svc_g_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2556,7 +2496,7 @@ func (x *LinkGetRequest) String() string {
 func (*LinkGetRequest) ProtoMessage() {}
 
 func (x *LinkGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[13]
+	mi := &file_loft_history_svc_g_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2636,7 +2576,7 @@ type LinkRef struct {
 
 func (x *LinkRef) Reset() {
 	*x = LinkRef{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[14]
+	mi := &file_loft_history_svc_g_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2648,7 +2588,7 @@ func (x *LinkRef) String() string {
 func (*LinkRef) ProtoMessage() {}
 
 func (x *LinkRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[14]
+	mi := &file_loft_history_svc_g_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2736,7 +2676,7 @@ func (b0 LinkRef_builder) Build() *LinkRef {
 type case_LinkRef_Key protoreflect.FieldNumber
 
 func (x case_LinkRef_Key) String() string {
-	md := file_loft_history_svc_g_proto_msgTypes[14].Descriptor()
+	md := file_loft_history_svc_g_proto_msgTypes[13].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -2777,7 +2717,7 @@ type LinkSelect struct {
 
 func (x *LinkSelect) Reset() {
 	*x = LinkSelect{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[15]
+	mi := &file_loft_history_svc_g_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2789,7 +2729,7 @@ func (x *LinkSelect) String() string {
 func (*LinkSelect) ProtoMessage() {}
 
 func (x *LinkSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[15]
+	mi := &file_loft_history_svc_g_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3227,7 +3167,7 @@ type LinkPatchRequest struct {
 
 func (x *LinkPatchRequest) Reset() {
 	*x = LinkPatchRequest{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[16]
+	mi := &file_loft_history_svc_g_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3239,7 +3179,7 @@ func (x *LinkPatchRequest) String() string {
 func (*LinkPatchRequest) ProtoMessage() {}
 
 func (x *LinkPatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[16]
+	mi := &file_loft_history_svc_g_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3660,99 +3600,6 @@ func (b0 LinkPatchRequest_builder) Build() *LinkPatchRequest {
 	return m0
 }
 
-type LinkApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *LinkRef               `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *LinkApplyRequest) Reset() {
-	*x = LinkApplyRequest{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[17]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *LinkApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*LinkApplyRequest) ProtoMessage() {}
-
-func (x *LinkApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[17]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *LinkApplyRequest) GetRef() *LinkRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *LinkApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *LinkApplyRequest) SetRef(v *LinkRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *LinkApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *LinkApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *LinkApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *LinkApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *LinkApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type LinkApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *LinkRef
-	Patch *patchpb.Patch
-}
-
-func (b0 LinkApplyRequest_builder) Build() *LinkApplyRequest {
-	m0 := &LinkApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type LinkEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -3764,7 +3611,7 @@ type LinkEraseResponse struct {
 
 func (x *LinkEraseResponse) Reset() {
 	*x = LinkEraseResponse{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[18]
+	mi := &file_loft_history_svc_g_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3776,7 +3623,7 @@ func (x *LinkEraseResponse) String() string {
 func (*LinkEraseResponse) ProtoMessage() {}
 
 func (x *LinkEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[18]
+	mi := &file_loft_history_svc_g_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3839,13 +3686,14 @@ type LinkListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *LinkSelect            `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *LinkListRequest) Reset() {
 	*x = LinkListRequest{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[19]
+	mi := &file_loft_history_svc_g_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3857,7 +3705,7 @@ func (x *LinkListRequest) String() string {
 func (*LinkListRequest) ProtoMessage() {}
 
 func (x *LinkListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[19]
+	mi := &file_loft_history_svc_g_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3898,6 +3746,13 @@ func (x *LinkListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *LinkListRequest) GetSelect() *LinkSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *LinkListRequest) SetFilters(v []*LinkFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -3912,6 +3767,21 @@ func (x *LinkListRequest) SetAfter(v string) {
 
 func (x *LinkListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *LinkListRequest) SetSelect(v *LinkSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *LinkListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *LinkListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type LinkListRequest_builder struct {
@@ -3934,6 +3804,15 @@ type LinkListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *LinkSelect
 }
 
 func (b0 LinkListRequest_builder) Build() *LinkListRequest {
@@ -3944,6 +3823,7 @@ func (b0 LinkListRequest_builder) Build() *LinkListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -3957,7 +3837,7 @@ type LinkListResponse struct {
 
 func (x *LinkListResponse) Reset() {
 	*x = LinkListResponse{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[20]
+	mi := &file_loft_history_svc_g_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3969,7 +3849,7 @@ func (x *LinkListResponse) String() string {
 func (*LinkListResponse) ProtoMessage() {}
 
 func (x *LinkListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[20]
+	mi := &file_loft_history_svc_g_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4041,7 +3921,7 @@ type LinkFilter struct {
 
 func (x *LinkFilter) Reset() {
 	*x = LinkFilter{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[21]
+	mi := &file_loft_history_svc_g_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4053,7 +3933,7 @@ func (x *LinkFilter) String() string {
 func (*LinkFilter) ProtoMessage() {}
 
 func (x *LinkFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[21]
+	mi := &file_loft_history_svc_g_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4201,7 +4081,7 @@ type StewardshipAddRequest struct {
 
 func (x *StewardshipAddRequest) Reset() {
 	*x = StewardshipAddRequest{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[22]
+	mi := &file_loft_history_svc_g_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4213,7 +4093,7 @@ func (x *StewardshipAddRequest) String() string {
 func (*StewardshipAddRequest) ProtoMessage() {}
 
 func (x *StewardshipAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[22]
+	mi := &file_loft_history_svc_g_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4507,7 +4387,7 @@ type StewardshipGetRequest struct {
 
 func (x *StewardshipGetRequest) Reset() {
 	*x = StewardshipGetRequest{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[23]
+	mi := &file_loft_history_svc_g_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4519,7 +4399,7 @@ func (x *StewardshipGetRequest) String() string {
 func (*StewardshipGetRequest) ProtoMessage() {}
 
 func (x *StewardshipGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[23]
+	mi := &file_loft_history_svc_g_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4599,7 +4479,7 @@ type StewardshipRef struct {
 
 func (x *StewardshipRef) Reset() {
 	*x = StewardshipRef{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[24]
+	mi := &file_loft_history_svc_g_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4611,7 +4491,7 @@ func (x *StewardshipRef) String() string {
 func (*StewardshipRef) ProtoMessage() {}
 
 func (x *StewardshipRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[24]
+	mi := &file_loft_history_svc_g_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4699,7 +4579,7 @@ func (b0 StewardshipRef_builder) Build() *StewardshipRef {
 type case_StewardshipRef_Key protoreflect.FieldNumber
 
 func (x case_StewardshipRef_Key) String() string {
-	md := file_loft_history_svc_g_proto_msgTypes[24].Descriptor()
+	md := file_loft_history_svc_g_proto_msgTypes[22].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -4738,7 +4618,7 @@ type StewardshipSelect struct {
 
 func (x *StewardshipSelect) Reset() {
 	*x = StewardshipSelect{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[25]
+	mi := &file_loft_history_svc_g_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4750,7 +4630,7 @@ func (x *StewardshipSelect) String() string {
 func (*StewardshipSelect) ProtoMessage() {}
 
 func (x *StewardshipSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[25]
+	mi := &file_loft_history_svc_g_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5128,7 +5008,7 @@ type StewardshipPatchRequest struct {
 
 func (x *StewardshipPatchRequest) Reset() {
 	*x = StewardshipPatchRequest{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[26]
+	mi := &file_loft_history_svc_g_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5140,7 +5020,7 @@ func (x *StewardshipPatchRequest) String() string {
 func (*StewardshipPatchRequest) ProtoMessage() {}
 
 func (x *StewardshipPatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[26]
+	mi := &file_loft_history_svc_g_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5519,99 +5399,6 @@ func (b0 StewardshipPatchRequest_builder) Build() *StewardshipPatchRequest {
 	return m0
 }
 
-type StewardshipApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *StewardshipRef        `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *StewardshipApplyRequest) Reset() {
-	*x = StewardshipApplyRequest{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[27]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *StewardshipApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*StewardshipApplyRequest) ProtoMessage() {}
-
-func (x *StewardshipApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[27]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *StewardshipApplyRequest) GetRef() *StewardshipRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *StewardshipApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *StewardshipApplyRequest) SetRef(v *StewardshipRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *StewardshipApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *StewardshipApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *StewardshipApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *StewardshipApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *StewardshipApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type StewardshipApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *StewardshipRef
-	Patch *patchpb.Patch
-}
-
-func (b0 StewardshipApplyRequest_builder) Build() *StewardshipApplyRequest {
-	m0 := &StewardshipApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type StewardshipEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -5623,7 +5410,7 @@ type StewardshipEraseResponse struct {
 
 func (x *StewardshipEraseResponse) Reset() {
 	*x = StewardshipEraseResponse{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[28]
+	mi := &file_loft_history_svc_g_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5635,7 +5422,7 @@ func (x *StewardshipEraseResponse) String() string {
 func (*StewardshipEraseResponse) ProtoMessage() {}
 
 func (x *StewardshipEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[28]
+	mi := &file_loft_history_svc_g_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5698,13 +5485,14 @@ type StewardshipListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *StewardshipSelect     `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *StewardshipListRequest) Reset() {
 	*x = StewardshipListRequest{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[29]
+	mi := &file_loft_history_svc_g_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5716,7 +5504,7 @@ func (x *StewardshipListRequest) String() string {
 func (*StewardshipListRequest) ProtoMessage() {}
 
 func (x *StewardshipListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[29]
+	mi := &file_loft_history_svc_g_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5757,6 +5545,13 @@ func (x *StewardshipListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *StewardshipListRequest) GetSelect() *StewardshipSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *StewardshipListRequest) SetFilters(v []*StewardshipFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -5771,6 +5566,21 @@ func (x *StewardshipListRequest) SetAfter(v string) {
 
 func (x *StewardshipListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *StewardshipListRequest) SetSelect(v *StewardshipSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *StewardshipListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *StewardshipListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type StewardshipListRequest_builder struct {
@@ -5793,6 +5603,15 @@ type StewardshipListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *StewardshipSelect
 }
 
 func (b0 StewardshipListRequest_builder) Build() *StewardshipListRequest {
@@ -5803,6 +5622,7 @@ func (b0 StewardshipListRequest_builder) Build() *StewardshipListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -5816,7 +5636,7 @@ type StewardshipListResponse struct {
 
 func (x *StewardshipListResponse) Reset() {
 	*x = StewardshipListResponse{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[30]
+	mi := &file_loft_history_svc_g_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5828,7 +5648,7 @@ func (x *StewardshipListResponse) String() string {
 func (*StewardshipListResponse) ProtoMessage() {}
 
 func (x *StewardshipListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[30]
+	mi := &file_loft_history_svc_g_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5900,7 +5720,7 @@ type StewardshipFilter struct {
 
 func (x *StewardshipFilter) Reset() {
 	*x = StewardshipFilter{}
-	mi := &file_loft_history_svc_g_proto_msgTypes[31]
+	mi := &file_loft_history_svc_g_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5912,7 +5732,7 @@ func (x *StewardshipFilter) String() string {
 func (*StewardshipFilter) ProtoMessage() {}
 
 func (x *StewardshipFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_history_svc_g_proto_msgTypes[31]
+	mi := &file_loft_history_svc_g_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6043,9 +5863,9 @@ var File_loft_history_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x18loft/history_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16loft/asset_svc.g.proto\x1a\x12loft/history.proto\x1a\x14loft/org_svc.g.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\x11patch/patch.proto\"\xc7\x04\n" +
-	"\x13PlacementAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x18loft/history_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16loft/asset_svc.g.proto\x1a\x12loft/history.proto\x1a\x14loft/org_svc.g.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\torm.proto\"\xdd\x04\n" +
+	"\x13PlacementAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12$\n" +
 	"\x05child\x18\b \x01(\v2\x0e.loft.AssetRefR\x05child\x12&\n" +
 	"\x06parent\x18\t \x01(\v2\x0e.loft.AssetRefR\x06parent\x12\x19\n" +
@@ -6057,19 +5877,19 @@ const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\x04u_to\x18\x10 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x03uTo\x129\n" +
 	"\n" +
 	"date_start\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x125\n" +
-	"\bdate_end\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\adateEnd\x12 \n" +
-	"\bevent_id\x18\x13 \x01(\fB\x05\xaa\x01\x02\b\x02R\aeventId\x12C\n" +
-	"\x0fdate_superseded\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\x0edateSuperseded\x12#\n" +
-	"\rsuperseded_by\x18\x15 \x01(\fR\fsupersededBy\"J\n" +
+	"\bdate_end\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\adateEnd\x12&\n" +
+	"\bevent_id\x18\x13 \x01(\fB\v\xea\x82\x16\x02\x10@\xaa\x01\x02\b\x02R\aeventId\x12C\n" +
+	"\x0fdate_superseded\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\x0edateSuperseded\x12+\n" +
+	"\rsuperseded_by\x18\x15 \x01(\fB\x06\xea\x82\x16\x02\x10@R\fsupersededBy\"J\n" +
 	"\x17PlacementAddManyRequest\x12/\n" +
 	"\x05items\x18\x01 \x03(\v2\x19.loft.PlacementAddRequestR\x05items\"A\n" +
 	"\x18PlacementAddManyResponse\x12%\n" +
 	"\x05items\x18\x01 \x03(\v2\x0f.loft.PlacementR\x05items\"j\n" +
 	"\x13PlacementGetRequest\x12$\n" +
 	"\x03ref\x18\x01 \x01(\v2\x12.loft.PlacementRefR\x03ref\x12-\n" +
-	"\x06select\x18\x02 \x01(\v2\x15.loft.PlacementSelectR\x06select\"'\n" +
-	"\fPlacementRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x15.loft.PlacementSelectR\x06select\"/\n" +
+	"\fPlacementRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xde\x03\n" +
 	"\x0fPlacementSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -6088,7 +5908,7 @@ const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\bdate_end\x18\x12 \x01(\bR\adateEnd\x12\x19\n" +
 	"\bevent_id\x18\x13 \x01(\bR\aeventId\x12'\n" +
 	"\x0fdate_superseded\x18\x14 \x01(\bR\x0edateSuperseded\x12#\n" +
-	"\rsuperseded_by\x18\x15 \x01(\bR\fsupersededBy\"\xf7\x04\n" +
+	"\rsuperseded_by\x18\x15 \x01(\bR\fsupersededBy\"\x87\x05\n" +
 	"\x15PlacementPatchRequest\x12$\n" +
 	"\x03ref\x18\x01 \x01(\v2\x12.loft.PlacementRefR\x03ref\x12\x12\n" +
 	"\x04mode\x18\x14 \x01(\tR\x04mode\x12\x12\n" +
@@ -6100,31 +5920,29 @@ const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\n" +
 	"date_start\x18\" \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x125\n" +
 	"\bdate_end\x18$ \x01(\v2\x1a.google.protobuf.TimestampR\adateEnd\x12\"\n" +
-	"\rdate_end_null\x18% \x01(\bR\vdateEndNull\x12\x19\n" +
-	"\bevent_id\x18& \x01(\fR\aeventId\x12C\n" +
+	"\rdate_end_null\x18% \x01(\bR\vdateEndNull\x12!\n" +
+	"\bevent_id\x18& \x01(\fB\x06\xea\x82\x16\x02\x10@R\aeventId\x12C\n" +
 	"\x0fdate_superseded\x18( \x01(\v2\x1a.google.protobuf.TimestampR\x0edateSuperseded\x120\n" +
-	"\x14date_superseded_null\x18) \x01(\bR\x12dateSupersededNull\x12#\n" +
-	"\rsuperseded_by\x18* \x01(\fR\fsupersededBy\x12,\n" +
-	"\x12superseded_by_null\x18+ \x01(\bR\x10supersededByNull\"a\n" +
-	"\x15PlacementApplyRequest\x12$\n" +
-	"\x03ref\x18\x01 \x01(\v2\x12.loft.PlacementRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"0\n" +
+	"\x14date_superseded_null\x18) \x01(\bR\x12dateSupersededNull\x12+\n" +
+	"\rsuperseded_by\x18* \x01(\fB\x06\xea\x82\x16\x02\x10@R\fsupersededBy\x12,\n" +
+	"\x12superseded_by_null\x18+ \x01(\bR\x10supersededByNull\"0\n" +
 	"\x16PlacementEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa0\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xcf\x01\n" +
 	"\x14PlacementListRequest\x12/\n" +
 	"\afilters\x18\x01 \x03(\v2\x15.loft.PlacementFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"Y\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12-\n" +
+	"\x06select\x18\x06 \x01(\v2\x15.loft.PlacementSelectR\x06select\"Y\n" +
 	"\x15PlacementListResponse\x12%\n" +
 	"\x05items\x18\x01 \x03(\v2\x0f.loft.PlacementR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x85\x01\n" +
 	"\x0fPlacementFilter\x12$\n" +
 	"\x03ref\x18\x01 \x01(\v2\x12.loft.PlacementRefR\x03ref\x12$\n" +
 	"\x05child\x18\x02 \x01(\v2\x0e.loft.AssetRefR\x05child\x12&\n" +
-	"\x06parent\x18\x03 \x01(\v2\x0e.loft.AssetRefR\x06parent\"\x89\x05\n" +
-	"\x0eLinkAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x06parent\x18\x03 \x01(\v2\x0e.loft.AssetRefR\x06parent\"\x9f\x05\n" +
+	"\x0eLinkAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x128\n" +
 	"\x06labels\x18\a \x03(\v2 .loft.LinkAddRequest.LabelsEntryR\x06labels\x12&\n" +
 	"\x06source\x18\b \x01(\v2\x0e.loft.AssetRefR\x06source\x12&\n" +
@@ -6135,18 +5953,18 @@ const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x129\n" +
 	"\n" +
 	"date_start\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x125\n" +
-	"\bdate_end\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\adateEnd\x12 \n" +
-	"\bevent_id\x18\x13 \x01(\fB\x05\xaa\x01\x02\b\x02R\aeventId\x12C\n" +
-	"\x0fdate_superseded\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\x0edateSuperseded\x12#\n" +
-	"\rsuperseded_by\x18\x15 \x01(\fR\fsupersededBy\x1a9\n" +
+	"\bdate_end\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\adateEnd\x12&\n" +
+	"\bevent_id\x18\x13 \x01(\fB\v\xea\x82\x16\x02\x10@\xaa\x01\x02\b\x02R\aeventId\x12C\n" +
+	"\x0fdate_superseded\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\x0edateSuperseded\x12+\n" +
+	"\rsuperseded_by\x18\x15 \x01(\fB\x06\xea\x82\x16\x02\x10@R\fsupersededBy\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"[\n" +
 	"\x0eLinkGetRequest\x12\x1f\n" +
 	"\x03ref\x18\x01 \x01(\v2\r.loft.LinkRefR\x03ref\x12(\n" +
-	"\x06select\x18\x02 \x01(\v2\x10.loft.LinkSelectR\x06select\"\"\n" +
-	"\aLinkRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x10.loft.LinkSelectR\x06select\"*\n" +
+	"\aLinkRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xd1\x03\n" +
 	"\n" +
 	"LinkSelect\x12\x10\n" +
@@ -6165,7 +5983,7 @@ const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\bdate_end\x18\x12 \x01(\bR\adateEnd\x12\x19\n" +
 	"\bevent_id\x18\x13 \x01(\bR\aeventId\x12'\n" +
 	"\x0fdate_superseded\x18\x14 \x01(\bR\x0edateSuperseded\x12#\n" +
-	"\rsuperseded_by\x18\x15 \x01(\bR\fsupersededBy\"\xc2\x05\n" +
+	"\rsuperseded_by\x18\x15 \x01(\bR\fsupersededBy\"\xd2\x05\n" +
 	"\x10LinkPatchRequest\x12\x1f\n" +
 	"\x03ref\x18\x01 \x01(\v2\r.loft.LinkRefR\x03ref\x12:\n" +
 	"\x06labels\x18\x0e \x03(\v2\".loft.LinkPatchRequest.LabelsEntryR\x06labels\x12\x12\n" +
@@ -6176,25 +5994,23 @@ const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\n" +
 	"date_start\x18\" \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x125\n" +
 	"\bdate_end\x18$ \x01(\v2\x1a.google.protobuf.TimestampR\adateEnd\x12\"\n" +
-	"\rdate_end_null\x18% \x01(\bR\vdateEndNull\x12\x19\n" +
-	"\bevent_id\x18& \x01(\fR\aeventId\x12C\n" +
+	"\rdate_end_null\x18% \x01(\bR\vdateEndNull\x12!\n" +
+	"\bevent_id\x18& \x01(\fB\x06\xea\x82\x16\x02\x10@R\aeventId\x12C\n" +
 	"\x0fdate_superseded\x18( \x01(\v2\x1a.google.protobuf.TimestampR\x0edateSuperseded\x120\n" +
-	"\x14date_superseded_null\x18) \x01(\bR\x12dateSupersededNull\x12#\n" +
-	"\rsuperseded_by\x18* \x01(\fR\fsupersededBy\x12,\n" +
+	"\x14date_superseded_null\x18) \x01(\bR\x12dateSupersededNull\x12+\n" +
+	"\rsuperseded_by\x18* \x01(\fB\x06\xea\x82\x16\x02\x10@R\fsupersededBy\x12,\n" +
 	"\x12superseded_by_null\x18+ \x01(\bR\x10supersededByNull\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"W\n" +
-	"\x10LinkApplyRequest\x12\x1f\n" +
-	"\x03ref\x18\x01 \x01(\v2\r.loft.LinkRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"+\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"+\n" +
 	"\x11LinkEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x96\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xc0\x01\n" +
 	"\x0fLinkListRequest\x12*\n" +
 	"\afilters\x18\x01 \x03(\v2\x10.loft.LinkFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"O\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12(\n" +
+	"\x06select\x18\x06 \x01(\v2\x10.loft.LinkSelectR\x06select\"O\n" +
 	"\x10LinkListResponse\x12 \n" +
 	"\x05items\x18\x01 \x03(\v2\n" +
 	".loft.LinkR\x05items\x12\x19\n" +
@@ -6204,9 +6020,9 @@ const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\x03ref\x18\x01 \x01(\v2\r.loft.LinkRefR\x03ref\x12&\n" +
 	"\x06source\x18\x02 \x01(\v2\x0e.loft.AssetRefR\x06source\x12&\n" +
 	"\x06target\x18\x03 \x01(\v2\x0e.loft.AssetRefR\x06target\x12\x12\n" +
-	"\x04kind\x18\x04 \x01(\tR\x04kind\"\xf4\x03\n" +
-	"\x15StewardshipAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x04kind\x18\x04 \x01(\tR\x04kind\"\x8a\x04\n" +
+	"\x15StewardshipAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12$\n" +
 	"\x05asset\x18\b \x01(\v2\x0e.loft.AssetRefR\x05asset\x12$\n" +
 	"\x05party\x18\t \x01(\v2\x0e.loft.PartyRefR\x05party\x12\x19\n" +
@@ -6215,15 +6031,15 @@ const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x129\n" +
 	"\n" +
 	"date_start\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x125\n" +
-	"\bdate_end\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\adateEnd\x12 \n" +
-	"\bevent_id\x18\x13 \x01(\fB\x05\xaa\x01\x02\b\x02R\aeventId\x12C\n" +
-	"\x0fdate_superseded\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\x0edateSuperseded\x12#\n" +
-	"\rsuperseded_by\x18\x15 \x01(\fR\fsupersededBy\"p\n" +
+	"\bdate_end\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\adateEnd\x12&\n" +
+	"\bevent_id\x18\x13 \x01(\fB\v\xea\x82\x16\x02\x10@\xaa\x01\x02\b\x02R\aeventId\x12C\n" +
+	"\x0fdate_superseded\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\x0edateSuperseded\x12+\n" +
+	"\rsuperseded_by\x18\x15 \x01(\fB\x06\xea\x82\x16\x02\x10@R\fsupersededBy\"p\n" +
 	"\x15StewardshipGetRequest\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.loft.StewardshipRefR\x03ref\x12/\n" +
-	"\x06select\x18\x02 \x01(\v2\x17.loft.StewardshipSelectR\x06select\")\n" +
-	"\x0eStewardshipRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x17.loft.StewardshipSelectR\x06select\"1\n" +
+	"\x0eStewardshipRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xa0\x03\n" +
 	"\x11StewardshipSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -6239,7 +6055,7 @@ const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\bdate_end\x18\x12 \x01(\bR\adateEnd\x12\x19\n" +
 	"\bevent_id\x18\x13 \x01(\bR\aeventId\x12'\n" +
 	"\x0fdate_superseded\x18\x14 \x01(\bR\x0edateSuperseded\x12#\n" +
-	"\rsuperseded_by\x18\x15 \x01(\bR\fsupersededBy\"\xbd\x04\n" +
+	"\rsuperseded_by\x18\x15 \x01(\bR\fsupersededBy\"\xcd\x04\n" +
 	"\x17StewardshipPatchRequest\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.loft.StewardshipRefR\x03ref\x12\x12\n" +
 	"\x04role\x18\x14 \x01(\tR\x04role\x12=\n" +
@@ -6248,22 +6064,20 @@ const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\n" +
 	"date_start\x18\" \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x125\n" +
 	"\bdate_end\x18$ \x01(\v2\x1a.google.protobuf.TimestampR\adateEnd\x12\"\n" +
-	"\rdate_end_null\x18% \x01(\bR\vdateEndNull\x12\x19\n" +
-	"\bevent_id\x18& \x01(\fR\aeventId\x12C\n" +
+	"\rdate_end_null\x18% \x01(\bR\vdateEndNull\x12!\n" +
+	"\bevent_id\x18& \x01(\fB\x06\xea\x82\x16\x02\x10@R\aeventId\x12C\n" +
 	"\x0fdate_superseded\x18( \x01(\v2\x1a.google.protobuf.TimestampR\x0edateSuperseded\x120\n" +
-	"\x14date_superseded_null\x18) \x01(\bR\x12dateSupersededNull\x12#\n" +
-	"\rsuperseded_by\x18* \x01(\fR\fsupersededBy\x12,\n" +
-	"\x12superseded_by_null\x18+ \x01(\bR\x10supersededByNull\"e\n" +
-	"\x17StewardshipApplyRequest\x12&\n" +
-	"\x03ref\x18\x01 \x01(\v2\x14.loft.StewardshipRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"2\n" +
+	"\x14date_superseded_null\x18) \x01(\bR\x12dateSupersededNull\x12+\n" +
+	"\rsuperseded_by\x18* \x01(\fB\x06\xea\x82\x16\x02\x10@R\fsupersededBy\x12,\n" +
+	"\x12superseded_by_null\x18+ \x01(\bR\x10supersededByNull\"2\n" +
 	"\x18StewardshipEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa4\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xd5\x01\n" +
 	"\x16StewardshipListRequest\x121\n" +
 	"\afilters\x18\x01 \x03(\v2\x17.loft.StewardshipFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"]\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12/\n" +
+	"\x06select\x18\x06 \x01(\v2\x17.loft.StewardshipSelectR\x06select\"]\n" +
 	"\x17StewardshipListResponse\x12'\n" +
 	"\x05items\x18\x01 \x03(\v2\x11.loft.StewardshipR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x9b\x01\n" +
@@ -6271,35 +6085,31 @@ const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\x03ref\x18\x01 \x01(\v2\x14.loft.StewardshipRefR\x03ref\x12$\n" +
 	"\x05asset\x18\x02 \x01(\v2\x0e.loft.AssetRefR\x05asset\x12$\n" +
 	"\x05party\x18\x03 \x01(\v2\x0e.loft.PartyRefR\x05party\x12\x12\n" +
-	"\x04role\x18\x04 \x01(\tR\x04role2\xac\x03\n" +
+	"\x04role\x18\x04 \x01(\tR\x04role2\xf5\x02\n" +
 	"\x10PlacementService\x121\n" +
 	"\x03Add\x12\x19.loft.PlacementAddRequest\x1a\x0f.loft.Placement\x12H\n" +
 	"\aAddMany\x12\x1d.loft.PlacementAddManyRequest\x1a\x1e.loft.PlacementAddManyResponse\x121\n" +
 	"\x03Get\x12\x19.loft.PlacementGetRequest\x1a\x0f.loft.Placement\x125\n" +
-	"\x05Patch\x12\x1b.loft.PlacementPatchRequest\x1a\x0f.loft.Placement\x125\n" +
-	"\x05Apply\x12\x1b.loft.PlacementApplyRequest\x1a\x0f.loft.Placement\x129\n" +
+	"\x05Patch\x12\x1b.loft.PlacementPatchRequest\x1a\x0f.loft.Placement\x129\n" +
 	"\x05Erase\x12\x12.loft.PlacementRef\x1a\x1c.loft.PlacementEraseResponse\x12?\n" +
-	"\x04List\x12\x1a.loft.PlacementListRequest\x1a\x1b.loft.PlacementListResponse2\xa1\x02\n" +
+	"\x04List\x12\x1a.loft.PlacementListRequest\x1a\x1b.loft.PlacementListResponse2\xf4\x01\n" +
 	"\vLinkService\x12'\n" +
 	"\x03Add\x12\x14.loft.LinkAddRequest\x1a\n" +
 	".loft.Link\x12'\n" +
 	"\x03Get\x12\x14.loft.LinkGetRequest\x1a\n" +
 	".loft.Link\x12+\n" +
 	"\x05Patch\x12\x16.loft.LinkPatchRequest\x1a\n" +
-	".loft.Link\x12+\n" +
-	"\x05Apply\x12\x16.loft.LinkApplyRequest\x1a\n" +
 	".loft.Link\x12/\n" +
 	"\x05Erase\x12\r.loft.LinkRef\x1a\x17.loft.LinkEraseResponse\x125\n" +
-	"\x04List\x12\x15.loft.LinkListRequest\x1a\x16.loft.LinkListResponse2\xfc\x02\n" +
+	"\x04List\x12\x15.loft.LinkListRequest\x1a\x16.loft.LinkListResponse2\xc1\x02\n" +
 	"\x12StewardshipService\x125\n" +
 	"\x03Add\x12\x1b.loft.StewardshipAddRequest\x1a\x11.loft.Stewardship\x125\n" +
 	"\x03Get\x12\x1b.loft.StewardshipGetRequest\x1a\x11.loft.Stewardship\x129\n" +
-	"\x05Patch\x12\x1d.loft.StewardshipPatchRequest\x1a\x11.loft.Stewardship\x129\n" +
-	"\x05Apply\x12\x1d.loft.StewardshipApplyRequest\x1a\x11.loft.Stewardship\x12=\n" +
+	"\x05Patch\x12\x1d.loft.StewardshipPatchRequest\x1a\x11.loft.Stewardship\x12=\n" +
 	"\x05Erase\x12\x14.loft.StewardshipRef\x1a\x1e.loft.StewardshipEraseResponse\x12C\n" +
 	"\x04List\x12\x1c.loft.StewardshipListRequest\x1a\x1d.loft.StewardshipListResponseB\x1aZ\x18github.com/lesomnus/loftb\beditionsp\xe8\a"
 
-var file_loft_history_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_loft_history_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
 var file_loft_history_svc_g_proto_goTypes = []any{
 	(*PlacementAddRequest)(nil),      // 0: loft.PlacementAddRequest
 	(*PlacementAddManyRequest)(nil),  // 1: loft.PlacementAddManyRequest
@@ -6308,165 +6118,152 @@ var file_loft_history_svc_g_proto_goTypes = []any{
 	(*PlacementRef)(nil),             // 4: loft.PlacementRef
 	(*PlacementSelect)(nil),          // 5: loft.PlacementSelect
 	(*PlacementPatchRequest)(nil),    // 6: loft.PlacementPatchRequest
-	(*PlacementApplyRequest)(nil),    // 7: loft.PlacementApplyRequest
-	(*PlacementEraseResponse)(nil),   // 8: loft.PlacementEraseResponse
-	(*PlacementListRequest)(nil),     // 9: loft.PlacementListRequest
-	(*PlacementListResponse)(nil),    // 10: loft.PlacementListResponse
-	(*PlacementFilter)(nil),          // 11: loft.PlacementFilter
-	(*LinkAddRequest)(nil),           // 12: loft.LinkAddRequest
-	(*LinkGetRequest)(nil),           // 13: loft.LinkGetRequest
-	(*LinkRef)(nil),                  // 14: loft.LinkRef
-	(*LinkSelect)(nil),               // 15: loft.LinkSelect
-	(*LinkPatchRequest)(nil),         // 16: loft.LinkPatchRequest
-	(*LinkApplyRequest)(nil),         // 17: loft.LinkApplyRequest
-	(*LinkEraseResponse)(nil),        // 18: loft.LinkEraseResponse
-	(*LinkListRequest)(nil),          // 19: loft.LinkListRequest
-	(*LinkListResponse)(nil),         // 20: loft.LinkListResponse
-	(*LinkFilter)(nil),               // 21: loft.LinkFilter
-	(*StewardshipAddRequest)(nil),    // 22: loft.StewardshipAddRequest
-	(*StewardshipGetRequest)(nil),    // 23: loft.StewardshipGetRequest
-	(*StewardshipRef)(nil),           // 24: loft.StewardshipRef
-	(*StewardshipSelect)(nil),        // 25: loft.StewardshipSelect
-	(*StewardshipPatchRequest)(nil),  // 26: loft.StewardshipPatchRequest
-	(*StewardshipApplyRequest)(nil),  // 27: loft.StewardshipApplyRequest
-	(*StewardshipEraseResponse)(nil), // 28: loft.StewardshipEraseResponse
-	(*StewardshipListRequest)(nil),   // 29: loft.StewardshipListRequest
-	(*StewardshipListResponse)(nil),  // 30: loft.StewardshipListResponse
-	(*StewardshipFilter)(nil),        // 31: loft.StewardshipFilter
-	nil,                              // 32: loft.LinkAddRequest.LabelsEntry
-	nil,                              // 33: loft.LinkPatchRequest.LabelsEntry
-	(*TenantRef)(nil),                // 34: loft.TenantRef
-	(*AssetRef)(nil),                 // 35: loft.AssetRef
-	(*timestamppb.Timestamp)(nil),    // 36: google.protobuf.Timestamp
-	(*Placement)(nil),                // 37: loft.Placement
-	(*TenantSelect)(nil),             // 38: loft.TenantSelect
-	(*AssetSelect)(nil),              // 39: loft.AssetSelect
-	(*patchpb.Patch)(nil),            // 40: patch.Patch
-	(*Link)(nil),                     // 41: loft.Link
-	(*PartyRef)(nil),                 // 42: loft.PartyRef
-	(*PartySelect)(nil),              // 43: loft.PartySelect
-	(*Stewardship)(nil),              // 44: loft.Stewardship
+	(*PlacementEraseResponse)(nil),   // 7: loft.PlacementEraseResponse
+	(*PlacementListRequest)(nil),     // 8: loft.PlacementListRequest
+	(*PlacementListResponse)(nil),    // 9: loft.PlacementListResponse
+	(*PlacementFilter)(nil),          // 10: loft.PlacementFilter
+	(*LinkAddRequest)(nil),           // 11: loft.LinkAddRequest
+	(*LinkGetRequest)(nil),           // 12: loft.LinkGetRequest
+	(*LinkRef)(nil),                  // 13: loft.LinkRef
+	(*LinkSelect)(nil),               // 14: loft.LinkSelect
+	(*LinkPatchRequest)(nil),         // 15: loft.LinkPatchRequest
+	(*LinkEraseResponse)(nil),        // 16: loft.LinkEraseResponse
+	(*LinkListRequest)(nil),          // 17: loft.LinkListRequest
+	(*LinkListResponse)(nil),         // 18: loft.LinkListResponse
+	(*LinkFilter)(nil),               // 19: loft.LinkFilter
+	(*StewardshipAddRequest)(nil),    // 20: loft.StewardshipAddRequest
+	(*StewardshipGetRequest)(nil),    // 21: loft.StewardshipGetRequest
+	(*StewardshipRef)(nil),           // 22: loft.StewardshipRef
+	(*StewardshipSelect)(nil),        // 23: loft.StewardshipSelect
+	(*StewardshipPatchRequest)(nil),  // 24: loft.StewardshipPatchRequest
+	(*StewardshipEraseResponse)(nil), // 25: loft.StewardshipEraseResponse
+	(*StewardshipListRequest)(nil),   // 26: loft.StewardshipListRequest
+	(*StewardshipListResponse)(nil),  // 27: loft.StewardshipListResponse
+	(*StewardshipFilter)(nil),        // 28: loft.StewardshipFilter
+	nil,                              // 29: loft.LinkAddRequest.LabelsEntry
+	nil,                              // 30: loft.LinkPatchRequest.LabelsEntry
+	(*TenantRef)(nil),                // 31: loft.TenantRef
+	(*AssetRef)(nil),                 // 32: loft.AssetRef
+	(*timestamppb.Timestamp)(nil),    // 33: google.protobuf.Timestamp
+	(*Placement)(nil),                // 34: loft.Placement
+	(*TenantSelect)(nil),             // 35: loft.TenantSelect
+	(*AssetSelect)(nil),              // 36: loft.AssetSelect
+	(*Link)(nil),                     // 37: loft.Link
+	(*PartyRef)(nil),                 // 38: loft.PartyRef
+	(*PartySelect)(nil),              // 39: loft.PartySelect
+	(*Stewardship)(nil),              // 40: loft.Stewardship
 }
 var file_loft_history_svc_g_proto_depIdxs = []int32{
-	34, // 0: loft.PlacementAddRequest.tenant:type_name -> loft.TenantRef
-	35, // 1: loft.PlacementAddRequest.child:type_name -> loft.AssetRef
-	35, // 2: loft.PlacementAddRequest.parent:type_name -> loft.AssetRef
-	36, // 3: loft.PlacementAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	36, // 4: loft.PlacementAddRequest.date_start:type_name -> google.protobuf.Timestamp
-	36, // 5: loft.PlacementAddRequest.date_end:type_name -> google.protobuf.Timestamp
-	36, // 6: loft.PlacementAddRequest.date_superseded:type_name -> google.protobuf.Timestamp
+	31, // 0: loft.PlacementAddRequest.tenant:type_name -> loft.TenantRef
+	32, // 1: loft.PlacementAddRequest.child:type_name -> loft.AssetRef
+	32, // 2: loft.PlacementAddRequest.parent:type_name -> loft.AssetRef
+	33, // 3: loft.PlacementAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	33, // 4: loft.PlacementAddRequest.date_start:type_name -> google.protobuf.Timestamp
+	33, // 5: loft.PlacementAddRequest.date_end:type_name -> google.protobuf.Timestamp
+	33, // 6: loft.PlacementAddRequest.date_superseded:type_name -> google.protobuf.Timestamp
 	0,  // 7: loft.PlacementAddManyRequest.items:type_name -> loft.PlacementAddRequest
-	37, // 8: loft.PlacementAddManyResponse.items:type_name -> loft.Placement
+	34, // 8: loft.PlacementAddManyResponse.items:type_name -> loft.Placement
 	4,  // 9: loft.PlacementGetRequest.ref:type_name -> loft.PlacementRef
 	5,  // 10: loft.PlacementGetRequest.select:type_name -> loft.PlacementSelect
-	38, // 11: loft.PlacementSelect.tenant:type_name -> loft.TenantSelect
-	39, // 12: loft.PlacementSelect.child:type_name -> loft.AssetSelect
-	39, // 13: loft.PlacementSelect.parent:type_name -> loft.AssetSelect
+	35, // 11: loft.PlacementSelect.tenant:type_name -> loft.TenantSelect
+	36, // 12: loft.PlacementSelect.child:type_name -> loft.AssetSelect
+	36, // 13: loft.PlacementSelect.parent:type_name -> loft.AssetSelect
 	4,  // 14: loft.PlacementPatchRequest.ref:type_name -> loft.PlacementRef
-	36, // 15: loft.PlacementPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	36, // 16: loft.PlacementPatchRequest.date_start:type_name -> google.protobuf.Timestamp
-	36, // 17: loft.PlacementPatchRequest.date_end:type_name -> google.protobuf.Timestamp
-	36, // 18: loft.PlacementPatchRequest.date_superseded:type_name -> google.protobuf.Timestamp
-	4,  // 19: loft.PlacementApplyRequest.ref:type_name -> loft.PlacementRef
-	40, // 20: loft.PlacementApplyRequest.patch:type_name -> patch.Patch
-	11, // 21: loft.PlacementListRequest.filters:type_name -> loft.PlacementFilter
-	37, // 22: loft.PlacementListResponse.items:type_name -> loft.Placement
-	4,  // 23: loft.PlacementFilter.ref:type_name -> loft.PlacementRef
-	35, // 24: loft.PlacementFilter.child:type_name -> loft.AssetRef
-	35, // 25: loft.PlacementFilter.parent:type_name -> loft.AssetRef
-	34, // 26: loft.LinkAddRequest.tenant:type_name -> loft.TenantRef
-	32, // 27: loft.LinkAddRequest.labels:type_name -> loft.LinkAddRequest.LabelsEntry
-	35, // 28: loft.LinkAddRequest.source:type_name -> loft.AssetRef
-	35, // 29: loft.LinkAddRequest.target:type_name -> loft.AssetRef
-	36, // 30: loft.LinkAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	36, // 31: loft.LinkAddRequest.date_start:type_name -> google.protobuf.Timestamp
-	36, // 32: loft.LinkAddRequest.date_end:type_name -> google.protobuf.Timestamp
-	36, // 33: loft.LinkAddRequest.date_superseded:type_name -> google.protobuf.Timestamp
-	14, // 34: loft.LinkGetRequest.ref:type_name -> loft.LinkRef
-	15, // 35: loft.LinkGetRequest.select:type_name -> loft.LinkSelect
-	38, // 36: loft.LinkSelect.tenant:type_name -> loft.TenantSelect
-	39, // 37: loft.LinkSelect.source:type_name -> loft.AssetSelect
-	39, // 38: loft.LinkSelect.target:type_name -> loft.AssetSelect
-	14, // 39: loft.LinkPatchRequest.ref:type_name -> loft.LinkRef
-	33, // 40: loft.LinkPatchRequest.labels:type_name -> loft.LinkPatchRequest.LabelsEntry
-	36, // 41: loft.LinkPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	36, // 42: loft.LinkPatchRequest.date_start:type_name -> google.protobuf.Timestamp
-	36, // 43: loft.LinkPatchRequest.date_end:type_name -> google.protobuf.Timestamp
-	36, // 44: loft.LinkPatchRequest.date_superseded:type_name -> google.protobuf.Timestamp
-	14, // 45: loft.LinkApplyRequest.ref:type_name -> loft.LinkRef
-	40, // 46: loft.LinkApplyRequest.patch:type_name -> patch.Patch
-	21, // 47: loft.LinkListRequest.filters:type_name -> loft.LinkFilter
-	41, // 48: loft.LinkListResponse.items:type_name -> loft.Link
-	14, // 49: loft.LinkFilter.ref:type_name -> loft.LinkRef
-	35, // 50: loft.LinkFilter.source:type_name -> loft.AssetRef
-	35, // 51: loft.LinkFilter.target:type_name -> loft.AssetRef
-	34, // 52: loft.StewardshipAddRequest.tenant:type_name -> loft.TenantRef
-	35, // 53: loft.StewardshipAddRequest.asset:type_name -> loft.AssetRef
-	42, // 54: loft.StewardshipAddRequest.party:type_name -> loft.PartyRef
-	36, // 55: loft.StewardshipAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	36, // 56: loft.StewardshipAddRequest.date_start:type_name -> google.protobuf.Timestamp
-	36, // 57: loft.StewardshipAddRequest.date_end:type_name -> google.protobuf.Timestamp
-	36, // 58: loft.StewardshipAddRequest.date_superseded:type_name -> google.protobuf.Timestamp
-	24, // 59: loft.StewardshipGetRequest.ref:type_name -> loft.StewardshipRef
-	25, // 60: loft.StewardshipGetRequest.select:type_name -> loft.StewardshipSelect
-	38, // 61: loft.StewardshipSelect.tenant:type_name -> loft.TenantSelect
-	39, // 62: loft.StewardshipSelect.asset:type_name -> loft.AssetSelect
-	43, // 63: loft.StewardshipSelect.party:type_name -> loft.PartySelect
-	24, // 64: loft.StewardshipPatchRequest.ref:type_name -> loft.StewardshipRef
-	36, // 65: loft.StewardshipPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	36, // 66: loft.StewardshipPatchRequest.date_start:type_name -> google.protobuf.Timestamp
-	36, // 67: loft.StewardshipPatchRequest.date_end:type_name -> google.protobuf.Timestamp
-	36, // 68: loft.StewardshipPatchRequest.date_superseded:type_name -> google.protobuf.Timestamp
-	24, // 69: loft.StewardshipApplyRequest.ref:type_name -> loft.StewardshipRef
-	40, // 70: loft.StewardshipApplyRequest.patch:type_name -> patch.Patch
-	31, // 71: loft.StewardshipListRequest.filters:type_name -> loft.StewardshipFilter
-	44, // 72: loft.StewardshipListResponse.items:type_name -> loft.Stewardship
-	24, // 73: loft.StewardshipFilter.ref:type_name -> loft.StewardshipRef
-	35, // 74: loft.StewardshipFilter.asset:type_name -> loft.AssetRef
-	42, // 75: loft.StewardshipFilter.party:type_name -> loft.PartyRef
-	0,  // 76: loft.PlacementService.Add:input_type -> loft.PlacementAddRequest
-	1,  // 77: loft.PlacementService.AddMany:input_type -> loft.PlacementAddManyRequest
-	3,  // 78: loft.PlacementService.Get:input_type -> loft.PlacementGetRequest
-	6,  // 79: loft.PlacementService.Patch:input_type -> loft.PlacementPatchRequest
-	7,  // 80: loft.PlacementService.Apply:input_type -> loft.PlacementApplyRequest
-	4,  // 81: loft.PlacementService.Erase:input_type -> loft.PlacementRef
-	9,  // 82: loft.PlacementService.List:input_type -> loft.PlacementListRequest
-	12, // 83: loft.LinkService.Add:input_type -> loft.LinkAddRequest
-	13, // 84: loft.LinkService.Get:input_type -> loft.LinkGetRequest
-	16, // 85: loft.LinkService.Patch:input_type -> loft.LinkPatchRequest
-	17, // 86: loft.LinkService.Apply:input_type -> loft.LinkApplyRequest
-	14, // 87: loft.LinkService.Erase:input_type -> loft.LinkRef
-	19, // 88: loft.LinkService.List:input_type -> loft.LinkListRequest
-	22, // 89: loft.StewardshipService.Add:input_type -> loft.StewardshipAddRequest
-	23, // 90: loft.StewardshipService.Get:input_type -> loft.StewardshipGetRequest
-	26, // 91: loft.StewardshipService.Patch:input_type -> loft.StewardshipPatchRequest
-	27, // 92: loft.StewardshipService.Apply:input_type -> loft.StewardshipApplyRequest
-	24, // 93: loft.StewardshipService.Erase:input_type -> loft.StewardshipRef
-	29, // 94: loft.StewardshipService.List:input_type -> loft.StewardshipListRequest
-	37, // 95: loft.PlacementService.Add:output_type -> loft.Placement
-	2,  // 96: loft.PlacementService.AddMany:output_type -> loft.PlacementAddManyResponse
-	37, // 97: loft.PlacementService.Get:output_type -> loft.Placement
-	37, // 98: loft.PlacementService.Patch:output_type -> loft.Placement
-	37, // 99: loft.PlacementService.Apply:output_type -> loft.Placement
-	8,  // 100: loft.PlacementService.Erase:output_type -> loft.PlacementEraseResponse
-	10, // 101: loft.PlacementService.List:output_type -> loft.PlacementListResponse
-	41, // 102: loft.LinkService.Add:output_type -> loft.Link
-	41, // 103: loft.LinkService.Get:output_type -> loft.Link
-	41, // 104: loft.LinkService.Patch:output_type -> loft.Link
-	41, // 105: loft.LinkService.Apply:output_type -> loft.Link
-	18, // 106: loft.LinkService.Erase:output_type -> loft.LinkEraseResponse
-	20, // 107: loft.LinkService.List:output_type -> loft.LinkListResponse
-	44, // 108: loft.StewardshipService.Add:output_type -> loft.Stewardship
-	44, // 109: loft.StewardshipService.Get:output_type -> loft.Stewardship
-	44, // 110: loft.StewardshipService.Patch:output_type -> loft.Stewardship
-	44, // 111: loft.StewardshipService.Apply:output_type -> loft.Stewardship
-	28, // 112: loft.StewardshipService.Erase:output_type -> loft.StewardshipEraseResponse
-	30, // 113: loft.StewardshipService.List:output_type -> loft.StewardshipListResponse
-	95, // [95:114] is the sub-list for method output_type
-	76, // [76:95] is the sub-list for method input_type
-	76, // [76:76] is the sub-list for extension type_name
-	76, // [76:76] is the sub-list for extension extendee
-	0,  // [0:76] is the sub-list for field type_name
+	33, // 15: loft.PlacementPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	33, // 16: loft.PlacementPatchRequest.date_start:type_name -> google.protobuf.Timestamp
+	33, // 17: loft.PlacementPatchRequest.date_end:type_name -> google.protobuf.Timestamp
+	33, // 18: loft.PlacementPatchRequest.date_superseded:type_name -> google.protobuf.Timestamp
+	10, // 19: loft.PlacementListRequest.filters:type_name -> loft.PlacementFilter
+	5,  // 20: loft.PlacementListRequest.select:type_name -> loft.PlacementSelect
+	34, // 21: loft.PlacementListResponse.items:type_name -> loft.Placement
+	4,  // 22: loft.PlacementFilter.ref:type_name -> loft.PlacementRef
+	32, // 23: loft.PlacementFilter.child:type_name -> loft.AssetRef
+	32, // 24: loft.PlacementFilter.parent:type_name -> loft.AssetRef
+	31, // 25: loft.LinkAddRequest.tenant:type_name -> loft.TenantRef
+	29, // 26: loft.LinkAddRequest.labels:type_name -> loft.LinkAddRequest.LabelsEntry
+	32, // 27: loft.LinkAddRequest.source:type_name -> loft.AssetRef
+	32, // 28: loft.LinkAddRequest.target:type_name -> loft.AssetRef
+	33, // 29: loft.LinkAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	33, // 30: loft.LinkAddRequest.date_start:type_name -> google.protobuf.Timestamp
+	33, // 31: loft.LinkAddRequest.date_end:type_name -> google.protobuf.Timestamp
+	33, // 32: loft.LinkAddRequest.date_superseded:type_name -> google.protobuf.Timestamp
+	13, // 33: loft.LinkGetRequest.ref:type_name -> loft.LinkRef
+	14, // 34: loft.LinkGetRequest.select:type_name -> loft.LinkSelect
+	35, // 35: loft.LinkSelect.tenant:type_name -> loft.TenantSelect
+	36, // 36: loft.LinkSelect.source:type_name -> loft.AssetSelect
+	36, // 37: loft.LinkSelect.target:type_name -> loft.AssetSelect
+	13, // 38: loft.LinkPatchRequest.ref:type_name -> loft.LinkRef
+	30, // 39: loft.LinkPatchRequest.labels:type_name -> loft.LinkPatchRequest.LabelsEntry
+	33, // 40: loft.LinkPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	33, // 41: loft.LinkPatchRequest.date_start:type_name -> google.protobuf.Timestamp
+	33, // 42: loft.LinkPatchRequest.date_end:type_name -> google.protobuf.Timestamp
+	33, // 43: loft.LinkPatchRequest.date_superseded:type_name -> google.protobuf.Timestamp
+	19, // 44: loft.LinkListRequest.filters:type_name -> loft.LinkFilter
+	14, // 45: loft.LinkListRequest.select:type_name -> loft.LinkSelect
+	37, // 46: loft.LinkListResponse.items:type_name -> loft.Link
+	13, // 47: loft.LinkFilter.ref:type_name -> loft.LinkRef
+	32, // 48: loft.LinkFilter.source:type_name -> loft.AssetRef
+	32, // 49: loft.LinkFilter.target:type_name -> loft.AssetRef
+	31, // 50: loft.StewardshipAddRequest.tenant:type_name -> loft.TenantRef
+	32, // 51: loft.StewardshipAddRequest.asset:type_name -> loft.AssetRef
+	38, // 52: loft.StewardshipAddRequest.party:type_name -> loft.PartyRef
+	33, // 53: loft.StewardshipAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	33, // 54: loft.StewardshipAddRequest.date_start:type_name -> google.protobuf.Timestamp
+	33, // 55: loft.StewardshipAddRequest.date_end:type_name -> google.protobuf.Timestamp
+	33, // 56: loft.StewardshipAddRequest.date_superseded:type_name -> google.protobuf.Timestamp
+	22, // 57: loft.StewardshipGetRequest.ref:type_name -> loft.StewardshipRef
+	23, // 58: loft.StewardshipGetRequest.select:type_name -> loft.StewardshipSelect
+	35, // 59: loft.StewardshipSelect.tenant:type_name -> loft.TenantSelect
+	36, // 60: loft.StewardshipSelect.asset:type_name -> loft.AssetSelect
+	39, // 61: loft.StewardshipSelect.party:type_name -> loft.PartySelect
+	22, // 62: loft.StewardshipPatchRequest.ref:type_name -> loft.StewardshipRef
+	33, // 63: loft.StewardshipPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	33, // 64: loft.StewardshipPatchRequest.date_start:type_name -> google.protobuf.Timestamp
+	33, // 65: loft.StewardshipPatchRequest.date_end:type_name -> google.protobuf.Timestamp
+	33, // 66: loft.StewardshipPatchRequest.date_superseded:type_name -> google.protobuf.Timestamp
+	28, // 67: loft.StewardshipListRequest.filters:type_name -> loft.StewardshipFilter
+	23, // 68: loft.StewardshipListRequest.select:type_name -> loft.StewardshipSelect
+	40, // 69: loft.StewardshipListResponse.items:type_name -> loft.Stewardship
+	22, // 70: loft.StewardshipFilter.ref:type_name -> loft.StewardshipRef
+	32, // 71: loft.StewardshipFilter.asset:type_name -> loft.AssetRef
+	38, // 72: loft.StewardshipFilter.party:type_name -> loft.PartyRef
+	0,  // 73: loft.PlacementService.Add:input_type -> loft.PlacementAddRequest
+	1,  // 74: loft.PlacementService.AddMany:input_type -> loft.PlacementAddManyRequest
+	3,  // 75: loft.PlacementService.Get:input_type -> loft.PlacementGetRequest
+	6,  // 76: loft.PlacementService.Patch:input_type -> loft.PlacementPatchRequest
+	4,  // 77: loft.PlacementService.Erase:input_type -> loft.PlacementRef
+	8,  // 78: loft.PlacementService.List:input_type -> loft.PlacementListRequest
+	11, // 79: loft.LinkService.Add:input_type -> loft.LinkAddRequest
+	12, // 80: loft.LinkService.Get:input_type -> loft.LinkGetRequest
+	15, // 81: loft.LinkService.Patch:input_type -> loft.LinkPatchRequest
+	13, // 82: loft.LinkService.Erase:input_type -> loft.LinkRef
+	17, // 83: loft.LinkService.List:input_type -> loft.LinkListRequest
+	20, // 84: loft.StewardshipService.Add:input_type -> loft.StewardshipAddRequest
+	21, // 85: loft.StewardshipService.Get:input_type -> loft.StewardshipGetRequest
+	24, // 86: loft.StewardshipService.Patch:input_type -> loft.StewardshipPatchRequest
+	22, // 87: loft.StewardshipService.Erase:input_type -> loft.StewardshipRef
+	26, // 88: loft.StewardshipService.List:input_type -> loft.StewardshipListRequest
+	34, // 89: loft.PlacementService.Add:output_type -> loft.Placement
+	2,  // 90: loft.PlacementService.AddMany:output_type -> loft.PlacementAddManyResponse
+	34, // 91: loft.PlacementService.Get:output_type -> loft.Placement
+	34, // 92: loft.PlacementService.Patch:output_type -> loft.Placement
+	7,  // 93: loft.PlacementService.Erase:output_type -> loft.PlacementEraseResponse
+	9,  // 94: loft.PlacementService.List:output_type -> loft.PlacementListResponse
+	37, // 95: loft.LinkService.Add:output_type -> loft.Link
+	37, // 96: loft.LinkService.Get:output_type -> loft.Link
+	37, // 97: loft.LinkService.Patch:output_type -> loft.Link
+	16, // 98: loft.LinkService.Erase:output_type -> loft.LinkEraseResponse
+	18, // 99: loft.LinkService.List:output_type -> loft.LinkListResponse
+	40, // 100: loft.StewardshipService.Add:output_type -> loft.Stewardship
+	40, // 101: loft.StewardshipService.Get:output_type -> loft.Stewardship
+	40, // 102: loft.StewardshipService.Patch:output_type -> loft.Stewardship
+	25, // 103: loft.StewardshipService.Erase:output_type -> loft.StewardshipEraseResponse
+	27, // 104: loft.StewardshipService.List:output_type -> loft.StewardshipListResponse
+	89, // [89:105] is the sub-list for method output_type
+	73, // [73:89] is the sub-list for method input_type
+	73, // [73:73] is the sub-list for extension type_name
+	73, // [73:73] is the sub-list for extension extendee
+	0,  // [0:73] is the sub-list for field type_name
 }
 
 func init() { file_loft_history_svc_g_proto_init() }
@@ -6481,10 +6278,10 @@ func file_loft_history_svc_g_proto_init() {
 	file_loft_history_svc_g_proto_msgTypes[4].OneofWrappers = []any{
 		(*placementRef_Id)(nil),
 	}
-	file_loft_history_svc_g_proto_msgTypes[14].OneofWrappers = []any{
+	file_loft_history_svc_g_proto_msgTypes[13].OneofWrappers = []any{
 		(*linkRef_Id)(nil),
 	}
-	file_loft_history_svc_g_proto_msgTypes[24].OneofWrappers = []any{
+	file_loft_history_svc_g_proto_msgTypes[22].OneofWrappers = []any{
 		(*stewardshipRef_Id)(nil),
 	}
 	type x struct{}
@@ -6493,7 +6290,7 @@ func file_loft_history_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_history_svc_g_proto_rawDesc), len(file_loft_history_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   34,
+			NumMessages:   31,
 			NumExtensions: 0,
 			NumServices:   3,
 		},

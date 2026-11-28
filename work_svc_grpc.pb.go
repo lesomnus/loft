@@ -22,7 +22,6 @@ const (
 	WorkOrderService_Add_FullMethodName      = "/loft.WorkOrderService/Add"
 	WorkOrderService_Get_FullMethodName      = "/loft.WorkOrderService/Get"
 	WorkOrderService_Patch_FullMethodName    = "/loft.WorkOrderService/Patch"
-	WorkOrderService_Apply_FullMethodName    = "/loft.WorkOrderService/Apply"
 	WorkOrderService_Erase_FullMethodName    = "/loft.WorkOrderService/Erase"
 	WorkOrderService_List_FullMethodName     = "/loft.WorkOrderService/List"
 	WorkOrderService_Watch_FullMethodName    = "/loft.WorkOrderService/Watch"
@@ -41,23 +40,29 @@ type WorkOrderServiceClient interface {
 	Get(ctx context.Context, in *WorkOrderGetRequest, opts ...grpc.CallOption) (*WorkOrder, error)
 	// Patch updates an existing WorkOrder
 	Patch(ctx context.Context, in *WorkOrderPatchRequest, opts ...grpc.CallOption) (*WorkOrder, error)
-	// Apply applies a patch document to an existing WorkOrder
-	Apply(ctx context.Context, in *WorkOrderApplyRequest, opts ...grpc.CallOption) (*WorkOrder, error)
 	// Erase deletes a WorkOrder
 	Erase(ctx context.Context, in *WorkOrderRef, opts ...grpc.CallOption) (*WorkOrderEraseResponse, error)
 	// List reads WorkOrders a page at a time.
 	List(ctx context.Context, in *WorkOrderListRequest, opts ...grpc.CallOption) (*WorkOrderListResponse, error)
 	// Watch the WorkOrders this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(ctx context.Context, in *WorkOrderWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WorkOrderWatchResponse], error)
 	Update(ctx context.Context, in *WorkOrderUpdateRequest, opts ...grpc.CallOption) (*WorkOrder, error)
 	// Complete closes it; one that recurs opens the next.
@@ -97,16 +102,6 @@ func (c *workOrderServiceClient) Patch(ctx context.Context, in *WorkOrderPatchRe
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(WorkOrder)
 	err := c.cc.Invoke(ctx, WorkOrderService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *workOrderServiceClient) Apply(ctx context.Context, in *WorkOrderApplyRequest, opts ...grpc.CallOption) (*WorkOrder, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(WorkOrder)
-	err := c.cc.Invoke(ctx, WorkOrderService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -192,23 +187,29 @@ type WorkOrderServiceServer interface {
 	Get(context.Context, *WorkOrderGetRequest) (*WorkOrder, error)
 	// Patch updates an existing WorkOrder
 	Patch(context.Context, *WorkOrderPatchRequest) (*WorkOrder, error)
-	// Apply applies a patch document to an existing WorkOrder
-	Apply(context.Context, *WorkOrderApplyRequest) (*WorkOrder, error)
 	// Erase deletes a WorkOrder
 	Erase(context.Context, *WorkOrderRef) (*WorkOrderEraseResponse, error)
 	// List reads WorkOrders a page at a time.
 	List(context.Context, *WorkOrderListRequest) (*WorkOrderListResponse, error)
 	// Watch the WorkOrders this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(*WorkOrderWatchRequest, grpc.ServerStreamingServer[WorkOrderWatchResponse]) error
 	Update(context.Context, *WorkOrderUpdateRequest) (*WorkOrder, error)
 	// Complete closes it; one that recurs opens the next.
@@ -232,9 +233,6 @@ func (UnimplementedWorkOrderServiceServer) Get(context.Context, *WorkOrderGetReq
 }
 func (UnimplementedWorkOrderServiceServer) Patch(context.Context, *WorkOrderPatchRequest) (*WorkOrder, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedWorkOrderServiceServer) Apply(context.Context, *WorkOrderApplyRequest) (*WorkOrder, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedWorkOrderServiceServer) Erase(context.Context, *WorkOrderRef) (*WorkOrderEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -325,24 +323,6 @@ func _WorkOrderService_Patch_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(WorkOrderServiceServer).Patch(ctx, req.(*WorkOrderPatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _WorkOrderService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(WorkOrderApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(WorkOrderServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: WorkOrderService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(WorkOrderServiceServer).Apply(ctx, req.(*WorkOrderApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -468,10 +448,6 @@ var WorkOrderService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _WorkOrderService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _WorkOrderService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _WorkOrderService_Erase_Handler,
 		},
@@ -506,7 +482,6 @@ const (
 	PurchaseService_Add_FullMethodName     = "/loft.PurchaseService/Add"
 	PurchaseService_Get_FullMethodName     = "/loft.PurchaseService/Get"
 	PurchaseService_Patch_FullMethodName   = "/loft.PurchaseService/Patch"
-	PurchaseService_Apply_FullMethodName   = "/loft.PurchaseService/Apply"
 	PurchaseService_Erase_FullMethodName   = "/loft.PurchaseService/Erase"
 	PurchaseService_List_FullMethodName    = "/loft.PurchaseService/List"
 	PurchaseService_Watch_FullMethodName   = "/loft.PurchaseService/Watch"
@@ -523,23 +498,29 @@ type PurchaseServiceClient interface {
 	Get(ctx context.Context, in *PurchaseGetRequest, opts ...grpc.CallOption) (*Purchase, error)
 	// Patch updates an existing Purchase
 	Patch(ctx context.Context, in *PurchasePatchRequest, opts ...grpc.CallOption) (*Purchase, error)
-	// Apply applies a patch document to an existing Purchase
-	Apply(ctx context.Context, in *PurchaseApplyRequest, opts ...grpc.CallOption) (*Purchase, error)
 	// Erase deletes a Purchase
 	Erase(ctx context.Context, in *PurchaseRef, opts ...grpc.CallOption) (*PurchaseEraseResponse, error)
 	// List reads Purchases a page at a time.
 	List(ctx context.Context, in *PurchaseListRequest, opts ...grpc.CallOption) (*PurchaseListResponse, error)
 	// Watch the Purchases this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(ctx context.Context, in *PurchaseWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[PurchaseWatchResponse], error)
 	// Receive turns what arrived into assets or stock, in a space.
 	Receive(ctx context.Context, in *PurchaseReceiveRequest, opts ...grpc.CallOption) (*PurchaseReceiveResponse, error)
@@ -577,16 +558,6 @@ func (c *purchaseServiceClient) Patch(ctx context.Context, in *PurchasePatchRequ
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Purchase)
 	err := c.cc.Invoke(ctx, PurchaseService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *purchaseServiceClient) Apply(ctx context.Context, in *PurchaseApplyRequest, opts ...grpc.CallOption) (*Purchase, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Purchase)
-	err := c.cc.Invoke(ctx, PurchaseService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -652,23 +623,29 @@ type PurchaseServiceServer interface {
 	Get(context.Context, *PurchaseGetRequest) (*Purchase, error)
 	// Patch updates an existing Purchase
 	Patch(context.Context, *PurchasePatchRequest) (*Purchase, error)
-	// Apply applies a patch document to an existing Purchase
-	Apply(context.Context, *PurchaseApplyRequest) (*Purchase, error)
 	// Erase deletes a Purchase
 	Erase(context.Context, *PurchaseRef) (*PurchaseEraseResponse, error)
 	// List reads Purchases a page at a time.
 	List(context.Context, *PurchaseListRequest) (*PurchaseListResponse, error)
 	// Watch the Purchases this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(*PurchaseWatchRequest, grpc.ServerStreamingServer[PurchaseWatchResponse]) error
 	// Receive turns what arrived into assets or stock, in a space.
 	Receive(context.Context, *PurchaseReceiveRequest) (*PurchaseReceiveResponse, error)
@@ -690,9 +667,6 @@ func (UnimplementedPurchaseServiceServer) Get(context.Context, *PurchaseGetReque
 }
 func (UnimplementedPurchaseServiceServer) Patch(context.Context, *PurchasePatchRequest) (*Purchase, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedPurchaseServiceServer) Apply(context.Context, *PurchaseApplyRequest) (*Purchase, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedPurchaseServiceServer) Erase(context.Context, *PurchaseRef) (*PurchaseEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -777,24 +751,6 @@ func _PurchaseService_Patch_Handler(srv interface{}, ctx context.Context, dec fu
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(PurchaseServiceServer).Patch(ctx, req.(*PurchasePatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _PurchaseService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PurchaseApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PurchaseServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: PurchaseService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PurchaseServiceServer).Apply(ctx, req.(*PurchaseApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -884,10 +840,6 @@ var PurchaseService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _PurchaseService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _PurchaseService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _PurchaseService_Erase_Handler,
 		},
@@ -914,7 +866,6 @@ const (
 	PurchaseLineService_Add_FullMethodName   = "/loft.PurchaseLineService/Add"
 	PurchaseLineService_Get_FullMethodName   = "/loft.PurchaseLineService/Get"
 	PurchaseLineService_Patch_FullMethodName = "/loft.PurchaseLineService/Patch"
-	PurchaseLineService_Apply_FullMethodName = "/loft.PurchaseLineService/Apply"
 	PurchaseLineService_Erase_FullMethodName = "/loft.PurchaseLineService/Erase"
 	PurchaseLineService_List_FullMethodName  = "/loft.PurchaseLineService/List"
 )
@@ -929,8 +880,6 @@ type PurchaseLineServiceClient interface {
 	Get(ctx context.Context, in *PurchaseLineGetRequest, opts ...grpc.CallOption) (*PurchaseLine, error)
 	// Patch updates an existing PurchaseLine
 	Patch(ctx context.Context, in *PurchaseLinePatchRequest, opts ...grpc.CallOption) (*PurchaseLine, error)
-	// Apply applies a patch document to an existing PurchaseLine
-	Apply(ctx context.Context, in *PurchaseLineApplyRequest, opts ...grpc.CallOption) (*PurchaseLine, error)
 	// Erase deletes a PurchaseLine
 	Erase(ctx context.Context, in *PurchaseLineRef, opts ...grpc.CallOption) (*PurchaseLineEraseResponse, error)
 	// List reads PurchaseLines a page at a time.
@@ -975,16 +924,6 @@ func (c *purchaseLineServiceClient) Patch(ctx context.Context, in *PurchaseLineP
 	return out, nil
 }
 
-func (c *purchaseLineServiceClient) Apply(ctx context.Context, in *PurchaseLineApplyRequest, opts ...grpc.CallOption) (*PurchaseLine, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PurchaseLine)
-	err := c.cc.Invoke(ctx, PurchaseLineService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *purchaseLineServiceClient) Erase(ctx context.Context, in *PurchaseLineRef, opts ...grpc.CallOption) (*PurchaseLineEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(PurchaseLineEraseResponse)
@@ -1015,8 +954,6 @@ type PurchaseLineServiceServer interface {
 	Get(context.Context, *PurchaseLineGetRequest) (*PurchaseLine, error)
 	// Patch updates an existing PurchaseLine
 	Patch(context.Context, *PurchaseLinePatchRequest) (*PurchaseLine, error)
-	// Apply applies a patch document to an existing PurchaseLine
-	Apply(context.Context, *PurchaseLineApplyRequest) (*PurchaseLine, error)
 	// Erase deletes a PurchaseLine
 	Erase(context.Context, *PurchaseLineRef) (*PurchaseLineEraseResponse, error)
 	// List reads PurchaseLines a page at a time.
@@ -1039,9 +976,6 @@ func (UnimplementedPurchaseLineServiceServer) Get(context.Context, *PurchaseLine
 }
 func (UnimplementedPurchaseLineServiceServer) Patch(context.Context, *PurchaseLinePatchRequest) (*PurchaseLine, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedPurchaseLineServiceServer) Apply(context.Context, *PurchaseLineApplyRequest) (*PurchaseLine, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedPurchaseLineServiceServer) Erase(context.Context, *PurchaseLineRef) (*PurchaseLineEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -1124,24 +1058,6 @@ func _PurchaseLineService_Patch_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
-func _PurchaseLineService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PurchaseLineApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(PurchaseLineServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: PurchaseLineService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PurchaseLineServiceServer).Apply(ctx, req.(*PurchaseLineApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _PurchaseLineService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(PurchaseLineRef)
 	if err := dec(in); err != nil {
@@ -1196,10 +1112,6 @@ var PurchaseLineService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _PurchaseLineService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _PurchaseLineService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

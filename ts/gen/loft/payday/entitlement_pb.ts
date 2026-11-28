@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file loft/payday/entitlement.proto.
  */
 export const file_loft_payday_entitlement: GenFile = /*@__PURE__*/
-  fileDesc("Ch1sb2Z0L3BheWRheS9lbnRpdGxlbWVudC5wcm90bxIEbG9mdCKLBAoLRW50aXRsZW1lbnQSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAEiQKBnRlbmFudBgCIAEoCzIMLmxvZnQuVGVuYW50QgbyghYCQAESGQoDa2V5GAggASgJQgzqghYCQAGqwRYCGAASJQoFdmFsdWUYCSABKA4yFi5sb2Z0LkVudGl0bGVtZW50VmFsdWUSDgoGYW1vdW50GAogASgDEhoKCGdyYW50X2lkGAsgASgMQgjqghYEEAxAARIVCg1ncmFudF92ZXJzaW9uGAwgASgEEjkKDGRhdGVfdXBkYXRlZBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCB+qCFgOKAQASOwoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIJ6oIWBUABggEAEjoKDmRhdGVfZWZmZWN0aXZlGBAgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIG6oIWAjgBEjkKDGRhdGVfZXhwaXJlcxgRIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCB+qCFgOCAQA6Scr8FTUaFxIFZ3JhbnQaDAoIZ3JhbnRfaWQQCzABGhoSA2tleRoKCgZ0ZW5hbnQQAhoHCgNrZXkQCIq7FgwIMkICCgBIDVICCgAqqAEKEEVudGl0bGVtZW50VmFsdWUSIQodRU5USVRMRU1FTlRfVkFMVUVfVU5TUEVDSUZJRUQQABIZChVFTlRJVExFTUVOVF9WQUxVRV9PRkYQARIYChRFTlRJVExFTUVOVF9WQUxVRV9PThACEhsKF0VOVElUTEVNRU5UX1ZBTFVFX0xJTUlUEAMSHwobRU5USVRMRU1FTlRfVkFMVUVfVU5MSU1JVEVEEARCH1oYZ2l0aHViLmNvbS9sZXNvbW51cy9sb2Z0kgMCCAJiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_orm, file_payday, file_loft_payday_tenant]);
+  fileDesc("Ch1sb2Z0L3BheWRheS9lbnRpdGxlbWVudC5wcm90bxIEbG9mdCKLBAoLRW50aXRsZW1lbnQSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAEiQKBnRlbmFudBgCIAEoCzIMLmxvZnQuVGVuYW50QgbyghYCQAESGQoDa2V5GAggASgJQgzqghYCQAGqwRYCGAASJQoFdmFsdWUYCSABKA4yFi5sb2Z0LkVudGl0bGVtZW50VmFsdWUSDgoGYW1vdW50GAogASgDEhoKCGdyYW50X2lkGAsgASgMQgjqghYEEAxAARIVCg1ncmFudF92ZXJzaW9uGAwgASgEEjkKDGRhdGVfdXBkYXRlZBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCB+qCFgOKAQASOwoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIJ6oIWBUABggEAEjoKDmRhdGVfZWZmZWN0aXZlGBAgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIG6oIWAjgBEjkKDGRhdGVfZXhwaXJlZBgRIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCB+qCFgOCAQA6Scr8FTUaFxIFZ3JhbnQaDAoIZ3JhbnRfaWQQCzABGhoSA2tleRoKCgZ0ZW5hbnQQAhoHCgNrZXkQCIq7FgwIMkICCgBIDVICCgAqqAEKEEVudGl0bGVtZW50VmFsdWUSIQodRU5USVRMRU1FTlRfVkFMVUVfVU5TUEVDSUZJRUQQABIZChVFTlRJVExFTUVOVF9WQUxVRV9PRkYQARIYChRFTlRJVExFTUVOVF9WQUxVRV9PThACEhsKF0VOVElUTEVNRU5UX1ZBTFVFX0xJTUlUEAMSHwobRU5USVRMRU1FTlRfVkFMVUVfVU5MSU1JVEVEEARCH1oYZ2l0aHViLmNvbS9sZXNvbW51cy9sb2Z0kgMCCAJiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_orm, file_payday, file_loft_payday_tenant]);
 
 /**
  * Entitlement is one grant a source issued a tenant, as the app keeps a copy
@@ -101,7 +101,7 @@ export type Entitlement = Message<"loft.Entitlement"> & {
   dateCreated?: Timestamp | undefined;
 
   /**
-   * DateEffective and DateExpires are the grant's window: in force from the
+   * DateEffective and DateExpired are the grant's window: in force from the
    * one, and no longer from the other. A grant may say no beginning, which is
    * from always; every grant says when it ends.
    *
@@ -110,9 +110,9 @@ export type Entitlement = Message<"loft.Entitlement"> & {
   dateEffective?: Timestamp | undefined;
 
   /**
-   * @generated from field: google.protobuf.Timestamp date_expires = 17;
+   * @generated from field: google.protobuf.Timestamp date_expired = 17;
    */
-  dateExpires?: Timestamp | undefined;
+  dateExpired?: Timestamp | undefined;
 };
 
 /**

@@ -21,30 +21,32 @@ import (
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/lesomnus/loft/internal/ent/session"
 	"github.com/lesomnus/loft/internal/identity"
+	"github.com/lesomnus/loft/internal/refusal"
 	"github.com/lesomnus/loft/server/pd"
 	"github.com/lesomnus/loft/server/policy"
+	"google.golang.org/grpc/codes"
 )
 
 var (
 	// ErrNoWorkspace is a sign-in into a deployment with no workspace yet,
 	// or into a tenant this one does not serve: `loft init` puts the
 	// workspace up.
-	ErrNoWorkspace = errors.New("there is no workspace here for the tenant roster vouched in: `loft init` puts it up")
+	ErrNoWorkspace = refusal.New(codes.FailedPrecondition, "there is no workspace here for the tenant roster vouched in: `loft init` puts it up")
 
 	// ErrRecord is a person record a member cannot be linked to: none of
 	// this workspace's, or somebody else's already.
-	ErrRecord = errors.New("not a person record a member can be")
+	ErrRecord = refusal.New(codes.FailedPrecondition, "not a person record a member can be")
 
 	// ErrMember is somebody who is a member here already.
-	ErrMember = errors.New("a member here already")
+	ErrMember = refusal.New(codes.AlreadyExists, "a member here already")
 
 	// ErrNoRole is somebody roster has in the tenant who may call nothing
 	// here: no role of Loft's bound to them there (D89). They come no
 	// further, and are no member for having tried.
-	ErrNoRole = errors.New("roster binds them no role of Loft's")
+	ErrNoRole = refusal.New(codes.PermissionDenied, "roster binds them no role of Loft's")
 
 	// ErrRole is a role Loft does not ship (`policy.Roles`).
-	ErrRole = errors.New("not a role Loft ships: owner, admin, manager, member or auditor")
+	ErrRole = refusal.New(codes.InvalidArgument, "not a role Loft ships: owner, admin, manager, member or auditor")
 )
 
 // People is roster, as a membership is made with it: the addresses it holds as
@@ -404,5 +406,5 @@ func freeAlias(ctx context.Context, db *ent.Client, tenant pdid.Id, want string)
 			return alias, nil
 		}
 	}
-	return "", fmt.Errorf("too many members called %s here", want)
+	return "", refusal.Errorf(codes.FailedPrecondition, "too many members called %s here", want)
 }

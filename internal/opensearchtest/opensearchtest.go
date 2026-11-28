@@ -37,9 +37,9 @@ func Config(t testing.TB) opensearch.Config {
 
 	b := make([]byte, 4)
 	_, _ = rand.Read(b)
-	c := opensearch.Config{
-		CaFile: os.Getenv("PDTEST_OPENSEARCH_CA"),
-		Index:  "lofttest-" + hex.EncodeToString(b),
+	c := opensearch.Config{Index: "lofttest-" + hex.EncodeToString(b)}
+	if ca := os.Getenv("PDTEST_OPENSEARCH_CA"); ca != "" {
+		require.NoError(t, c.Ca.SetFile(ca))
 	}
 	if u.User != nil {
 		c.Username = u.User.Username()

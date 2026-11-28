@@ -12,6 +12,7 @@ import (
 
 	app "github.com/lesomnus/loft"
 	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
+	"github.com/lesomnus/loft/internal/moment"
 	"github.com/lesomnus/loft/server/tenancy"
 )
 
@@ -311,7 +312,7 @@ func (t *Tx) restoreWorkspace(by string) (*app.Tenant, error) {
 	}
 	// Held before the moment is taken, as an operation holds what it
 	// changes ([Tx.lockReservations]).
-	passed, err := t.closedPast(moment(cur.GetDateClosed().AsTime()))
+	passed, err := t.closedPast(moment.Of(cur.GetDateClosed().AsTime()))
 	if err != nil {
 		return nil, err
 	}

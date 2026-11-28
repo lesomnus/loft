@@ -57,6 +57,23 @@ them hold. An epoch-6 store keeps `holder.role` and its exports hold
 `ownerless` of its `account.depart` no longer read, and its roster has none
 of the roles Loft asks about, so nobody would sign in.
 
+Epoch 8 is roster's epoch 22 (loft#356, Claude's, 2026-11-28): roster
+carries nothing from before its `ad13c3b1`, so the roster an epoch-7 build
+ran -- the one in this process, on `auth.roster.db`, and the one beside it
+-- is made again, and Loft is installed in it as an app whose roles are its
+own (`loft-app`, `loft-everything` and roster's `app-administrator`, on
+either roster): an epoch-7 store's members, its workspace and its roles at
+roster are under identifiers and in roles the new roster does not have.
+payday's grant ends at `date_expired`, so an epoch-7 store's
+`entitlement.date_expires` is read by nothing, and `server.tls` and
+`app.billing.levyan.tls` name no files any more (`cert`, `key`,
+`client_ca` and `ca` hold the PEM or `${file:…}`), so an epoch-7
+configuration that says `cert_file`, `key_file`, `client_ca_file` or
+`ca_file` there is refused. Loft's own two keys that named a CA's file,
+`auth.roster.ca_file` and `app.search.opensearch.ca_file`, are values the
+same way (`auth.roster.ca`, `app.search.opensearch.ca`), and an epoch-7
+configuration that says either is refused too.
+
 From launch the rules below that keep an earlier build's data readable
 apply, and the epoch does not move without the owner's word.
 
@@ -84,11 +101,13 @@ with what it is, and fails on the rest. Fix what it says, or add it there.
 ## Upgrading payday
 
 ```sh
+(cd ts && npm ci)                       # pd upgrade runs protoc-gen-es from ts/node_modules
 go get github.com/lesomnus/roster@<the roster generated with that payday>
 go tool pd upgrade --payday <version>   # go get, tidy, its floors, and its pd gen --ts
 ```
 
-roster first: loft links the roster generated with the payday it links, and a
+`npm ci` in `ts` first: without it `pd upgrade` stops at once, finding no
+`protoc-gen-es`. roster next: loft links the roster generated with the payday it links, and a
 generated stamp from another payday is refused when it runs. `pd upgrade`
 commits nothing. Renovate leaves payday, protobuf-orm and roster alone
 (`renovate.json`, payday's `renovate/app` preset) -- only this moves them.
@@ -350,12 +369,25 @@ on: who owns the workspace is whom roster binds `loft-owner`, which a
 member leaving here does not change (D89). `loft identity depart` does it now
 for one member, and `Lifecycle.Reconcile` finds what the stream missed -- it
 replays nothing -- every `app.members.reconcile` by itself, and now with
-`loft identity reconcile`. The role Loft is installed with carries every
-method in `identity.AgentMethods` -- `/loft.*/*` among them, so that the
-roles it writes are grants it may make -- and is installed with `--administer
-'/loft.*/*'`, without which the tenant's administrators could bind none of
-them; installing again leaves an existing role as it is, and a role is
-changed with `roster role patch`, the whole list (`docs/dev/identity.md`).
+`loft identity reconcile`. While roster cannot be asked the sweep decides
+nothing of whom it could not ask, and fails no pass for it.
+
+Loft is an app at roster (roster's `docs/apps.md`), installed on either
+roster by one road with the same lists (D92): `roster app install` beside
+it, roster's `cli.InstallApp` in this process (`identity.embedded.agent`).
+`--allow` is `identity.AllowMethods`, roster's role `loft-app`: what Loft
+asks roster, and no verb over Loft's roles; `--serves '/loft.*/*'` is
+`loft-everything`, a role of Loft's bound to its holder, so that the roles
+it writes are grants it may make; and roster's `app-administrator`, bound
+for Loft, is how it writes, widens and binds them. `--administer` names
+nobody in this process, and beside it whom the operator names -- the docs
+say the tenant's `admin` -- who then holds every method a role of Loft's may
+hold and binds Loft's roles at roster. The key allows
+`identity.AgentMethods`, the role and binding verbs among them. Every role
+Loft writes says `app`. Installing again leaves an existing role as it is:
+`loft-app` is changed with `roster role patch`, the whole list
+(`docs/dev/identity.md`), and in this process Loft adds to it what a later
+build asks.
 
 Through roster's issuer instead (`auth.sso`, `server/sso`), Loft is a relying
 party in the `itself` shape of roster's `docs/relying-party.md`: `GET

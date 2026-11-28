@@ -22,7 +22,6 @@ const (
 	InventoryCountService_Add_FullMethodName           = "/loft.InventoryCountService/Add"
 	InventoryCountService_Get_FullMethodName           = "/loft.InventoryCountService/Get"
 	InventoryCountService_Patch_FullMethodName         = "/loft.InventoryCountService/Patch"
-	InventoryCountService_Apply_FullMethodName         = "/loft.InventoryCountService/Apply"
 	InventoryCountService_Erase_FullMethodName         = "/loft.InventoryCountService/Erase"
 	InventoryCountService_List_FullMethodName          = "/loft.InventoryCountService/List"
 	InventoryCountService_Watch_FullMethodName         = "/loft.InventoryCountService/Watch"
@@ -44,23 +43,29 @@ type InventoryCountServiceClient interface {
 	Get(ctx context.Context, in *InventoryCountGetRequest, opts ...grpc.CallOption) (*InventoryCount, error)
 	// Patch updates an existing InventoryCount
 	Patch(ctx context.Context, in *InventoryCountPatchRequest, opts ...grpc.CallOption) (*InventoryCount, error)
-	// Apply applies a patch document to an existing InventoryCount
-	Apply(ctx context.Context, in *InventoryCountApplyRequest, opts ...grpc.CallOption) (*InventoryCount, error)
 	// Erase deletes a InventoryCount
 	Erase(ctx context.Context, in *InventoryCountRef, opts ...grpc.CallOption) (*InventoryCountEraseResponse, error)
 	// List reads InventoryCounts a page at a time.
 	List(ctx context.Context, in *InventoryCountListRequest, opts ...grpc.CallOption) (*InventoryCountListResponse, error)
 	// Watch the InventoryCounts this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(ctx context.Context, in *InventoryCountWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[InventoryCountWatchResponse], error)
 	// Scan records that something was seen, where. Offline scans arrive with the
 	// device's `date_seen` and their own op, so a replay is the same scan.
@@ -113,16 +118,6 @@ func (c *inventoryCountServiceClient) Patch(ctx context.Context, in *InventoryCo
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(InventoryCount)
 	err := c.cc.Invoke(ctx, InventoryCountService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *inventoryCountServiceClient) Apply(ctx context.Context, in *InventoryCountApplyRequest, opts ...grpc.CallOption) (*InventoryCount, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(InventoryCount)
-	err := c.cc.Invoke(ctx, InventoryCountService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -238,23 +233,29 @@ type InventoryCountServiceServer interface {
 	Get(context.Context, *InventoryCountGetRequest) (*InventoryCount, error)
 	// Patch updates an existing InventoryCount
 	Patch(context.Context, *InventoryCountPatchRequest) (*InventoryCount, error)
-	// Apply applies a patch document to an existing InventoryCount
-	Apply(context.Context, *InventoryCountApplyRequest) (*InventoryCount, error)
 	// Erase deletes a InventoryCount
 	Erase(context.Context, *InventoryCountRef) (*InventoryCountEraseResponse, error)
 	// List reads InventoryCounts a page at a time.
 	List(context.Context, *InventoryCountListRequest) (*InventoryCountListResponse, error)
 	// Watch the InventoryCounts this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(*InventoryCountWatchRequest, grpc.ServerStreamingServer[InventoryCountWatchResponse]) error
 	// Scan records that something was seen, where. Offline scans arrive with the
 	// device's `date_seen` and their own op, so a replay is the same scan.
@@ -291,9 +292,6 @@ func (UnimplementedInventoryCountServiceServer) Get(context.Context, *InventoryC
 }
 func (UnimplementedInventoryCountServiceServer) Patch(context.Context, *InventoryCountPatchRequest) (*InventoryCount, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedInventoryCountServiceServer) Apply(context.Context, *InventoryCountApplyRequest) (*InventoryCount, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedInventoryCountServiceServer) Erase(context.Context, *InventoryCountRef) (*InventoryCountEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -393,24 +391,6 @@ func _InventoryCountService_Patch_Handler(srv interface{}, ctx context.Context, 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(InventoryCountServiceServer).Patch(ctx, req.(*InventoryCountPatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _InventoryCountService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(InventoryCountApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(InventoryCountServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: InventoryCountService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(InventoryCountServiceServer).Apply(ctx, req.(*InventoryCountApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -590,10 +570,6 @@ var InventoryCountService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _InventoryCountService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _InventoryCountService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _InventoryCountService_Erase_Handler,
 		},
@@ -640,7 +616,6 @@ const (
 	CountFindingService_Add_FullMethodName   = "/loft.CountFindingService/Add"
 	CountFindingService_Get_FullMethodName   = "/loft.CountFindingService/Get"
 	CountFindingService_Patch_FullMethodName = "/loft.CountFindingService/Patch"
-	CountFindingService_Apply_FullMethodName = "/loft.CountFindingService/Apply"
 	CountFindingService_Erase_FullMethodName = "/loft.CountFindingService/Erase"
 	CountFindingService_List_FullMethodName  = "/loft.CountFindingService/List"
 	CountFindingService_Watch_FullMethodName = "/loft.CountFindingService/Watch"
@@ -656,23 +631,29 @@ type CountFindingServiceClient interface {
 	Get(ctx context.Context, in *CountFindingGetRequest, opts ...grpc.CallOption) (*CountFinding, error)
 	// Patch updates an existing CountFinding
 	Patch(ctx context.Context, in *CountFindingPatchRequest, opts ...grpc.CallOption) (*CountFinding, error)
-	// Apply applies a patch document to an existing CountFinding
-	Apply(ctx context.Context, in *CountFindingApplyRequest, opts ...grpc.CallOption) (*CountFinding, error)
 	// Erase deletes a CountFinding
 	Erase(ctx context.Context, in *CountFindingRef, opts ...grpc.CallOption) (*CountFindingEraseResponse, error)
 	// List reads CountFindings a page at a time.
 	List(ctx context.Context, in *CountFindingListRequest, opts ...grpc.CallOption) (*CountFindingListResponse, error)
 	// Watch the CountFindings this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(ctx context.Context, in *CountFindingWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[CountFindingWatchResponse], error)
 }
 
@@ -708,16 +689,6 @@ func (c *countFindingServiceClient) Patch(ctx context.Context, in *CountFindingP
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CountFinding)
 	err := c.cc.Invoke(ctx, CountFindingService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *countFindingServiceClient) Apply(ctx context.Context, in *CountFindingApplyRequest, opts ...grpc.CallOption) (*CountFinding, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CountFinding)
-	err := c.cc.Invoke(ctx, CountFindingService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -773,23 +744,29 @@ type CountFindingServiceServer interface {
 	Get(context.Context, *CountFindingGetRequest) (*CountFinding, error)
 	// Patch updates an existing CountFinding
 	Patch(context.Context, *CountFindingPatchRequest) (*CountFinding, error)
-	// Apply applies a patch document to an existing CountFinding
-	Apply(context.Context, *CountFindingApplyRequest) (*CountFinding, error)
 	// Erase deletes a CountFinding
 	Erase(context.Context, *CountFindingRef) (*CountFindingEraseResponse, error)
 	// List reads CountFindings a page at a time.
 	List(context.Context, *CountFindingListRequest) (*CountFindingListResponse, error)
 	// Watch the CountFindings this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(*CountFindingWatchRequest, grpc.ServerStreamingServer[CountFindingWatchResponse]) error
 	mustEmbedUnimplementedCountFindingServiceServer()
 }
@@ -809,9 +786,6 @@ func (UnimplementedCountFindingServiceServer) Get(context.Context, *CountFinding
 }
 func (UnimplementedCountFindingServiceServer) Patch(context.Context, *CountFindingPatchRequest) (*CountFinding, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedCountFindingServiceServer) Apply(context.Context, *CountFindingApplyRequest) (*CountFinding, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedCountFindingServiceServer) Erase(context.Context, *CountFindingRef) (*CountFindingEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -897,24 +871,6 @@ func _CountFindingService_Patch_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CountFindingService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CountFindingApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(CountFindingServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: CountFindingService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CountFindingServiceServer).Apply(ctx, req.(*CountFindingApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _CountFindingService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CountFindingRef)
 	if err := dec(in); err != nil {
@@ -980,10 +936,6 @@ var CountFindingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _CountFindingService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _CountFindingService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

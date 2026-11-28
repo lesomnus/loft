@@ -8,13 +8,10 @@ import (
 	errors "errors"
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
-	asset "github.com/lesomnus/loft/internal/ent/asset"
-	itemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
 	stock "github.com/lesomnus/loft/internal/ent/stock"
 	stockmovement "github.com/lesomnus/loft/internal/ent/stockmovement"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -38,11 +35,14 @@ type StockServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewStockServiceServer(db *ent.Client, opts ...Option) loft.StockServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return StockServiceServer{Store: s.Store}
 }
@@ -199,7 +199,7 @@ func (st StockServiceServer) create(ctx context.Context, req *loft.StockAddReque
 	q.SetUnit(req.GetUnit())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -207,7 +207,10 @@ func (st StockServiceServer) create(ctx context.Context, req *loft.StockAddReque
 }
 
 func (s StockServiceServer) Add(ctx context.Context, req *loft.StockAddRequest) (*loft.Stock, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -222,7 +225,7 @@ func (s StockServiceServer) Add(ctx context.Context, req *loft.StockAddRequest) 
 	}
 
 	var stored *ent.Stock
-	if snapshotOptions(s.Rec, loft.StockService_Add_FullMethodName).Value {
+	if s.images(loft.StockService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -248,10 +251,11 @@ func (s StockServiceServer) Add(ctx context.Context, req *loft.StockAddRequest) 
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.StockService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.Stock",
+		By:     loft.StockService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -305,7 +309,9 @@ func (s StockServiceServer) Get(ctx context.Context, req *loft.StockGetRequest) 
 	}
 
 	q := s.Db.Stock.Query().Where(p)
-	StockSelectInit(q, req.GetSelect())
+	if err := StockSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -358,37 +364,76 @@ func StockSelectedFields(m *loft.StockSelect) []string {
 	return vs
 }
 
-func StockSelect(q *ent.StockQuery, m *loft.StockSelect) {
+// StockSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func StockSelect(ctx context.Context, scope Scope, q *ent.StockQuery, m *loft.StockSelect) error {
 	if !m.GetAll() {
 		fields := StockSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasModel() {
+		p, err := ItemModelNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithModel(func(q *ent.ItemModelQuery) {
-			q.Where(itemmodel.DateErasedIsNil())
-			ItemModelSelect(q, m.GetModel())
+			if p != nil {
+				q.Where(p)
+			}
+			err = ItemModelSelect(ctx, scope, q, m.GetModel())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasSpace() {
+		p, err := AssetNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithSpace(func(q *ent.AssetQuery) {
-			q.Where(asset.DateErasedIsNil())
-			AssetSelect(q, m.GetSpace())
+			if p != nil {
+				q.Where(p)
+			}
+			err = AssetSelect(ctx, scope, q, m.GetSpace())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func StockSelectInit(q *ent.StockQuery, m *loft.StockSelect) {
+// StockSelectInit is [StockSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func StockSelectInit(ctx context.Context, scope Scope, q *ent.StockQuery, m *loft.StockSelect) error {
 	if m != nil {
-		StockSelect(q, m)
+		return StockSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s StockServiceServer) Patch(ctx context.Context, req *loft.StockPatchRequest) (*loft.Stock, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(stockOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -437,13 +482,6 @@ var stockOrmEntity = ormpatch.MustEntityOf(loft.File_loft_stock_proto, "Stock")
 var stockPatchColumns = entpatch.Columns{
 	1: stock.FieldId, 2: stock.TenantColumn, 5: stock.FieldName, 7: stock.FieldLabels, 8: stock.ModelColumn, 9: stock.SpaceColumn, 10: stock.FieldQuantity, 11: stock.FieldThreshold, 12: stock.FieldUnit, 13: stock.FieldDateUpdated, 14: stock.FieldDateErased, 15: stock.FieldDateCreated}
 
-func (s StockServiceServer) Apply(ctx context.Context, req *loft.StockApplyRequest) (*loft.Stock, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.StockService_Apply_FullMethodName)
-}
-
 func (s StockServiceServer) apply(ctx context.Context, ref *loft.StockRef, doc *patchpb.Patch, by string) (*loft.Stock, error) {
 	plan := &ormpatch.Plan{Entity: stockOrmEntity}
 	if doc != nil {
@@ -455,6 +493,14 @@ func (s StockServiceServer) apply(ctx context.Context, ref *loft.StockRef, doc *
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, stockPatchColumns, s.Db.Dialect())
@@ -465,7 +511,7 @@ func (s StockServiceServer) apply(ctx context.Context, ref *loft.StockRef, doc *
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -486,7 +532,7 @@ func (s StockServiceServer) apply(ctx context.Context, ref *loft.StockRef, doc *
 	}
 
 	var previous *loft.Stock
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -555,7 +601,8 @@ func (s StockServiceServer) apply(ctx context.Context, ref *loft.StockRef, doc *
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Stock",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -572,6 +619,9 @@ func (s StockServiceServer) apply(ctx context.Context, ref *loft.StockRef, doc *
 }
 
 func (s StockServiceServer) Erase(ctx context.Context, req *loft.StockRef) (*loft.StockEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := StockPick(req)
 	if err != nil {
 		return nil, err
@@ -581,7 +631,7 @@ func (s StockServiceServer) Erase(ctx context.Context, req *loft.StockRef) (*lof
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -592,8 +642,8 @@ func (s StockServiceServer) Erase(ctx context.Context, req *loft.StockRef) (*lof
 
 	var k any
 	var previous *loft.Stock
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.StockService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.StockService_Erase_FullMethodName)
 		var v *ent.Stock
 		var err error
 		if images.Previous {
@@ -624,7 +674,8 @@ func (s StockServiceServer) Erase(ctx context.Context, req *loft.StockRef) (*lof
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Stock",
 			By:       loft.StockService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -684,11 +735,14 @@ type StockMovementServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewStockMovementServiceServer(db *ent.Client, opts ...Option) loft.StockMovementServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return StockMovementServiceServer{Store: s.Store}
 }
@@ -820,13 +874,13 @@ func (st StockMovementServiceServer) create(ctx context.Context, req *loft.Stock
 		}
 	}
 	if req.HasDateOccurred() {
-		q.SetDateOccurred(req.GetDateOccurred().AsTime())
+		q.SetDateOccurred(written(req.GetDateOccurred().AsTime()))
 	} else {
 		q.SetDateOccurred(st.now())
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -840,7 +894,10 @@ func (st StockMovementServiceServer) create(ctx context.Context, req *loft.Stock
 }
 
 func (s StockMovementServiceServer) Add(ctx context.Context, req *loft.StockMovementAddRequest) (*loft.StockMovement, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -855,7 +912,7 @@ func (s StockMovementServiceServer) Add(ctx context.Context, req *loft.StockMove
 	}
 
 	var stored *ent.StockMovement
-	if snapshotOptions(s.Rec, loft.StockMovementService_Add_FullMethodName).Value {
+	if s.images(loft.StockMovementService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -881,10 +938,11 @@ func (s StockMovementServiceServer) Add(ctx context.Context, req *loft.StockMove
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.StockMovementService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.StockMovement",
+		By:     loft.StockMovementService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -938,7 +996,9 @@ func (s StockMovementServiceServer) Get(ctx context.Context, req *loft.StockMove
 	}
 
 	q := s.Db.StockMovement.Query().Where(p)
-	StockMovementSelectInit(q, req.GetSelect())
+	if err := StockMovementSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -991,31 +1051,61 @@ func StockMovementSelectedFields(m *loft.StockMovementSelect) []string {
 	return vs
 }
 
-func StockMovementSelect(q *ent.StockMovementQuery, m *loft.StockMovementSelect) {
+// StockMovementSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func StockMovementSelect(ctx context.Context, scope Scope, q *ent.StockMovementQuery, m *loft.StockMovementSelect) error {
 	if !m.GetAll() {
 		fields := StockMovementSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasStock() {
+		p, err := StockNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithStock(func(q *ent.StockQuery) {
-			q.Where(stock.DateErasedIsNil())
-			StockSelect(q, m.GetStock())
+			if p != nil {
+				q.Where(p)
+			}
+			err = StockSelect(ctx, scope, q, m.GetStock())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func StockMovementSelectInit(q *ent.StockMovementQuery, m *loft.StockMovementSelect) {
+// StockMovementSelectInit is [StockMovementSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func StockMovementSelectInit(ctx context.Context, scope Scope, q *ent.StockMovementQuery, m *loft.StockMovementSelect) error {
 	if m != nil {
-		StockMovementSelect(q, m)
+		return StockMovementSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s StockMovementServiceServer) Patch(ctx context.Context, req *loft.StockMovementPatchRequest) (*loft.StockMovement, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(stockMovementOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -1064,13 +1154,6 @@ var stockMovementOrmEntity = ormpatch.MustEntityOf(loft.File_loft_stock_proto, "
 var stockMovementPatchColumns = entpatch.Columns{
 	1: stockmovement.FieldId, 2: stockmovement.TenantColumn, 8: stockmovement.StockColumn, 9: stockmovement.FieldDelta, 10: stockmovement.FieldReason, 11: stockmovement.FieldRefId, 12: stockmovement.FieldDateOccurred, 13: stockmovement.FieldDateUpdated, 15: stockmovement.FieldDateCreated, 16: stockmovement.FieldEventId, 17: stockmovement.FieldBalance}
 
-func (s StockMovementServiceServer) Apply(ctx context.Context, req *loft.StockMovementApplyRequest) (*loft.StockMovement, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.StockMovementService_Apply_FullMethodName)
-}
-
 func (s StockMovementServiceServer) apply(ctx context.Context, ref *loft.StockMovementRef, doc *patchpb.Patch, by string) (*loft.StockMovement, error) {
 	plan := &ormpatch.Plan{Entity: stockMovementOrmEntity}
 	if doc != nil {
@@ -1082,6 +1165,14 @@ func (s StockMovementServiceServer) apply(ctx context.Context, ref *loft.StockMo
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 12, 13, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, stockMovementPatchColumns, s.Db.Dialect())
@@ -1092,7 +1183,7 @@ func (s StockMovementServiceServer) apply(ctx context.Context, ref *loft.StockMo
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1113,7 +1204,7 @@ func (s StockMovementServiceServer) apply(ctx context.Context, ref *loft.StockMo
 	}
 
 	var previous *loft.StockMovement
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -1182,7 +1273,8 @@ func (s StockMovementServiceServer) apply(ctx context.Context, ref *loft.StockMo
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.StockMovement",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -1199,6 +1291,9 @@ func (s StockMovementServiceServer) apply(ctx context.Context, ref *loft.StockMo
 }
 
 func (s StockMovementServiceServer) Erase(ctx context.Context, req *loft.StockMovementRef) (*loft.StockMovementEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := StockMovementPick(req)
 	if err != nil {
 		return nil, err
@@ -1208,7 +1303,7 @@ func (s StockMovementServiceServer) Erase(ctx context.Context, req *loft.StockMo
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1219,8 +1314,8 @@ func (s StockMovementServiceServer) Erase(ctx context.Context, req *loft.StockMo
 
 	var k any
 	var previous *loft.StockMovement
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.StockMovementService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.StockMovementService_Erase_FullMethodName)
 		var v *ent.StockMovement
 		var err error
 		if images.Previous {
@@ -1245,10 +1340,14 @@ func (s StockMovementServiceServer) Erase(ctx context.Context, req *loft.StockMo
 	tx.Writing()
 	n, err := st.Db.StockMovement.Delete().Where(p).Exec(ctx)
 	if err != nil {
+		if err, ok := err.(*ent.ConstraintError); ok && sqlgraph.IsForeignKeyConstraintError(err) {
+			return nil, status.Error(codes.FailedPrecondition, "StockMovement is still named by another row and cannot be erased")
+		}
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.StockMovement",
 			By:       loft.StockMovementService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,

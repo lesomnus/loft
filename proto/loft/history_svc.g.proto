@@ -6,7 +6,7 @@ import "loft/asset_svc.g.proto";
 import "loft/history.proto";
 import "loft/org_svc.g.proto";
 import "loft/payday/tenant_svc.g.proto";
-import "patch/patch.proto";
+import "orm.proto";
 
 option go_package = "github.com/lesomnus/loft";
 
@@ -19,8 +19,6 @@ service PlacementService {
   rpc Get(PlacementGetRequest) returns (Placement);
   // Patch updates an existing Placement
   rpc Patch(PlacementPatchRequest) returns (Placement);
-  // Apply applies a patch document to an existing Placement
-  rpc Apply(PlacementApplyRequest) returns (Placement);
   // Erase deletes a Placement
   rpc Erase(PlacementRef) returns (PlacementEraseResponse);
   // List reads Placements a page at a time.
@@ -34,8 +32,6 @@ service LinkService {
   rpc Get(LinkGetRequest) returns (Link);
   // Patch updates an existing Link
   rpc Patch(LinkPatchRequest) returns (Link);
-  // Apply applies a patch document to an existing Link
-  rpc Apply(LinkApplyRequest) returns (Link);
   // Erase deletes a Link
   rpc Erase(LinkRef) returns (LinkEraseResponse);
   // List reads Links a page at a time.
@@ -49,8 +45,6 @@ service StewardshipService {
   rpc Get(StewardshipGetRequest) returns (Stewardship);
   // Patch updates an existing Stewardship
   rpc Patch(StewardshipPatchRequest) returns (Stewardship);
-  // Apply applies a patch document to an existing Stewardship
-  rpc Apply(StewardshipApplyRequest) returns (Stewardship);
   // Erase deletes a Stewardship
   rpc Erase(StewardshipRef) returns (StewardshipEraseResponse);
   // List reads Stewardships a page at a time.
@@ -58,7 +52,7 @@ service StewardshipService {
 }
 
 message PlacementAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   AssetRef child = 8;
   AssetRef parent = 9;
@@ -69,9 +63,12 @@ message PlacementAddRequest {
   int32 u_to = 16 [features.field_presence = IMPLICIT];
   google.protobuf.Timestamp date_start = 17;
   google.protobuf.Timestamp date_end = 18;
-  bytes event_id = 19 [features.field_presence = IMPLICIT];
+  bytes event_id = 19 [
+    (orm.field) = {type: TYPE_UUID},
+    features.field_presence = IMPLICIT
+  ];
   google.protobuf.Timestamp date_superseded = 20;
-  bytes superseded_by = 21;
+  bytes superseded_by = 21 [(orm.field) = {type: TYPE_UUID}];
 }
 
 message PlacementAddManyRequest {
@@ -89,7 +86,7 @@ message PlacementGetRequest {
 
 message PlacementRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -138,24 +135,19 @@ message PlacementPatchRequest {
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and date_end clears.
   bool date_end_null = 37;
-  bytes event_id = 38;
+  bytes event_id = 38 [(orm.field) = {type: TYPE_UUID}];
   google.protobuf.Timestamp date_superseded = 40;
   // Clear date_superseded instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and date_superseded clears.
   bool date_superseded_null = 41;
-  bytes superseded_by = 42;
+  bytes superseded_by = 42 [(orm.field) = {type: TYPE_UUID}];
   // Clear superseded_by instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and superseded_by clears.
   bool superseded_by_null = 43;
-}
-
-message PlacementApplyRequest {
-  PlacementRef ref = 1;
-  patch.Patch patch = 2;
 }
 
 message PlacementEraseResponse {
@@ -188,6 +180,16 @@ message PlacementListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  PlacementSelect select = 6;
 }
 
 message PlacementListResponse {
@@ -210,7 +212,7 @@ message PlacementFilter {
 }
 
 message LinkAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   map<string, string> labels = 7;
   AssetRef source = 8;
@@ -220,9 +222,12 @@ message LinkAddRequest {
   google.protobuf.Timestamp date_created = 15;
   google.protobuf.Timestamp date_start = 17;
   google.protobuf.Timestamp date_end = 18;
-  bytes event_id = 19 [features.field_presence = IMPLICIT];
+  bytes event_id = 19 [
+    (orm.field) = {type: TYPE_UUID},
+    features.field_presence = IMPLICIT
+  ];
   google.protobuf.Timestamp date_superseded = 20;
-  bytes superseded_by = 21;
+  bytes superseded_by = 21 [(orm.field) = {type: TYPE_UUID}];
 }
 
 message LinkGetRequest {
@@ -232,7 +237,7 @@ message LinkGetRequest {
 
 message LinkRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -279,24 +284,19 @@ message LinkPatchRequest {
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and date_end clears.
   bool date_end_null = 37;
-  bytes event_id = 38;
+  bytes event_id = 38 [(orm.field) = {type: TYPE_UUID}];
   google.protobuf.Timestamp date_superseded = 40;
   // Clear date_superseded instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and date_superseded clears.
   bool date_superseded_null = 41;
-  bytes superseded_by = 42;
+  bytes superseded_by = 42 [(orm.field) = {type: TYPE_UUID}];
   // Clear superseded_by instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and superseded_by clears.
   bool superseded_by_null = 43;
-}
-
-message LinkApplyRequest {
-  LinkRef ref = 1;
-  patch.Patch patch = 2;
 }
 
 message LinkEraseResponse {
@@ -329,6 +329,16 @@ message LinkListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  LinkSelect select = 6;
 }
 
 message LinkListResponse {
@@ -352,7 +362,7 @@ message LinkFilter {
 }
 
 message StewardshipAddRequest {
-  bytes id = 1;
+  bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   TenantRef tenant = 2;
   AssetRef asset = 8;
   PartyRef party = 9;
@@ -360,9 +370,12 @@ message StewardshipAddRequest {
   google.protobuf.Timestamp date_created = 15;
   google.protobuf.Timestamp date_start = 17;
   google.protobuf.Timestamp date_end = 18;
-  bytes event_id = 19 [features.field_presence = IMPLICIT];
+  bytes event_id = 19 [
+    (orm.field) = {type: TYPE_UUID},
+    features.field_presence = IMPLICIT
+  ];
   google.protobuf.Timestamp date_superseded = 20;
-  bytes superseded_by = 21;
+  bytes superseded_by = 21 [(orm.field) = {type: TYPE_UUID}];
 }
 
 message StewardshipGetRequest {
@@ -372,7 +385,7 @@ message StewardshipGetRequest {
 
 message StewardshipRef {
   oneof key {
-    bytes id = 1;
+    bytes id = 1 [(orm.field) = {type: TYPE_UUID}];
   }
 }
 
@@ -415,24 +428,19 @@ message StewardshipPatchRequest {
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and date_end clears.
   bool date_end_null = 37;
-  bytes event_id = 38;
+  bytes event_id = 38 [(orm.field) = {type: TYPE_UUID}];
   google.protobuf.Timestamp date_superseded = 40;
   // Clear date_superseded instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and date_superseded clears.
   bool date_superseded_null = 41;
-  bytes superseded_by = 42;
+  bytes superseded_by = 42 [(orm.field) = {type: TYPE_UUID}];
   // Clear superseded_by instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
   // outright: setting both this and superseded_by clears.
   bool superseded_by_null = 43;
-}
-
-message StewardshipApplyRequest {
-  StewardshipRef ref = 1;
-  patch.Patch patch = 2;
 }
 
 message StewardshipEraseResponse {
@@ -465,6 +473,16 @@ message StewardshipListRequest {
   // from the other end. A cursor is of the way it was read, so the next page
   // carries on that way, and one of the other way is refused.
   bool reverse = 4 [features.field_presence = IMPLICIT];
+
+  // Which fields of each row to answer with, and which edges filled and how
+  // deep, as a Get's select says it. Unset is what a list answers without
+  // one. Each row is read as a Get of it with this select would read it, each
+  // edge through what the caller may see of its entity; a list costs one
+  // read for the rows and one for each edge selected, at any depth, however
+  // many rows the page holds.
+  //
+  // Field 6 in every entity: 5 is the order's, declared or not.
+  StewardshipSelect select = 6;
 }
 
 message StewardshipListResponse {

@@ -7,7 +7,7 @@
 package loft
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1903,99 +1903,6 @@ func (b0 CustodyPatchRequest_builder) Build() *CustodyPatchRequest {
 	return m0
 }
 
-type CustodyApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *CustodyRef            `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *CustodyApplyRequest) Reset() {
-	*x = CustodyApplyRequest{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[6]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CustodyApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CustodyApplyRequest) ProtoMessage() {}
-
-func (x *CustodyApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[6]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *CustodyApplyRequest) GetRef() *CustodyRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *CustodyApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *CustodyApplyRequest) SetRef(v *CustodyRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *CustodyApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *CustodyApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *CustodyApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *CustodyApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *CustodyApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type CustodyApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *CustodyRef
-	Patch *patchpb.Patch
-}
-
-func (b0 CustodyApplyRequest_builder) Build() *CustodyApplyRequest {
-	m0 := &CustodyApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type CustodyEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -2007,7 +1914,7 @@ type CustodyEraseResponse struct {
 
 func (x *CustodyEraseResponse) Reset() {
 	*x = CustodyEraseResponse{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[7]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2019,7 +1926,7 @@ func (x *CustodyEraseResponse) String() string {
 func (*CustodyEraseResponse) ProtoMessage() {}
 
 func (x *CustodyEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[7]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2082,13 +1989,14 @@ type CustodyListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *CustodySelect         `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *CustodyListRequest) Reset() {
 	*x = CustodyListRequest{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[8]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2100,7 +2008,7 @@ func (x *CustodyListRequest) String() string {
 func (*CustodyListRequest) ProtoMessage() {}
 
 func (x *CustodyListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[8]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2141,6 +2049,13 @@ func (x *CustodyListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *CustodyListRequest) GetSelect() *CustodySelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *CustodyListRequest) SetFilters(v []*CustodyFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -2155,6 +2070,21 @@ func (x *CustodyListRequest) SetAfter(v string) {
 
 func (x *CustodyListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *CustodyListRequest) SetSelect(v *CustodySelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *CustodyListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *CustodyListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type CustodyListRequest_builder struct {
@@ -2177,6 +2107,15 @@ type CustodyListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *CustodySelect
 }
 
 func (b0 CustodyListRequest_builder) Build() *CustodyListRequest {
@@ -2187,6 +2126,7 @@ func (b0 CustodyListRequest_builder) Build() *CustodyListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -2200,7 +2140,7 @@ type CustodyListResponse struct {
 
 func (x *CustodyListResponse) Reset() {
 	*x = CustodyListResponse{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[9]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2212,7 +2152,7 @@ func (x *CustodyListResponse) String() string {
 func (*CustodyListResponse) ProtoMessage() {}
 
 func (x *CustodyListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[9]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2285,7 +2225,7 @@ type CustodyFilter struct {
 
 func (x *CustodyFilter) Reset() {
 	*x = CustodyFilter{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[10]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2297,7 +2237,7 @@ func (x *CustodyFilter) String() string {
 func (*CustodyFilter) ProtoMessage() {}
 
 func (x *CustodyFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[10]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2474,7 +2414,7 @@ type CustodyWatchRequest struct {
 
 func (x *CustodyWatchRequest) Reset() {
 	*x = CustodyWatchRequest{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[11]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2486,7 +2426,7 @@ func (x *CustodyWatchRequest) String() string {
 func (*CustodyWatchRequest) ProtoMessage() {}
 
 func (x *CustodyWatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[11]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2524,13 +2464,15 @@ func (x *CustodyWatchRequest) SetSkipSnapshot(v bool) {
 type CustodyWatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Which rows to watch, in the same words List takes them: what is watched is
-	// what that list would answer with, now and afterwards.
+	// Which rows to watch, each named by its filter's ref. A filter that names
+	// no row is refused, though List takes it: what a stream is about is the
+	// rows its filters name, resolved once when it opens, and not what a List
+	// of the same filters would answer later. The first message is that List's
+	// answer now.
 	//
-	// Required, and bounded the way a List is -- for a heavier reason. A list
-	// runs its filters once; a watch runs them again for every write that touches
-	// the entity, for as long as the stream is open. A watch with no filters is
-	// the whole table, forever, which is the one shape that has no cap at all.
+	// Required, and bounded as a List's filters are. A watch with no filters
+	// would be the whole table, forever, which is the one shape that has no cap
+	// at all.
 	Filters []*CustodyFilter
 	// Skip what is there now and send only what changes from here.
 	//
@@ -2558,7 +2500,7 @@ type CustodyWatchResponse struct {
 
 func (x *CustodyWatchResponse) Reset() {
 	*x = CustodyWatchResponse{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[12]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2570,7 +2512,7 @@ func (x *CustodyWatchResponse) String() string {
 func (*CustodyWatchResponse) ProtoMessage() {}
 
 func (x *CustodyWatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[12]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2622,7 +2564,7 @@ type CustodyWatchItem struct {
 
 func (x *CustodyWatchItem) Reset() {
 	*x = CustodyWatchItem{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[13]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2634,7 +2576,7 @@ func (x *CustodyWatchItem) String() string {
 func (*CustodyWatchItem) ProtoMessage() {}
 
 func (x *CustodyWatchItem) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[13]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2711,7 +2653,7 @@ type CustodyWatchItem_builder struct {
 	// Which row. Always said, since one that is gone still has to be named.
 	Id []byte
 	// The row as it is now, and **absent when it is no longer one this caller may
-	// see**: erased, or moved out of the filters this stream named.
+	// see** as a write to it left it: erased, or out of this caller's sight.
 	//
 	// Absence is the whole of how a removal is said. There is no flag for it, and
 	// there is deliberately no way to tell those two apart -- a stream that
@@ -2719,7 +2661,8 @@ type CustodyWatchItem_builder struct {
 	// about rows that stopped being theirs, which is the thing the wall is for.
 	//
 	// It is only ever said about a row this stream has already carried. One that
-	// never matched is not news.
+	// never matched is not news. And only of a row a write touched: a row that
+	// left this caller's sight because what they may see changed is not said.
 	Value *Custody
 	// The RPC that changed it, by the name gRPC knows it by. It is what the
 	// caller of *that* RPC asked for and not the write it became, so an RPC
@@ -2752,7 +2695,7 @@ type CustodyAcknowledgeRequest struct {
 
 func (x *CustodyAcknowledgeRequest) Reset() {
 	*x = CustodyAcknowledgeRequest{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[14]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2764,7 +2707,7 @@ func (x *CustodyAcknowledgeRequest) String() string {
 func (*CustodyAcknowledgeRequest) ProtoMessage() {}
 
 func (x *CustodyAcknowledgeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[14]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2824,7 +2767,7 @@ type CustodyReturnRequest struct {
 
 func (x *CustodyReturnRequest) Reset() {
 	*x = CustodyReturnRequest{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[15]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2836,7 +2779,7 @@ func (x *CustodyReturnRequest) String() string {
 func (*CustodyReturnRequest) ProtoMessage() {}
 
 func (x *CustodyReturnRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[15]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2975,7 +2918,7 @@ type CustodyReturnLine struct {
 
 func (x *CustodyReturnLine) Reset() {
 	*x = CustodyReturnLine{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[16]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2987,7 +2930,7 @@ func (x *CustodyReturnLine) String() string {
 func (*CustodyReturnLine) ProtoMessage() {}
 
 func (x *CustodyReturnLine) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[16]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3069,7 +3012,7 @@ type CustodyLineRef struct {
 
 func (x *CustodyLineRef) Reset() {
 	*x = CustodyLineRef{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[17]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3081,7 +3024,7 @@ func (x *CustodyLineRef) String() string {
 func (*CustodyLineRef) ProtoMessage() {}
 
 func (x *CustodyLineRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[17]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3169,7 +3112,7 @@ func (b0 CustodyLineRef_builder) Build() *CustodyLineRef {
 type case_CustodyLineRef_Key protoreflect.FieldNumber
 
 func (x case_CustodyLineRef_Key) String() string {
-	md := file_loft_custody_svc_g_proto_msgTypes[17].Descriptor()
+	md := file_loft_custody_svc_g_proto_msgTypes[16].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -3196,7 +3139,7 @@ type CustodyExtendRequest struct {
 
 func (x *CustodyExtendRequest) Reset() {
 	*x = CustodyExtendRequest{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[18]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3208,7 +3151,7 @@ func (x *CustodyExtendRequest) String() string {
 func (*CustodyExtendRequest) ProtoMessage() {}
 
 func (x *CustodyExtendRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[18]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3291,7 +3234,7 @@ type CustodyOutstandingRequest struct {
 
 func (x *CustodyOutstandingRequest) Reset() {
 	*x = CustodyOutstandingRequest{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[19]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3303,7 +3246,7 @@ func (x *CustodyOutstandingRequest) String() string {
 func (*CustodyOutstandingRequest) ProtoMessage() {}
 
 func (x *CustodyOutstandingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[19]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3398,7 +3341,7 @@ type CustodyOutstandingResponse struct {
 
 func (x *CustodyOutstandingResponse) Reset() {
 	*x = CustodyOutstandingResponse{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[20]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3410,7 +3353,7 @@ func (x *CustodyOutstandingResponse) String() string {
 func (*CustodyOutstandingResponse) ProtoMessage() {}
 
 func (x *CustodyOutstandingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[20]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3585,7 +3528,7 @@ type CustodyOutstandingRow struct {
 
 func (x *CustodyOutstandingRow) Reset() {
 	*x = CustodyOutstandingRow{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[21]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3597,7 +3540,7 @@ func (x *CustodyOutstandingRow) String() string {
 func (*CustodyOutstandingRow) ProtoMessage() {}
 
 func (x *CustodyOutstandingRow) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[21]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3909,7 +3852,7 @@ type CustodyLineAddRequest struct {
 
 func (x *CustodyLineAddRequest) Reset() {
 	*x = CustodyLineAddRequest{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[22]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3921,7 +3864,7 @@ func (x *CustodyLineAddRequest) String() string {
 func (*CustodyLineAddRequest) ProtoMessage() {}
 
 func (x *CustodyLineAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[22]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4206,7 +4149,7 @@ type CustodyLineGetRequest struct {
 
 func (x *CustodyLineGetRequest) Reset() {
 	*x = CustodyLineGetRequest{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[23]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4218,7 +4161,7 @@ func (x *CustodyLineGetRequest) String() string {
 func (*CustodyLineGetRequest) ProtoMessage() {}
 
 func (x *CustodyLineGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[23]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4312,7 +4255,7 @@ type CustodyLineSelect struct {
 
 func (x *CustodyLineSelect) Reset() {
 	*x = CustodyLineSelect{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[24]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4324,7 +4267,7 @@ func (x *CustodyLineSelect) String() string {
 func (*CustodyLineSelect) ProtoMessage() {}
 
 func (x *CustodyLineSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[24]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4724,7 +4667,7 @@ type CustodyLinePatchRequest struct {
 
 func (x *CustodyLinePatchRequest) Reset() {
 	*x = CustodyLinePatchRequest{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[25]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4736,7 +4679,7 @@ func (x *CustodyLinePatchRequest) String() string {
 func (*CustodyLinePatchRequest) ProtoMessage() {}
 
 func (x *CustodyLinePatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[25]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5051,99 +4994,6 @@ func (b0 CustodyLinePatchRequest_builder) Build() *CustodyLinePatchRequest {
 	return m0
 }
 
-type CustodyLineApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *CustodyLineRef        `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *CustodyLineApplyRequest) Reset() {
-	*x = CustodyLineApplyRequest{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[26]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CustodyLineApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CustodyLineApplyRequest) ProtoMessage() {}
-
-func (x *CustodyLineApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[26]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *CustodyLineApplyRequest) GetRef() *CustodyLineRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *CustodyLineApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *CustodyLineApplyRequest) SetRef(v *CustodyLineRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *CustodyLineApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *CustodyLineApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *CustodyLineApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *CustodyLineApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *CustodyLineApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type CustodyLineApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *CustodyLineRef
-	Patch *patchpb.Patch
-}
-
-func (b0 CustodyLineApplyRequest_builder) Build() *CustodyLineApplyRequest {
-	m0 := &CustodyLineApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type CustodyLineEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -5155,7 +5005,7 @@ type CustodyLineEraseResponse struct {
 
 func (x *CustodyLineEraseResponse) Reset() {
 	*x = CustodyLineEraseResponse{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[27]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5167,7 +5017,7 @@ func (x *CustodyLineEraseResponse) String() string {
 func (*CustodyLineEraseResponse) ProtoMessage() {}
 
 func (x *CustodyLineEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[27]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5230,13 +5080,14 @@ type CustodyLineListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *CustodyLineSelect     `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *CustodyLineListRequest) Reset() {
 	*x = CustodyLineListRequest{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[28]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5248,7 +5099,7 @@ func (x *CustodyLineListRequest) String() string {
 func (*CustodyLineListRequest) ProtoMessage() {}
 
 func (x *CustodyLineListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[28]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5289,6 +5140,13 @@ func (x *CustodyLineListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *CustodyLineListRequest) GetSelect() *CustodyLineSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *CustodyLineListRequest) SetFilters(v []*CustodyLineFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -5303,6 +5161,21 @@ func (x *CustodyLineListRequest) SetAfter(v string) {
 
 func (x *CustodyLineListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *CustodyLineListRequest) SetSelect(v *CustodyLineSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *CustodyLineListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *CustodyLineListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type CustodyLineListRequest_builder struct {
@@ -5325,6 +5198,15 @@ type CustodyLineListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *CustodyLineSelect
 }
 
 func (b0 CustodyLineListRequest_builder) Build() *CustodyLineListRequest {
@@ -5335,6 +5217,7 @@ func (b0 CustodyLineListRequest_builder) Build() *CustodyLineListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -5348,7 +5231,7 @@ type CustodyLineListResponse struct {
 
 func (x *CustodyLineListResponse) Reset() {
 	*x = CustodyLineListResponse{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[29]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5360,7 +5243,7 @@ func (x *CustodyLineListResponse) String() string {
 func (*CustodyLineListResponse) ProtoMessage() {}
 
 func (x *CustodyLineListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[29]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5430,7 +5313,7 @@ type CustodyLineFilter struct {
 
 func (x *CustodyLineFilter) Reset() {
 	*x = CustodyLineFilter{}
-	mi := &file_loft_custody_svc_g_proto_msgTypes[30]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5442,7 +5325,7 @@ func (x *CustodyLineFilter) String() string {
 func (*CustodyLineFilter) ProtoMessage() {}
 
 func (x *CustodyLineFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_custody_svc_g_proto_msgTypes[30]
+	mi := &file_loft_custody_svc_g_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5565,9 +5448,9 @@ var File_loft_custody_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_custody_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x18loft/custody_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16loft/asset_svc.g.proto\x1a\x12loft/custody.proto\x1a\x14loft/org_svc.g.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\x16loft/stock_svc.g.proto\x1a\x11patch/patch.proto\"\xb5\x05\n" +
-	"\x11CustodyAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x18loft/custody_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16loft/asset_svc.g.proto\x1a\x12loft/custody.proto\x1a\x14loft/org_svc.g.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\x16loft/stock_svc.g.proto\x1a\torm.proto\"\xcd\x05\n" +
+	"\x11CustodyAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12$\n" +
 	"\x05party\x18\b \x01(\v2\x0e.loft.PartyRefR\x05party\x12\x19\n" +
@@ -5579,9 +5462,9 @@ const file_loft_custody_svc_g_proto_rawDesc = "" +
 	"\bdate_due\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\adateDue\x12=\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x12G\n" +
 	"\x11date_acknowledged\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\x10dateAcknowledged\x12?\n" +
-	"\rdate_returned\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\fdateReturned\x12%\n" +
-	"\x0ereservation_id\x18\x12 \x01(\fR\rreservationId\x12\x1b\n" +
-	"\tissued_by\x18\x13 \x01(\fR\bissuedBy\x12.\n" +
+	"\rdate_returned\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\fdateReturned\x12-\n" +
+	"\x0ereservation_id\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\rreservationId\x12#\n" +
+	"\tissued_by\x18\x13 \x01(\fB\x06\xea\x82\x16\x02\x10@R\bissuedBy\x12.\n" +
 	"\x0foverdue_noticed\x18\x14 \x01(\bB\x05\xaa\x01\x02\b\x02R\x0eoverdueNoticed\x12+\n" +
 	"\x05lines\x18d \x03(\v2\x15.loft.CustodyLineSpecR\x05lines\x12\x0e\n" +
 	"\x02op\x18e \x01(\fR\x02op\"\xa5\x01\n" +
@@ -5592,10 +5475,10 @@ const file_loft_custody_svc_g_proto_rawDesc = "" +
 	"\tcondition\x18\x04 \x01(\tB\x05\xaa\x01\x02\b\x02R\tcondition\"d\n" +
 	"\x11CustodyGetRequest\x12\"\n" +
 	"\x03ref\x18\x01 \x01(\v2\x10.loft.CustodyRefR\x03ref\x12+\n" +
-	"\x06select\x18\x02 \x01(\v2\x13.loft.CustodySelectR\x06select\"%\n" +
+	"\x06select\x18\x02 \x01(\v2\x13.loft.CustodySelectR\x06select\"-\n" +
 	"\n" +
-	"CustodyRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"CustodyRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\x98\x04\n" +
 	"\rCustodySelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -5616,7 +5499,7 @@ const file_loft_custody_svc_g_proto_rawDesc = "" +
 	"\rdate_returned\x18\x11 \x01(\bR\fdateReturned\x12%\n" +
 	"\x0ereservation_id\x18\x12 \x01(\bR\rreservationId\x12\x1b\n" +
 	"\tissued_by\x18\x13 \x01(\bR\bissuedBy\x12'\n" +
-	"\x0foverdue_noticed\x18\x14 \x01(\bR\x0eoverdueNoticed\"\xaf\x06\n" +
+	"\x0foverdue_noticed\x18\x14 \x01(\bR\x0eoverdueNoticed\"\xbf\x06\n" +
 	"\x13CustodyPatchRequest\x12\"\n" +
 	"\x03ref\x18\x01 \x01(\v2\x10.loft.CustodyRefR\x03ref\x12\x12\n" +
 	"\x04desc\x18\f \x01(\tR\x04desc\x12\x12\n" +
@@ -5631,31 +5514,29 @@ const file_loft_custody_svc_g_proto_rawDesc = "" +
 	"\x11date_acknowledged\x18  \x01(\v2\x1a.google.protobuf.TimestampR\x10dateAcknowledged\x124\n" +
 	"\x16date_acknowledged_null\x18! \x01(\bR\x14dateAcknowledgedNull\x12?\n" +
 	"\rdate_returned\x18\" \x01(\v2\x1a.google.protobuf.TimestampR\fdateReturned\x12,\n" +
-	"\x12date_returned_null\x18# \x01(\bR\x10dateReturnedNull\x12%\n" +
-	"\x0ereservation_id\x18$ \x01(\fR\rreservationId\x12.\n" +
-	"\x13reservation_id_null\x18% \x01(\bR\x11reservationIdNull\x12\x1b\n" +
-	"\tissued_by\x18& \x01(\fR\bissuedBy\x12$\n" +
+	"\x12date_returned_null\x18# \x01(\bR\x10dateReturnedNull\x12-\n" +
+	"\x0ereservation_id\x18$ \x01(\fB\x06\xea\x82\x16\x02\x10@R\rreservationId\x12.\n" +
+	"\x13reservation_id_null\x18% \x01(\bR\x11reservationIdNull\x12#\n" +
+	"\tissued_by\x18& \x01(\fB\x06\xea\x82\x16\x02\x10@R\bissuedBy\x12$\n" +
 	"\x0eissued_by_null\x18' \x01(\bR\fissuedByNull\x12'\n" +
-	"\x0foverdue_noticed\x18( \x01(\bR\x0eoverdueNoticed\"]\n" +
-	"\x13CustodyApplyRequest\x12\"\n" +
-	"\x03ref\x18\x01 \x01(\v2\x10.loft.CustodyRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\".\n" +
+	"\x0foverdue_noticed\x18( \x01(\bR\x0eoverdueNoticed\".\n" +
 	"\x14CustodyEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x9c\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xc9\x01\n" +
 	"\x12CustodyListRequest\x12-\n" +
 	"\afilters\x18\x01 \x03(\v2\x13.loft.CustodyFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"U\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12+\n" +
+	"\x06select\x18\x06 \x01(\v2\x13.loft.CustodySelectR\x06select\"U\n" +
 	"\x13CustodyListResponse\x12#\n" +
 	"\x05items\x18\x01 \x03(\v2\r.loft.CustodyR\x05items\x12\x19\n" +
-	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xac\x01\n" +
+	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xb4\x01\n" +
 	"\rCustodyFilter\x12\"\n" +
 	"\x03ref\x18\x01 \x01(\v2\x10.loft.CustodyRefR\x03ref\x12$\n" +
 	"\x05party\x18\x02 \x01(\v2\x0e.loft.PartyRefR\x05party\x12\x16\n" +
 	"\x06status\x18\x03 \x01(\tR\x06status\x12\x12\n" +
-	"\x04kind\x18\x04 \x01(\tR\x04kind\x12%\n" +
-	"\x0ereservation_id\x18\x05 \x01(\fR\rreservationId\"p\n" +
+	"\x04kind\x18\x04 \x01(\tR\x04kind\x12-\n" +
+	"\x0ereservation_id\x18\x05 \x01(\fB\x06\xea\x82\x16\x02\x10@R\rreservationId\"p\n" +
 	"\x13CustodyWatchRequest\x12-\n" +
 	"\afilters\x18\x01 \x03(\v2\x13.loft.CustodyFilterR\afilters\x12*\n" +
 	"\rskip_snapshot\x18\x02 \x01(\bB\x05\xaa\x01\x02\b\x02R\fskipSnapshot\"D\n" +
@@ -5676,9 +5557,9 @@ const file_loft_custody_svc_g_proto_rawDesc = "" +
 	"\x11CustodyReturnLine\x12(\n" +
 	"\x04line\x18\x01 \x01(\v2\x14.loft.CustodyLineRefR\x04line\x12!\n" +
 	"\bquantity\x18\x02 \x01(\x03B\x05\xaa\x01\x02\b\x02R\bquantity\x12#\n" +
-	"\tcondition\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\tcondition\")\n" +
-	"\x0eCustodyLineRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\tcondition\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\tcondition\"1\n" +
+	"\x0eCustodyLineRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"q\n" +
 	"\x14CustodyExtendRequest\x12\"\n" +
 	"\x03ref\x18\x01 \x01(\v2\x10.loft.CustodyRefR\x03ref\x125\n" +
@@ -5721,9 +5602,9 @@ const file_loft_custody_svc_g_proto_rawDesc = "" +
 	"\bdate_due\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\adateDue\x12\x1f\n" +
 	"\aoverdue\x18\x0f \x01(\bB\x05\xaa\x01\x02\b\x02R\aoverdue\x12(\n" +
 	"\foverdue_days\x18\x10 \x01(\rB\x05\xaa\x01\x02\b\x02R\voverdueDays\x12)\n" +
-	"\facknowledged\x18\x11 \x01(\bB\x05\xaa\x01\x02\b\x02R\facknowledged\"\xac\x04\n" +
-	"\x15CustodyLineAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\facknowledged\x18\x11 \x01(\bB\x05\xaa\x01\x02\b\x02R\facknowledged\"\xb4\x04\n" +
+	"\x15CustodyLineAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12*\n" +
 	"\acustody\x18\b \x01(\v2\x10.loft.CustodyRefR\acustody\x12$\n" +
 	"\x05asset\x18\t \x01(\v2\x0e.loft.AssetRefR\x05asset\x12$\n" +
@@ -5764,17 +5645,15 @@ const file_loft_custody_svc_g_proto_rawDesc = "" +
 	"\rdate_returned\x18\" \x01(\v2\x1a.google.protobuf.TimestampR\fdateReturned\x12,\n" +
 	"\x12date_returned_null\x18# \x01(\bR\x10dateReturnedNull\x12#\n" +
 	"\rcondition_out\x18$ \x01(\tR\fconditionOut\x12!\n" +
-	"\fcondition_in\x18& \x01(\tR\vconditionIn\"e\n" +
-	"\x17CustodyLineApplyRequest\x12&\n" +
-	"\x03ref\x18\x01 \x01(\v2\x14.loft.CustodyLineRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"2\n" +
+	"\fcondition_in\x18& \x01(\tR\vconditionIn\"2\n" +
 	"\x18CustodyLineEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa4\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xd5\x01\n" +
 	"\x16CustodyLineListRequest\x121\n" +
 	"\afilters\x18\x01 \x03(\v2\x17.loft.CustodyLineFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"]\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12/\n" +
+	"\x06select\x18\x06 \x01(\v2\x17.loft.CustodyLineSelectR\x06select\"]\n" +
 	"\x17CustodyLineListResponse\x12'\n" +
 	"\x05items\x18\x01 \x03(\v2\x11.loft.CustodyLineR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xb3\x01\n" +
@@ -5782,12 +5661,11 @@ const file_loft_custody_svc_g_proto_rawDesc = "" +
 	"\x03ref\x18\x01 \x01(\v2\x14.loft.CustodyLineRefR\x03ref\x12*\n" +
 	"\acustody\x18\x02 \x01(\v2\x10.loft.CustodyRefR\acustody\x12$\n" +
 	"\x05asset\x18\x03 \x01(\v2\x0e.loft.AssetRefR\x05asset\x12$\n" +
-	"\x05stock\x18\x04 \x01(\v2\x0e.loft.StockRefR\x05stock2\xd6\x05\n" +
+	"\x05stock\x18\x04 \x01(\v2\x0e.loft.StockRefR\x05stock2\xa3\x05\n" +
 	"\x0eCustodyService\x12-\n" +
 	"\x03Add\x12\x17.loft.CustodyAddRequest\x1a\r.loft.Custody\x12-\n" +
 	"\x03Get\x12\x17.loft.CustodyGetRequest\x1a\r.loft.Custody\x121\n" +
-	"\x05Patch\x12\x19.loft.CustodyPatchRequest\x1a\r.loft.Custody\x121\n" +
-	"\x05Apply\x12\x19.loft.CustodyApplyRequest\x1a\r.loft.Custody\x125\n" +
+	"\x05Patch\x12\x19.loft.CustodyPatchRequest\x1a\r.loft.Custody\x125\n" +
 	"\x05Erase\x12\x10.loft.CustodyRef\x1a\x1a.loft.CustodyEraseResponse\x12;\n" +
 	"\x04List\x12\x18.loft.CustodyListRequest\x1a\x19.loft.CustodyListResponse\x12@\n" +
 	"\x05Watch\x12\x19.loft.CustodyWatchRequest\x1a\x1a.loft.CustodyWatchResponse0\x01\x12=\n" +
@@ -5795,16 +5673,15 @@ const file_loft_custody_svc_g_proto_rawDesc = "" +
 	"\x06Return\x12\x1a.loft.CustodyReturnRequest\x1a\r.loft.Custody\x123\n" +
 	"\x06Extend\x12\x1a.loft.CustodyExtendRequest\x1a\r.loft.Custody\x12P\n" +
 	"\vOutstanding\x12\x1f.loft.CustodyOutstandingRequest\x1a .loft.CustodyOutstandingResponse\x12O\n" +
-	"\x11ExportOutstanding\x12\x1f.loft.CustodyOutstandingRequest\x1a\x19.loft.AssetExportResponse2\xfc\x02\n" +
+	"\x11ExportOutstanding\x12\x1f.loft.CustodyOutstandingRequest\x1a\x19.loft.AssetExportResponse2\xc1\x02\n" +
 	"\x12CustodyLineService\x125\n" +
 	"\x03Add\x12\x1b.loft.CustodyLineAddRequest\x1a\x11.loft.CustodyLine\x125\n" +
 	"\x03Get\x12\x1b.loft.CustodyLineGetRequest\x1a\x11.loft.CustodyLine\x129\n" +
-	"\x05Patch\x12\x1d.loft.CustodyLinePatchRequest\x1a\x11.loft.CustodyLine\x129\n" +
-	"\x05Apply\x12\x1d.loft.CustodyLineApplyRequest\x1a\x11.loft.CustodyLine\x12=\n" +
+	"\x05Patch\x12\x1d.loft.CustodyLinePatchRequest\x1a\x11.loft.CustodyLine\x12=\n" +
 	"\x05Erase\x12\x14.loft.CustodyLineRef\x1a\x1e.loft.CustodyLineEraseResponse\x12C\n" +
 	"\x04List\x12\x1c.loft.CustodyLineListRequest\x1a\x1d.loft.CustodyLineListResponseB\x1aZ\x18github.com/lesomnus/loftb\beditionsp\xe8\a"
 
-var file_loft_custody_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
+var file_loft_custody_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_loft_custody_svc_g_proto_goTypes = []any{
 	(*CustodyAddRequest)(nil),          // 0: loft.CustodyAddRequest
 	(*CustodyLineSpec)(nil),            // 1: loft.CustodyLineSpec
@@ -5812,153 +5689,144 @@ var file_loft_custody_svc_g_proto_goTypes = []any{
 	(*CustodyRef)(nil),                 // 3: loft.CustodyRef
 	(*CustodySelect)(nil),              // 4: loft.CustodySelect
 	(*CustodyPatchRequest)(nil),        // 5: loft.CustodyPatchRequest
-	(*CustodyApplyRequest)(nil),        // 6: loft.CustodyApplyRequest
-	(*CustodyEraseResponse)(nil),       // 7: loft.CustodyEraseResponse
-	(*CustodyListRequest)(nil),         // 8: loft.CustodyListRequest
-	(*CustodyListResponse)(nil),        // 9: loft.CustodyListResponse
-	(*CustodyFilter)(nil),              // 10: loft.CustodyFilter
-	(*CustodyWatchRequest)(nil),        // 11: loft.CustodyWatchRequest
-	(*CustodyWatchResponse)(nil),       // 12: loft.CustodyWatchResponse
-	(*CustodyWatchItem)(nil),           // 13: loft.CustodyWatchItem
-	(*CustodyAcknowledgeRequest)(nil),  // 14: loft.CustodyAcknowledgeRequest
-	(*CustodyReturnRequest)(nil),       // 15: loft.CustodyReturnRequest
-	(*CustodyReturnLine)(nil),          // 16: loft.CustodyReturnLine
-	(*CustodyLineRef)(nil),             // 17: loft.CustodyLineRef
-	(*CustodyExtendRequest)(nil),       // 18: loft.CustodyExtendRequest
-	(*CustodyOutstandingRequest)(nil),  // 19: loft.CustodyOutstandingRequest
-	(*CustodyOutstandingResponse)(nil), // 20: loft.CustodyOutstandingResponse
-	(*CustodyOutstandingRow)(nil),      // 21: loft.CustodyOutstandingRow
-	(*CustodyLineAddRequest)(nil),      // 22: loft.CustodyLineAddRequest
-	(*CustodyLineGetRequest)(nil),      // 23: loft.CustodyLineGetRequest
-	(*CustodyLineSelect)(nil),          // 24: loft.CustodyLineSelect
-	(*CustodyLinePatchRequest)(nil),    // 25: loft.CustodyLinePatchRequest
-	(*CustodyLineApplyRequest)(nil),    // 26: loft.CustodyLineApplyRequest
-	(*CustodyLineEraseResponse)(nil),   // 27: loft.CustodyLineEraseResponse
-	(*CustodyLineListRequest)(nil),     // 28: loft.CustodyLineListRequest
-	(*CustodyLineListResponse)(nil),    // 29: loft.CustodyLineListResponse
-	(*CustodyLineFilter)(nil),          // 30: loft.CustodyLineFilter
-	(*TenantRef)(nil),                  // 31: loft.TenantRef
-	(*PartyRef)(nil),                   // 32: loft.PartyRef
-	(*timestamppb.Timestamp)(nil),      // 33: google.protobuf.Timestamp
-	(*AssetRef)(nil),                   // 34: loft.AssetRef
-	(*StockRef)(nil),                   // 35: loft.StockRef
-	(*TenantSelect)(nil),               // 36: loft.TenantSelect
-	(*PartySelect)(nil),                // 37: loft.PartySelect
-	(*patchpb.Patch)(nil),              // 38: patch.Patch
-	(*Custody)(nil),                    // 39: loft.Custody
-	(*AssetSelect)(nil),                // 40: loft.AssetSelect
-	(*StockSelect)(nil),                // 41: loft.StockSelect
-	(*CustodyLine)(nil),                // 42: loft.CustodyLine
-	(*AssetExportResponse)(nil),        // 43: loft.AssetExportResponse
+	(*CustodyEraseResponse)(nil),       // 6: loft.CustodyEraseResponse
+	(*CustodyListRequest)(nil),         // 7: loft.CustodyListRequest
+	(*CustodyListResponse)(nil),        // 8: loft.CustodyListResponse
+	(*CustodyFilter)(nil),              // 9: loft.CustodyFilter
+	(*CustodyWatchRequest)(nil),        // 10: loft.CustodyWatchRequest
+	(*CustodyWatchResponse)(nil),       // 11: loft.CustodyWatchResponse
+	(*CustodyWatchItem)(nil),           // 12: loft.CustodyWatchItem
+	(*CustodyAcknowledgeRequest)(nil),  // 13: loft.CustodyAcknowledgeRequest
+	(*CustodyReturnRequest)(nil),       // 14: loft.CustodyReturnRequest
+	(*CustodyReturnLine)(nil),          // 15: loft.CustodyReturnLine
+	(*CustodyLineRef)(nil),             // 16: loft.CustodyLineRef
+	(*CustodyExtendRequest)(nil),       // 17: loft.CustodyExtendRequest
+	(*CustodyOutstandingRequest)(nil),  // 18: loft.CustodyOutstandingRequest
+	(*CustodyOutstandingResponse)(nil), // 19: loft.CustodyOutstandingResponse
+	(*CustodyOutstandingRow)(nil),      // 20: loft.CustodyOutstandingRow
+	(*CustodyLineAddRequest)(nil),      // 21: loft.CustodyLineAddRequest
+	(*CustodyLineGetRequest)(nil),      // 22: loft.CustodyLineGetRequest
+	(*CustodyLineSelect)(nil),          // 23: loft.CustodyLineSelect
+	(*CustodyLinePatchRequest)(nil),    // 24: loft.CustodyLinePatchRequest
+	(*CustodyLineEraseResponse)(nil),   // 25: loft.CustodyLineEraseResponse
+	(*CustodyLineListRequest)(nil),     // 26: loft.CustodyLineListRequest
+	(*CustodyLineListResponse)(nil),    // 27: loft.CustodyLineListResponse
+	(*CustodyLineFilter)(nil),          // 28: loft.CustodyLineFilter
+	(*TenantRef)(nil),                  // 29: loft.TenantRef
+	(*PartyRef)(nil),                   // 30: loft.PartyRef
+	(*timestamppb.Timestamp)(nil),      // 31: google.protobuf.Timestamp
+	(*AssetRef)(nil),                   // 32: loft.AssetRef
+	(*StockRef)(nil),                   // 33: loft.StockRef
+	(*TenantSelect)(nil),               // 34: loft.TenantSelect
+	(*PartySelect)(nil),                // 35: loft.PartySelect
+	(*Custody)(nil),                    // 36: loft.Custody
+	(*AssetSelect)(nil),                // 37: loft.AssetSelect
+	(*StockSelect)(nil),                // 38: loft.StockSelect
+	(*CustodyLine)(nil),                // 39: loft.CustodyLine
+	(*AssetExportResponse)(nil),        // 40: loft.AssetExportResponse
 }
 var file_loft_custody_svc_g_proto_depIdxs = []int32{
-	31, // 0: loft.CustodyAddRequest.tenant:type_name -> loft.TenantRef
-	32, // 1: loft.CustodyAddRequest.party:type_name -> loft.PartyRef
-	33, // 2: loft.CustodyAddRequest.date_issued:type_name -> google.protobuf.Timestamp
-	33, // 3: loft.CustodyAddRequest.date_due:type_name -> google.protobuf.Timestamp
-	33, // 4: loft.CustodyAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	33, // 5: loft.CustodyAddRequest.date_acknowledged:type_name -> google.protobuf.Timestamp
-	33, // 6: loft.CustodyAddRequest.date_returned:type_name -> google.protobuf.Timestamp
+	29, // 0: loft.CustodyAddRequest.tenant:type_name -> loft.TenantRef
+	30, // 1: loft.CustodyAddRequest.party:type_name -> loft.PartyRef
+	31, // 2: loft.CustodyAddRequest.date_issued:type_name -> google.protobuf.Timestamp
+	31, // 3: loft.CustodyAddRequest.date_due:type_name -> google.protobuf.Timestamp
+	31, // 4: loft.CustodyAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	31, // 5: loft.CustodyAddRequest.date_acknowledged:type_name -> google.protobuf.Timestamp
+	31, // 6: loft.CustodyAddRequest.date_returned:type_name -> google.protobuf.Timestamp
 	1,  // 7: loft.CustodyAddRequest.lines:type_name -> loft.CustodyLineSpec
-	34, // 8: loft.CustodyLineSpec.asset:type_name -> loft.AssetRef
-	35, // 9: loft.CustodyLineSpec.stock:type_name -> loft.StockRef
+	32, // 8: loft.CustodyLineSpec.asset:type_name -> loft.AssetRef
+	33, // 9: loft.CustodyLineSpec.stock:type_name -> loft.StockRef
 	3,  // 10: loft.CustodyGetRequest.ref:type_name -> loft.CustodyRef
 	4,  // 11: loft.CustodyGetRequest.select:type_name -> loft.CustodySelect
-	36, // 12: loft.CustodySelect.tenant:type_name -> loft.TenantSelect
-	37, // 13: loft.CustodySelect.party:type_name -> loft.PartySelect
+	34, // 12: loft.CustodySelect.tenant:type_name -> loft.TenantSelect
+	35, // 13: loft.CustodySelect.party:type_name -> loft.PartySelect
 	3,  // 14: loft.CustodyPatchRequest.ref:type_name -> loft.CustodyRef
-	33, // 15: loft.CustodyPatchRequest.date_issued:type_name -> google.protobuf.Timestamp
-	33, // 16: loft.CustodyPatchRequest.date_due:type_name -> google.protobuf.Timestamp
-	33, // 17: loft.CustodyPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	33, // 18: loft.CustodyPatchRequest.date_acknowledged:type_name -> google.protobuf.Timestamp
-	33, // 19: loft.CustodyPatchRequest.date_returned:type_name -> google.protobuf.Timestamp
-	3,  // 20: loft.CustodyApplyRequest.ref:type_name -> loft.CustodyRef
-	38, // 21: loft.CustodyApplyRequest.patch:type_name -> patch.Patch
-	10, // 22: loft.CustodyListRequest.filters:type_name -> loft.CustodyFilter
-	39, // 23: loft.CustodyListResponse.items:type_name -> loft.Custody
-	3,  // 24: loft.CustodyFilter.ref:type_name -> loft.CustodyRef
-	32, // 25: loft.CustodyFilter.party:type_name -> loft.PartyRef
-	10, // 26: loft.CustodyWatchRequest.filters:type_name -> loft.CustodyFilter
-	13, // 27: loft.CustodyWatchResponse.items:type_name -> loft.CustodyWatchItem
-	39, // 28: loft.CustodyWatchItem.value:type_name -> loft.Custody
-	3,  // 29: loft.CustodyAcknowledgeRequest.ref:type_name -> loft.CustodyRef
-	3,  // 30: loft.CustodyReturnRequest.ref:type_name -> loft.CustodyRef
-	16, // 31: loft.CustodyReturnRequest.lines:type_name -> loft.CustodyReturnLine
-	33, // 32: loft.CustodyReturnRequest.date_occurred:type_name -> google.protobuf.Timestamp
-	34, // 33: loft.CustodyReturnRequest.to:type_name -> loft.AssetRef
-	17, // 34: loft.CustodyReturnLine.line:type_name -> loft.CustodyLineRef
-	3,  // 35: loft.CustodyExtendRequest.ref:type_name -> loft.CustodyRef
-	33, // 36: loft.CustodyExtendRequest.date_due:type_name -> google.protobuf.Timestamp
-	21, // 37: loft.CustodyOutstandingResponse.rows:type_name -> loft.CustodyOutstandingRow
-	33, // 38: loft.CustodyOutstandingResponse.date_as_of:type_name -> google.protobuf.Timestamp
-	33, // 39: loft.CustodyOutstandingRow.date_issued:type_name -> google.protobuf.Timestamp
-	33, // 40: loft.CustodyOutstandingRow.date_due:type_name -> google.protobuf.Timestamp
-	31, // 41: loft.CustodyLineAddRequest.tenant:type_name -> loft.TenantRef
-	3,  // 42: loft.CustodyLineAddRequest.custody:type_name -> loft.CustodyRef
-	34, // 43: loft.CustodyLineAddRequest.asset:type_name -> loft.AssetRef
-	35, // 44: loft.CustodyLineAddRequest.stock:type_name -> loft.StockRef
-	33, // 45: loft.CustodyLineAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	33, // 46: loft.CustodyLineAddRequest.date_out:type_name -> google.protobuf.Timestamp
-	33, // 47: loft.CustodyLineAddRequest.date_returned:type_name -> google.protobuf.Timestamp
-	17, // 48: loft.CustodyLineGetRequest.ref:type_name -> loft.CustodyLineRef
-	24, // 49: loft.CustodyLineGetRequest.select:type_name -> loft.CustodyLineSelect
-	36, // 50: loft.CustodyLineSelect.tenant:type_name -> loft.TenantSelect
-	4,  // 51: loft.CustodyLineSelect.custody:type_name -> loft.CustodySelect
-	40, // 52: loft.CustodyLineSelect.asset:type_name -> loft.AssetSelect
-	41, // 53: loft.CustodyLineSelect.stock:type_name -> loft.StockSelect
-	17, // 54: loft.CustodyLinePatchRequest.ref:type_name -> loft.CustodyLineRef
-	33, // 55: loft.CustodyLinePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	33, // 56: loft.CustodyLinePatchRequest.date_out:type_name -> google.protobuf.Timestamp
-	33, // 57: loft.CustodyLinePatchRequest.date_returned:type_name -> google.protobuf.Timestamp
-	17, // 58: loft.CustodyLineApplyRequest.ref:type_name -> loft.CustodyLineRef
-	38, // 59: loft.CustodyLineApplyRequest.patch:type_name -> patch.Patch
-	30, // 60: loft.CustodyLineListRequest.filters:type_name -> loft.CustodyLineFilter
-	42, // 61: loft.CustodyLineListResponse.items:type_name -> loft.CustodyLine
-	17, // 62: loft.CustodyLineFilter.ref:type_name -> loft.CustodyLineRef
-	3,  // 63: loft.CustodyLineFilter.custody:type_name -> loft.CustodyRef
-	34, // 64: loft.CustodyLineFilter.asset:type_name -> loft.AssetRef
-	35, // 65: loft.CustodyLineFilter.stock:type_name -> loft.StockRef
-	0,  // 66: loft.CustodyService.Add:input_type -> loft.CustodyAddRequest
-	2,  // 67: loft.CustodyService.Get:input_type -> loft.CustodyGetRequest
-	5,  // 68: loft.CustodyService.Patch:input_type -> loft.CustodyPatchRequest
-	6,  // 69: loft.CustodyService.Apply:input_type -> loft.CustodyApplyRequest
-	3,  // 70: loft.CustodyService.Erase:input_type -> loft.CustodyRef
-	8,  // 71: loft.CustodyService.List:input_type -> loft.CustodyListRequest
-	11, // 72: loft.CustodyService.Watch:input_type -> loft.CustodyWatchRequest
-	14, // 73: loft.CustodyService.Acknowledge:input_type -> loft.CustodyAcknowledgeRequest
-	15, // 74: loft.CustodyService.Return:input_type -> loft.CustodyReturnRequest
-	18, // 75: loft.CustodyService.Extend:input_type -> loft.CustodyExtendRequest
-	19, // 76: loft.CustodyService.Outstanding:input_type -> loft.CustodyOutstandingRequest
-	19, // 77: loft.CustodyService.ExportOutstanding:input_type -> loft.CustodyOutstandingRequest
-	22, // 78: loft.CustodyLineService.Add:input_type -> loft.CustodyLineAddRequest
-	23, // 79: loft.CustodyLineService.Get:input_type -> loft.CustodyLineGetRequest
-	25, // 80: loft.CustodyLineService.Patch:input_type -> loft.CustodyLinePatchRequest
-	26, // 81: loft.CustodyLineService.Apply:input_type -> loft.CustodyLineApplyRequest
-	17, // 82: loft.CustodyLineService.Erase:input_type -> loft.CustodyLineRef
-	28, // 83: loft.CustodyLineService.List:input_type -> loft.CustodyLineListRequest
-	39, // 84: loft.CustodyService.Add:output_type -> loft.Custody
-	39, // 85: loft.CustodyService.Get:output_type -> loft.Custody
-	39, // 86: loft.CustodyService.Patch:output_type -> loft.Custody
-	39, // 87: loft.CustodyService.Apply:output_type -> loft.Custody
-	7,  // 88: loft.CustodyService.Erase:output_type -> loft.CustodyEraseResponse
-	9,  // 89: loft.CustodyService.List:output_type -> loft.CustodyListResponse
-	12, // 90: loft.CustodyService.Watch:output_type -> loft.CustodyWatchResponse
-	39, // 91: loft.CustodyService.Acknowledge:output_type -> loft.Custody
-	39, // 92: loft.CustodyService.Return:output_type -> loft.Custody
-	39, // 93: loft.CustodyService.Extend:output_type -> loft.Custody
-	20, // 94: loft.CustodyService.Outstanding:output_type -> loft.CustodyOutstandingResponse
-	43, // 95: loft.CustodyService.ExportOutstanding:output_type -> loft.AssetExportResponse
-	42, // 96: loft.CustodyLineService.Add:output_type -> loft.CustodyLine
-	42, // 97: loft.CustodyLineService.Get:output_type -> loft.CustodyLine
-	42, // 98: loft.CustodyLineService.Patch:output_type -> loft.CustodyLine
-	42, // 99: loft.CustodyLineService.Apply:output_type -> loft.CustodyLine
-	27, // 100: loft.CustodyLineService.Erase:output_type -> loft.CustodyLineEraseResponse
-	29, // 101: loft.CustodyLineService.List:output_type -> loft.CustodyLineListResponse
-	84, // [84:102] is the sub-list for method output_type
-	66, // [66:84] is the sub-list for method input_type
-	66, // [66:66] is the sub-list for extension type_name
-	66, // [66:66] is the sub-list for extension extendee
-	0,  // [0:66] is the sub-list for field type_name
+	31, // 15: loft.CustodyPatchRequest.date_issued:type_name -> google.protobuf.Timestamp
+	31, // 16: loft.CustodyPatchRequest.date_due:type_name -> google.protobuf.Timestamp
+	31, // 17: loft.CustodyPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	31, // 18: loft.CustodyPatchRequest.date_acknowledged:type_name -> google.protobuf.Timestamp
+	31, // 19: loft.CustodyPatchRequest.date_returned:type_name -> google.protobuf.Timestamp
+	9,  // 20: loft.CustodyListRequest.filters:type_name -> loft.CustodyFilter
+	4,  // 21: loft.CustodyListRequest.select:type_name -> loft.CustodySelect
+	36, // 22: loft.CustodyListResponse.items:type_name -> loft.Custody
+	3,  // 23: loft.CustodyFilter.ref:type_name -> loft.CustodyRef
+	30, // 24: loft.CustodyFilter.party:type_name -> loft.PartyRef
+	9,  // 25: loft.CustodyWatchRequest.filters:type_name -> loft.CustodyFilter
+	12, // 26: loft.CustodyWatchResponse.items:type_name -> loft.CustodyWatchItem
+	36, // 27: loft.CustodyWatchItem.value:type_name -> loft.Custody
+	3,  // 28: loft.CustodyAcknowledgeRequest.ref:type_name -> loft.CustodyRef
+	3,  // 29: loft.CustodyReturnRequest.ref:type_name -> loft.CustodyRef
+	15, // 30: loft.CustodyReturnRequest.lines:type_name -> loft.CustodyReturnLine
+	31, // 31: loft.CustodyReturnRequest.date_occurred:type_name -> google.protobuf.Timestamp
+	32, // 32: loft.CustodyReturnRequest.to:type_name -> loft.AssetRef
+	16, // 33: loft.CustodyReturnLine.line:type_name -> loft.CustodyLineRef
+	3,  // 34: loft.CustodyExtendRequest.ref:type_name -> loft.CustodyRef
+	31, // 35: loft.CustodyExtendRequest.date_due:type_name -> google.protobuf.Timestamp
+	20, // 36: loft.CustodyOutstandingResponse.rows:type_name -> loft.CustodyOutstandingRow
+	31, // 37: loft.CustodyOutstandingResponse.date_as_of:type_name -> google.protobuf.Timestamp
+	31, // 38: loft.CustodyOutstandingRow.date_issued:type_name -> google.protobuf.Timestamp
+	31, // 39: loft.CustodyOutstandingRow.date_due:type_name -> google.protobuf.Timestamp
+	29, // 40: loft.CustodyLineAddRequest.tenant:type_name -> loft.TenantRef
+	3,  // 41: loft.CustodyLineAddRequest.custody:type_name -> loft.CustodyRef
+	32, // 42: loft.CustodyLineAddRequest.asset:type_name -> loft.AssetRef
+	33, // 43: loft.CustodyLineAddRequest.stock:type_name -> loft.StockRef
+	31, // 44: loft.CustodyLineAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	31, // 45: loft.CustodyLineAddRequest.date_out:type_name -> google.protobuf.Timestamp
+	31, // 46: loft.CustodyLineAddRequest.date_returned:type_name -> google.protobuf.Timestamp
+	16, // 47: loft.CustodyLineGetRequest.ref:type_name -> loft.CustodyLineRef
+	23, // 48: loft.CustodyLineGetRequest.select:type_name -> loft.CustodyLineSelect
+	34, // 49: loft.CustodyLineSelect.tenant:type_name -> loft.TenantSelect
+	4,  // 50: loft.CustodyLineSelect.custody:type_name -> loft.CustodySelect
+	37, // 51: loft.CustodyLineSelect.asset:type_name -> loft.AssetSelect
+	38, // 52: loft.CustodyLineSelect.stock:type_name -> loft.StockSelect
+	16, // 53: loft.CustodyLinePatchRequest.ref:type_name -> loft.CustodyLineRef
+	31, // 54: loft.CustodyLinePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	31, // 55: loft.CustodyLinePatchRequest.date_out:type_name -> google.protobuf.Timestamp
+	31, // 56: loft.CustodyLinePatchRequest.date_returned:type_name -> google.protobuf.Timestamp
+	28, // 57: loft.CustodyLineListRequest.filters:type_name -> loft.CustodyLineFilter
+	23, // 58: loft.CustodyLineListRequest.select:type_name -> loft.CustodyLineSelect
+	39, // 59: loft.CustodyLineListResponse.items:type_name -> loft.CustodyLine
+	16, // 60: loft.CustodyLineFilter.ref:type_name -> loft.CustodyLineRef
+	3,  // 61: loft.CustodyLineFilter.custody:type_name -> loft.CustodyRef
+	32, // 62: loft.CustodyLineFilter.asset:type_name -> loft.AssetRef
+	33, // 63: loft.CustodyLineFilter.stock:type_name -> loft.StockRef
+	0,  // 64: loft.CustodyService.Add:input_type -> loft.CustodyAddRequest
+	2,  // 65: loft.CustodyService.Get:input_type -> loft.CustodyGetRequest
+	5,  // 66: loft.CustodyService.Patch:input_type -> loft.CustodyPatchRequest
+	3,  // 67: loft.CustodyService.Erase:input_type -> loft.CustodyRef
+	7,  // 68: loft.CustodyService.List:input_type -> loft.CustodyListRequest
+	10, // 69: loft.CustodyService.Watch:input_type -> loft.CustodyWatchRequest
+	13, // 70: loft.CustodyService.Acknowledge:input_type -> loft.CustodyAcknowledgeRequest
+	14, // 71: loft.CustodyService.Return:input_type -> loft.CustodyReturnRequest
+	17, // 72: loft.CustodyService.Extend:input_type -> loft.CustodyExtendRequest
+	18, // 73: loft.CustodyService.Outstanding:input_type -> loft.CustodyOutstandingRequest
+	18, // 74: loft.CustodyService.ExportOutstanding:input_type -> loft.CustodyOutstandingRequest
+	21, // 75: loft.CustodyLineService.Add:input_type -> loft.CustodyLineAddRequest
+	22, // 76: loft.CustodyLineService.Get:input_type -> loft.CustodyLineGetRequest
+	24, // 77: loft.CustodyLineService.Patch:input_type -> loft.CustodyLinePatchRequest
+	16, // 78: loft.CustodyLineService.Erase:input_type -> loft.CustodyLineRef
+	26, // 79: loft.CustodyLineService.List:input_type -> loft.CustodyLineListRequest
+	36, // 80: loft.CustodyService.Add:output_type -> loft.Custody
+	36, // 81: loft.CustodyService.Get:output_type -> loft.Custody
+	36, // 82: loft.CustodyService.Patch:output_type -> loft.Custody
+	6,  // 83: loft.CustodyService.Erase:output_type -> loft.CustodyEraseResponse
+	8,  // 84: loft.CustodyService.List:output_type -> loft.CustodyListResponse
+	11, // 85: loft.CustodyService.Watch:output_type -> loft.CustodyWatchResponse
+	36, // 86: loft.CustodyService.Acknowledge:output_type -> loft.Custody
+	36, // 87: loft.CustodyService.Return:output_type -> loft.Custody
+	36, // 88: loft.CustodyService.Extend:output_type -> loft.Custody
+	19, // 89: loft.CustodyService.Outstanding:output_type -> loft.CustodyOutstandingResponse
+	40, // 90: loft.CustodyService.ExportOutstanding:output_type -> loft.AssetExportResponse
+	39, // 91: loft.CustodyLineService.Add:output_type -> loft.CustodyLine
+	39, // 92: loft.CustodyLineService.Get:output_type -> loft.CustodyLine
+	39, // 93: loft.CustodyLineService.Patch:output_type -> loft.CustodyLine
+	25, // 94: loft.CustodyLineService.Erase:output_type -> loft.CustodyLineEraseResponse
+	27, // 95: loft.CustodyLineService.List:output_type -> loft.CustodyLineListResponse
+	80, // [80:96] is the sub-list for method output_type
+	64, // [64:80] is the sub-list for method input_type
+	64, // [64:64] is the sub-list for extension type_name
+	64, // [64:64] is the sub-list for extension extendee
+	0,  // [0:64] is the sub-list for field type_name
 }
 
 func init() { file_loft_custody_svc_g_proto_init() }
@@ -5974,7 +5842,7 @@ func file_loft_custody_svc_g_proto_init() {
 	file_loft_custody_svc_g_proto_msgTypes[3].OneofWrappers = []any{
 		(*custodyRef_Id)(nil),
 	}
-	file_loft_custody_svc_g_proto_msgTypes[17].OneofWrappers = []any{
+	file_loft_custody_svc_g_proto_msgTypes[16].OneofWrappers = []any{
 		(*custodyLineRef_Id)(nil),
 	}
 	type x struct{}
@@ -5983,7 +5851,7 @@ func file_loft_custody_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_custody_svc_g_proto_rawDesc), len(file_loft_custody_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   31,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

@@ -12,15 +12,14 @@ import type { HolderRef, HolderSelect } from "./payday/holder_svc_pb.js";
 import { file_loft_payday_holder_svc_g } from "./payday/holder_svc_pb.js";
 import type { TenantRef, TenantSelect } from "./payday/tenant_svc_pb.js";
 import { file_loft_payday_tenant_svc_g } from "./payday/tenant_svc_pb.js";
-import type { Patch } from "../patch/patch_pb.js";
-import { file_patch_patch } from "../patch/patch_pb.js";
+import { file_orm } from "../orm_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file loft/ops_svc.g.proto.
  */
 export const file_loft_ops_svc_g: GenFile = /*@__PURE__*/
-  fileDesc("ChRsb2Z0L29wc19zdmMuZy5wcm90bxIEbG9mdCKQAwoWTm90aWZpY2F0aW9uQWRkUmVxdWVzdBIKCgJpZBgBIAEoDBIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZhITCgRuYW1lGAUgASgJQgWqAQIIAhITCgRkZXNjGAYgASgJQgWqAQIIAhIfCgZob2xkZXIYCCABKAsyDy5sb2Z0LkhvbGRlclJlZhITCgRraW5kGAkgASgJQgWqAQIIAhISCgpzdWJqZWN0X2lkGAogASgMEi0KCWRhdGVfcmVhZBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoEbGluaxgMIAEoCUIFqgECCAISEwoEbWFpbBgQIAEoCEIFqgECCAISLwoLZGF0ZV9tYWlsZWQYESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhkKCm1haWxfdHJpZXMYEiABKA1CBaoBAggCEjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiZgoWTm90aWZpY2F0aW9uR2V0UmVxdWVzdBIiCgNyZWYYASABKAsyFS5sb2Z0Lk5vdGlmaWNhdGlvblJlZhIoCgZzZWxlY3QYAiABKAsyGC5sb2Z0Lk5vdGlmaWNhdGlvblNlbGVjdCImCg9Ob3RpZmljYXRpb25SZWYSDAoCaWQYASABKAxIAEIFCgNrZXkiqwIKEk5vdGlmaWNhdGlvblNlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSDAoEbmFtZRgFIAEoCBIMCgRkZXNjGAYgASgIEiIKBmhvbGRlchgIIAEoCzISLmxvZnQuSG9sZGVyU2VsZWN0EgwKBGtpbmQYCSABKAgSEgoKc3ViamVjdF9pZBgKIAEoCBIRCglkYXRlX3JlYWQYCyABKAgSDAoEbGluaxgMIAEoCBIMCgRtYWlsGBAgASgIEhMKC2RhdGVfbWFpbGVkGBEgASgIEhIKCm1haWxfdHJpZXMYEiABKAgSFAoMZGF0ZV91cGRhdGVkGA0gASgIEhQKDGRhdGVfY3JlYXRlZBgPIAEoCCKlAwoYTm90aWZpY2F0aW9uUGF0Y2hSZXF1ZXN0EiIKA3JlZhgBIAEoCzIVLmxvZnQuTm90aWZpY2F0aW9uUmVmEgwKBG5hbWUYCiABKAkSDAoEZGVzYxgMIAEoCRIMCgRraW5kGBIgASgJEhIKCnN1YmplY3RfaWQYFCABKAwSFwoPc3ViamVjdF9pZF9udWxsGBUgASgIEi0KCWRhdGVfcmVhZBgWIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFgoOZGF0ZV9yZWFkX251bGwYFyABKAgSDAoEbGluaxgYIAEoCRIMCgRtYWlsGCAgASgIEi8KC2RhdGVfbWFpbGVkGCIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIYChBkYXRlX21haWxlZF9udWxsGCMgASgIEhIKCm1haWxfdHJpZXMYJCABKA0SMAoMZGF0ZV91cGRhdGVkGBogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaChJkYXRlX3VwZGF0ZWRfZm9yY2UYGyABKAgiWwoYTm90aWZpY2F0aW9uQXBwbHlSZXF1ZXN0EiIKA3JlZhgBIAEoCzIVLmxvZnQuTm90aWZpY2F0aW9uUmVmEhsKBXBhdGNoGAIgASgLMgwucGF0Y2guUGF0Y2giKwoZTm90aWZpY2F0aW9uRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgihwEKF05vdGlmaWNhdGlvbkxpc3RSZXF1ZXN0EikKB2ZpbHRlcnMYASADKAsyGC5sb2Z0Lk5vdGlmaWNhdGlvbkZpbHRlchITCgRzaXplGAIgASgFQgWqAQIIAhIUCgVhZnRlchgDIAEoCUIFqgECCAISFgoHcmV2ZXJzZRgEIAEoCEIFqgECCAIiUgoYTm90aWZpY2F0aW9uTGlzdFJlc3BvbnNlEiEKBWl0ZW1zGAEgAygLMhIubG9mdC5Ob3RpZmljYXRpb24SEwoEbmV4dBgCIAEoCUIFqgECCAIiZwoSTm90aWZpY2F0aW9uRmlsdGVyEiIKA3JlZhgBIAEoCzIVLmxvZnQuTm90aWZpY2F0aW9uUmVmEh8KBmhvbGRlchgCIAEoCzIPLmxvZnQuSG9sZGVyUmVmEgwKBGtpbmQYAyABKAkiRgoYTm90aWZpY2F0aW9uSW5ib3hSZXF1ZXN0EhUKBnVucmVhZBgBIAEoCEIFqgECCAISEwoEc2l6ZRgCIAEoDUIFqgECCAIiVQoZTm90aWZpY2F0aW9uSW5ib3hSZXNwb25zZRIhCgVpdGVtcxgBIAMoCzISLmxvZnQuTm90aWZpY2F0aW9uEhUKBnVucmVhZBgCIAEoDUIFqgECCAIiKgobTm90aWZpY2F0aW9uTWFya1JlYWRSZXF1ZXN0EgsKA2lkcxgBIAMoDCI1ChxOb3RpZmljYXRpb25NYXJrUmVhZFJlc3BvbnNlEhUKBm1hcmtlZBgBIAEoDUIFqgECCAIiMAoaTm90aWZpY2F0aW9uU2V0TWFpbFJlcXVlc3QSEgoDb2ZmGAEgASgIQgWqAQIIAiIxChtOb3RpZmljYXRpb25TZXRNYWlsUmVzcG9uc2USEgoDb2ZmGAEgASgIQgWqAQIIAiLtAQoYVGVuYW50Q29udHJhY3RBZGRSZXF1ZXN0EgoKAmlkGAEgASgMEh8KBnRlbmFudBgCIAEoCzIPLmxvZnQuVGVuYW50UmVmEhMKBG5hbWUYBSABKAlCBaoBAggCEhMKBGRlc2MYBiABKAlCBaoBAggCEjIKDmRhdGVfZWZmZWN0aXZlGAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgxwdXJnZV9mbG9vcnMYESABKAgSMAoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJsChhUZW5hbnRDb250cmFjdEdldFJlcXVlc3QSJAoDcmVmGAEgASgLMhcubG9mdC5UZW5hbnRDb250cmFjdFJlZhIqCgZzZWxlY3QYAiABKAsyGi5sb2Z0LlRlbmFudENvbnRyYWN0U2VsZWN0IigKEVRlbmFudENvbnRyYWN0UmVmEgwKAmlkGAEgASgMSABCBQoDa2V5IrwBChRUZW5hbnRDb250cmFjdFNlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSDAoEbmFtZRgFIAEoCBIMCgRkZXNjGAYgASgIEhYKDmRhdGVfZWZmZWN0aXZlGAsgASgIEhQKDHB1cmdlX2Zsb29ycxgRIAEoCBITCgtkYXRlX2VyYXNlZBgOIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgiqAEKGlRlbmFudENvbnRyYWN0UGF0Y2hSZXF1ZXN0EiQKA3JlZhgBIAEoCzIXLmxvZnQuVGVuYW50Q29udHJhY3RSZWYSDAoEbmFtZRgKIAEoCRIMCgRkZXNjGAwgASgJEjIKDmRhdGVfZWZmZWN0aXZlGBYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgxwdXJnZV9mbG9vcnMYIiABKAgiXwoaVGVuYW50Q29udHJhY3RBcHBseVJlcXVlc3QSJAoDcmVmGAEgASgLMhcubG9mdC5UZW5hbnRDb250cmFjdFJlZhIbCgVwYXRjaBgCIAEoCzIMLnBhdGNoLlBhdGNoIi0KG1RlbmFudENvbnRyYWN0RXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgiiwEKGVRlbmFudENvbnRyYWN0TGlzdFJlcXVlc3QSKwoHZmlsdGVycxgBIAMoCzIaLmxvZnQuVGVuYW50Q29udHJhY3RGaWx0ZXISEwoEc2l6ZRgCIAEoBUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCEhYKB3JldmVyc2UYBCABKAhCBaoBAggCIlYKGlRlbmFudENvbnRyYWN0TGlzdFJlc3BvbnNlEiMKBWl0ZW1zGAEgAygLMhQubG9mdC5UZW5hbnRDb250cmFjdBITCgRuZXh0GAIgASgJQgWqAQIIAiI8ChRUZW5hbnRDb250cmFjdEZpbHRlchIkCgNyZWYYASABKAsyFy5sb2Z0LlRlbmFudENvbnRyYWN0UmVmIs8BChNMZWdhbEhvbGRBZGRSZXF1ZXN0EgoKAmlkGAEgASgMEh8KBnRlbmFudBgCIAEoCzIPLmxvZnQuVGVuYW50UmVmEhMKBG5hbWUYBSABKAlCBaoBAggCEhMKBGRlc2MYBiABKAlCBaoBAggCEi8KC2RhdGVfbGlmdGVkGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIl0KE0xlZ2FsSG9sZEdldFJlcXVlc3QSHwoDcmVmGAEgASgLMhIubG9mdC5MZWdhbEhvbGRSZWYSJQoGc2VsZWN0GAIgASgLMhUubG9mdC5MZWdhbEhvbGRTZWxlY3QiIwoMTGVnYWxIb2xkUmVmEgwKAmlkGAEgASgMSABCBQoDa2V5IokBCg9MZWdhbEhvbGRTZWxlY3QSCwoDYWxsGAEgASgIEiIKBnRlbmFudBgCIAEoCzISLmxvZnQuVGVuYW50U2VsZWN0EgwKBG5hbWUYBSABKAgSDAoEZGVzYxgGIAEoCBITCgtkYXRlX2xpZnRlZBgIIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAginwEKFUxlZ2FsSG9sZFBhdGNoUmVxdWVzdBIfCgNyZWYYASABKAsyEi5sb2Z0LkxlZ2FsSG9sZFJlZhIMCgRuYW1lGAogASgJEgwKBGRlc2MYDCABKAkSLwoLZGF0ZV9saWZ0ZWQYECABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKEGRhdGVfbGlmdGVkX251bGwYESABKAgiVQoVTGVnYWxIb2xkQXBwbHlSZXF1ZXN0Eh8KA3JlZhgBIAEoCzISLmxvZnQuTGVnYWxIb2xkUmVmEhsKBXBhdGNoGAIgASgLMgwucGF0Y2guUGF0Y2giKAoWTGVnYWxIb2xkRXJhc2VSZXNwb25zZRIOCgZlcmFzZWQYASABKAgigQEKFExlZ2FsSG9sZExpc3RSZXF1ZXN0EiYKB2ZpbHRlcnMYASADKAsyFS5sb2Z0LkxlZ2FsSG9sZEZpbHRlchITCgRzaXplGAIgASgFQgWqAQIIAhIUCgVhZnRlchgDIAEoCUIFqgECCAISFgoHcmV2ZXJzZRgEIAEoCEIFqgECCAIiTAoVTGVnYWxIb2xkTGlzdFJlc3BvbnNlEh4KBWl0ZW1zGAEgAygLMg8ubG9mdC5MZWdhbEhvbGQSEwoEbmV4dBgCIAEoCUIFqgECCAIiMgoPTGVnYWxIb2xkRmlsdGVyEh8KA3JlZhgBIAEoCzISLmxvZnQuTGVnYWxIb2xkUmVmItUCChZBY2Nlc3NSZXZpZXdBZGRSZXF1ZXN0EgoKAmlkGAEgASgMEh8KBnRlbmFudBgCIAEoCzIPLmxvZnQuVGVuYW50UmVmEhMKBGRlc2MYBiABKAlCBaoBAggCEi4KCmRhdGVfc3RhcnQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGRhdGVfZW5kGAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIhCghyZXZpZXdlchgKIAEoCzIPLmxvZnQuSG9sZGVyUmVmEhQKBWNhbGxzGAsgASgNQgWqAQIIAhIYCglkb3dubG9hZHMYDCABKA1CBaoBAggCEjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFgoHcmVmdXNlZBgQIAEoDUIFqgECCAIiZgoWQWNjZXNzUmV2aWV3R2V0UmVxdWVzdBIiCgNyZWYYASABKAsyFS5sb2Z0LkFjY2Vzc1Jldmlld1JlZhIoCgZzZWxlY3QYAiABKAsyGC5sb2Z0LkFjY2Vzc1Jldmlld1NlbGVjdCImCg9BY2Nlc3NSZXZpZXdSZWYSDAoCaWQYASABKAxIAEIFCgNrZXki6AEKEkFjY2Vzc1Jldmlld1NlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSDAoEZGVzYxgGIAEoCBISCgpkYXRlX3N0YXJ0GAggASgIEhAKCGRhdGVfZW5kGAkgASgIEiQKCHJldmlld2VyGAogASgLMhIubG9mdC5Ib2xkZXJTZWxlY3QSDQoFY2FsbHMYCyABKAgSEQoJZG93bmxvYWRzGAwgASgIEhQKDGRhdGVfY3JlYXRlZBgPIAEoCBIPCgdyZWZ1c2VkGBAgASgIIkwKGEFjY2Vzc1Jldmlld1BhdGNoUmVxdWVzdBIiCgNyZWYYASABKAsyFS5sb2Z0LkFjY2Vzc1Jldmlld1JlZhIMCgRkZXNjGAwgASgJIlsKGEFjY2Vzc1Jldmlld0FwcGx5UmVxdWVzdBIiCgNyZWYYASABKAsyFS5sb2Z0LkFjY2Vzc1Jldmlld1JlZhIbCgVwYXRjaBgCIAEoCzIMLnBhdGNoLlBhdGNoIisKGUFjY2Vzc1Jldmlld0VyYXNlUmVzcG9uc2USDgoGZXJhc2VkGAEgASgIIocBChdBY2Nlc3NSZXZpZXdMaXN0UmVxdWVzdBIpCgdmaWx0ZXJzGAEgAygLMhgubG9mdC5BY2Nlc3NSZXZpZXdGaWx0ZXISEwoEc2l6ZRgCIAEoBUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCEhYKB3JldmVyc2UYBCABKAhCBaoBAggCIlIKGEFjY2Vzc1Jldmlld0xpc3RSZXNwb25zZRIhCgVpdGVtcxgBIAMoCzISLmxvZnQuQWNjZXNzUmV2aWV3EhMKBG5leHQYAiABKAlCBaoBAggCIhQKEkFjY2Vzc1Jldmlld0ZpbHRlcjL2BAoTTm90aWZpY2F0aW9uU2VydmljZRI3CgNBZGQSHC5sb2Z0Lk5vdGlmaWNhdGlvbkFkZFJlcXVlc3QaEi5sb2Z0Lk5vdGlmaWNhdGlvbhI3CgNHZXQSHC5sb2Z0Lk5vdGlmaWNhdGlvbkdldFJlcXVlc3QaEi5sb2Z0Lk5vdGlmaWNhdGlvbhI7CgVQYXRjaBIeLmxvZnQuTm90aWZpY2F0aW9uUGF0Y2hSZXF1ZXN0GhIubG9mdC5Ob3RpZmljYXRpb24SOwoFQXBwbHkSHi5sb2Z0Lk5vdGlmaWNhdGlvbkFwcGx5UmVxdWVzdBoSLmxvZnQuTm90aWZpY2F0aW9uEj8KBUVyYXNlEhUubG9mdC5Ob3RpZmljYXRpb25SZWYaHy5sb2Z0Lk5vdGlmaWNhdGlvbkVyYXNlUmVzcG9uc2USRQoETGlzdBIdLmxvZnQuTm90aWZpY2F0aW9uTGlzdFJlcXVlc3QaHi5sb2Z0Lk5vdGlmaWNhdGlvbkxpc3RSZXNwb25zZRJICgVJbmJveBIeLmxvZnQuTm90aWZpY2F0aW9uSW5ib3hSZXF1ZXN0Gh8ubG9mdC5Ob3RpZmljYXRpb25JbmJveFJlc3BvbnNlElEKCE1hcmtSZWFkEiEubG9mdC5Ob3RpZmljYXRpb25NYXJrUmVhZFJlcXVlc3QaIi5sb2Z0Lk5vdGlmaWNhdGlvbk1hcmtSZWFkUmVzcG9uc2USTgoHU2V0TWFpbBIgLmxvZnQuTm90aWZpY2F0aW9uU2V0TWFpbFJlcXVlc3QaIS5sb2Z0Lk5vdGlmaWNhdGlvblNldE1haWxSZXNwb25zZTKjAwoVVGVuYW50Q29udHJhY3RTZXJ2aWNlEjsKA0FkZBIeLmxvZnQuVGVuYW50Q29udHJhY3RBZGRSZXF1ZXN0GhQubG9mdC5UZW5hbnRDb250cmFjdBI7CgNHZXQSHi5sb2Z0LlRlbmFudENvbnRyYWN0R2V0UmVxdWVzdBoULmxvZnQuVGVuYW50Q29udHJhY3QSPwoFUGF0Y2gSIC5sb2Z0LlRlbmFudENvbnRyYWN0UGF0Y2hSZXF1ZXN0GhQubG9mdC5UZW5hbnRDb250cmFjdBI/CgVBcHBseRIgLmxvZnQuVGVuYW50Q29udHJhY3RBcHBseVJlcXVlc3QaFC5sb2Z0LlRlbmFudENvbnRyYWN0EkMKBUVyYXNlEhcubG9mdC5UZW5hbnRDb250cmFjdFJlZhohLmxvZnQuVGVuYW50Q29udHJhY3RFcmFzZVJlc3BvbnNlEkkKBExpc3QSHy5sb2Z0LlRlbmFudENvbnRyYWN0TGlzdFJlcXVlc3QaIC5sb2Z0LlRlbmFudENvbnRyYWN0TGlzdFJlc3BvbnNlMuICChBMZWdhbEhvbGRTZXJ2aWNlEjEKA0FkZBIZLmxvZnQuTGVnYWxIb2xkQWRkUmVxdWVzdBoPLmxvZnQuTGVnYWxIb2xkEjEKA0dldBIZLmxvZnQuTGVnYWxIb2xkR2V0UmVxdWVzdBoPLmxvZnQuTGVnYWxIb2xkEjUKBVBhdGNoEhsubG9mdC5MZWdhbEhvbGRQYXRjaFJlcXVlc3QaDy5sb2Z0LkxlZ2FsSG9sZBI1CgVBcHBseRIbLmxvZnQuTGVnYWxIb2xkQXBwbHlSZXF1ZXN0Gg8ubG9mdC5MZWdhbEhvbGQSOQoFRXJhc2USEi5sb2Z0LkxlZ2FsSG9sZFJlZhocLmxvZnQuTGVnYWxIb2xkRXJhc2VSZXNwb25zZRI/CgRMaXN0EhoubG9mdC5MZWdhbEhvbGRMaXN0UmVxdWVzdBobLmxvZnQuTGVnYWxIb2xkTGlzdFJlc3BvbnNlMokDChNBY2Nlc3NSZXZpZXdTZXJ2aWNlEjcKA0FkZBIcLmxvZnQuQWNjZXNzUmV2aWV3QWRkUmVxdWVzdBoSLmxvZnQuQWNjZXNzUmV2aWV3EjcKA0dldBIcLmxvZnQuQWNjZXNzUmV2aWV3R2V0UmVxdWVzdBoSLmxvZnQuQWNjZXNzUmV2aWV3EjsKBVBhdGNoEh4ubG9mdC5BY2Nlc3NSZXZpZXdQYXRjaFJlcXVlc3QaEi5sb2Z0LkFjY2Vzc1JldmlldxI7CgVBcHBseRIeLmxvZnQuQWNjZXNzUmV2aWV3QXBwbHlSZXF1ZXN0GhIubG9mdC5BY2Nlc3NSZXZpZXcSPwoFRXJhc2USFS5sb2Z0LkFjY2Vzc1Jldmlld1JlZhofLmxvZnQuQWNjZXNzUmV2aWV3RXJhc2VSZXNwb25zZRJFCgRMaXN0Eh0ubG9mdC5BY2Nlc3NSZXZpZXdMaXN0UmVxdWVzdBoeLmxvZnQuQWNjZXNzUmV2aWV3TGlzdFJlc3BvbnNlQhpaGGdpdGh1Yi5jb20vbGVzb21udXMvbG9mdGIIZWRpdGlvbnNw6Ac", [file_google_protobuf_timestamp, file_loft_ops, file_loft_payday_holder_svc_g, file_loft_payday_tenant_svc_g, file_patch_patch]);
+  fileDesc("ChRsb2Z0L29wc19zdmMuZy5wcm90bxIEbG9mdCKgAwoWTm90aWZpY2F0aW9uQWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAEh8KBnRlbmFudBgCIAEoCzIPLmxvZnQuVGVuYW50UmVmEhMKBG5hbWUYBSABKAlCBaoBAggCEhMKBGRlc2MYBiABKAlCBaoBAggCEh8KBmhvbGRlchgIIAEoCzIPLmxvZnQuSG9sZGVyUmVmEhMKBGtpbmQYCSABKAlCBaoBAggCEhoKCnN1YmplY3RfaWQYCiABKAxCBuqCFgIQQBItCglkYXRlX3JlYWQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhMKBGxpbmsYDCABKAlCBaoBAggCEhMKBG1haWwYECABKAhCBaoBAggCEi8KC2RhdGVfbWFpbGVkGBEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIZCgptYWlsX3RyaWVzGBIgASgNQgWqAQIIAhIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wImYKFk5vdGlmaWNhdGlvbkdldFJlcXVlc3QSIgoDcmVmGAEgASgLMhUubG9mdC5Ob3RpZmljYXRpb25SZWYSKAoGc2VsZWN0GAIgASgLMhgubG9mdC5Ob3RpZmljYXRpb25TZWxlY3QiLgoPTm90aWZpY2F0aW9uUmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkiqwIKEk5vdGlmaWNhdGlvblNlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSDAoEbmFtZRgFIAEoCBIMCgRkZXNjGAYgASgIEiIKBmhvbGRlchgIIAEoCzISLmxvZnQuSG9sZGVyU2VsZWN0EgwKBGtpbmQYCSABKAgSEgoKc3ViamVjdF9pZBgKIAEoCBIRCglkYXRlX3JlYWQYCyABKAgSDAoEbGluaxgMIAEoCBIMCgRtYWlsGBAgASgIEhMKC2RhdGVfbWFpbGVkGBEgASgIEhIKCm1haWxfdHJpZXMYEiABKAgSFAoMZGF0ZV91cGRhdGVkGA0gASgIEhQKDGRhdGVfY3JlYXRlZBgPIAEoCCKtAwoYTm90aWZpY2F0aW9uUGF0Y2hSZXF1ZXN0EiIKA3JlZhgBIAEoCzIVLmxvZnQuTm90aWZpY2F0aW9uUmVmEgwKBG5hbWUYCiABKAkSDAoEZGVzYxgMIAEoCRIMCgRraW5kGBIgASgJEhoKCnN1YmplY3RfaWQYFCABKAxCBuqCFgIQQBIXCg9zdWJqZWN0X2lkX251bGwYFSABKAgSLQoJZGF0ZV9yZWFkGBYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIWCg5kYXRlX3JlYWRfbnVsbBgXIAEoCBIMCgRsaW5rGBggASgJEgwKBG1haWwYICABKAgSLwoLZGF0ZV9tYWlsZWQYIiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKEGRhdGVfbWFpbGVkX251bGwYIyABKAgSEgoKbWFpbF90cmllcxgkIAEoDRIwCgxkYXRlX3VwZGF0ZWQYGiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmRhdGVfdXBkYXRlZF9mb3JjZRgbIAEoCCIrChlOb3RpZmljYXRpb25FcmFzZVJlc3BvbnNlEg4KBmVyYXNlZBgBIAEoCCKxAQoXTm90aWZpY2F0aW9uTGlzdFJlcXVlc3QSKQoHZmlsdGVycxgBIAMoCzIYLmxvZnQuTm90aWZpY2F0aW9uRmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAhIoCgZzZWxlY3QYBiABKAsyGC5sb2Z0Lk5vdGlmaWNhdGlvblNlbGVjdCJSChhOb3RpZmljYXRpb25MaXN0UmVzcG9uc2USIQoFaXRlbXMYASADKAsyEi5sb2Z0Lk5vdGlmaWNhdGlvbhITCgRuZXh0GAIgASgJQgWqAQIIAiJnChJOb3RpZmljYXRpb25GaWx0ZXISIgoDcmVmGAEgASgLMhUubG9mdC5Ob3RpZmljYXRpb25SZWYSHwoGaG9sZGVyGAIgASgLMg8ubG9mdC5Ib2xkZXJSZWYSDAoEa2luZBgDIAEoCSJGChhOb3RpZmljYXRpb25JbmJveFJlcXVlc3QSFQoGdW5yZWFkGAEgASgIQgWqAQIIAhITCgRzaXplGAIgASgNQgWqAQIIAiJVChlOb3RpZmljYXRpb25JbmJveFJlc3BvbnNlEiEKBWl0ZW1zGAEgAygLMhIubG9mdC5Ob3RpZmljYXRpb24SFQoGdW5yZWFkGAIgASgNQgWqAQIIAiIqChtOb3RpZmljYXRpb25NYXJrUmVhZFJlcXVlc3QSCwoDaWRzGAEgAygMIjUKHE5vdGlmaWNhdGlvbk1hcmtSZWFkUmVzcG9uc2USFQoGbWFya2VkGAEgASgNQgWqAQIIAiIwChpOb3RpZmljYXRpb25TZXRNYWlsUmVxdWVzdBISCgNvZmYYASABKAhCBaoBAggCIjEKG05vdGlmaWNhdGlvblNldE1haWxSZXNwb25zZRISCgNvZmYYASABKAhCBaoBAggCIvUBChhUZW5hbnRDb250cmFjdEFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQBIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZhITCgRuYW1lGAUgASgJQgWqAQIIAhITCgRkZXNjGAYgASgJQgWqAQIIAhIyCg5kYXRlX2VmZmVjdGl2ZRgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoMcHVyZ2VfZmxvb3JzGBEgASgIEjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAibAoYVGVuYW50Q29udHJhY3RHZXRSZXF1ZXN0EiQKA3JlZhgBIAEoCzIXLmxvZnQuVGVuYW50Q29udHJhY3RSZWYSKgoGc2VsZWN0GAIgASgLMhoubG9mdC5UZW5hbnRDb250cmFjdFNlbGVjdCIwChFUZW5hbnRDb250cmFjdFJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5IrwBChRUZW5hbnRDb250cmFjdFNlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSDAoEbmFtZRgFIAEoCBIMCgRkZXNjGAYgASgIEhYKDmRhdGVfZWZmZWN0aXZlGAsgASgIEhQKDHB1cmdlX2Zsb29ycxgRIAEoCBITCgtkYXRlX2VyYXNlZBgOIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgiqAEKGlRlbmFudENvbnRyYWN0UGF0Y2hSZXF1ZXN0EiQKA3JlZhgBIAEoCzIXLmxvZnQuVGVuYW50Q29udHJhY3RSZWYSDAoEbmFtZRgKIAEoCRIMCgRkZXNjGAwgASgJEjIKDmRhdGVfZWZmZWN0aXZlGBYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgxwdXJnZV9mbG9vcnMYIiABKAgiLQobVGVuYW50Q29udHJhY3RFcmFzZVJlc3BvbnNlEg4KBmVyYXNlZBgBIAEoCCK3AQoZVGVuYW50Q29udHJhY3RMaXN0UmVxdWVzdBIrCgdmaWx0ZXJzGAEgAygLMhoubG9mdC5UZW5hbnRDb250cmFjdEZpbHRlchITCgRzaXplGAIgASgFQgWqAQIIAhIUCgVhZnRlchgDIAEoCUIFqgECCAISFgoHcmV2ZXJzZRgEIAEoCEIFqgECCAISKgoGc2VsZWN0GAYgASgLMhoubG9mdC5UZW5hbnRDb250cmFjdFNlbGVjdCJWChpUZW5hbnRDb250cmFjdExpc3RSZXNwb25zZRIjCgVpdGVtcxgBIAMoCzIULmxvZnQuVGVuYW50Q29udHJhY3QSEwoEbmV4dBgCIAEoCUIFqgECCAIiPAoUVGVuYW50Q29udHJhY3RGaWx0ZXISJAoDcmVmGAEgASgLMhcubG9mdC5UZW5hbnRDb250cmFjdFJlZiLXAQoTTGVnYWxIb2xkQWRkUmVxdWVzdBISCgJpZBgBIAEoDEIG6oIWAhBAEh8KBnRlbmFudBgCIAEoCzIPLmxvZnQuVGVuYW50UmVmEhMKBG5hbWUYBSABKAlCBaoBAggCEhMKBGRlc2MYBiABKAlCBaoBAggCEi8KC2RhdGVfbGlmdGVkGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIl0KE0xlZ2FsSG9sZEdldFJlcXVlc3QSHwoDcmVmGAEgASgLMhIubG9mdC5MZWdhbEhvbGRSZWYSJQoGc2VsZWN0GAIgASgLMhUubG9mdC5MZWdhbEhvbGRTZWxlY3QiKwoMTGVnYWxIb2xkUmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkiiQEKD0xlZ2FsSG9sZFNlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSDAoEbmFtZRgFIAEoCBIMCgRkZXNjGAYgASgIEhMKC2RhdGVfbGlmdGVkGAggASgIEhQKDGRhdGVfY3JlYXRlZBgPIAEoCCKfAQoVTGVnYWxIb2xkUGF0Y2hSZXF1ZXN0Eh8KA3JlZhgBIAEoCzISLmxvZnQuTGVnYWxIb2xkUmVmEgwKBG5hbWUYCiABKAkSDAoEZGVzYxgMIAEoCRIvCgtkYXRlX2xpZnRlZBgQIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQZGF0ZV9saWZ0ZWRfbnVsbBgRIAEoCCIoChZMZWdhbEhvbGRFcmFzZVJlc3BvbnNlEg4KBmVyYXNlZBgBIAEoCCKoAQoUTGVnYWxIb2xkTGlzdFJlcXVlc3QSJgoHZmlsdGVycxgBIAMoCzIVLmxvZnQuTGVnYWxIb2xkRmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAhIlCgZzZWxlY3QYBiABKAsyFS5sb2Z0LkxlZ2FsSG9sZFNlbGVjdCJMChVMZWdhbEhvbGRMaXN0UmVzcG9uc2USHgoFaXRlbXMYASADKAsyDy5sb2Z0LkxlZ2FsSG9sZBITCgRuZXh0GAIgASgJQgWqAQIIAiIyCg9MZWdhbEhvbGRGaWx0ZXISHwoDcmVmGAEgASgLMhIubG9mdC5MZWdhbEhvbGRSZWYi3QIKFkFjY2Vzc1Jldmlld0FkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQBIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZhITCgRkZXNjGAYgASgJQgWqAQIIAhIuCgpkYXRlX3N0YXJ0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghkYXRlX2VuZBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASIQoIcmV2aWV3ZXIYCiABKAsyDy5sb2Z0LkhvbGRlclJlZhIUCgVjYWxscxgLIAEoDUIFqgECCAISGAoJZG93bmxvYWRzGAwgASgNQgWqAQIIAhIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhYKB3JlZnVzZWQYECABKA1CBaoBAggCImYKFkFjY2Vzc1Jldmlld0dldFJlcXVlc3QSIgoDcmVmGAEgASgLMhUubG9mdC5BY2Nlc3NSZXZpZXdSZWYSKAoGc2VsZWN0GAIgASgLMhgubG9mdC5BY2Nlc3NSZXZpZXdTZWxlY3QiLgoPQWNjZXNzUmV2aWV3UmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXki6AEKEkFjY2Vzc1Jldmlld1NlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSDAoEZGVzYxgGIAEoCBISCgpkYXRlX3N0YXJ0GAggASgIEhAKCGRhdGVfZW5kGAkgASgIEiQKCHJldmlld2VyGAogASgLMhIubG9mdC5Ib2xkZXJTZWxlY3QSDQoFY2FsbHMYCyABKAgSEQoJZG93bmxvYWRzGAwgASgIEhQKDGRhdGVfY3JlYXRlZBgPIAEoCBIPCgdyZWZ1c2VkGBAgASgIIkwKGEFjY2Vzc1Jldmlld1BhdGNoUmVxdWVzdBIiCgNyZWYYASABKAsyFS5sb2Z0LkFjY2Vzc1Jldmlld1JlZhIMCgRkZXNjGAwgASgJIisKGUFjY2Vzc1Jldmlld0VyYXNlUmVzcG9uc2USDgoGZXJhc2VkGAEgASgIIrEBChdBY2Nlc3NSZXZpZXdMaXN0UmVxdWVzdBIpCgdmaWx0ZXJzGAEgAygLMhgubG9mdC5BY2Nlc3NSZXZpZXdGaWx0ZXISEwoEc2l6ZRgCIAEoBUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCEhYKB3JldmVyc2UYBCABKAhCBaoBAggCEigKBnNlbGVjdBgGIAEoCzIYLmxvZnQuQWNjZXNzUmV2aWV3U2VsZWN0IlIKGEFjY2Vzc1Jldmlld0xpc3RSZXNwb25zZRIhCgVpdGVtcxgBIAMoCzISLmxvZnQuQWNjZXNzUmV2aWV3EhMKBG5leHQYAiABKAlCBaoBAggCIhQKEkFjY2Vzc1Jldmlld0ZpbHRlcjK5BAoTTm90aWZpY2F0aW9uU2VydmljZRI3CgNBZGQSHC5sb2Z0Lk5vdGlmaWNhdGlvbkFkZFJlcXVlc3QaEi5sb2Z0Lk5vdGlmaWNhdGlvbhI3CgNHZXQSHC5sb2Z0Lk5vdGlmaWNhdGlvbkdldFJlcXVlc3QaEi5sb2Z0Lk5vdGlmaWNhdGlvbhI7CgVQYXRjaBIeLmxvZnQuTm90aWZpY2F0aW9uUGF0Y2hSZXF1ZXN0GhIubG9mdC5Ob3RpZmljYXRpb24SPwoFRXJhc2USFS5sb2Z0Lk5vdGlmaWNhdGlvblJlZhofLmxvZnQuTm90aWZpY2F0aW9uRXJhc2VSZXNwb25zZRJFCgRMaXN0Eh0ubG9mdC5Ob3RpZmljYXRpb25MaXN0UmVxdWVzdBoeLmxvZnQuTm90aWZpY2F0aW9uTGlzdFJlc3BvbnNlEkgKBUluYm94Eh4ubG9mdC5Ob3RpZmljYXRpb25JbmJveFJlcXVlc3QaHy5sb2Z0Lk5vdGlmaWNhdGlvbkluYm94UmVzcG9uc2USUQoITWFya1JlYWQSIS5sb2Z0Lk5vdGlmaWNhdGlvbk1hcmtSZWFkUmVxdWVzdBoiLmxvZnQuTm90aWZpY2F0aW9uTWFya1JlYWRSZXNwb25zZRJOCgdTZXRNYWlsEiAubG9mdC5Ob3RpZmljYXRpb25TZXRNYWlsUmVxdWVzdBohLmxvZnQuTm90aWZpY2F0aW9uU2V0TWFpbFJlc3BvbnNlMuICChVUZW5hbnRDb250cmFjdFNlcnZpY2USOwoDQWRkEh4ubG9mdC5UZW5hbnRDb250cmFjdEFkZFJlcXVlc3QaFC5sb2Z0LlRlbmFudENvbnRyYWN0EjsKA0dldBIeLmxvZnQuVGVuYW50Q29udHJhY3RHZXRSZXF1ZXN0GhQubG9mdC5UZW5hbnRDb250cmFjdBI/CgVQYXRjaBIgLmxvZnQuVGVuYW50Q29udHJhY3RQYXRjaFJlcXVlc3QaFC5sb2Z0LlRlbmFudENvbnRyYWN0EkMKBUVyYXNlEhcubG9mdC5UZW5hbnRDb250cmFjdFJlZhohLmxvZnQuVGVuYW50Q29udHJhY3RFcmFzZVJlc3BvbnNlEkkKBExpc3QSHy5sb2Z0LlRlbmFudENvbnRyYWN0TGlzdFJlcXVlc3QaIC5sb2Z0LlRlbmFudENvbnRyYWN0TGlzdFJlc3BvbnNlMqsCChBMZWdhbEhvbGRTZXJ2aWNlEjEKA0FkZBIZLmxvZnQuTGVnYWxIb2xkQWRkUmVxdWVzdBoPLmxvZnQuTGVnYWxIb2xkEjEKA0dldBIZLmxvZnQuTGVnYWxIb2xkR2V0UmVxdWVzdBoPLmxvZnQuTGVnYWxIb2xkEjUKBVBhdGNoEhsubG9mdC5MZWdhbEhvbGRQYXRjaFJlcXVlc3QaDy5sb2Z0LkxlZ2FsSG9sZBI5CgVFcmFzZRISLmxvZnQuTGVnYWxIb2xkUmVmGhwubG9mdC5MZWdhbEhvbGRFcmFzZVJlc3BvbnNlEj8KBExpc3QSGi5sb2Z0LkxlZ2FsSG9sZExpc3RSZXF1ZXN0GhsubG9mdC5MZWdhbEhvbGRMaXN0UmVzcG9uc2UyzAIKE0FjY2Vzc1Jldmlld1NlcnZpY2USNwoDQWRkEhwubG9mdC5BY2Nlc3NSZXZpZXdBZGRSZXF1ZXN0GhIubG9mdC5BY2Nlc3NSZXZpZXcSNwoDR2V0EhwubG9mdC5BY2Nlc3NSZXZpZXdHZXRSZXF1ZXN0GhIubG9mdC5BY2Nlc3NSZXZpZXcSOwoFUGF0Y2gSHi5sb2Z0LkFjY2Vzc1Jldmlld1BhdGNoUmVxdWVzdBoSLmxvZnQuQWNjZXNzUmV2aWV3Ej8KBUVyYXNlEhUubG9mdC5BY2Nlc3NSZXZpZXdSZWYaHy5sb2Z0LkFjY2Vzc1Jldmlld0VyYXNlUmVzcG9uc2USRQoETGlzdBIdLmxvZnQuQWNjZXNzUmV2aWV3TGlzdFJlcXVlc3QaHi5sb2Z0LkFjY2Vzc1Jldmlld0xpc3RSZXNwb25zZUIaWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnRiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_loft_ops, file_loft_payday_holder_svc_g, file_loft_payday_tenant_svc_g, file_orm]);
 
 /**
  * @generated from message loft.NotificationAddRequest
@@ -343,28 +342,6 @@ export const NotificationPatchRequestSchema: GenMessage<NotificationPatchRequest
   messageDesc(file_loft_ops_svc_g, 4);
 
 /**
- * @generated from message loft.NotificationApplyRequest
- */
-export type NotificationApplyRequest = Message<"loft.NotificationApplyRequest"> & {
-  /**
-   * @generated from field: loft.NotificationRef ref = 1;
-   */
-  ref?: NotificationRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.NotificationApplyRequest.
- * Use `create(NotificationApplyRequestSchema)` to create a new message.
- */
-export const NotificationApplyRequestSchema: GenMessage<NotificationApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 5);
-
-/**
  * @generated from message loft.NotificationEraseResponse
  */
 export type NotificationEraseResponse = Message<"loft.NotificationEraseResponse"> & {
@@ -385,7 +362,7 @@ export type NotificationEraseResponse = Message<"loft.NotificationEraseResponse"
  * Use `create(NotificationEraseResponseSchema)` to create a new message.
  */
 export const NotificationEraseResponseSchema: GenMessage<NotificationEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 6);
+  messageDesc(file_loft_ops_svc_g, 5);
 
 /**
  * @generated from message loft.NotificationListRequest
@@ -427,6 +404,20 @@ export type NotificationListRequest = Message<"loft.NotificationListRequest"> & 
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.NotificationSelect select = 6;
+   */
+  select?: NotificationSelect | undefined;
 };
 
 /**
@@ -434,7 +425,7 @@ export type NotificationListRequest = Message<"loft.NotificationListRequest"> & 
  * Use `create(NotificationListRequestSchema)` to create a new message.
  */
 export const NotificationListRequestSchema: GenMessage<NotificationListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 7);
+  messageDesc(file_loft_ops_svc_g, 6);
 
 /**
  * @generated from message loft.NotificationListResponse
@@ -464,7 +455,7 @@ export type NotificationListResponse = Message<"loft.NotificationListResponse"> 
  * Use `create(NotificationListResponseSchema)` to create a new message.
  */
 export const NotificationListResponseSchema: GenMessage<NotificationListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 8);
+  messageDesc(file_loft_ops_svc_g, 7);
 
 /**
  * @generated from message loft.NotificationFilter
@@ -491,7 +482,7 @@ export type NotificationFilter = Message<"loft.NotificationFilter"> & {
  * Use `create(NotificationFilterSchema)` to create a new message.
  */
 export const NotificationFilterSchema: GenMessage<NotificationFilter> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 9);
+  messageDesc(file_loft_ops_svc_g, 8);
 
 /**
  * @generated from message loft.NotificationInboxRequest
@@ -513,7 +504,7 @@ export type NotificationInboxRequest = Message<"loft.NotificationInboxRequest"> 
  * Use `create(NotificationInboxRequestSchema)` to create a new message.
  */
 export const NotificationInboxRequestSchema: GenMessage<NotificationInboxRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 10);
+  messageDesc(file_loft_ops_svc_g, 9);
 
 /**
  * @generated from message loft.NotificationInboxResponse
@@ -535,7 +526,7 @@ export type NotificationInboxResponse = Message<"loft.NotificationInboxResponse"
  * Use `create(NotificationInboxResponseSchema)` to create a new message.
  */
 export const NotificationInboxResponseSchema: GenMessage<NotificationInboxResponse> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 11);
+  messageDesc(file_loft_ops_svc_g, 10);
 
 /**
  * @generated from message loft.NotificationMarkReadRequest
@@ -554,7 +545,7 @@ export type NotificationMarkReadRequest = Message<"loft.NotificationMarkReadRequ
  * Use `create(NotificationMarkReadRequestSchema)` to create a new message.
  */
 export const NotificationMarkReadRequestSchema: GenMessage<NotificationMarkReadRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 12);
+  messageDesc(file_loft_ops_svc_g, 11);
 
 /**
  * @generated from message loft.NotificationMarkReadResponse
@@ -571,7 +562,7 @@ export type NotificationMarkReadResponse = Message<"loft.NotificationMarkReadRes
  * Use `create(NotificationMarkReadResponseSchema)` to create a new message.
  */
 export const NotificationMarkReadResponseSchema: GenMessage<NotificationMarkReadResponse> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 13);
+  messageDesc(file_loft_ops_svc_g, 12);
 
 /**
  * @generated from message loft.NotificationSetMailRequest
@@ -590,7 +581,7 @@ export type NotificationSetMailRequest = Message<"loft.NotificationSetMailReques
  * Use `create(NotificationSetMailRequestSchema)` to create a new message.
  */
 export const NotificationSetMailRequestSchema: GenMessage<NotificationSetMailRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 14);
+  messageDesc(file_loft_ops_svc_g, 13);
 
 /**
  * @generated from message loft.NotificationSetMailResponse
@@ -607,7 +598,7 @@ export type NotificationSetMailResponse = Message<"loft.NotificationSetMailRespo
  * Use `create(NotificationSetMailResponseSchema)` to create a new message.
  */
 export const NotificationSetMailResponseSchema: GenMessage<NotificationSetMailResponse> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 15);
+  messageDesc(file_loft_ops_svc_g, 14);
 
 /**
  * @generated from message loft.TenantContractAddRequest
@@ -654,7 +645,7 @@ export type TenantContractAddRequest = Message<"loft.TenantContractAddRequest"> 
  * Use `create(TenantContractAddRequestSchema)` to create a new message.
  */
 export const TenantContractAddRequestSchema: GenMessage<TenantContractAddRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 16);
+  messageDesc(file_loft_ops_svc_g, 15);
 
 /**
  * @generated from message loft.TenantContractGetRequest
@@ -676,7 +667,7 @@ export type TenantContractGetRequest = Message<"loft.TenantContractGetRequest"> 
  * Use `create(TenantContractGetRequestSchema)` to create a new message.
  */
 export const TenantContractGetRequestSchema: GenMessage<TenantContractGetRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 17);
+  messageDesc(file_loft_ops_svc_g, 16);
 
 /**
  * @generated from message loft.TenantContractRef
@@ -699,7 +690,7 @@ export type TenantContractRef = Message<"loft.TenantContractRef"> & {
  * Use `create(TenantContractRefSchema)` to create a new message.
  */
 export const TenantContractRefSchema: GenMessage<TenantContractRef> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 18);
+  messageDesc(file_loft_ops_svc_g, 17);
 
 /**
  * @generated from message loft.TenantContractSelect
@@ -751,7 +742,7 @@ export type TenantContractSelect = Message<"loft.TenantContractSelect"> & {
  * Use `create(TenantContractSelectSchema)` to create a new message.
  */
 export const TenantContractSelectSchema: GenMessage<TenantContractSelect> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 19);
+  messageDesc(file_loft_ops_svc_g, 18);
 
 /**
  * @generated from message loft.TenantContractPatchRequest
@@ -788,29 +779,7 @@ export type TenantContractPatchRequest = Message<"loft.TenantContractPatchReques
  * Use `create(TenantContractPatchRequestSchema)` to create a new message.
  */
 export const TenantContractPatchRequestSchema: GenMessage<TenantContractPatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 20);
-
-/**
- * @generated from message loft.TenantContractApplyRequest
- */
-export type TenantContractApplyRequest = Message<"loft.TenantContractApplyRequest"> & {
-  /**
-   * @generated from field: loft.TenantContractRef ref = 1;
-   */
-  ref?: TenantContractRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.TenantContractApplyRequest.
- * Use `create(TenantContractApplyRequestSchema)` to create a new message.
- */
-export const TenantContractApplyRequestSchema: GenMessage<TenantContractApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 21);
+  messageDesc(file_loft_ops_svc_g, 19);
 
 /**
  * @generated from message loft.TenantContractEraseResponse
@@ -833,7 +802,7 @@ export type TenantContractEraseResponse = Message<"loft.TenantContractEraseRespo
  * Use `create(TenantContractEraseResponseSchema)` to create a new message.
  */
 export const TenantContractEraseResponseSchema: GenMessage<TenantContractEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 22);
+  messageDesc(file_loft_ops_svc_g, 20);
 
 /**
  * @generated from message loft.TenantContractListRequest
@@ -875,6 +844,20 @@ export type TenantContractListRequest = Message<"loft.TenantContractListRequest"
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.TenantContractSelect select = 6;
+   */
+  select?: TenantContractSelect | undefined;
 };
 
 /**
@@ -882,7 +865,7 @@ export type TenantContractListRequest = Message<"loft.TenantContractListRequest"
  * Use `create(TenantContractListRequestSchema)` to create a new message.
  */
 export const TenantContractListRequestSchema: GenMessage<TenantContractListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 23);
+  messageDesc(file_loft_ops_svc_g, 21);
 
 /**
  * @generated from message loft.TenantContractListResponse
@@ -912,7 +895,7 @@ export type TenantContractListResponse = Message<"loft.TenantContractListRespons
  * Use `create(TenantContractListResponseSchema)` to create a new message.
  */
 export const TenantContractListResponseSchema: GenMessage<TenantContractListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 24);
+  messageDesc(file_loft_ops_svc_g, 22);
 
 /**
  * @generated from message loft.TenantContractFilter
@@ -929,7 +912,7 @@ export type TenantContractFilter = Message<"loft.TenantContractFilter"> & {
  * Use `create(TenantContractFilterSchema)` to create a new message.
  */
 export const TenantContractFilterSchema: GenMessage<TenantContractFilter> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 25);
+  messageDesc(file_loft_ops_svc_g, 23);
 
 /**
  * @generated from message loft.LegalHoldAddRequest
@@ -971,7 +954,7 @@ export type LegalHoldAddRequest = Message<"loft.LegalHoldAddRequest"> & {
  * Use `create(LegalHoldAddRequestSchema)` to create a new message.
  */
 export const LegalHoldAddRequestSchema: GenMessage<LegalHoldAddRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 26);
+  messageDesc(file_loft_ops_svc_g, 24);
 
 /**
  * @generated from message loft.LegalHoldGetRequest
@@ -993,7 +976,7 @@ export type LegalHoldGetRequest = Message<"loft.LegalHoldGetRequest"> & {
  * Use `create(LegalHoldGetRequestSchema)` to create a new message.
  */
 export const LegalHoldGetRequestSchema: GenMessage<LegalHoldGetRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 27);
+  messageDesc(file_loft_ops_svc_g, 25);
 
 /**
  * @generated from message loft.LegalHoldRef
@@ -1016,7 +999,7 @@ export type LegalHoldRef = Message<"loft.LegalHoldRef"> & {
  * Use `create(LegalHoldRefSchema)` to create a new message.
  */
 export const LegalHoldRefSchema: GenMessage<LegalHoldRef> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 28);
+  messageDesc(file_loft_ops_svc_g, 26);
 
 /**
  * @generated from message loft.LegalHoldSelect
@@ -1058,7 +1041,7 @@ export type LegalHoldSelect = Message<"loft.LegalHoldSelect"> & {
  * Use `create(LegalHoldSelectSchema)` to create a new message.
  */
 export const LegalHoldSelectSchema: GenMessage<LegalHoldSelect> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 29);
+  messageDesc(file_loft_ops_svc_g, 27);
 
 /**
  * @generated from message loft.LegalHoldPatchRequest
@@ -1100,29 +1083,7 @@ export type LegalHoldPatchRequest = Message<"loft.LegalHoldPatchRequest"> & {
  * Use `create(LegalHoldPatchRequestSchema)` to create a new message.
  */
 export const LegalHoldPatchRequestSchema: GenMessage<LegalHoldPatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 30);
-
-/**
- * @generated from message loft.LegalHoldApplyRequest
- */
-export type LegalHoldApplyRequest = Message<"loft.LegalHoldApplyRequest"> & {
-  /**
-   * @generated from field: loft.LegalHoldRef ref = 1;
-   */
-  ref?: LegalHoldRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.LegalHoldApplyRequest.
- * Use `create(LegalHoldApplyRequestSchema)` to create a new message.
- */
-export const LegalHoldApplyRequestSchema: GenMessage<LegalHoldApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 31);
+  messageDesc(file_loft_ops_svc_g, 28);
 
 /**
  * @generated from message loft.LegalHoldEraseResponse
@@ -1145,7 +1106,7 @@ export type LegalHoldEraseResponse = Message<"loft.LegalHoldEraseResponse"> & {
  * Use `create(LegalHoldEraseResponseSchema)` to create a new message.
  */
 export const LegalHoldEraseResponseSchema: GenMessage<LegalHoldEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 32);
+  messageDesc(file_loft_ops_svc_g, 29);
 
 /**
  * @generated from message loft.LegalHoldListRequest
@@ -1187,6 +1148,20 @@ export type LegalHoldListRequest = Message<"loft.LegalHoldListRequest"> & {
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.LegalHoldSelect select = 6;
+   */
+  select?: LegalHoldSelect | undefined;
 };
 
 /**
@@ -1194,7 +1169,7 @@ export type LegalHoldListRequest = Message<"loft.LegalHoldListRequest"> & {
  * Use `create(LegalHoldListRequestSchema)` to create a new message.
  */
 export const LegalHoldListRequestSchema: GenMessage<LegalHoldListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 33);
+  messageDesc(file_loft_ops_svc_g, 30);
 
 /**
  * @generated from message loft.LegalHoldListResponse
@@ -1224,7 +1199,7 @@ export type LegalHoldListResponse = Message<"loft.LegalHoldListResponse"> & {
  * Use `create(LegalHoldListResponseSchema)` to create a new message.
  */
 export const LegalHoldListResponseSchema: GenMessage<LegalHoldListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 34);
+  messageDesc(file_loft_ops_svc_g, 31);
 
 /**
  * @generated from message loft.LegalHoldFilter
@@ -1241,7 +1216,7 @@ export type LegalHoldFilter = Message<"loft.LegalHoldFilter"> & {
  * Use `create(LegalHoldFilterSchema)` to create a new message.
  */
 export const LegalHoldFilterSchema: GenMessage<LegalHoldFilter> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 35);
+  messageDesc(file_loft_ops_svc_g, 32);
 
 /**
  * @generated from message loft.AccessReviewAddRequest
@@ -1303,7 +1278,7 @@ export type AccessReviewAddRequest = Message<"loft.AccessReviewAddRequest"> & {
  * Use `create(AccessReviewAddRequestSchema)` to create a new message.
  */
 export const AccessReviewAddRequestSchema: GenMessage<AccessReviewAddRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 36);
+  messageDesc(file_loft_ops_svc_g, 33);
 
 /**
  * @generated from message loft.AccessReviewGetRequest
@@ -1325,7 +1300,7 @@ export type AccessReviewGetRequest = Message<"loft.AccessReviewGetRequest"> & {
  * Use `create(AccessReviewGetRequestSchema)` to create a new message.
  */
 export const AccessReviewGetRequestSchema: GenMessage<AccessReviewGetRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 37);
+  messageDesc(file_loft_ops_svc_g, 34);
 
 /**
  * @generated from message loft.AccessReviewRef
@@ -1348,7 +1323,7 @@ export type AccessReviewRef = Message<"loft.AccessReviewRef"> & {
  * Use `create(AccessReviewRefSchema)` to create a new message.
  */
 export const AccessReviewRefSchema: GenMessage<AccessReviewRef> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 38);
+  messageDesc(file_loft_ops_svc_g, 35);
 
 /**
  * @generated from message loft.AccessReviewSelect
@@ -1410,7 +1385,7 @@ export type AccessReviewSelect = Message<"loft.AccessReviewSelect"> & {
  * Use `create(AccessReviewSelectSchema)` to create a new message.
  */
 export const AccessReviewSelectSchema: GenMessage<AccessReviewSelect> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 39);
+  messageDesc(file_loft_ops_svc_g, 36);
 
 /**
  * @generated from message loft.AccessReviewPatchRequest
@@ -1432,29 +1407,7 @@ export type AccessReviewPatchRequest = Message<"loft.AccessReviewPatchRequest"> 
  * Use `create(AccessReviewPatchRequestSchema)` to create a new message.
  */
 export const AccessReviewPatchRequestSchema: GenMessage<AccessReviewPatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 40);
-
-/**
- * @generated from message loft.AccessReviewApplyRequest
- */
-export type AccessReviewApplyRequest = Message<"loft.AccessReviewApplyRequest"> & {
-  /**
-   * @generated from field: loft.AccessReviewRef ref = 1;
-   */
-  ref?: AccessReviewRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.AccessReviewApplyRequest.
- * Use `create(AccessReviewApplyRequestSchema)` to create a new message.
- */
-export const AccessReviewApplyRequestSchema: GenMessage<AccessReviewApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 41);
+  messageDesc(file_loft_ops_svc_g, 37);
 
 /**
  * @generated from message loft.AccessReviewEraseResponse
@@ -1477,7 +1430,7 @@ export type AccessReviewEraseResponse = Message<"loft.AccessReviewEraseResponse"
  * Use `create(AccessReviewEraseResponseSchema)` to create a new message.
  */
 export const AccessReviewEraseResponseSchema: GenMessage<AccessReviewEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 42);
+  messageDesc(file_loft_ops_svc_g, 38);
 
 /**
  * @generated from message loft.AccessReviewListRequest
@@ -1519,6 +1472,20 @@ export type AccessReviewListRequest = Message<"loft.AccessReviewListRequest"> & 
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.AccessReviewSelect select = 6;
+   */
+  select?: AccessReviewSelect | undefined;
 };
 
 /**
@@ -1526,7 +1493,7 @@ export type AccessReviewListRequest = Message<"loft.AccessReviewListRequest"> & 
  * Use `create(AccessReviewListRequestSchema)` to create a new message.
  */
 export const AccessReviewListRequestSchema: GenMessage<AccessReviewListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 43);
+  messageDesc(file_loft_ops_svc_g, 39);
 
 /**
  * @generated from message loft.AccessReviewListResponse
@@ -1556,7 +1523,7 @@ export type AccessReviewListResponse = Message<"loft.AccessReviewListResponse"> 
  * Use `create(AccessReviewListResponseSchema)` to create a new message.
  */
 export const AccessReviewListResponseSchema: GenMessage<AccessReviewListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 44);
+  messageDesc(file_loft_ops_svc_g, 40);
 
 /**
  * @generated from message loft.AccessReviewFilter
@@ -1569,7 +1536,7 @@ export type AccessReviewFilter = Message<"loft.AccessReviewFilter"> & {
  * Use `create(AccessReviewFilterSchema)` to create a new message.
  */
 export const AccessReviewFilterSchema: GenMessage<AccessReviewFilter> = /*@__PURE__*/
-  messageDesc(file_loft_ops_svc_g, 45);
+  messageDesc(file_loft_ops_svc_g, 41);
 
 /**
  * @generated from service loft.NotificationService
@@ -1603,16 +1570,6 @@ export const NotificationService: GenService<{
   patch: {
     methodKind: "unary";
     input: typeof NotificationPatchRequestSchema;
-    output: typeof NotificationSchema;
-  },
-  /**
-   * Apply applies a patch document to an existing Notification
-   *
-   * @generated from rpc loft.NotificationService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof NotificationApplyRequestSchema;
     output: typeof NotificationSchema;
   },
   /**
@@ -1700,16 +1657,6 @@ export const TenantContractService: GenService<{
     output: typeof TenantContractSchema;
   },
   /**
-   * Apply applies a patch document to an existing TenantContract
-   *
-   * @generated from rpc loft.TenantContractService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof TenantContractApplyRequestSchema;
-    output: typeof TenantContractSchema;
-  },
-  /**
    * Erase deletes a TenantContract
    *
    * @generated from rpc loft.TenantContractService.Erase
@@ -1767,16 +1714,6 @@ export const LegalHoldService: GenService<{
     output: typeof LegalHoldSchema;
   },
   /**
-   * Apply applies a patch document to an existing LegalHold
-   *
-   * @generated from rpc loft.LegalHoldService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof LegalHoldApplyRequestSchema;
-    output: typeof LegalHoldSchema;
-  },
-  /**
    * Erase deletes a LegalHold
    *
    * @generated from rpc loft.LegalHoldService.Erase
@@ -1831,16 +1768,6 @@ export const AccessReviewService: GenService<{
   patch: {
     methodKind: "unary";
     input: typeof AccessReviewPatchRequestSchema;
-    output: typeof AccessReviewSchema;
-  },
-  /**
-   * Apply applies a patch document to an existing AccessReview
-   *
-   * @generated from rpc loft.AccessReviewService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof AccessReviewApplyRequestSchema;
     output: typeof AccessReviewSchema;
   },
   /**

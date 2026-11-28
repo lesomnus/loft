@@ -252,7 +252,7 @@ func TestLevyanIsDialledAsTheConfigurationSays(t *testing.T) {
 	cfg.Key = "file:" + filepath.Join(dir, "nothing")
 	x.Contains(refused(cfg), "app.billing.levyan.key")
 	cfg = fake.Config()
-	cfg.Tls.CAFile = filepath.Join(dir, "ca.pem")
+	x.NoError(cfg.Tls.Ca.SetFile(filepath.Join(dir, "ca.pem")))
 	x.Contains(refused(cfg), "insecure and tls both")
 	cfg.Insecure = false
 	x.Contains(refused(cfg), "app.billing.levyan.tls")

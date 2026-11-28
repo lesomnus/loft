@@ -12,15 +12,14 @@ import type { CountFinding, CountFindingSchema, InventoryCount, InventoryCountSc
 import { file_loft_count } from "./count_pb.js";
 import type { TenantRef, TenantSelect } from "./payday/tenant_svc_pb.js";
 import { file_loft_payday_tenant_svc_g } from "./payday/tenant_svc_pb.js";
-import type { Patch } from "../patch/patch_pb.js";
-import { file_patch_patch } from "../patch/patch_pb.js";
+import { file_orm } from "../orm_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file loft/count_svc.g.proto.
  */
 export const file_loft_count_svc_g: GenFile = /*@__PURE__*/
-  fileDesc("ChZsb2Z0L2NvdW50X3N2Yy5nLnByb3RvEgRsb2Z0Io4DChhJbnZlbnRvcnlDb3VudEFkZFJlcXVlc3QSCgoCaWQYASABKAwSHwoGdGVuYW50GAIgASgLMg8ubG9mdC5UZW5hbnRSZWYSEwoEbmFtZRgFIAEoCUIFqgECCAISEwoEZGVzYxgGIAEoCUIFqgECCAISHQoFc2NvcGUYCCABKAsyDi5sb2Z0LkFzc2V0UmVmEhUKBnN0YXR1cxgJIAEoCUIFqgECCAISMAoMZGF0ZV9zdGFydGVkGAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtkYXRlX2Nsb3NlZBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKc3RhcnRlZF9ieRgMIAEoDBIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhsKDHNlbGZfc2VydmljZRgQIAEoCEIFqgECCAISHwoQZmluZGluZ3NfdmVyc2lvbhgRIAEoBEIFqgECCAIibAoYSW52ZW50b3J5Q291bnRHZXRSZXF1ZXN0EiQKA3JlZhgBIAEoCzIXLmxvZnQuSW52ZW50b3J5Q291bnRSZWYSKgoGc2VsZWN0GAIgASgLMhoubG9mdC5JbnZlbnRvcnlDb3VudFNlbGVjdCIoChFJbnZlbnRvcnlDb3VudFJlZhIMCgJpZBgBIAEoDEgAQgUKA2tleSLFAgoUSW52ZW50b3J5Q291bnRTZWxlY3QSCwoDYWxsGAEgASgIEiIKBnRlbmFudBgCIAEoCzISLmxvZnQuVGVuYW50U2VsZWN0EgwKBG5hbWUYBSABKAgSDAoEZGVzYxgGIAEoCBIgCgVzY29wZRgIIAEoCzIRLmxvZnQuQXNzZXRTZWxlY3QSDgoGc3RhdHVzGAkgASgIEhQKDGRhdGVfc3RhcnRlZBgKIAEoCBITCgtkYXRlX2Nsb3NlZBgLIAEoCBISCgpzdGFydGVkX2J5GAwgASgIEhQKDGRhdGVfdXBkYXRlZBgNIAEoCBITCgtkYXRlX2VyYXNlZBgOIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgSFAoMc2VsZl9zZXJ2aWNlGBAgASgIEhgKEGZpbmRpbmdzX3ZlcnNpb24YESABKAgilgMKGkludmVudG9yeUNvdW50UGF0Y2hSZXF1ZXN0EiQKA3JlZhgBIAEoCzIXLmxvZnQuSW52ZW50b3J5Q291bnRSZWYSDAoEbmFtZRgKIAEoCRIMCgRkZXNjGAwgASgJEg4KBnN0YXR1cxgSIAEoCRIwCgxkYXRlX3N0YXJ0ZWQYFCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2RhdGVfY2xvc2VkGBYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIYChBkYXRlX2Nsb3NlZF9udWxsGBcgASgIEhIKCnN0YXJ0ZWRfYnkYGCABKAwSFwoPc3RhcnRlZF9ieV9udWxsGBkgASgIEjAKDGRhdGVfdXBkYXRlZBgaIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSZGF0ZV91cGRhdGVkX2ZvcmNlGBsgASgIEhQKDHNlbGZfc2VydmljZRggIAEoCBIYChBmaW5kaW5nc192ZXJzaW9uGCIgASgEIl8KGkludmVudG9yeUNvdW50QXBwbHlSZXF1ZXN0EiQKA3JlZhgBIAEoCzIXLmxvZnQuSW52ZW50b3J5Q291bnRSZWYSGwoFcGF0Y2gYAiABKAsyDC5wYXRjaC5QYXRjaCItChtJbnZlbnRvcnlDb3VudEVyYXNlUmVzcG9uc2USDgoGZXJhc2VkGAEgASgIIosBChlJbnZlbnRvcnlDb3VudExpc3RSZXF1ZXN0EisKB2ZpbHRlcnMYASADKAsyGi5sb2Z0LkludmVudG9yeUNvdW50RmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAiJWChpJbnZlbnRvcnlDb3VudExpc3RSZXNwb25zZRIjCgVpdGVtcxgBIAMoCzIULmxvZnQuSW52ZW50b3J5Q291bnQSEwoEbmV4dBgCIAEoCUIFqgECCAIiawoUSW52ZW50b3J5Q291bnRGaWx0ZXISJAoDcmVmGAEgASgLMhcubG9mdC5JbnZlbnRvcnlDb3VudFJlZhIdCgVzY29wZRgCIAEoCzIOLmxvZnQuQXNzZXRSZWYSDgoGc3RhdHVzGAMgASgJImcKGkludmVudG9yeUNvdW50V2F0Y2hSZXF1ZXN0EisKB2ZpbHRlcnMYASADKAsyGi5sb2Z0LkludmVudG9yeUNvdW50RmlsdGVyEhwKDXNraXBfc25hcHNob3QYAiABKAhCBaoBAggCIksKG0ludmVudG9yeUNvdW50V2F0Y2hSZXNwb25zZRIsCgVpdGVtcxgBIAMoCzIdLmxvZnQuSW52ZW50b3J5Q291bnRXYXRjaEl0ZW0iYQoXSW52ZW50b3J5Q291bnRXYXRjaEl0ZW0SCgoCaWQYASABKAwSIwoFdmFsdWUYAiABKAsyFC5sb2Z0LkludmVudG9yeUNvdW50EhUKBmFjdGlvbhgDIAEoCUIFqgECCAIi6AEKGUludmVudG9yeUNvdW50U2NhblJlcXVlc3QSJAoDcmVmGAEgASgLMhcubG9mdC5JbnZlbnRvcnlDb3VudFJlZhITCgRjb2RlGAIgASgJQgWqAQIIAhIdCgVhc3NldBgDIAEoCzIOLmxvZnQuQXNzZXRSZWYSGgoCYXQYBCABKAsyDi5sb2Z0LkFzc2V0UmVmEi0KCWRhdGVfc2VlbhgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoCb3AYBiABKAxCBaoBAggCEhMKBG5vdGUYByABKAlCBaoBAggCIkYKHkludmVudG9yeUNvdW50UmVjb25jaWxlUmVxdWVzdBIkCgNyZWYYASABKAsyFy5sb2Z0LkludmVudG9yeUNvdW50UmVmIoABCh9JbnZlbnRvcnlDb3VudFJlY29uY2lsZVJlc3BvbnNlEhYKB21pc3NpbmcYASABKA1CBaoBAggCEhMKBHNlZW4YAiABKA1CBaoBAggCEhgKCW1pc3BsYWNlZBgDIAEoDUIFqgECCAISFgoHdW5rbm93bhgEIAEoDUIFqgECCAIikwEKHEludmVudG9yeUNvdW50UmVzb2x2ZVJlcXVlc3QSIgoDcmVmGAEgASgLMhUubG9mdC5Db3VudEZpbmRpbmdSZWYSGQoKcmVzb2x1dGlvbhgCIAEoCUIFqgECCAISFQoGcmVhc29uGAMgASgJQgWqAQIIAhIdCgVsZWF2ZRgEIAMoCzIOLmxvZnQuQXNzZXRSZWYiJgoPQ291bnRGaW5kaW5nUmVmEgwKAmlkGAEgASgMSABCBQoDa2V5IkIKGkludmVudG9yeUNvdW50Q2xvc2VSZXF1ZXN0EiQKA3JlZhgBIAEoCzIXLmxvZnQuSW52ZW50b3J5Q291bnRSZWYiegocSW52ZW50b3J5Q291bnRSZXN1bHRzUmVxdWVzdBItCglkYXRlX2Zyb20YASABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEisKB2RhdGVfdG8YAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIqUBCh1JbnZlbnRvcnlDb3VudFJlc3VsdHNSZXNwb25zZRIoCgRyb3dzGAEgAygLMhoubG9mdC5JbnZlbnRvcnlDb3VudFJlc3VsdBItCglkYXRlX2Zyb20YAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEisKB2RhdGVfdG8YAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIq4DChRJbnZlbnRvcnlDb3VudFJlc3VsdBIXCghjb3VudF9pZBgBIAEoDEIFqgECCAISEwoEbmFtZRgCIAEoCUIFqgECCAISFwoIc2NvcGVfaWQYAyABKAxCBaoBAggCEhkKCnNjb3BlX25hbWUYBCABKAlCBaoBAggCEhUKBnN0YXR1cxgFIAEoCUIFqgECCAISMAoMZGF0ZV9zdGFydGVkGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtkYXRlX2Nsb3NlZBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoEc2VlbhgIIAEoDUIFqgECCAISGAoJbWlzcGxhY2VkGAkgASgNQgWqAQIIAhIWCgdtaXNzaW5nGAogASgNQgWqAQIIAhIWCgd1bmtub3duGAsgASgNQgWqAQIIAhIUCgVtb3ZlZBgMIAEoDUIFqgECCAISEwoEbG9zdBgNIAEoDUIFqgECCAISFgoHaWdub3JlZBgOIAEoDUIFqgECCAISGAoJdW5zZXR0bGVkGA8gASgNQgWqAQIIAiLEAwoWQ291bnRGaW5kaW5nQWRkUmVxdWVzdBIKCgJpZBgBIAEoDBIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZhITCgRkZXNjGAYgASgJQgWqAQIIAhImCgVjb3VudBgIIAEoCzIXLmxvZnQuSW52ZW50b3J5Q291bnRSZWYSHQoFYXNzZXQYCSABKAsyDi5sb2Z0LkFzc2V0UmVmEhAKCGxhYmVsX2lkGAogASgMEhMKBGtpbmQYCyABKAlCBaoBAggCEhoKEm9ic2VydmVkX3BhcmVudF9pZBgMIAEoDBIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmV4cGVjdGVkX3BhcmVudF9pZBgQIAEoDBItCglkYXRlX3NlZW4YESABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhMKC3JlY29yZGVkX2J5GBIgASgMEhkKCnJlc29sdXRpb24YEyABKAlCBaoBAggCEjEKDWRhdGVfcmVzb2x2ZWQYFCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wImYKFkNvdW50RmluZGluZ0dldFJlcXVlc3QSIgoDcmVmGAEgASgLMhUubG9mdC5Db3VudEZpbmRpbmdSZWYSKAoGc2VsZWN0GAIgASgLMhgubG9mdC5Db3VudEZpbmRpbmdTZWxlY3Qi9wIKEkNvdW50RmluZGluZ1NlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSDAoEZGVzYxgGIAEoCBIpCgVjb3VudBgIIAEoCzIaLmxvZnQuSW52ZW50b3J5Q291bnRTZWxlY3QSIAoFYXNzZXQYCSABKAsyES5sb2Z0LkFzc2V0U2VsZWN0EhAKCGxhYmVsX2lkGAogASgIEgwKBGtpbmQYCyABKAgSGgoSb2JzZXJ2ZWRfcGFyZW50X2lkGAwgASgIEhQKDGRhdGVfdXBkYXRlZBgNIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgSGgoSZXhwZWN0ZWRfcGFyZW50X2lkGBAgASgIEhEKCWRhdGVfc2VlbhgRIAEoCBITCgtyZWNvcmRlZF9ieRgSIAEoCBISCgpyZXNvbHV0aW9uGBMgASgIEhUKDWRhdGVfcmVzb2x2ZWQYFCABKAgijAQKGENvdW50RmluZGluZ1BhdGNoUmVxdWVzdBIiCgNyZWYYASABKAsyFS5sb2Z0LkNvdW50RmluZGluZ1JlZhIMCgRkZXNjGAwgASgJEhAKCGxhYmVsX2lkGBQgASgMEhUKDWxhYmVsX2lkX251bGwYFSABKAgSDAoEa2luZBgWIAEoCRIaChJvYnNlcnZlZF9wYXJlbnRfaWQYGCABKAwSHwoXb2JzZXJ2ZWRfcGFyZW50X2lkX251bGwYGSABKAgSMAoMZGF0ZV91cGRhdGVkGBogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaChJkYXRlX3VwZGF0ZWRfZm9yY2UYGyABKAgSGgoSZXhwZWN0ZWRfcGFyZW50X2lkGCAgASgMEh8KF2V4cGVjdGVkX3BhcmVudF9pZF9udWxsGCEgASgIEi0KCWRhdGVfc2VlbhgiIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLcmVjb3JkZWRfYnkYJCABKAwSGAoQcmVjb3JkZWRfYnlfbnVsbBglIAEoCBISCgpyZXNvbHV0aW9uGCYgASgJEjEKDWRhdGVfcmVzb2x2ZWQYKCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKEmRhdGVfcmVzb2x2ZWRfbnVsbBgpIAEoCCJbChhDb3VudEZpbmRpbmdBcHBseVJlcXVlc3QSIgoDcmVmGAEgASgLMhUubG9mdC5Db3VudEZpbmRpbmdSZWYSGwoFcGF0Y2gYAiABKAsyDC5wYXRjaC5QYXRjaCIrChlDb3VudEZpbmRpbmdFcmFzZVJlc3BvbnNlEg4KBmVyYXNlZBgBIAEoCCKHAQoXQ291bnRGaW5kaW5nTGlzdFJlcXVlc3QSKQoHZmlsdGVycxgBIAMoCzIYLmxvZnQuQ291bnRGaW5kaW5nRmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAiJSChhDb3VudEZpbmRpbmdMaXN0UmVzcG9uc2USIQoFaXRlbXMYASADKAsyEi5sb2Z0LkNvdW50RmluZGluZxITCgRuZXh0GAIgASgJQgWqAQIIAiKhAQoSQ291bnRGaW5kaW5nRmlsdGVyEiIKA3JlZhgBIAEoCzIVLmxvZnQuQ291bnRGaW5kaW5nUmVmEiYKBWNvdW50GAIgASgLMhcubG9mdC5JbnZlbnRvcnlDb3VudFJlZhIdCgVhc3NldBgDIAEoCzIOLmxvZnQuQXNzZXRSZWYSDAoEa2luZBgEIAEoCRISCgpyZXNvbHV0aW9uGAUgASgJImMKGENvdW50RmluZGluZ1dhdGNoUmVxdWVzdBIpCgdmaWx0ZXJzGAEgAygLMhgubG9mdC5Db3VudEZpbmRpbmdGaWx0ZXISHAoNc2tpcF9zbmFwc2hvdBgCIAEoCEIFqgECCAIiRwoZQ291bnRGaW5kaW5nV2F0Y2hSZXNwb25zZRIqCgVpdGVtcxgBIAMoCzIbLmxvZnQuQ291bnRGaW5kaW5nV2F0Y2hJdGVtIl0KFUNvdW50RmluZGluZ1dhdGNoSXRlbRIKCgJpZBgBIAEoDBIhCgV2YWx1ZRgCIAEoCzISLmxvZnQuQ291bnRGaW5kaW5nEhUKBmFjdGlvbhgDIAEoCUIFqgECCAIysgcKFUludmVudG9yeUNvdW50U2VydmljZRI7CgNBZGQSHi5sb2Z0LkludmVudG9yeUNvdW50QWRkUmVxdWVzdBoULmxvZnQuSW52ZW50b3J5Q291bnQSOwoDR2V0Eh4ubG9mdC5JbnZlbnRvcnlDb3VudEdldFJlcXVlc3QaFC5sb2Z0LkludmVudG9yeUNvdW50Ej8KBVBhdGNoEiAubG9mdC5JbnZlbnRvcnlDb3VudFBhdGNoUmVxdWVzdBoULmxvZnQuSW52ZW50b3J5Q291bnQSPwoFQXBwbHkSIC5sb2Z0LkludmVudG9yeUNvdW50QXBwbHlSZXF1ZXN0GhQubG9mdC5JbnZlbnRvcnlDb3VudBJDCgVFcmFzZRIXLmxvZnQuSW52ZW50b3J5Q291bnRSZWYaIS5sb2Z0LkludmVudG9yeUNvdW50RXJhc2VSZXNwb25zZRJJCgRMaXN0Eh8ubG9mdC5JbnZlbnRvcnlDb3VudExpc3RSZXF1ZXN0GiAubG9mdC5JbnZlbnRvcnlDb3VudExpc3RSZXNwb25zZRJOCgVXYXRjaBIgLmxvZnQuSW52ZW50b3J5Q291bnRXYXRjaFJlcXVlc3QaIS5sb2Z0LkludmVudG9yeUNvdW50V2F0Y2hSZXNwb25zZTABEjsKBFNjYW4SHy5sb2Z0LkludmVudG9yeUNvdW50U2NhblJlcXVlc3QaEi5sb2Z0LkNvdW50RmluZGluZxJYCglSZWNvbmNpbGUSJC5sb2Z0LkludmVudG9yeUNvdW50UmVjb25jaWxlUmVxdWVzdBolLmxvZnQuSW52ZW50b3J5Q291bnRSZWNvbmNpbGVSZXNwb25zZRJBCgdSZXNvbHZlEiIubG9mdC5JbnZlbnRvcnlDb3VudFJlc29sdmVSZXF1ZXN0GhIubG9mdC5Db3VudEZpbmRpbmcSPwoFQ2xvc2USIC5sb2Z0LkludmVudG9yeUNvdW50Q2xvc2VSZXF1ZXN0GhQubG9mdC5JbnZlbnRvcnlDb3VudBJSCgdSZXN1bHRzEiIubG9mdC5JbnZlbnRvcnlDb3VudFJlc3VsdHNSZXF1ZXN0GiMubG9mdC5JbnZlbnRvcnlDb3VudFJlc3VsdHNSZXNwb25zZRJOCg1FeHBvcnRSZXN1bHRzEiIubG9mdC5JbnZlbnRvcnlDb3VudFJlc3VsdHNSZXF1ZXN0GhkubG9mdC5Bc3NldEV4cG9ydFJlc3BvbnNlMtUDChNDb3VudEZpbmRpbmdTZXJ2aWNlEjcKA0FkZBIcLmxvZnQuQ291bnRGaW5kaW5nQWRkUmVxdWVzdBoSLmxvZnQuQ291bnRGaW5kaW5nEjcKA0dldBIcLmxvZnQuQ291bnRGaW5kaW5nR2V0UmVxdWVzdBoSLmxvZnQuQ291bnRGaW5kaW5nEjsKBVBhdGNoEh4ubG9mdC5Db3VudEZpbmRpbmdQYXRjaFJlcXVlc3QaEi5sb2Z0LkNvdW50RmluZGluZxI7CgVBcHBseRIeLmxvZnQuQ291bnRGaW5kaW5nQXBwbHlSZXF1ZXN0GhIubG9mdC5Db3VudEZpbmRpbmcSPwoFRXJhc2USFS5sb2Z0LkNvdW50RmluZGluZ1JlZhofLmxvZnQuQ291bnRGaW5kaW5nRXJhc2VSZXNwb25zZRJFCgRMaXN0Eh0ubG9mdC5Db3VudEZpbmRpbmdMaXN0UmVxdWVzdBoeLmxvZnQuQ291bnRGaW5kaW5nTGlzdFJlc3BvbnNlEkoKBVdhdGNoEh4ubG9mdC5Db3VudEZpbmRpbmdXYXRjaFJlcXVlc3QaHy5sb2Z0LkNvdW50RmluZGluZ1dhdGNoUmVzcG9uc2UwAUIaWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnRiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_loft_asset_svc_g, file_loft_count, file_loft_payday_tenant_svc_g, file_patch_patch]);
+  fileDesc("ChZsb2Z0L2NvdW50X3N2Yy5nLnByb3RvEgRsb2Z0Ip4DChhJbnZlbnRvcnlDb3VudEFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQBIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZhITCgRuYW1lGAUgASgJQgWqAQIIAhITCgRkZXNjGAYgASgJQgWqAQIIAhIdCgVzY29wZRgIIAEoCzIOLmxvZnQuQXNzZXRSZWYSFQoGc3RhdHVzGAkgASgJQgWqAQIIAhIwCgxkYXRlX3N0YXJ0ZWQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2RhdGVfY2xvc2VkGAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaCgpzdGFydGVkX2J5GAwgASgMQgbqghYCEEASMAoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIbCgxzZWxmX3NlcnZpY2UYECABKAhCBaoBAggCEh8KEGZpbmRpbmdzX3ZlcnNpb24YESABKARCBaoBAggCImwKGEludmVudG9yeUNvdW50R2V0UmVxdWVzdBIkCgNyZWYYASABKAsyFy5sb2Z0LkludmVudG9yeUNvdW50UmVmEioKBnNlbGVjdBgCIAEoCzIaLmxvZnQuSW52ZW50b3J5Q291bnRTZWxlY3QiMAoRSW52ZW50b3J5Q291bnRSZWYSFAoCaWQYASABKAxCBuqCFgIQQEgAQgUKA2tleSLFAgoUSW52ZW50b3J5Q291bnRTZWxlY3QSCwoDYWxsGAEgASgIEiIKBnRlbmFudBgCIAEoCzISLmxvZnQuVGVuYW50U2VsZWN0EgwKBG5hbWUYBSABKAgSDAoEZGVzYxgGIAEoCBIgCgVzY29wZRgIIAEoCzIRLmxvZnQuQXNzZXRTZWxlY3QSDgoGc3RhdHVzGAkgASgIEhQKDGRhdGVfc3RhcnRlZBgKIAEoCBITCgtkYXRlX2Nsb3NlZBgLIAEoCBISCgpzdGFydGVkX2J5GAwgASgIEhQKDGRhdGVfdXBkYXRlZBgNIAEoCBITCgtkYXRlX2VyYXNlZBgOIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgSFAoMc2VsZl9zZXJ2aWNlGBAgASgIEhgKEGZpbmRpbmdzX3ZlcnNpb24YESABKAgingMKGkludmVudG9yeUNvdW50UGF0Y2hSZXF1ZXN0EiQKA3JlZhgBIAEoCzIXLmxvZnQuSW52ZW50b3J5Q291bnRSZWYSDAoEbmFtZRgKIAEoCRIMCgRkZXNjGAwgASgJEg4KBnN0YXR1cxgSIAEoCRIwCgxkYXRlX3N0YXJ0ZWQYFCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2RhdGVfY2xvc2VkGBYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIYChBkYXRlX2Nsb3NlZF9udWxsGBcgASgIEhoKCnN0YXJ0ZWRfYnkYGCABKAxCBuqCFgIQQBIXCg9zdGFydGVkX2J5X251bGwYGSABKAgSMAoMZGF0ZV91cGRhdGVkGBogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIaChJkYXRlX3VwZGF0ZWRfZm9yY2UYGyABKAgSFAoMc2VsZl9zZXJ2aWNlGCAgASgIEhgKEGZpbmRpbmdzX3ZlcnNpb24YIiABKAQiLQobSW52ZW50b3J5Q291bnRFcmFzZVJlc3BvbnNlEg4KBmVyYXNlZBgBIAEoCCK3AQoZSW52ZW50b3J5Q291bnRMaXN0UmVxdWVzdBIrCgdmaWx0ZXJzGAEgAygLMhoubG9mdC5JbnZlbnRvcnlDb3VudEZpbHRlchITCgRzaXplGAIgASgFQgWqAQIIAhIUCgVhZnRlchgDIAEoCUIFqgECCAISFgoHcmV2ZXJzZRgEIAEoCEIFqgECCAISKgoGc2VsZWN0GAYgASgLMhoubG9mdC5JbnZlbnRvcnlDb3VudFNlbGVjdCJWChpJbnZlbnRvcnlDb3VudExpc3RSZXNwb25zZRIjCgVpdGVtcxgBIAMoCzIULmxvZnQuSW52ZW50b3J5Q291bnQSEwoEbmV4dBgCIAEoCUIFqgECCAIiawoUSW52ZW50b3J5Q291bnRGaWx0ZXISJAoDcmVmGAEgASgLMhcubG9mdC5JbnZlbnRvcnlDb3VudFJlZhIdCgVzY29wZRgCIAEoCzIOLmxvZnQuQXNzZXRSZWYSDgoGc3RhdHVzGAMgASgJImcKGkludmVudG9yeUNvdW50V2F0Y2hSZXF1ZXN0EisKB2ZpbHRlcnMYASADKAsyGi5sb2Z0LkludmVudG9yeUNvdW50RmlsdGVyEhwKDXNraXBfc25hcHNob3QYAiABKAhCBaoBAggCIksKG0ludmVudG9yeUNvdW50V2F0Y2hSZXNwb25zZRIsCgVpdGVtcxgBIAMoCzIdLmxvZnQuSW52ZW50b3J5Q291bnRXYXRjaEl0ZW0iYQoXSW52ZW50b3J5Q291bnRXYXRjaEl0ZW0SCgoCaWQYASABKAwSIwoFdmFsdWUYAiABKAsyFC5sb2Z0LkludmVudG9yeUNvdW50EhUKBmFjdGlvbhgDIAEoCUIFqgECCAIi6AEKGUludmVudG9yeUNvdW50U2NhblJlcXVlc3QSJAoDcmVmGAEgASgLMhcubG9mdC5JbnZlbnRvcnlDb3VudFJlZhITCgRjb2RlGAIgASgJQgWqAQIIAhIdCgVhc3NldBgDIAEoCzIOLmxvZnQuQXNzZXRSZWYSGgoCYXQYBCABKAsyDi5sb2Z0LkFzc2V0UmVmEi0KCWRhdGVfc2VlbhgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEQoCb3AYBiABKAxCBaoBAggCEhMKBG5vdGUYByABKAlCBaoBAggCIkYKHkludmVudG9yeUNvdW50UmVjb25jaWxlUmVxdWVzdBIkCgNyZWYYASABKAsyFy5sb2Z0LkludmVudG9yeUNvdW50UmVmIoABCh9JbnZlbnRvcnlDb3VudFJlY29uY2lsZVJlc3BvbnNlEhYKB21pc3NpbmcYASABKA1CBaoBAggCEhMKBHNlZW4YAiABKA1CBaoBAggCEhgKCW1pc3BsYWNlZBgDIAEoDUIFqgECCAISFgoHdW5rbm93bhgEIAEoDUIFqgECCAIikwEKHEludmVudG9yeUNvdW50UmVzb2x2ZVJlcXVlc3QSIgoDcmVmGAEgASgLMhUubG9mdC5Db3VudEZpbmRpbmdSZWYSGQoKcmVzb2x1dGlvbhgCIAEoCUIFqgECCAISFQoGcmVhc29uGAMgASgJQgWqAQIIAhIdCgVsZWF2ZRgEIAMoCzIOLmxvZnQuQXNzZXRSZWYiLgoPQ291bnRGaW5kaW5nUmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXkiQgoaSW52ZW50b3J5Q291bnRDbG9zZVJlcXVlc3QSJAoDcmVmGAEgASgLMhcubG9mdC5JbnZlbnRvcnlDb3VudFJlZiJ6ChxJbnZlbnRvcnlDb3VudFJlc3VsdHNSZXF1ZXN0Ei0KCWRhdGVfZnJvbRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoHZGF0ZV90bxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAipQEKHUludmVudG9yeUNvdW50UmVzdWx0c1Jlc3BvbnNlEigKBHJvd3MYASADKAsyGi5sb2Z0LkludmVudG9yeUNvdW50UmVzdWx0Ei0KCWRhdGVfZnJvbRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKwoHZGF0ZV90bxgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAirgMKFEludmVudG9yeUNvdW50UmVzdWx0EhcKCGNvdW50X2lkGAEgASgMQgWqAQIIAhITCgRuYW1lGAIgASgJQgWqAQIIAhIXCghzY29wZV9pZBgDIAEoDEIFqgECCAISGQoKc2NvcGVfbmFtZRgEIAEoCUIFqgECCAISFQoGc3RhdHVzGAUgASgJQgWqAQIIAhIwCgxkYXRlX3N0YXJ0ZWQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2RhdGVfY2xvc2VkGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBITCgRzZWVuGAggASgNQgWqAQIIAhIYCgltaXNwbGFjZWQYCSABKA1CBaoBAggCEhYKB21pc3NpbmcYCiABKA1CBaoBAggCEhYKB3Vua25vd24YCyABKA1CBaoBAggCEhQKBW1vdmVkGAwgASgNQgWqAQIIAhITCgRsb3N0GA0gASgNQgWqAQIIAhIWCgdpZ25vcmVkGA4gASgNQgWqAQIIAhIYCgl1bnNldHRsZWQYDyABKA1CBaoBAggCIuwDChZDb3VudEZpbmRpbmdBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEASHwoGdGVuYW50GAIgASgLMg8ubG9mdC5UZW5hbnRSZWYSEwoEZGVzYxgGIAEoCUIFqgECCAISJgoFY291bnQYCCABKAsyFy5sb2Z0LkludmVudG9yeUNvdW50UmVmEh0KBWFzc2V0GAkgASgLMg4ubG9mdC5Bc3NldFJlZhIYCghsYWJlbF9pZBgKIAEoDEIG6oIWAhBAEhMKBGtpbmQYCyABKAlCBaoBAggCEiIKEm9ic2VydmVkX3BhcmVudF9pZBgMIAEoDEIG6oIWAhBAEjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASIgoSZXhwZWN0ZWRfcGFyZW50X2lkGBAgASgMQgbqghYCEEASLQoJZGF0ZV9zZWVuGBEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIbCgtyZWNvcmRlZF9ieRgSIAEoDEIG6oIWAhBAEhkKCnJlc29sdXRpb24YEyABKAlCBaoBAggCEjEKDWRhdGVfcmVzb2x2ZWQYFCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wImYKFkNvdW50RmluZGluZ0dldFJlcXVlc3QSIgoDcmVmGAEgASgLMhUubG9mdC5Db3VudEZpbmRpbmdSZWYSKAoGc2VsZWN0GAIgASgLMhgubG9mdC5Db3VudEZpbmRpbmdTZWxlY3Qi9wIKEkNvdW50RmluZGluZ1NlbGVjdBILCgNhbGwYASABKAgSIgoGdGVuYW50GAIgASgLMhIubG9mdC5UZW5hbnRTZWxlY3QSDAoEZGVzYxgGIAEoCBIpCgVjb3VudBgIIAEoCzIaLmxvZnQuSW52ZW50b3J5Q291bnRTZWxlY3QSIAoFYXNzZXQYCSABKAsyES5sb2Z0LkFzc2V0U2VsZWN0EhAKCGxhYmVsX2lkGAogASgIEgwKBGtpbmQYCyABKAgSGgoSb2JzZXJ2ZWRfcGFyZW50X2lkGAwgASgIEhQKDGRhdGVfdXBkYXRlZBgNIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgSGgoSZXhwZWN0ZWRfcGFyZW50X2lkGBAgASgIEhEKCWRhdGVfc2VlbhgRIAEoCBITCgtyZWNvcmRlZF9ieRgSIAEoCBISCgpyZXNvbHV0aW9uGBMgASgIEhUKDWRhdGVfcmVzb2x2ZWQYFCABKAgirAQKGENvdW50RmluZGluZ1BhdGNoUmVxdWVzdBIiCgNyZWYYASABKAsyFS5sb2Z0LkNvdW50RmluZGluZ1JlZhIMCgRkZXNjGAwgASgJEhgKCGxhYmVsX2lkGBQgASgMQgbqghYCEEASFQoNbGFiZWxfaWRfbnVsbBgVIAEoCBIMCgRraW5kGBYgASgJEiIKEm9ic2VydmVkX3BhcmVudF9pZBgYIAEoDEIG6oIWAhBAEh8KF29ic2VydmVkX3BhcmVudF9pZF9udWxsGBkgASgIEjAKDGRhdGVfdXBkYXRlZBgaIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSZGF0ZV91cGRhdGVkX2ZvcmNlGBsgASgIEiIKEmV4cGVjdGVkX3BhcmVudF9pZBggIAEoDEIG6oIWAhBAEh8KF2V4cGVjdGVkX3BhcmVudF9pZF9udWxsGCEgASgIEi0KCWRhdGVfc2VlbhgiIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGwoLcmVjb3JkZWRfYnkYJCABKAxCBuqCFgIQQBIYChByZWNvcmRlZF9ieV9udWxsGCUgASgIEhIKCnJlc29sdXRpb24YJiABKAkSMQoNZGF0ZV9yZXNvbHZlZBgoIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSZGF0ZV9yZXNvbHZlZF9udWxsGCkgASgIIisKGUNvdW50RmluZGluZ0VyYXNlUmVzcG9uc2USDgoGZXJhc2VkGAEgASgIIrEBChdDb3VudEZpbmRpbmdMaXN0UmVxdWVzdBIpCgdmaWx0ZXJzGAEgAygLMhgubG9mdC5Db3VudEZpbmRpbmdGaWx0ZXISEwoEc2l6ZRgCIAEoBUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCEhYKB3JldmVyc2UYBCABKAhCBaoBAggCEigKBnNlbGVjdBgGIAEoCzIYLmxvZnQuQ291bnRGaW5kaW5nU2VsZWN0IlIKGENvdW50RmluZGluZ0xpc3RSZXNwb25zZRIhCgVpdGVtcxgBIAMoCzISLmxvZnQuQ291bnRGaW5kaW5nEhMKBG5leHQYAiABKAlCBaoBAggCIqEBChJDb3VudEZpbmRpbmdGaWx0ZXISIgoDcmVmGAEgASgLMhUubG9mdC5Db3VudEZpbmRpbmdSZWYSJgoFY291bnQYAiABKAsyFy5sb2Z0LkludmVudG9yeUNvdW50UmVmEh0KBWFzc2V0GAMgASgLMg4ubG9mdC5Bc3NldFJlZhIMCgRraW5kGAQgASgJEhIKCnJlc29sdXRpb24YBSABKAkiYwoYQ291bnRGaW5kaW5nV2F0Y2hSZXF1ZXN0EikKB2ZpbHRlcnMYASADKAsyGC5sb2Z0LkNvdW50RmluZGluZ0ZpbHRlchIcCg1za2lwX3NuYXBzaG90GAIgASgIQgWqAQIIAiJHChlDb3VudEZpbmRpbmdXYXRjaFJlc3BvbnNlEioKBWl0ZW1zGAEgAygLMhsubG9mdC5Db3VudEZpbmRpbmdXYXRjaEl0ZW0iXQoVQ291bnRGaW5kaW5nV2F0Y2hJdGVtEgoKAmlkGAEgASgMEiEKBXZhbHVlGAIgASgLMhIubG9mdC5Db3VudEZpbmRpbmcSFQoGYWN0aW9uGAMgASgJQgWqAQIIAjLxBgoVSW52ZW50b3J5Q291bnRTZXJ2aWNlEjsKA0FkZBIeLmxvZnQuSW52ZW50b3J5Q291bnRBZGRSZXF1ZXN0GhQubG9mdC5JbnZlbnRvcnlDb3VudBI7CgNHZXQSHi5sb2Z0LkludmVudG9yeUNvdW50R2V0UmVxdWVzdBoULmxvZnQuSW52ZW50b3J5Q291bnQSPwoFUGF0Y2gSIC5sb2Z0LkludmVudG9yeUNvdW50UGF0Y2hSZXF1ZXN0GhQubG9mdC5JbnZlbnRvcnlDb3VudBJDCgVFcmFzZRIXLmxvZnQuSW52ZW50b3J5Q291bnRSZWYaIS5sb2Z0LkludmVudG9yeUNvdW50RXJhc2VSZXNwb25zZRJJCgRMaXN0Eh8ubG9mdC5JbnZlbnRvcnlDb3VudExpc3RSZXF1ZXN0GiAubG9mdC5JbnZlbnRvcnlDb3VudExpc3RSZXNwb25zZRJOCgVXYXRjaBIgLmxvZnQuSW52ZW50b3J5Q291bnRXYXRjaFJlcXVlc3QaIS5sb2Z0LkludmVudG9yeUNvdW50V2F0Y2hSZXNwb25zZTABEjsKBFNjYW4SHy5sb2Z0LkludmVudG9yeUNvdW50U2NhblJlcXVlc3QaEi5sb2Z0LkNvdW50RmluZGluZxJYCglSZWNvbmNpbGUSJC5sb2Z0LkludmVudG9yeUNvdW50UmVjb25jaWxlUmVxdWVzdBolLmxvZnQuSW52ZW50b3J5Q291bnRSZWNvbmNpbGVSZXNwb25zZRJBCgdSZXNvbHZlEiIubG9mdC5JbnZlbnRvcnlDb3VudFJlc29sdmVSZXF1ZXN0GhIubG9mdC5Db3VudEZpbmRpbmcSPwoFQ2xvc2USIC5sb2Z0LkludmVudG9yeUNvdW50Q2xvc2VSZXF1ZXN0GhQubG9mdC5JbnZlbnRvcnlDb3VudBJSCgdSZXN1bHRzEiIubG9mdC5JbnZlbnRvcnlDb3VudFJlc3VsdHNSZXF1ZXN0GiMubG9mdC5JbnZlbnRvcnlDb3VudFJlc3VsdHNSZXNwb25zZRJOCg1FeHBvcnRSZXN1bHRzEiIubG9mdC5JbnZlbnRvcnlDb3VudFJlc3VsdHNSZXF1ZXN0GhkubG9mdC5Bc3NldEV4cG9ydFJlc3BvbnNlMpgDChNDb3VudEZpbmRpbmdTZXJ2aWNlEjcKA0FkZBIcLmxvZnQuQ291bnRGaW5kaW5nQWRkUmVxdWVzdBoSLmxvZnQuQ291bnRGaW5kaW5nEjcKA0dldBIcLmxvZnQuQ291bnRGaW5kaW5nR2V0UmVxdWVzdBoSLmxvZnQuQ291bnRGaW5kaW5nEjsKBVBhdGNoEh4ubG9mdC5Db3VudEZpbmRpbmdQYXRjaFJlcXVlc3QaEi5sb2Z0LkNvdW50RmluZGluZxI/CgVFcmFzZRIVLmxvZnQuQ291bnRGaW5kaW5nUmVmGh8ubG9mdC5Db3VudEZpbmRpbmdFcmFzZVJlc3BvbnNlEkUKBExpc3QSHS5sb2Z0LkNvdW50RmluZGluZ0xpc3RSZXF1ZXN0Gh4ubG9mdC5Db3VudEZpbmRpbmdMaXN0UmVzcG9uc2USSgoFV2F0Y2gSHi5sb2Z0LkNvdW50RmluZGluZ1dhdGNoUmVxdWVzdBofLmxvZnQuQ291bnRGaW5kaW5nV2F0Y2hSZXNwb25zZTABQhpaGGdpdGh1Yi5jb20vbGVzb21udXMvbG9mdGIIZWRpdGlvbnNw6Ac", [file_google_protobuf_timestamp, file_loft_asset_svc_g, file_loft_count, file_loft_payday_tenant_svc_g, file_orm]);
 
 /**
  * @generated from message loft.InventoryCountAddRequest
@@ -323,28 +322,6 @@ export const InventoryCountPatchRequestSchema: GenMessage<InventoryCountPatchReq
   messageDesc(file_loft_count_svc_g, 4);
 
 /**
- * @generated from message loft.InventoryCountApplyRequest
- */
-export type InventoryCountApplyRequest = Message<"loft.InventoryCountApplyRequest"> & {
-  /**
-   * @generated from field: loft.InventoryCountRef ref = 1;
-   */
-  ref?: InventoryCountRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.InventoryCountApplyRequest.
- * Use `create(InventoryCountApplyRequestSchema)` to create a new message.
- */
-export const InventoryCountApplyRequestSchema: GenMessage<InventoryCountApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 5);
-
-/**
  * @generated from message loft.InventoryCountEraseResponse
  */
 export type InventoryCountEraseResponse = Message<"loft.InventoryCountEraseResponse"> & {
@@ -365,7 +342,7 @@ export type InventoryCountEraseResponse = Message<"loft.InventoryCountEraseRespo
  * Use `create(InventoryCountEraseResponseSchema)` to create a new message.
  */
 export const InventoryCountEraseResponseSchema: GenMessage<InventoryCountEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 6);
+  messageDesc(file_loft_count_svc_g, 5);
 
 /**
  * @generated from message loft.InventoryCountListRequest
@@ -407,6 +384,20 @@ export type InventoryCountListRequest = Message<"loft.InventoryCountListRequest"
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.InventoryCountSelect select = 6;
+   */
+  select?: InventoryCountSelect | undefined;
 };
 
 /**
@@ -414,7 +405,7 @@ export type InventoryCountListRequest = Message<"loft.InventoryCountListRequest"
  * Use `create(InventoryCountListRequestSchema)` to create a new message.
  */
 export const InventoryCountListRequestSchema: GenMessage<InventoryCountListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 7);
+  messageDesc(file_loft_count_svc_g, 6);
 
 /**
  * @generated from message loft.InventoryCountListResponse
@@ -444,7 +435,7 @@ export type InventoryCountListResponse = Message<"loft.InventoryCountListRespons
  * Use `create(InventoryCountListResponseSchema)` to create a new message.
  */
 export const InventoryCountListResponseSchema: GenMessage<InventoryCountListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 8);
+  messageDesc(file_loft_count_svc_g, 7);
 
 /**
  * @generated from message loft.InventoryCountFilter
@@ -471,20 +462,22 @@ export type InventoryCountFilter = Message<"loft.InventoryCountFilter"> & {
  * Use `create(InventoryCountFilterSchema)` to create a new message.
  */
 export const InventoryCountFilterSchema: GenMessage<InventoryCountFilter> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 9);
+  messageDesc(file_loft_count_svc_g, 8);
 
 /**
  * @generated from message loft.InventoryCountWatchRequest
  */
 export type InventoryCountWatchRequest = Message<"loft.InventoryCountWatchRequest"> & {
   /**
-   * Which rows to watch, in the same words List takes them: what is watched is
-   * what that list would answer with, now and afterwards.
+   * Which rows to watch, each named by its filter's ref. A filter that names
+   * no row is refused, though List takes it: what a stream is about is the
+   * rows its filters name, resolved once when it opens, and not what a List
+   * of the same filters would answer later. The first message is that List's
+   * answer now.
    *
-   * Required, and bounded the way a List is -- for a heavier reason. A list
-   * runs its filters once; a watch runs them again for every write that touches
-   * the entity, for as long as the stream is open. A watch with no filters is
-   * the whole table, forever, which is the one shape that has no cap at all.
+   * Required, and bounded as a List's filters are. A watch with no filters
+   * would be the whole table, forever, which is the one shape that has no cap
+   * at all.
    *
    * @generated from field: repeated loft.InventoryCountFilter filters = 1;
    */
@@ -507,7 +500,7 @@ export type InventoryCountWatchRequest = Message<"loft.InventoryCountWatchReques
  * Use `create(InventoryCountWatchRequestSchema)` to create a new message.
  */
 export const InventoryCountWatchRequestSchema: GenMessage<InventoryCountWatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 10);
+  messageDesc(file_loft_count_svc_g, 9);
 
 /**
  * @generated from message loft.InventoryCountWatchResponse
@@ -526,7 +519,7 @@ export type InventoryCountWatchResponse = Message<"loft.InventoryCountWatchRespo
  * Use `create(InventoryCountWatchResponseSchema)` to create a new message.
  */
 export const InventoryCountWatchResponseSchema: GenMessage<InventoryCountWatchResponse> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 11);
+  messageDesc(file_loft_count_svc_g, 10);
 
 /**
  * @generated from message loft.InventoryCountWatchItem
@@ -541,7 +534,7 @@ export type InventoryCountWatchItem = Message<"loft.InventoryCountWatchItem"> & 
 
   /**
    * The row as it is now, and **absent when it is no longer one this caller may
-   * see**: erased, or moved out of the filters this stream named.
+   * see** as a write to it left it: erased, or out of this caller's sight.
    *
    * Absence is the whole of how a removal is said. There is no flag for it, and
    * there is deliberately no way to tell those two apart -- a stream that
@@ -549,7 +542,8 @@ export type InventoryCountWatchItem = Message<"loft.InventoryCountWatchItem"> & 
    * about rows that stopped being theirs, which is the thing the wall is for.
    *
    * It is only ever said about a row this stream has already carried. One that
-   * never matched is not news.
+   * never matched is not news. And only of a row a write touched: a row that
+   * left this caller's sight because what they may see changed is not said.
    *
    * @generated from field: loft.InventoryCount value = 2;
    */
@@ -573,7 +567,7 @@ export type InventoryCountWatchItem = Message<"loft.InventoryCountWatchItem"> & 
  * Use `create(InventoryCountWatchItemSchema)` to create a new message.
  */
 export const InventoryCountWatchItemSchema: GenMessage<InventoryCountWatchItem> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 12);
+  messageDesc(file_loft_count_svc_g, 11);
 
 /**
  * @generated from message loft.InventoryCountScanRequest
@@ -624,7 +618,7 @@ export type InventoryCountScanRequest = Message<"loft.InventoryCountScanRequest"
  * Use `create(InventoryCountScanRequestSchema)` to create a new message.
  */
 export const InventoryCountScanRequestSchema: GenMessage<InventoryCountScanRequest> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 13);
+  messageDesc(file_loft_count_svc_g, 12);
 
 /**
  * @generated from message loft.InventoryCountReconcileRequest
@@ -641,7 +635,7 @@ export type InventoryCountReconcileRequest = Message<"loft.InventoryCountReconci
  * Use `create(InventoryCountReconcileRequestSchema)` to create a new message.
  */
 export const InventoryCountReconcileRequestSchema: GenMessage<InventoryCountReconcileRequest> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 14);
+  messageDesc(file_loft_count_svc_g, 13);
 
 /**
  * @generated from message loft.InventoryCountReconcileResponse
@@ -673,7 +667,7 @@ export type InventoryCountReconcileResponse = Message<"loft.InventoryCountReconc
  * Use `create(InventoryCountReconcileResponseSchema)` to create a new message.
  */
 export const InventoryCountReconcileResponseSchema: GenMessage<InventoryCountReconcileResponse> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 15);
+  messageDesc(file_loft_count_svc_g, 14);
 
 /**
  * @generated from message loft.InventoryCountResolveRequest
@@ -710,7 +704,7 @@ export type InventoryCountResolveRequest = Message<"loft.InventoryCountResolveRe
  * Use `create(InventoryCountResolveRequestSchema)` to create a new message.
  */
 export const InventoryCountResolveRequestSchema: GenMessage<InventoryCountResolveRequest> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 16);
+  messageDesc(file_loft_count_svc_g, 15);
 
 /**
  * @generated from message loft.CountFindingRef
@@ -733,7 +727,7 @@ export type CountFindingRef = Message<"loft.CountFindingRef"> & {
  * Use `create(CountFindingRefSchema)` to create a new message.
  */
 export const CountFindingRefSchema: GenMessage<CountFindingRef> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 17);
+  messageDesc(file_loft_count_svc_g, 16);
 
 /**
  * @generated from message loft.InventoryCountCloseRequest
@@ -750,7 +744,7 @@ export type InventoryCountCloseRequest = Message<"loft.InventoryCountCloseReques
  * Use `create(InventoryCountCloseRequestSchema)` to create a new message.
  */
 export const InventoryCountCloseRequestSchema: GenMessage<InventoryCountCloseRequest> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 18);
+  messageDesc(file_loft_count_svc_g, 17);
 
 /**
  * @generated from message loft.InventoryCountResultsRequest
@@ -775,7 +769,7 @@ export type InventoryCountResultsRequest = Message<"loft.InventoryCountResultsRe
  * Use `create(InventoryCountResultsRequestSchema)` to create a new message.
  */
 export const InventoryCountResultsRequestSchema: GenMessage<InventoryCountResultsRequest> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 19);
+  messageDesc(file_loft_count_svc_g, 18);
 
 /**
  * @generated from message loft.InventoryCountResultsResponse
@@ -806,7 +800,7 @@ export type InventoryCountResultsResponse = Message<"loft.InventoryCountResultsR
  * Use `create(InventoryCountResultsResponseSchema)` to create a new message.
  */
 export const InventoryCountResultsResponseSchema: GenMessage<InventoryCountResultsResponse> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 20);
+  messageDesc(file_loft_count_svc_g, 19);
 
 /**
  * InventoryCountResult is what one count found, by kind, and how what it
@@ -906,7 +900,7 @@ export type InventoryCountResult = Message<"loft.InventoryCountResult"> & {
  * Use `create(InventoryCountResultSchema)` to create a new message.
  */
 export const InventoryCountResultSchema: GenMessage<InventoryCountResult> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 21);
+  messageDesc(file_loft_count_svc_g, 20);
 
 /**
  * @generated from message loft.CountFindingAddRequest
@@ -988,7 +982,7 @@ export type CountFindingAddRequest = Message<"loft.CountFindingAddRequest"> & {
  * Use `create(CountFindingAddRequestSchema)` to create a new message.
  */
 export const CountFindingAddRequestSchema: GenMessage<CountFindingAddRequest> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 22);
+  messageDesc(file_loft_count_svc_g, 21);
 
 /**
  * @generated from message loft.CountFindingGetRequest
@@ -1010,7 +1004,7 @@ export type CountFindingGetRequest = Message<"loft.CountFindingGetRequest"> & {
  * Use `create(CountFindingGetRequestSchema)` to create a new message.
  */
 export const CountFindingGetRequestSchema: GenMessage<CountFindingGetRequest> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 23);
+  messageDesc(file_loft_count_svc_g, 22);
 
 /**
  * @generated from message loft.CountFindingSelect
@@ -1097,7 +1091,7 @@ export type CountFindingSelect = Message<"loft.CountFindingSelect"> & {
  * Use `create(CountFindingSelectSchema)` to create a new message.
  */
 export const CountFindingSelectSchema: GenMessage<CountFindingSelect> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 24);
+  messageDesc(file_loft_count_svc_g, 23);
 
 /**
  * @generated from message loft.CountFindingPatchRequest
@@ -1233,29 +1227,7 @@ export type CountFindingPatchRequest = Message<"loft.CountFindingPatchRequest"> 
  * Use `create(CountFindingPatchRequestSchema)` to create a new message.
  */
 export const CountFindingPatchRequestSchema: GenMessage<CountFindingPatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 25);
-
-/**
- * @generated from message loft.CountFindingApplyRequest
- */
-export type CountFindingApplyRequest = Message<"loft.CountFindingApplyRequest"> & {
-  /**
-   * @generated from field: loft.CountFindingRef ref = 1;
-   */
-  ref?: CountFindingRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.CountFindingApplyRequest.
- * Use `create(CountFindingApplyRequestSchema)` to create a new message.
- */
-export const CountFindingApplyRequestSchema: GenMessage<CountFindingApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 26);
+  messageDesc(file_loft_count_svc_g, 24);
 
 /**
  * @generated from message loft.CountFindingEraseResponse
@@ -1278,7 +1250,7 @@ export type CountFindingEraseResponse = Message<"loft.CountFindingEraseResponse"
  * Use `create(CountFindingEraseResponseSchema)` to create a new message.
  */
 export const CountFindingEraseResponseSchema: GenMessage<CountFindingEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 27);
+  messageDesc(file_loft_count_svc_g, 25);
 
 /**
  * @generated from message loft.CountFindingListRequest
@@ -1320,6 +1292,20 @@ export type CountFindingListRequest = Message<"loft.CountFindingListRequest"> & 
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.CountFindingSelect select = 6;
+   */
+  select?: CountFindingSelect | undefined;
 };
 
 /**
@@ -1327,7 +1313,7 @@ export type CountFindingListRequest = Message<"loft.CountFindingListRequest"> & 
  * Use `create(CountFindingListRequestSchema)` to create a new message.
  */
 export const CountFindingListRequestSchema: GenMessage<CountFindingListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 28);
+  messageDesc(file_loft_count_svc_g, 26);
 
 /**
  * @generated from message loft.CountFindingListResponse
@@ -1357,7 +1343,7 @@ export type CountFindingListResponse = Message<"loft.CountFindingListResponse"> 
  * Use `create(CountFindingListResponseSchema)` to create a new message.
  */
 export const CountFindingListResponseSchema: GenMessage<CountFindingListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 29);
+  messageDesc(file_loft_count_svc_g, 27);
 
 /**
  * @generated from message loft.CountFindingFilter
@@ -1394,20 +1380,22 @@ export type CountFindingFilter = Message<"loft.CountFindingFilter"> & {
  * Use `create(CountFindingFilterSchema)` to create a new message.
  */
 export const CountFindingFilterSchema: GenMessage<CountFindingFilter> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 30);
+  messageDesc(file_loft_count_svc_g, 28);
 
 /**
  * @generated from message loft.CountFindingWatchRequest
  */
 export type CountFindingWatchRequest = Message<"loft.CountFindingWatchRequest"> & {
   /**
-   * Which rows to watch, in the same words List takes them: what is watched is
-   * what that list would answer with, now and afterwards.
+   * Which rows to watch, each named by its filter's ref. A filter that names
+   * no row is refused, though List takes it: what a stream is about is the
+   * rows its filters name, resolved once when it opens, and not what a List
+   * of the same filters would answer later. The first message is that List's
+   * answer now.
    *
-   * Required, and bounded the way a List is -- for a heavier reason. A list
-   * runs its filters once; a watch runs them again for every write that touches
-   * the entity, for as long as the stream is open. A watch with no filters is
-   * the whole table, forever, which is the one shape that has no cap at all.
+   * Required, and bounded as a List's filters are. A watch with no filters
+   * would be the whole table, forever, which is the one shape that has no cap
+   * at all.
    *
    * @generated from field: repeated loft.CountFindingFilter filters = 1;
    */
@@ -1430,7 +1418,7 @@ export type CountFindingWatchRequest = Message<"loft.CountFindingWatchRequest"> 
  * Use `create(CountFindingWatchRequestSchema)` to create a new message.
  */
 export const CountFindingWatchRequestSchema: GenMessage<CountFindingWatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 31);
+  messageDesc(file_loft_count_svc_g, 29);
 
 /**
  * @generated from message loft.CountFindingWatchResponse
@@ -1449,7 +1437,7 @@ export type CountFindingWatchResponse = Message<"loft.CountFindingWatchResponse"
  * Use `create(CountFindingWatchResponseSchema)` to create a new message.
  */
 export const CountFindingWatchResponseSchema: GenMessage<CountFindingWatchResponse> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 32);
+  messageDesc(file_loft_count_svc_g, 30);
 
 /**
  * @generated from message loft.CountFindingWatchItem
@@ -1464,7 +1452,7 @@ export type CountFindingWatchItem = Message<"loft.CountFindingWatchItem"> & {
 
   /**
    * The row as it is now, and **absent when it is no longer one this caller may
-   * see**: erased, or moved out of the filters this stream named.
+   * see** as a write to it left it: erased, or out of this caller's sight.
    *
    * Absence is the whole of how a removal is said. There is no flag for it, and
    * there is deliberately no way to tell those two apart -- a stream that
@@ -1472,7 +1460,8 @@ export type CountFindingWatchItem = Message<"loft.CountFindingWatchItem"> & {
    * about rows that stopped being theirs, which is the thing the wall is for.
    *
    * It is only ever said about a row this stream has already carried. One that
-   * never matched is not news.
+   * never matched is not news. And only of a row a write touched: a row that
+   * left this caller's sight because what they may see changed is not said.
    *
    * @generated from field: loft.CountFinding value = 2;
    */
@@ -1496,7 +1485,7 @@ export type CountFindingWatchItem = Message<"loft.CountFindingWatchItem"> & {
  * Use `create(CountFindingWatchItemSchema)` to create a new message.
  */
 export const CountFindingWatchItemSchema: GenMessage<CountFindingWatchItem> = /*@__PURE__*/
-  messageDesc(file_loft_count_svc_g, 33);
+  messageDesc(file_loft_count_svc_g, 31);
 
 /**
  * @generated from service loft.InventoryCountService
@@ -1533,16 +1522,6 @@ export const InventoryCountService: GenService<{
     output: typeof InventoryCountSchema;
   },
   /**
-   * Apply applies a patch document to an existing InventoryCount
-   *
-   * @generated from rpc loft.InventoryCountService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof InventoryCountApplyRequestSchema;
-    output: typeof InventoryCountSchema;
-  },
-  /**
    * Erase deletes a InventoryCount
    *
    * @generated from rpc loft.InventoryCountService.Erase
@@ -1565,15 +1544,23 @@ export const InventoryCountService: GenService<{
   /**
    * Watch the InventoryCounts this caller may see, as they are now and as they change.
    *
-   * What arrives is **state and never a delta**, so a client converges rather
-   * than replays: it keeps what it was last told about a row and replaces it.
-   * An event it did not receive is one it does not need, since the next one
-   * about that row carries the whole of it.
+   * What arrives is **state and never a delta**: an item is the whole of a row
+   * as this caller's Get reads it when the item is sent, and a client replaces
+   * what it held of that row. An item is sent when a write touches a row the
+   * stream is about, so a row erased, or taken out of this caller's sight by a
+   * write, arrives with no value. A row that leaves this caller's sight with no
+   * write to it -- what they may see changed, not the row -- is not said, and a
+   * client goes on holding it for as long as the stream is open.
+   *
+   * A stream that cannot keep up is ended, and is not let skip: an open stream
+   * has missed nothing. One that ended has, and asking again is how it is put
+   * right, since the first message of the new one is everything that matches
+   * then; a row that stopped matching in between is in no message of either.
    *
    * The first message is everything that matches right now, so a client does
    * not have to List first and race the subscription. A row may arrive twice --
    * once in that first message and once as a change that happened while it was
-   * being read -- and that is harmless for the same reason.
+   * being read -- and that is harmless, since each is the whole row.
    *
    * @generated from rpc loft.InventoryCountService.Watch
    */
@@ -1684,16 +1671,6 @@ export const CountFindingService: GenService<{
     output: typeof CountFindingSchema;
   },
   /**
-   * Apply applies a patch document to an existing CountFinding
-   *
-   * @generated from rpc loft.CountFindingService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof CountFindingApplyRequestSchema;
-    output: typeof CountFindingSchema;
-  },
-  /**
    * Erase deletes a CountFinding
    *
    * @generated from rpc loft.CountFindingService.Erase
@@ -1716,15 +1693,23 @@ export const CountFindingService: GenService<{
   /**
    * Watch the CountFindings this caller may see, as they are now and as they change.
    *
-   * What arrives is **state and never a delta**, so a client converges rather
-   * than replays: it keeps what it was last told about a row and replaces it.
-   * An event it did not receive is one it does not need, since the next one
-   * about that row carries the whole of it.
+   * What arrives is **state and never a delta**: an item is the whole of a row
+   * as this caller's Get reads it when the item is sent, and a client replaces
+   * what it held of that row. An item is sent when a write touches a row the
+   * stream is about, so a row erased, or taken out of this caller's sight by a
+   * write, arrives with no value. A row that leaves this caller's sight with no
+   * write to it -- what they may see changed, not the row -- is not said, and a
+   * client goes on holding it for as long as the stream is open.
+   *
+   * A stream that cannot keep up is ended, and is not let skip: an open stream
+   * has missed nothing. One that ended has, and asking again is how it is put
+   * right, since the first message of the new one is everything that matches
+   * then; a row that stopped matching in between is in no message of either.
    *
    * The first message is everything that matches right now, so a client does
    * not have to List first and race the subscription. A row may arrive twice --
    * once in that first message and once as a change that happened while it was
-   * being read -- and that is harmless for the same reason.
+   * being read -- and that is harmless, since each is the whole row.
    *
    * @generated from rpc loft.CountFindingService.Watch
    */

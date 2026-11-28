@@ -18,6 +18,7 @@ import (
 	"github.com/lesomnus/loft/internal/ent/notification"
 	"github.com/lesomnus/loft/internal/ent/party"
 	"github.com/lesomnus/loft/internal/identity"
+	"github.com/lesomnus/loft/internal/moment"
 	"github.com/lesomnus/loft/server/mail"
 	"github.com/lesomnus/loft/server/pd"
 	"github.com/lesomnus/loft/server/tenancy"
@@ -155,7 +156,7 @@ func (m Mailer) one(ctx context.Context, db *ent.Client, n *ent.Notification) er
 		return err
 	}
 	return m.recorded(ctx, db, MailSent, n, func(db *ent.Client) (bool, error) {
-		return true, db.Notification.UpdateOneId(n.Id).SetDateMailed(m.Deps.now()).Exec(ctx)
+		return true, db.Notification.UpdateOneId(n.Id).SetDateMailed(moment.Of(m.Deps.now())).Exec(ctx)
 	})
 }
 

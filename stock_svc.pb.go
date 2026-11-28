@@ -7,7 +7,7 @@
 package loft
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1189,99 +1189,6 @@ func (b0 StockPatchRequest_builder) Build() *StockPatchRequest {
 	return m0
 }
 
-type StockApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *StockRef              `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *StockApplyRequest) Reset() {
-	*x = StockApplyRequest{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *StockApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*StockApplyRequest) ProtoMessage() {}
-
-func (x *StockApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *StockApplyRequest) GetRef() *StockRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *StockApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *StockApplyRequest) SetRef(v *StockRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *StockApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *StockApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *StockApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *StockApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *StockApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type StockApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *StockRef
-	Patch *patchpb.Patch
-}
-
-func (b0 StockApplyRequest_builder) Build() *StockApplyRequest {
-	m0 := &StockApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type StockEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -1293,7 +1200,7 @@ type StockEraseResponse struct {
 
 func (x *StockEraseResponse) Reset() {
 	*x = StockEraseResponse{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[6]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1305,7 +1212,7 @@ func (x *StockEraseResponse) String() string {
 func (*StockEraseResponse) ProtoMessage() {}
 
 func (x *StockEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[6]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1368,13 +1275,14 @@ type StockListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *StockSelect           `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *StockListRequest) Reset() {
 	*x = StockListRequest{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[7]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1386,7 +1294,7 @@ func (x *StockListRequest) String() string {
 func (*StockListRequest) ProtoMessage() {}
 
 func (x *StockListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[7]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1427,6 +1335,13 @@ func (x *StockListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *StockListRequest) GetSelect() *StockSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *StockListRequest) SetFilters(v []*StockFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1441,6 +1356,21 @@ func (x *StockListRequest) SetAfter(v string) {
 
 func (x *StockListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *StockListRequest) SetSelect(v *StockSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *StockListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *StockListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type StockListRequest_builder struct {
@@ -1463,6 +1393,15 @@ type StockListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *StockSelect
 }
 
 func (b0 StockListRequest_builder) Build() *StockListRequest {
@@ -1473,6 +1412,7 @@ func (b0 StockListRequest_builder) Build() *StockListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1486,7 +1426,7 @@ type StockListResponse struct {
 
 func (x *StockListResponse) Reset() {
 	*x = StockListResponse{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[8]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1498,7 +1438,7 @@ func (x *StockListResponse) String() string {
 func (*StockListResponse) ProtoMessage() {}
 
 func (x *StockListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[8]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1567,7 +1507,7 @@ type StockFilter struct {
 
 func (x *StockFilter) Reset() {
 	*x = StockFilter{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[9]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1579,7 +1519,7 @@ func (x *StockFilter) String() string {
 func (*StockFilter) ProtoMessage() {}
 
 func (x *StockFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[9]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1684,7 +1624,7 @@ type StockWatchRequest struct {
 
 func (x *StockWatchRequest) Reset() {
 	*x = StockWatchRequest{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[10]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1696,7 +1636,7 @@ func (x *StockWatchRequest) String() string {
 func (*StockWatchRequest) ProtoMessage() {}
 
 func (x *StockWatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[10]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1734,13 +1674,15 @@ func (x *StockWatchRequest) SetSkipSnapshot(v bool) {
 type StockWatchRequest_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// Which rows to watch, in the same words List takes them: what is watched is
-	// what that list would answer with, now and afterwards.
+	// Which rows to watch, each named by its filter's ref. A filter that names
+	// no row is refused, though List takes it: what a stream is about is the
+	// rows its filters name, resolved once when it opens, and not what a List
+	// of the same filters would answer later. The first message is that List's
+	// answer now.
 	//
-	// Required, and bounded the way a List is -- for a heavier reason. A list
-	// runs its filters once; a watch runs them again for every write that touches
-	// the entity, for as long as the stream is open. A watch with no filters is
-	// the whole table, forever, which is the one shape that has no cap at all.
+	// Required, and bounded as a List's filters are. A watch with no filters
+	// would be the whole table, forever, which is the one shape that has no cap
+	// at all.
 	Filters []*StockFilter
 	// Skip what is there now and send only what changes from here.
 	//
@@ -1768,7 +1710,7 @@ type StockWatchResponse struct {
 
 func (x *StockWatchResponse) Reset() {
 	*x = StockWatchResponse{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[11]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1780,7 +1722,7 @@ func (x *StockWatchResponse) String() string {
 func (*StockWatchResponse) ProtoMessage() {}
 
 func (x *StockWatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[11]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1832,7 +1774,7 @@ type StockWatchItem struct {
 
 func (x *StockWatchItem) Reset() {
 	*x = StockWatchItem{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[12]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1844,7 +1786,7 @@ func (x *StockWatchItem) String() string {
 func (*StockWatchItem) ProtoMessage() {}
 
 func (x *StockWatchItem) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[12]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1921,7 +1863,7 @@ type StockWatchItem_builder struct {
 	// Which row. Always said, since one that is gone still has to be named.
 	Id []byte
 	// The row as it is now, and **absent when it is no longer one this caller may
-	// see**: erased, or moved out of the filters this stream named.
+	// see** as a write to it left it: erased, or out of this caller's sight.
 	//
 	// Absence is the whole of how a removal is said. There is no flag for it, and
 	// there is deliberately no way to tell those two apart -- a stream that
@@ -1929,7 +1871,8 @@ type StockWatchItem_builder struct {
 	// about rows that stopped being theirs, which is the thing the wall is for.
 	//
 	// It is only ever said about a row this stream has already carried. One that
-	// never matched is not news.
+	// never matched is not news. And only of a row a write touched: a row that
+	// left this caller's sight because what they may see changed is not said.
 	Value *Stock
 	// The RPC that changed it, by the name gRPC knows it by. It is what the
 	// caller of *that* RPC asked for and not the write it became, so an RPC
@@ -1966,7 +1909,7 @@ type StockChangeRequest struct {
 
 func (x *StockChangeRequest) Reset() {
 	*x = StockChangeRequest{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[13]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1978,7 +1921,7 @@ func (x *StockChangeRequest) String() string {
 func (*StockChangeRequest) ProtoMessage() {}
 
 func (x *StockChangeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[13]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2105,7 +2048,7 @@ type StockTransferRequest struct {
 
 func (x *StockTransferRequest) Reset() {
 	*x = StockTransferRequest{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[14]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2117,7 +2060,7 @@ func (x *StockTransferRequest) String() string {
 func (*StockTransferRequest) ProtoMessage() {}
 
 func (x *StockTransferRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[14]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2266,7 +2209,7 @@ type StockConvertRequest struct {
 
 func (x *StockConvertRequest) Reset() {
 	*x = StockConvertRequest{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[15]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2278,7 +2221,7 @@ func (x *StockConvertRequest) String() string {
 func (*StockConvertRequest) ProtoMessage() {}
 
 func (x *StockConvertRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[15]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2378,7 +2321,7 @@ type StockConvertResponse struct {
 
 func (x *StockConvertResponse) Reset() {
 	*x = StockConvertResponse{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[16]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2390,7 +2333,7 @@ func (x *StockConvertResponse) String() string {
 func (*StockConvertResponse) ProtoMessage() {}
 
 func (x *StockConvertResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[16]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2462,7 +2405,7 @@ type StockFlowRequest struct {
 
 func (x *StockFlowRequest) Reset() {
 	*x = StockFlowRequest{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[17]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2474,7 +2417,7 @@ func (x *StockFlowRequest) String() string {
 func (*StockFlowRequest) ProtoMessage() {}
 
 func (x *StockFlowRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[17]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2558,7 +2501,7 @@ type StockFlowResponse struct {
 
 func (x *StockFlowResponse) Reset() {
 	*x = StockFlowResponse{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[18]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2570,7 +2513,7 @@ func (x *StockFlowResponse) String() string {
 func (*StockFlowResponse) ProtoMessage() {}
 
 func (x *StockFlowResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[18]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2687,7 +2630,7 @@ type StockFlowRow struct {
 
 func (x *StockFlowRow) Reset() {
 	*x = StockFlowRow{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[19]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2699,7 +2642,7 @@ func (x *StockFlowRow) String() string {
 func (*StockFlowRow) ProtoMessage() {}
 
 func (x *StockFlowRow) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[19]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2989,7 +2932,7 @@ type StockMovementAddRequest struct {
 
 func (x *StockMovementAddRequest) Reset() {
 	*x = StockMovementAddRequest{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[20]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3001,7 +2944,7 @@ func (x *StockMovementAddRequest) String() string {
 func (*StockMovementAddRequest) ProtoMessage() {}
 
 func (x *StockMovementAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[20]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3249,7 +3192,7 @@ type StockMovementGetRequest struct {
 
 func (x *StockMovementGetRequest) Reset() {
 	*x = StockMovementGetRequest{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[21]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3261,7 +3204,7 @@ func (x *StockMovementGetRequest) String() string {
 func (*StockMovementGetRequest) ProtoMessage() {}
 
 func (x *StockMovementGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[21]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3341,7 +3284,7 @@ type StockMovementRef struct {
 
 func (x *StockMovementRef) Reset() {
 	*x = StockMovementRef{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[22]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3353,7 +3296,7 @@ func (x *StockMovementRef) String() string {
 func (*StockMovementRef) ProtoMessage() {}
 
 func (x *StockMovementRef) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[22]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3441,7 +3384,7 @@ func (b0 StockMovementRef_builder) Build() *StockMovementRef {
 type case_StockMovementRef_Key protoreflect.FieldNumber
 
 func (x case_StockMovementRef_Key) String() string {
-	md := file_loft_stock_svc_g_proto_msgTypes[22].Descriptor()
+	md := file_loft_stock_svc_g_proto_msgTypes[21].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -3479,7 +3422,7 @@ type StockMovementSelect struct {
 
 func (x *StockMovementSelect) Reset() {
 	*x = StockMovementSelect{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[23]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3491,7 +3434,7 @@ func (x *StockMovementSelect) String() string {
 func (*StockMovementSelect) ProtoMessage() {}
 
 func (x *StockMovementSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[23]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3843,7 +3786,7 @@ type StockMovementPatchRequest struct {
 
 func (x *StockMovementPatchRequest) Reset() {
 	*x = StockMovementPatchRequest{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[24]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3855,7 +3798,7 @@ func (x *StockMovementPatchRequest) String() string {
 func (*StockMovementPatchRequest) ProtoMessage() {}
 
 func (x *StockMovementPatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[24]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4178,99 +4121,6 @@ func (b0 StockMovementPatchRequest_builder) Build() *StockMovementPatchRequest {
 	return m0
 }
 
-type StockMovementApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *StockMovementRef      `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *StockMovementApplyRequest) Reset() {
-	*x = StockMovementApplyRequest{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[25]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *StockMovementApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*StockMovementApplyRequest) ProtoMessage() {}
-
-func (x *StockMovementApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[25]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *StockMovementApplyRequest) GetRef() *StockMovementRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *StockMovementApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *StockMovementApplyRequest) SetRef(v *StockMovementRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *StockMovementApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *StockMovementApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *StockMovementApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *StockMovementApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *StockMovementApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type StockMovementApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *StockMovementRef
-	Patch *patchpb.Patch
-}
-
-func (b0 StockMovementApplyRequest_builder) Build() *StockMovementApplyRequest {
-	m0 := &StockMovementApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type StockMovementEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -4282,7 +4132,7 @@ type StockMovementEraseResponse struct {
 
 func (x *StockMovementEraseResponse) Reset() {
 	*x = StockMovementEraseResponse{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[26]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4294,7 +4144,7 @@ func (x *StockMovementEraseResponse) String() string {
 func (*StockMovementEraseResponse) ProtoMessage() {}
 
 func (x *StockMovementEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[26]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4357,13 +4207,14 @@ type StockMovementListRequest struct {
 	xxx_hidden_Size    int32                   `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                  `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                    `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *StockMovementSelect    `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *StockMovementListRequest) Reset() {
 	*x = StockMovementListRequest{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[27]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4375,7 +4226,7 @@ func (x *StockMovementListRequest) String() string {
 func (*StockMovementListRequest) ProtoMessage() {}
 
 func (x *StockMovementListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[27]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4416,6 +4267,13 @@ func (x *StockMovementListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *StockMovementListRequest) GetSelect() *StockMovementSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *StockMovementListRequest) SetFilters(v []*StockMovementFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -4430,6 +4288,21 @@ func (x *StockMovementListRequest) SetAfter(v string) {
 
 func (x *StockMovementListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *StockMovementListRequest) SetSelect(v *StockMovementSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *StockMovementListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *StockMovementListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type StockMovementListRequest_builder struct {
@@ -4452,6 +4325,15 @@ type StockMovementListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *StockMovementSelect
 }
 
 func (b0 StockMovementListRequest_builder) Build() *StockMovementListRequest {
@@ -4462,6 +4344,7 @@ func (b0 StockMovementListRequest_builder) Build() *StockMovementListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -4475,7 +4358,7 @@ type StockMovementListResponse struct {
 
 func (x *StockMovementListResponse) Reset() {
 	*x = StockMovementListResponse{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[28]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4487,7 +4370,7 @@ func (x *StockMovementListResponse) String() string {
 func (*StockMovementListResponse) ProtoMessage() {}
 
 func (x *StockMovementListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[28]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4558,7 +4441,7 @@ type StockMovementFilter struct {
 
 func (x *StockMovementFilter) Reset() {
 	*x = StockMovementFilter{}
-	mi := &file_loft_stock_svc_g_proto_msgTypes[29]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4570,7 +4453,7 @@ func (x *StockMovementFilter) String() string {
 func (*StockMovementFilter) ProtoMessage() {}
 
 func (x *StockMovementFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_stock_svc_g_proto_msgTypes[29]
+	mi := &file_loft_stock_svc_g_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4677,9 +4560,9 @@ var File_loft_stock_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_stock_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x16loft/stock_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x10loft/asset.proto\x1a\x16loft/asset_svc.g.proto\x1a\x18loft/catalog_svc.g.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\x10loft/stock.proto\x1a\x11patch/patch.proto\"\xdd\x03\n" +
-	"\x0fStockAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x16loft/stock_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x10loft/asset.proto\x1a\x16loft/asset_svc.g.proto\x1a\x18loft/catalog_svc.g.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\x10loft/stock.proto\x1a\torm.proto\"\xe5\x03\n" +
+	"\x0fStockAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x129\n" +
 	"\x06labels\x18\a \x03(\v2!.loft.StockAddRequest.LabelsEntryR\x06labels\x12(\n" +
@@ -4696,9 +4579,9 @@ const file_loft_stock_svc_g_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"^\n" +
 	"\x0fStockGetRequest\x12 \n" +
 	"\x03ref\x18\x01 \x01(\v2\x0e.loft.StockRefR\x03ref\x12)\n" +
-	"\x06select\x18\x02 \x01(\v2\x11.loft.StockSelectR\x06select\"#\n" +
-	"\bStockRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x11.loft.StockSelectR\x06select\"+\n" +
+	"\bStockRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\x82\x03\n" +
 	"\vStockSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -4727,17 +4610,15 @@ const file_loft_stock_svc_g_proto_rawDesc = "" +
 	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"Y\n" +
-	"\x11StockApplyRequest\x12 \n" +
-	"\x03ref\x18\x01 \x01(\v2\x0e.loft.StockRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\",\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\",\n" +
 	"\x12StockEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x98\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xc3\x01\n" +
 	"\x10StockListRequest\x12+\n" +
 	"\afilters\x18\x01 \x03(\v2\x11.loft.StockFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"Q\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12)\n" +
+	"\x06select\x18\x06 \x01(\v2\x11.loft.StockSelectR\x06select\"Q\n" +
 	"\x11StockListResponse\x12!\n" +
 	"\x05items\x18\x01 \x03(\v2\v.loft.StockR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x7f\n" +
@@ -4804,24 +4685,24 @@ const file_loft_stock_svc_g_proto_rawDesc = "" +
 	"\tconverted\x18\x0f \x01(\x03B\x05\xaa\x01\x02\b\x02R\tconverted\x12*\n" +
 	"\radjusted_down\x18\x10 \x01(\x03B\x05\xaa\x01\x02\b\x02R\fadjustedDown\x12\x1e\n" +
 	"\acame_in\x18\x11 \x01(\x03B\x05\xaa\x01\x02\b\x02R\x06cameIn\x12 \n" +
-	"\bwent_out\x18\x12 \x01(\x03B\x05\xaa\x01\x02\b\x02R\awentOut\"\x8e\x03\n" +
-	"\x17StockMovementAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\bwent_out\x18\x12 \x01(\x03B\x05\xaa\x01\x02\b\x02R\awentOut\"\xa4\x03\n" +
+	"\x17StockMovementAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12$\n" +
 	"\x05stock\x18\b \x01(\v2\x0e.loft.StockRefR\x05stock\x12\x1b\n" +
 	"\x05delta\x18\t \x01(\x03B\x05\xaa\x01\x02\b\x02R\x05delta\x12\x1d\n" +
 	"\x06reason\x18\n" +
-	" \x01(\tB\x05\xaa\x01\x02\b\x02R\x06reason\x12\x15\n" +
-	"\x06ref_id\x18\v \x01(\fR\x05refId\x12?\n" +
+	" \x01(\tB\x05\xaa\x01\x02\b\x02R\x06reason\x12\x1d\n" +
+	"\x06ref_id\x18\v \x01(\fB\x06\xea\x82\x16\x02\x10@R\x05refId\x12?\n" +
 	"\rdate_occurred\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\fdateOccurred\x12=\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x12 \n" +
-	"\bevent_id\x18\x10 \x01(\fB\x05\xaa\x01\x02\b\x02R\aeventId\x12\x1f\n" +
+	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x12&\n" +
+	"\bevent_id\x18\x10 \x01(\fB\v\xea\x82\x16\x02\x10@\xaa\x01\x02\b\x02R\aeventId\x12\x1f\n" +
 	"\abalance\x18\x11 \x01(\x03B\x05\xaa\x01\x02\b\x02R\abalance\"v\n" +
 	"\x17StockMovementGetRequest\x12(\n" +
 	"\x03ref\x18\x01 \x01(\v2\x16.loft.StockMovementRefR\x03ref\x121\n" +
-	"\x06select\x18\x02 \x01(\v2\x19.loft.StockMovementSelectR\x06select\"+\n" +
-	"\x10StockMovementRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x19.loft.StockMovementSelectR\x06select\"3\n" +
+	"\x10StockMovementRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xe1\x02\n" +
 	"\x13StockMovementSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -4835,40 +4716,37 @@ const file_loft_stock_svc_g_proto_rawDesc = "" +
 	"\fdate_updated\x18\r \x01(\bR\vdateUpdated\x12!\n" +
 	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\x12\x19\n" +
 	"\bevent_id\x18\x10 \x01(\bR\aeventId\x12\x18\n" +
-	"\abalance\x18\x11 \x01(\bR\abalance\"\x8d\x03\n" +
+	"\abalance\x18\x11 \x01(\bR\abalance\"\x9d\x03\n" +
 	"\x19StockMovementPatchRequest\x12(\n" +
 	"\x03ref\x18\x01 \x01(\v2\x16.loft.StockMovementRefR\x03ref\x12\x14\n" +
 	"\x05delta\x18\x12 \x01(\x03R\x05delta\x12\x16\n" +
-	"\x06reason\x18\x14 \x01(\tR\x06reason\x12\x15\n" +
-	"\x06ref_id\x18\x16 \x01(\fR\x05refId\x12\x1e\n" +
+	"\x06reason\x18\x14 \x01(\tR\x06reason\x12\x1d\n" +
+	"\x06ref_id\x18\x16 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x05refId\x12\x1e\n" +
 	"\vref_id_null\x18\x17 \x01(\bR\trefIdNull\x12?\n" +
 	"\rdate_occurred\x18\x18 \x01(\v2\x1a.google.protobuf.TimestampR\fdateOccurred\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12\x19\n" +
-	"\bevent_id\x18  \x01(\fR\aeventId\x12\x18\n" +
-	"\abalance\x18\" \x01(\x03R\abalance\"i\n" +
-	"\x19StockMovementApplyRequest\x12(\n" +
-	"\x03ref\x18\x01 \x01(\v2\x16.loft.StockMovementRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"4\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12!\n" +
+	"\bevent_id\x18  \x01(\fB\x06\xea\x82\x16\x02\x10@R\aeventId\x12\x18\n" +
+	"\abalance\x18\" \x01(\x03R\abalance\"4\n" +
 	"\x1aStockMovementEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa8\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xdb\x01\n" +
 	"\x18StockMovementListRequest\x123\n" +
 	"\afilters\x18\x01 \x03(\v2\x19.loft.StockMovementFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"a\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x121\n" +
+	"\x06select\x18\x06 \x01(\v2\x19.loft.StockMovementSelectR\x06select\"a\n" +
 	"\x19StockMovementListResponse\x12)\n" +
 	"\x05items\x18\x01 \x03(\v2\x13.loft.StockMovementR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"}\n" +
 	"\x13StockMovementFilter\x12(\n" +
 	"\x03ref\x18\x01 \x01(\v2\x16.loft.StockMovementRefR\x03ref\x12$\n" +
 	"\x05stock\x18\x02 \x01(\v2\x0e.loft.StockRefR\x05stock\x12\x16\n" +
-	"\x06reason\x18\x03 \x01(\tR\x06reason2\xf2\x05\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason2\xc3\x05\n" +
 	"\fStockService\x12)\n" +
 	"\x03Add\x12\x15.loft.StockAddRequest\x1a\v.loft.Stock\x12)\n" +
 	"\x03Get\x12\x15.loft.StockGetRequest\x1a\v.loft.Stock\x12-\n" +
-	"\x05Patch\x12\x17.loft.StockPatchRequest\x1a\v.loft.Stock\x12-\n" +
-	"\x05Apply\x12\x17.loft.StockApplyRequest\x1a\v.loft.Stock\x121\n" +
+	"\x05Patch\x12\x17.loft.StockPatchRequest\x1a\v.loft.Stock\x121\n" +
 	"\x05Erase\x12\x0e.loft.StockRef\x1a\x18.loft.StockEraseResponse\x127\n" +
 	"\x04List\x12\x16.loft.StockListRequest\x1a\x17.loft.StockListResponse\x12<\n" +
 	"\x05Watch\x12\x17.loft.StockWatchRequest\x1a\x18.loft.StockWatchResponse0\x01\x120\n" +
@@ -4879,161 +4757,151 @@ const file_loft_stock_svc_g_proto_rawDesc = "" +
 	"\aConvert\x12\x19.loft.StockConvertRequest\x1a\x1a.loft.StockConvertResponse\x127\n" +
 	"\x04Flow\x12\x16.loft.StockFlowRequest\x1a\x17.loft.StockFlowResponse\x12?\n" +
 	"\n" +
-	"ExportFlow\x12\x16.loft.StockFlowRequest\x1a\x19.loft.AssetExportResponse2\x96\x03\n" +
+	"ExportFlow\x12\x16.loft.StockFlowRequest\x1a\x19.loft.AssetExportResponse2\xd7\x02\n" +
 	"\x14StockMovementService\x129\n" +
 	"\x03Add\x12\x1d.loft.StockMovementAddRequest\x1a\x13.loft.StockMovement\x129\n" +
 	"\x03Get\x12\x1d.loft.StockMovementGetRequest\x1a\x13.loft.StockMovement\x12=\n" +
-	"\x05Patch\x12\x1f.loft.StockMovementPatchRequest\x1a\x13.loft.StockMovement\x12=\n" +
-	"\x05Apply\x12\x1f.loft.StockMovementApplyRequest\x1a\x13.loft.StockMovement\x12A\n" +
+	"\x05Patch\x12\x1f.loft.StockMovementPatchRequest\x1a\x13.loft.StockMovement\x12A\n" +
 	"\x05Erase\x12\x16.loft.StockMovementRef\x1a .loft.StockMovementEraseResponse\x12G\n" +
 	"\x04List\x12\x1e.loft.StockMovementListRequest\x1a\x1f.loft.StockMovementListResponseB\x1aZ\x18github.com/lesomnus/loftb\beditionsp\xe8\a"
 
-var file_loft_stock_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_loft_stock_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
 var file_loft_stock_svc_g_proto_goTypes = []any{
 	(*StockAddRequest)(nil),            // 0: loft.StockAddRequest
 	(*StockGetRequest)(nil),            // 1: loft.StockGetRequest
 	(*StockRef)(nil),                   // 2: loft.StockRef
 	(*StockSelect)(nil),                // 3: loft.StockSelect
 	(*StockPatchRequest)(nil),          // 4: loft.StockPatchRequest
-	(*StockApplyRequest)(nil),          // 5: loft.StockApplyRequest
-	(*StockEraseResponse)(nil),         // 6: loft.StockEraseResponse
-	(*StockListRequest)(nil),           // 7: loft.StockListRequest
-	(*StockListResponse)(nil),          // 8: loft.StockListResponse
-	(*StockFilter)(nil),                // 9: loft.StockFilter
-	(*StockWatchRequest)(nil),          // 10: loft.StockWatchRequest
-	(*StockWatchResponse)(nil),         // 11: loft.StockWatchResponse
-	(*StockWatchItem)(nil),             // 12: loft.StockWatchItem
-	(*StockChangeRequest)(nil),         // 13: loft.StockChangeRequest
-	(*StockTransferRequest)(nil),       // 14: loft.StockTransferRequest
-	(*StockConvertRequest)(nil),        // 15: loft.StockConvertRequest
-	(*StockConvertResponse)(nil),       // 16: loft.StockConvertResponse
-	(*StockFlowRequest)(nil),           // 17: loft.StockFlowRequest
-	(*StockFlowResponse)(nil),          // 18: loft.StockFlowResponse
-	(*StockFlowRow)(nil),               // 19: loft.StockFlowRow
-	(*StockMovementAddRequest)(nil),    // 20: loft.StockMovementAddRequest
-	(*StockMovementGetRequest)(nil),    // 21: loft.StockMovementGetRequest
-	(*StockMovementRef)(nil),           // 22: loft.StockMovementRef
-	(*StockMovementSelect)(nil),        // 23: loft.StockMovementSelect
-	(*StockMovementPatchRequest)(nil),  // 24: loft.StockMovementPatchRequest
-	(*StockMovementApplyRequest)(nil),  // 25: loft.StockMovementApplyRequest
-	(*StockMovementEraseResponse)(nil), // 26: loft.StockMovementEraseResponse
-	(*StockMovementListRequest)(nil),   // 27: loft.StockMovementListRequest
-	(*StockMovementListResponse)(nil),  // 28: loft.StockMovementListResponse
-	(*StockMovementFilter)(nil),        // 29: loft.StockMovementFilter
-	nil,                                // 30: loft.StockAddRequest.LabelsEntry
-	nil,                                // 31: loft.StockPatchRequest.LabelsEntry
-	(*TenantRef)(nil),                  // 32: loft.TenantRef
-	(*ItemModelRef)(nil),               // 33: loft.ItemModelRef
-	(*AssetRef)(nil),                   // 34: loft.AssetRef
-	(*timestamppb.Timestamp)(nil),      // 35: google.protobuf.Timestamp
-	(*TenantSelect)(nil),               // 36: loft.TenantSelect
-	(*ItemModelSelect)(nil),            // 37: loft.ItemModelSelect
-	(*AssetSelect)(nil),                // 38: loft.AssetSelect
-	(*patchpb.Patch)(nil),              // 39: patch.Patch
-	(*Stock)(nil),                      // 40: loft.Stock
-	(*Asset)(nil),                      // 41: loft.Asset
-	(*StockMovement)(nil),              // 42: loft.StockMovement
-	(*AssetExportResponse)(nil),        // 43: loft.AssetExportResponse
+	(*StockEraseResponse)(nil),         // 5: loft.StockEraseResponse
+	(*StockListRequest)(nil),           // 6: loft.StockListRequest
+	(*StockListResponse)(nil),          // 7: loft.StockListResponse
+	(*StockFilter)(nil),                // 8: loft.StockFilter
+	(*StockWatchRequest)(nil),          // 9: loft.StockWatchRequest
+	(*StockWatchResponse)(nil),         // 10: loft.StockWatchResponse
+	(*StockWatchItem)(nil),             // 11: loft.StockWatchItem
+	(*StockChangeRequest)(nil),         // 12: loft.StockChangeRequest
+	(*StockTransferRequest)(nil),       // 13: loft.StockTransferRequest
+	(*StockConvertRequest)(nil),        // 14: loft.StockConvertRequest
+	(*StockConvertResponse)(nil),       // 15: loft.StockConvertResponse
+	(*StockFlowRequest)(nil),           // 16: loft.StockFlowRequest
+	(*StockFlowResponse)(nil),          // 17: loft.StockFlowResponse
+	(*StockFlowRow)(nil),               // 18: loft.StockFlowRow
+	(*StockMovementAddRequest)(nil),    // 19: loft.StockMovementAddRequest
+	(*StockMovementGetRequest)(nil),    // 20: loft.StockMovementGetRequest
+	(*StockMovementRef)(nil),           // 21: loft.StockMovementRef
+	(*StockMovementSelect)(nil),        // 22: loft.StockMovementSelect
+	(*StockMovementPatchRequest)(nil),  // 23: loft.StockMovementPatchRequest
+	(*StockMovementEraseResponse)(nil), // 24: loft.StockMovementEraseResponse
+	(*StockMovementListRequest)(nil),   // 25: loft.StockMovementListRequest
+	(*StockMovementListResponse)(nil),  // 26: loft.StockMovementListResponse
+	(*StockMovementFilter)(nil),        // 27: loft.StockMovementFilter
+	nil,                                // 28: loft.StockAddRequest.LabelsEntry
+	nil,                                // 29: loft.StockPatchRequest.LabelsEntry
+	(*TenantRef)(nil),                  // 30: loft.TenantRef
+	(*ItemModelRef)(nil),               // 31: loft.ItemModelRef
+	(*AssetRef)(nil),                   // 32: loft.AssetRef
+	(*timestamppb.Timestamp)(nil),      // 33: google.protobuf.Timestamp
+	(*TenantSelect)(nil),               // 34: loft.TenantSelect
+	(*ItemModelSelect)(nil),            // 35: loft.ItemModelSelect
+	(*AssetSelect)(nil),                // 36: loft.AssetSelect
+	(*Stock)(nil),                      // 37: loft.Stock
+	(*Asset)(nil),                      // 38: loft.Asset
+	(*StockMovement)(nil),              // 39: loft.StockMovement
+	(*AssetExportResponse)(nil),        // 40: loft.AssetExportResponse
 }
 var file_loft_stock_svc_g_proto_depIdxs = []int32{
-	32, // 0: loft.StockAddRequest.tenant:type_name -> loft.TenantRef
-	30, // 1: loft.StockAddRequest.labels:type_name -> loft.StockAddRequest.LabelsEntry
-	33, // 2: loft.StockAddRequest.model:type_name -> loft.ItemModelRef
-	34, // 3: loft.StockAddRequest.space:type_name -> loft.AssetRef
-	35, // 4: loft.StockAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	30, // 0: loft.StockAddRequest.tenant:type_name -> loft.TenantRef
+	28, // 1: loft.StockAddRequest.labels:type_name -> loft.StockAddRequest.LabelsEntry
+	31, // 2: loft.StockAddRequest.model:type_name -> loft.ItemModelRef
+	32, // 3: loft.StockAddRequest.space:type_name -> loft.AssetRef
+	33, // 4: loft.StockAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 5: loft.StockGetRequest.ref:type_name -> loft.StockRef
 	3,  // 6: loft.StockGetRequest.select:type_name -> loft.StockSelect
-	36, // 7: loft.StockSelect.tenant:type_name -> loft.TenantSelect
-	37, // 8: loft.StockSelect.model:type_name -> loft.ItemModelSelect
-	38, // 9: loft.StockSelect.space:type_name -> loft.AssetSelect
+	34, // 7: loft.StockSelect.tenant:type_name -> loft.TenantSelect
+	35, // 8: loft.StockSelect.model:type_name -> loft.ItemModelSelect
+	36, // 9: loft.StockSelect.space:type_name -> loft.AssetSelect
 	2,  // 10: loft.StockPatchRequest.ref:type_name -> loft.StockRef
-	31, // 11: loft.StockPatchRequest.labels:type_name -> loft.StockPatchRequest.LabelsEntry
-	35, // 12: loft.StockPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 13: loft.StockApplyRequest.ref:type_name -> loft.StockRef
-	39, // 14: loft.StockApplyRequest.patch:type_name -> patch.Patch
-	9,  // 15: loft.StockListRequest.filters:type_name -> loft.StockFilter
-	40, // 16: loft.StockListResponse.items:type_name -> loft.Stock
-	2,  // 17: loft.StockFilter.ref:type_name -> loft.StockRef
-	33, // 18: loft.StockFilter.model:type_name -> loft.ItemModelRef
-	34, // 19: loft.StockFilter.space:type_name -> loft.AssetRef
-	9,  // 20: loft.StockWatchRequest.filters:type_name -> loft.StockFilter
-	12, // 21: loft.StockWatchResponse.items:type_name -> loft.StockWatchItem
-	40, // 22: loft.StockWatchItem.value:type_name -> loft.Stock
-	2,  // 23: loft.StockChangeRequest.ref:type_name -> loft.StockRef
-	35, // 24: loft.StockChangeRequest.date_occurred:type_name -> google.protobuf.Timestamp
-	2,  // 25: loft.StockTransferRequest.ref:type_name -> loft.StockRef
-	34, // 26: loft.StockTransferRequest.to:type_name -> loft.AssetRef
-	35, // 27: loft.StockTransferRequest.date_occurred:type_name -> google.protobuf.Timestamp
-	2,  // 28: loft.StockConvertRequest.ref:type_name -> loft.StockRef
-	40, // 29: loft.StockConvertResponse.stock:type_name -> loft.Stock
-	41, // 30: loft.StockConvertResponse.assets:type_name -> loft.Asset
-	35, // 31: loft.StockFlowRequest.date_from:type_name -> google.protobuf.Timestamp
-	35, // 32: loft.StockFlowRequest.date_to:type_name -> google.protobuf.Timestamp
-	19, // 33: loft.StockFlowResponse.rows:type_name -> loft.StockFlowRow
-	35, // 34: loft.StockFlowResponse.date_from:type_name -> google.protobuf.Timestamp
-	35, // 35: loft.StockFlowResponse.date_to:type_name -> google.protobuf.Timestamp
-	32, // 36: loft.StockMovementAddRequest.tenant:type_name -> loft.TenantRef
-	2,  // 37: loft.StockMovementAddRequest.stock:type_name -> loft.StockRef
-	35, // 38: loft.StockMovementAddRequest.date_occurred:type_name -> google.protobuf.Timestamp
-	35, // 39: loft.StockMovementAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	22, // 40: loft.StockMovementGetRequest.ref:type_name -> loft.StockMovementRef
-	23, // 41: loft.StockMovementGetRequest.select:type_name -> loft.StockMovementSelect
-	36, // 42: loft.StockMovementSelect.tenant:type_name -> loft.TenantSelect
-	3,  // 43: loft.StockMovementSelect.stock:type_name -> loft.StockSelect
-	22, // 44: loft.StockMovementPatchRequest.ref:type_name -> loft.StockMovementRef
-	35, // 45: loft.StockMovementPatchRequest.date_occurred:type_name -> google.protobuf.Timestamp
-	35, // 46: loft.StockMovementPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	22, // 47: loft.StockMovementApplyRequest.ref:type_name -> loft.StockMovementRef
-	39, // 48: loft.StockMovementApplyRequest.patch:type_name -> patch.Patch
-	29, // 49: loft.StockMovementListRequest.filters:type_name -> loft.StockMovementFilter
-	42, // 50: loft.StockMovementListResponse.items:type_name -> loft.StockMovement
-	22, // 51: loft.StockMovementFilter.ref:type_name -> loft.StockMovementRef
-	2,  // 52: loft.StockMovementFilter.stock:type_name -> loft.StockRef
-	0,  // 53: loft.StockService.Add:input_type -> loft.StockAddRequest
-	1,  // 54: loft.StockService.Get:input_type -> loft.StockGetRequest
-	4,  // 55: loft.StockService.Patch:input_type -> loft.StockPatchRequest
-	5,  // 56: loft.StockService.Apply:input_type -> loft.StockApplyRequest
-	2,  // 57: loft.StockService.Erase:input_type -> loft.StockRef
-	7,  // 58: loft.StockService.List:input_type -> loft.StockListRequest
-	10, // 59: loft.StockService.Watch:input_type -> loft.StockWatchRequest
-	13, // 60: loft.StockService.Receive:input_type -> loft.StockChangeRequest
-	13, // 61: loft.StockService.Consume:input_type -> loft.StockChangeRequest
-	13, // 62: loft.StockService.Adjust:input_type -> loft.StockChangeRequest
-	14, // 63: loft.StockService.Transfer:input_type -> loft.StockTransferRequest
-	15, // 64: loft.StockService.Convert:input_type -> loft.StockConvertRequest
-	17, // 65: loft.StockService.Flow:input_type -> loft.StockFlowRequest
-	17, // 66: loft.StockService.ExportFlow:input_type -> loft.StockFlowRequest
-	20, // 67: loft.StockMovementService.Add:input_type -> loft.StockMovementAddRequest
-	21, // 68: loft.StockMovementService.Get:input_type -> loft.StockMovementGetRequest
-	24, // 69: loft.StockMovementService.Patch:input_type -> loft.StockMovementPatchRequest
-	25, // 70: loft.StockMovementService.Apply:input_type -> loft.StockMovementApplyRequest
-	22, // 71: loft.StockMovementService.Erase:input_type -> loft.StockMovementRef
-	27, // 72: loft.StockMovementService.List:input_type -> loft.StockMovementListRequest
-	40, // 73: loft.StockService.Add:output_type -> loft.Stock
-	40, // 74: loft.StockService.Get:output_type -> loft.Stock
-	40, // 75: loft.StockService.Patch:output_type -> loft.Stock
-	40, // 76: loft.StockService.Apply:output_type -> loft.Stock
-	6,  // 77: loft.StockService.Erase:output_type -> loft.StockEraseResponse
-	8,  // 78: loft.StockService.List:output_type -> loft.StockListResponse
-	11, // 79: loft.StockService.Watch:output_type -> loft.StockWatchResponse
-	40, // 80: loft.StockService.Receive:output_type -> loft.Stock
-	40, // 81: loft.StockService.Consume:output_type -> loft.Stock
-	40, // 82: loft.StockService.Adjust:output_type -> loft.Stock
-	40, // 83: loft.StockService.Transfer:output_type -> loft.Stock
-	16, // 84: loft.StockService.Convert:output_type -> loft.StockConvertResponse
-	18, // 85: loft.StockService.Flow:output_type -> loft.StockFlowResponse
-	43, // 86: loft.StockService.ExportFlow:output_type -> loft.AssetExportResponse
-	42, // 87: loft.StockMovementService.Add:output_type -> loft.StockMovement
-	42, // 88: loft.StockMovementService.Get:output_type -> loft.StockMovement
-	42, // 89: loft.StockMovementService.Patch:output_type -> loft.StockMovement
-	42, // 90: loft.StockMovementService.Apply:output_type -> loft.StockMovement
-	26, // 91: loft.StockMovementService.Erase:output_type -> loft.StockMovementEraseResponse
-	28, // 92: loft.StockMovementService.List:output_type -> loft.StockMovementListResponse
-	73, // [73:93] is the sub-list for method output_type
-	53, // [53:73] is the sub-list for method input_type
-	53, // [53:53] is the sub-list for extension type_name
-	53, // [53:53] is the sub-list for extension extendee
-	0,  // [0:53] is the sub-list for field type_name
+	29, // 11: loft.StockPatchRequest.labels:type_name -> loft.StockPatchRequest.LabelsEntry
+	33, // 12: loft.StockPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	8,  // 13: loft.StockListRequest.filters:type_name -> loft.StockFilter
+	3,  // 14: loft.StockListRequest.select:type_name -> loft.StockSelect
+	37, // 15: loft.StockListResponse.items:type_name -> loft.Stock
+	2,  // 16: loft.StockFilter.ref:type_name -> loft.StockRef
+	31, // 17: loft.StockFilter.model:type_name -> loft.ItemModelRef
+	32, // 18: loft.StockFilter.space:type_name -> loft.AssetRef
+	8,  // 19: loft.StockWatchRequest.filters:type_name -> loft.StockFilter
+	11, // 20: loft.StockWatchResponse.items:type_name -> loft.StockWatchItem
+	37, // 21: loft.StockWatchItem.value:type_name -> loft.Stock
+	2,  // 22: loft.StockChangeRequest.ref:type_name -> loft.StockRef
+	33, // 23: loft.StockChangeRequest.date_occurred:type_name -> google.protobuf.Timestamp
+	2,  // 24: loft.StockTransferRequest.ref:type_name -> loft.StockRef
+	32, // 25: loft.StockTransferRequest.to:type_name -> loft.AssetRef
+	33, // 26: loft.StockTransferRequest.date_occurred:type_name -> google.protobuf.Timestamp
+	2,  // 27: loft.StockConvertRequest.ref:type_name -> loft.StockRef
+	37, // 28: loft.StockConvertResponse.stock:type_name -> loft.Stock
+	38, // 29: loft.StockConvertResponse.assets:type_name -> loft.Asset
+	33, // 30: loft.StockFlowRequest.date_from:type_name -> google.protobuf.Timestamp
+	33, // 31: loft.StockFlowRequest.date_to:type_name -> google.protobuf.Timestamp
+	18, // 32: loft.StockFlowResponse.rows:type_name -> loft.StockFlowRow
+	33, // 33: loft.StockFlowResponse.date_from:type_name -> google.protobuf.Timestamp
+	33, // 34: loft.StockFlowResponse.date_to:type_name -> google.protobuf.Timestamp
+	30, // 35: loft.StockMovementAddRequest.tenant:type_name -> loft.TenantRef
+	2,  // 36: loft.StockMovementAddRequest.stock:type_name -> loft.StockRef
+	33, // 37: loft.StockMovementAddRequest.date_occurred:type_name -> google.protobuf.Timestamp
+	33, // 38: loft.StockMovementAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	21, // 39: loft.StockMovementGetRequest.ref:type_name -> loft.StockMovementRef
+	22, // 40: loft.StockMovementGetRequest.select:type_name -> loft.StockMovementSelect
+	34, // 41: loft.StockMovementSelect.tenant:type_name -> loft.TenantSelect
+	3,  // 42: loft.StockMovementSelect.stock:type_name -> loft.StockSelect
+	21, // 43: loft.StockMovementPatchRequest.ref:type_name -> loft.StockMovementRef
+	33, // 44: loft.StockMovementPatchRequest.date_occurred:type_name -> google.protobuf.Timestamp
+	33, // 45: loft.StockMovementPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	27, // 46: loft.StockMovementListRequest.filters:type_name -> loft.StockMovementFilter
+	22, // 47: loft.StockMovementListRequest.select:type_name -> loft.StockMovementSelect
+	39, // 48: loft.StockMovementListResponse.items:type_name -> loft.StockMovement
+	21, // 49: loft.StockMovementFilter.ref:type_name -> loft.StockMovementRef
+	2,  // 50: loft.StockMovementFilter.stock:type_name -> loft.StockRef
+	0,  // 51: loft.StockService.Add:input_type -> loft.StockAddRequest
+	1,  // 52: loft.StockService.Get:input_type -> loft.StockGetRequest
+	4,  // 53: loft.StockService.Patch:input_type -> loft.StockPatchRequest
+	2,  // 54: loft.StockService.Erase:input_type -> loft.StockRef
+	6,  // 55: loft.StockService.List:input_type -> loft.StockListRequest
+	9,  // 56: loft.StockService.Watch:input_type -> loft.StockWatchRequest
+	12, // 57: loft.StockService.Receive:input_type -> loft.StockChangeRequest
+	12, // 58: loft.StockService.Consume:input_type -> loft.StockChangeRequest
+	12, // 59: loft.StockService.Adjust:input_type -> loft.StockChangeRequest
+	13, // 60: loft.StockService.Transfer:input_type -> loft.StockTransferRequest
+	14, // 61: loft.StockService.Convert:input_type -> loft.StockConvertRequest
+	16, // 62: loft.StockService.Flow:input_type -> loft.StockFlowRequest
+	16, // 63: loft.StockService.ExportFlow:input_type -> loft.StockFlowRequest
+	19, // 64: loft.StockMovementService.Add:input_type -> loft.StockMovementAddRequest
+	20, // 65: loft.StockMovementService.Get:input_type -> loft.StockMovementGetRequest
+	23, // 66: loft.StockMovementService.Patch:input_type -> loft.StockMovementPatchRequest
+	21, // 67: loft.StockMovementService.Erase:input_type -> loft.StockMovementRef
+	25, // 68: loft.StockMovementService.List:input_type -> loft.StockMovementListRequest
+	37, // 69: loft.StockService.Add:output_type -> loft.Stock
+	37, // 70: loft.StockService.Get:output_type -> loft.Stock
+	37, // 71: loft.StockService.Patch:output_type -> loft.Stock
+	5,  // 72: loft.StockService.Erase:output_type -> loft.StockEraseResponse
+	7,  // 73: loft.StockService.List:output_type -> loft.StockListResponse
+	10, // 74: loft.StockService.Watch:output_type -> loft.StockWatchResponse
+	37, // 75: loft.StockService.Receive:output_type -> loft.Stock
+	37, // 76: loft.StockService.Consume:output_type -> loft.Stock
+	37, // 77: loft.StockService.Adjust:output_type -> loft.Stock
+	37, // 78: loft.StockService.Transfer:output_type -> loft.Stock
+	15, // 79: loft.StockService.Convert:output_type -> loft.StockConvertResponse
+	17, // 80: loft.StockService.Flow:output_type -> loft.StockFlowResponse
+	40, // 81: loft.StockService.ExportFlow:output_type -> loft.AssetExportResponse
+	39, // 82: loft.StockMovementService.Add:output_type -> loft.StockMovement
+	39, // 83: loft.StockMovementService.Get:output_type -> loft.StockMovement
+	39, // 84: loft.StockMovementService.Patch:output_type -> loft.StockMovement
+	24, // 85: loft.StockMovementService.Erase:output_type -> loft.StockMovementEraseResponse
+	26, // 86: loft.StockMovementService.List:output_type -> loft.StockMovementListResponse
+	69, // [69:87] is the sub-list for method output_type
+	51, // [51:69] is the sub-list for method input_type
+	51, // [51:51] is the sub-list for extension type_name
+	51, // [51:51] is the sub-list for extension extendee
+	0,  // [0:51] is the sub-list for field type_name
 }
 
 func init() { file_loft_stock_svc_g_proto_init() }
@@ -5049,7 +4917,7 @@ func file_loft_stock_svc_g_proto_init() {
 	file_loft_stock_svc_g_proto_msgTypes[2].OneofWrappers = []any{
 		(*stockRef_Id)(nil),
 	}
-	file_loft_stock_svc_g_proto_msgTypes[22].OneofWrappers = []any{
+	file_loft_stock_svc_g_proto_msgTypes[21].OneofWrappers = []any{
 		(*stockMovementRef_Id)(nil),
 	}
 	type x struct{}
@@ -5058,7 +4926,7 @@ func file_loft_stock_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_stock_svc_g_proto_rawDesc), len(file_loft_stock_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   32,
+			NumMessages:   30,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

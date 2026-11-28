@@ -19,6 +19,7 @@ import (
 	"github.com/lesomnus/payday/pdid"
 	"github.com/protobuf-orm/ent/dialect/sql/schema"
 	"github.com/protobuf-orm/protobuf-orm/ormpb"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -31,6 +32,8 @@ import (
 	"github.com/lesomnus/loft/internal/ent/attachment"
 	"github.com/lesomnus/loft/internal/ent/migrate"
 	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
+	"github.com/lesomnus/loft/internal/moment"
+	"github.com/lesomnus/loft/internal/refusal"
 	"github.com/lesomnus/loft/server/operator"
 	"github.com/lesomnus/loft/server/pd"
 )
@@ -95,11 +98,11 @@ func (x Restored) Total() int {
 // ErrNotNew is a restore of a workspace this deployment has: a restore puts
 // back what is not there and never writes over what is, which is also what
 // keeps an old export from turning a workspace back.
-var ErrNotNew = errors.New("the deployment has the workspace already")
+var ErrNotNew = refusal.New(codes.AlreadyExists, "the deployment has the workspace already")
 
 // ErrNotServed is a restore of a workspace that is not the tenant at roster
 // the deployment serves (D85): nobody there could sign in to it.
-var ErrNotServed = errors.New("the workspace is not the tenant this deployment serves")
+var ErrNotServed = refusal.New(codes.FailedPrecondition, "the workspace is not the tenant this deployment serves")
 
 // Import restores a workspace from its export into a deployment that does not
 // have it: every row as it was exported, under the identifier it had, so that
@@ -282,7 +285,7 @@ func (d Deployment) Import(ctx context.Context, r io.ReaderAt, size int64, o Imp
 	// and on the trail with them: what the past's own `Begin` would have
 	// written, and cannot, in a workspace with nobody in it to have done it
 	// (payday#151). Its message is what it holds; it keeps no sentence.
-	now := d.now().UTC().Truncate(time.Microsecond)
+	now := moment.Of(d.now())
 	value, err := anypb.New(app.WorkspaceImported_builder{
 		DateExported: timestamppb.New(m.DateExported),
 		Manifest:     out.Manifest,
@@ -351,7 +354,7 @@ func (d Deployment) Import(ctx context.Context, r io.ReaderAt, size int64, o Imp
 		}
 		if d.Files == nil {
 			f.Close()
-			return out, errors.New("the export has files and this deployment keeps none (app.files)")
+			return out, refusal.New(codes.FailedPrecondition, "the export has files and this deployment keeps none (app.files)")
 		}
 		_, err = d.Files.Put(ctx, k, f)
 		f.Close()

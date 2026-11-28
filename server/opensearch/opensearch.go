@@ -28,11 +28,12 @@ import (
 	"net"
 	"net/http"
 	"net/url"
-	"os"
 	"regexp"
 	"strings"
 	"sync/atomic"
 	"time"
+
+	"github.com/lesomnus/xli/cfg/ref"
 )
 
 // Config is the cluster a deployment's search is answered from.
@@ -47,9 +48,10 @@ type Config struct {
 	// security plugin: a laptop.
 	Username string `yaml:"username"`
 	Password string `yaml:"password"`
-	// CaFile is the CA the nodes' certificates chain to; empty is the
-	// system pool.
-	CaFile string `yaml:"ca_file"`
+	// Ca is the CA the nodes' certificates chain to, as PEM: the bundle
+	// itself, or `${file:/path}` -- a value, as payday's `tls.ca` is. Empty is
+	// the system pool.
+	Ca ref.String `yaml:"ca"`
 	// Index is what the names of this deployment's indexes begin with: the
 	// alias `<index>-assets`, and the index it points at,
 	// `<index>-assets-<when it was made>`. Unset is `loft`. A cluster that
@@ -120,14 +122,14 @@ func New(c Config, resolve func(string) (string, error)) (*Client, error) {
 	}
 
 	tc := &tls.Config{MinVersion: tls.VersionTLS12}
-	if c.CaFile != "" {
-		b, err := os.ReadFile(c.CaFile)
+	if !c.Ca.IsZero() {
+		b, err := c.Ca.Value()
 		if err != nil {
-			return nil, fmt.Errorf("app.search.opensearch.ca_file: %w", err)
+			return nil, fmt.Errorf("app.search.opensearch.ca: %w", err)
 		}
 		pool := x509.NewCertPool()
-		if !pool.AppendCertsFromPEM(b) {
-			return nil, fmt.Errorf("app.search.opensearch.ca_file: %s holds no certificate", c.CaFile)
+		if !pool.AppendCertsFromPEM([]byte(b)) {
+			return nil, errors.New("app.search.opensearch.ca: no certificate in it")
 		}
 		tc.RootCAs = pool
 	}

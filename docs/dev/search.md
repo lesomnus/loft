@@ -43,7 +43,7 @@
         addrs: [https://search-0:9200]   # 노드 여럿. 답하지 않는 노드는 건너뜁니다
         username: loft
         password: env:LOFT_SEARCH_PASSWORD   # file:/run/secrets/..., 또는 값 그대로
-        ca_file: /etc/loft/opensearch-ca.pem
+        ca: ${file:/etc/loft/opensearch-ca.pem}   # PEM 그대로, 또는 ${file:경로}·${env:이름}
         index: loft   # 인덱스 이름의 앞부분. 별칭 loft-assets가 loft-assets-<시각>을 가리킵니다 (parties, models도 같음)
   ```
 

@@ -21,6 +21,7 @@ import (
 	"github.com/lesomnus/loft/internal/ent/bookable"
 	"github.com/lesomnus/loft/internal/ent/custody"
 	"github.com/lesomnus/loft/internal/ent/reservation"
+	"github.com/lesomnus/loft/internal/moment"
 )
 
 // What somebody has out takes its time (2026-10-26, design 4, D53). A thing
@@ -152,7 +153,7 @@ func (t *Tx) heldAs(c *ent.Custody, thing uuid.UUID) (time.Time, uint32, error) 
 		units = max(b.Units, 1)
 	}
 	if c.Kind == "loan" && c.DateDue != nil && c.DateDue.After(t.now) {
-		end = moment(*c.DateDue)
+		end = moment.Of(*c.DateDue)
 		if b != nil {
 			end = end.Add(time.Duration(b.BufferAfter) * time.Minute)
 		}

@@ -22,7 +22,6 @@ const (
 	StockService_Add_FullMethodName        = "/loft.StockService/Add"
 	StockService_Get_FullMethodName        = "/loft.StockService/Get"
 	StockService_Patch_FullMethodName      = "/loft.StockService/Patch"
-	StockService_Apply_FullMethodName      = "/loft.StockService/Apply"
 	StockService_Erase_FullMethodName      = "/loft.StockService/Erase"
 	StockService_List_FullMethodName       = "/loft.StockService/List"
 	StockService_Watch_FullMethodName      = "/loft.StockService/Watch"
@@ -45,23 +44,29 @@ type StockServiceClient interface {
 	Get(ctx context.Context, in *StockGetRequest, opts ...grpc.CallOption) (*Stock, error)
 	// Patch updates an existing Stock
 	Patch(ctx context.Context, in *StockPatchRequest, opts ...grpc.CallOption) (*Stock, error)
-	// Apply applies a patch document to an existing Stock
-	Apply(ctx context.Context, in *StockApplyRequest, opts ...grpc.CallOption) (*Stock, error)
 	// Erase deletes a Stock
 	Erase(ctx context.Context, in *StockRef, opts ...grpc.CallOption) (*StockEraseResponse, error)
 	// List reads Stocks a page at a time.
 	List(ctx context.Context, in *StockListRequest, opts ...grpc.CallOption) (*StockListResponse, error)
 	// Watch the Stocks this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(ctx context.Context, in *StockWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[StockWatchResponse], error)
 	// Receive, Consume and Adjust change a stock by a quantity, with a reason.
 	Receive(ctx context.Context, in *StockChangeRequest, opts ...grpc.CallOption) (*Stock, error)
@@ -112,16 +117,6 @@ func (c *stockServiceClient) Patch(ctx context.Context, in *StockPatchRequest, o
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Stock)
 	err := c.cc.Invoke(ctx, StockService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *stockServiceClient) Apply(ctx context.Context, in *StockApplyRequest, opts ...grpc.CallOption) (*Stock, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Stock)
-	err := c.cc.Invoke(ctx, StockService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -247,23 +242,29 @@ type StockServiceServer interface {
 	Get(context.Context, *StockGetRequest) (*Stock, error)
 	// Patch updates an existing Stock
 	Patch(context.Context, *StockPatchRequest) (*Stock, error)
-	// Apply applies a patch document to an existing Stock
-	Apply(context.Context, *StockApplyRequest) (*Stock, error)
 	// Erase deletes a Stock
 	Erase(context.Context, *StockRef) (*StockEraseResponse, error)
 	// List reads Stocks a page at a time.
 	List(context.Context, *StockListRequest) (*StockListResponse, error)
 	// Watch the Stocks this caller may see, as they are now and as they change.
 	//
-	// What arrives is **state and never a delta**, so a client converges rather
-	// than replays: it keeps what it was last told about a row and replaces it.
-	// An event it did not receive is one it does not need, since the next one
-	// about that row carries the whole of it.
+	// What arrives is **state and never a delta**: an item is the whole of a row
+	// as this caller's Get reads it when the item is sent, and a client replaces
+	// what it held of that row. An item is sent when a write touches a row the
+	// stream is about, so a row erased, or taken out of this caller's sight by a
+	// write, arrives with no value. A row that leaves this caller's sight with no
+	// write to it -- what they may see changed, not the row -- is not said, and a
+	// client goes on holding it for as long as the stream is open.
+	//
+	// A stream that cannot keep up is ended, and is not let skip: an open stream
+	// has missed nothing. One that ended has, and asking again is how it is put
+	// right, since the first message of the new one is everything that matches
+	// then; a row that stopped matching in between is in no message of either.
 	//
 	// The first message is everything that matches right now, so a client does
 	// not have to List first and race the subscription. A row may arrive twice --
 	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless for the same reason.
+	// being read -- and that is harmless, since each is the whole row.
 	Watch(*StockWatchRequest, grpc.ServerStreamingServer[StockWatchResponse]) error
 	// Receive, Consume and Adjust change a stock by a quantity, with a reason.
 	Receive(context.Context, *StockChangeRequest) (*Stock, error)
@@ -298,9 +299,6 @@ func (UnimplementedStockServiceServer) Get(context.Context, *StockGetRequest) (*
 }
 func (UnimplementedStockServiceServer) Patch(context.Context, *StockPatchRequest) (*Stock, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedStockServiceServer) Apply(context.Context, *StockApplyRequest) (*Stock, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedStockServiceServer) Erase(context.Context, *StockRef) (*StockEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -403,24 +401,6 @@ func _StockService_Patch_Handler(srv interface{}, ctx context.Context, dec func(
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(StockServiceServer).Patch(ctx, req.(*StockPatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _StockService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(StockApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(StockServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: StockService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(StockServiceServer).Apply(ctx, req.(*StockApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -618,10 +598,6 @@ var StockService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _StockService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _StockService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _StockService_Erase_Handler,
 		},
@@ -672,7 +648,6 @@ const (
 	StockMovementService_Add_FullMethodName   = "/loft.StockMovementService/Add"
 	StockMovementService_Get_FullMethodName   = "/loft.StockMovementService/Get"
 	StockMovementService_Patch_FullMethodName = "/loft.StockMovementService/Patch"
-	StockMovementService_Apply_FullMethodName = "/loft.StockMovementService/Apply"
 	StockMovementService_Erase_FullMethodName = "/loft.StockMovementService/Erase"
 	StockMovementService_List_FullMethodName  = "/loft.StockMovementService/List"
 )
@@ -687,8 +662,6 @@ type StockMovementServiceClient interface {
 	Get(ctx context.Context, in *StockMovementGetRequest, opts ...grpc.CallOption) (*StockMovement, error)
 	// Patch updates an existing StockMovement
 	Patch(ctx context.Context, in *StockMovementPatchRequest, opts ...grpc.CallOption) (*StockMovement, error)
-	// Apply applies a patch document to an existing StockMovement
-	Apply(ctx context.Context, in *StockMovementApplyRequest, opts ...grpc.CallOption) (*StockMovement, error)
 	// Erase deletes a StockMovement
 	Erase(ctx context.Context, in *StockMovementRef, opts ...grpc.CallOption) (*StockMovementEraseResponse, error)
 	// List reads StockMovements a page at a time.
@@ -733,16 +706,6 @@ func (c *stockMovementServiceClient) Patch(ctx context.Context, in *StockMovemen
 	return out, nil
 }
 
-func (c *stockMovementServiceClient) Apply(ctx context.Context, in *StockMovementApplyRequest, opts ...grpc.CallOption) (*StockMovement, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(StockMovement)
-	err := c.cc.Invoke(ctx, StockMovementService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *stockMovementServiceClient) Erase(ctx context.Context, in *StockMovementRef, opts ...grpc.CallOption) (*StockMovementEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(StockMovementEraseResponse)
@@ -773,8 +736,6 @@ type StockMovementServiceServer interface {
 	Get(context.Context, *StockMovementGetRequest) (*StockMovement, error)
 	// Patch updates an existing StockMovement
 	Patch(context.Context, *StockMovementPatchRequest) (*StockMovement, error)
-	// Apply applies a patch document to an existing StockMovement
-	Apply(context.Context, *StockMovementApplyRequest) (*StockMovement, error)
 	// Erase deletes a StockMovement
 	Erase(context.Context, *StockMovementRef) (*StockMovementEraseResponse, error)
 	// List reads StockMovements a page at a time.
@@ -797,9 +758,6 @@ func (UnimplementedStockMovementServiceServer) Get(context.Context, *StockMoveme
 }
 func (UnimplementedStockMovementServiceServer) Patch(context.Context, *StockMovementPatchRequest) (*StockMovement, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedStockMovementServiceServer) Apply(context.Context, *StockMovementApplyRequest) (*StockMovement, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedStockMovementServiceServer) Erase(context.Context, *StockMovementRef) (*StockMovementEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -882,24 +840,6 @@ func _StockMovementService_Patch_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
-func _StockMovementService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(StockMovementApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(StockMovementServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: StockMovementService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(StockMovementServiceServer).Apply(ctx, req.(*StockMovementApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _StockMovementService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(StockMovementRef)
 	if err := dec(in); err != nil {
@@ -954,10 +894,6 @@ var StockMovementService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _StockMovementService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _StockMovementService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

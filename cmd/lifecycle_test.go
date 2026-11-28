@@ -9,8 +9,11 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/otx/log"
+	"github.com/lesomnus/payday/config"
 	"github.com/lesomnus/payday/pdid"
+	"github.com/lesomnus/payday/pdtest"
 	"github.com/lesomnus/z"
+	entsql "github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -184,15 +187,29 @@ func TestAMemberStillGoneAfterTheGraceLeaves(t *testing.T) {
 	x.NotNil(row(here).DateLeaving)
 
 	// Gone, and the grace over -- but a roster that cannot be asked decides
-	// nothing.
+	// nothing, and that is no failure of the pass: kim is asked next pass.
 	erased(past)
 	nowhere, err := identity.Open(ctx, identity.Config{Addr: "127.0.0.1:1", Insecure: true, Key: "rt_nobody"}, "", nil)
 	x.NoError(err)
 	t.Cleanup(func() { nowhere.Close() })
 	unasked := w.s.Lifecycle
 	unasked.People = nowhere
-	x.NoError(unasked.Sweep(ctx))
+	x.NoError(unasked.Sweep(ctx), "roster away fails no pass")
 	x.Nil(row(here).DateErased, "roster could not say kim is still gone")
+
+	// Anything else fails it: here kim's leaving, on a database that is gone.
+	// Opened as the server opens one, so that it is a database on PostgreSQL
+	// as on SQLite: `ent.Open` knows neither's driver by payday's name.
+	var gone config.DbConfig
+	gone.Driver, gone.Dsn = pdtest.DB(t)
+	db, dialect, err := gone.Open(ctx)
+	x.NoError(err)
+	closed := ent.NewClient(ent.Driver(entsql.OpenDB(dialect, db)))
+	x.NoError(closed.Close())
+	failing := w.s.Lifecycle
+	failing.Sessions.Db = closed
+	x.Error(failing.Sweep(ctx), "a departure that failed")
+	x.Nil(row(here).DateErased)
 
 	x.NoError(w.s.Lifecycle.Sweep(ctx))
 	v := row(here)

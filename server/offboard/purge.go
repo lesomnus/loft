@@ -13,8 +13,10 @@ import (
 	"github.com/protobuf-orm/ent/dialect/sql"
 
 	"github.com/lesomnus/loft/internal/ent/attachment"
+	"github.com/lesomnus/loft/internal/refusal"
 	"github.com/lesomnus/loft/server/pd"
 	"github.com/lesomnus/loft/server/retention"
+	"google.golang.org/grpc/codes"
 )
 
 // Purged is what a purge or a retirement took out of a tenant, or would.
@@ -58,7 +60,7 @@ var errDry = errors.New("offboard: a dry run")
 // Nothing of it has been taken. It retires once `audit.archive` names one, or
 // is purged on an operator's word -- `loft tenant purge`, or a contract that
 // says `purge_floors` -- which takes what the floors are on with it.
-var ErrNoArchive = errors.New("a tenant retires into the trail's archive, which keeps what the deployment's floors are on, and audit.archive names none")
+var ErrNoArchive = refusal.New(codes.FailedPrecondition, "a tenant retires into the trail's archive, which keeps what the deployment's floors are on, and audit.archive names none")
 
 // Purge takes everything a tenant has out of the deployment: every row of it,
 // its files, all of its trail in the database and in the archive -- what the

@@ -30,14 +30,14 @@ app:
       key: file:/run/secrets/loft-levyan/key   # levyan-admin key issue가 준 제품 키(lvk_…). env:NAME, 또는 값 그대로
       insecure: true                           # 평문. 클러스터 안에서 NetworkPolicy가 그 사이를 막을 때만. 없으면 TLS
       # tls:                                   # TLS일 때: 사설 CA, 이 배포가 내밀 인증서, 인증서에서 확인할 이름
-      #   ca_file: /run/secrets/loft-levyan/ca.pem
-      #   cert_file: /run/secrets/loft-levyan/tls.crt
-      #   key_file: /run/secrets/loft-levyan/tls.key
+      #   ca: ${file:/run/secrets/loft-levyan/ca.pem}     # PEM 그대로, ${file:경로} 또는 ${env:이름}
+      #   cert: ${file:/run/secrets/loft-levyan/tls.crt}
+      #   key: ${file:/run/secrets/loft-levyan/tls.key}
       #   server_name: levyan
       # timeout: 10s                           # 호출 하나가 기다리는 시간. 기본 10초
 ```
 
-환경변수로는 `LOFT_APP_BILLING_LEVYAN_ADDR`, `LOFT_APP_BILLING_LEVYAN_KEY`, `LOFT_APP_BILLING_LEVYAN_INSECURE`, `LOFT_APP_BILLING_LEVYAN_TLS_CA_FILE` 처럼 씁니다(`loft config env`).
+환경변수로는 `LOFT_APP_BILLING_LEVYAN_ADDR`, `LOFT_APP_BILLING_LEVYAN_KEY`, `LOFT_APP_BILLING_LEVYAN_INSECURE`, `LOFT_APP_BILLING_LEVYAN_TLS_CA` 처럼 씁니다(`loft config env`). `tls` 의 `ca`·`cert`·`key` 는 파일 이름이 아니라 값입니다(PEM 그대로, `${file:경로}`, `${env:이름}`).
 
 - 키는 로그에도 오류에도 남지 않습니다. 키가 없거나 `lvk_` 로 시작하지 않으면 서버가 뜨지 않습니다.
 - `insecure: true` 가 아니면 TLS입니다. 키를 싣는 연결이라, 블록 하나를 빠뜨렸다고 평문으로 보내지 않습니다. `tls.enabled` 는 따로 쓰지 않아도 됩니다.

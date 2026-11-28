@@ -8,14 +8,11 @@ import (
 	errors "errors"
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
-	asset "github.com/lesomnus/loft/internal/ent/asset"
 	link "github.com/lesomnus/loft/internal/ent/link"
-	party "github.com/lesomnus/loft/internal/ent/party"
 	placement "github.com/lesomnus/loft/internal/ent/placement"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
 	stewardship "github.com/lesomnus/loft/internal/ent/stewardship"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -39,11 +36,14 @@ type PlacementServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewPlacementServiceServer(db *ent.Client, opts ...Option) loft.PlacementServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return PlacementServiceServer{Store: s.Store}
 }
@@ -192,18 +192,18 @@ func (st PlacementServiceServer) create(ctx context.Context, req *loft.Placement
 	q.SetUFrom(req.GetUFrom())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
 	q.SetUTo(req.GetUTo())
 	if req.HasDateStart() {
-		q.SetDateStart(req.GetDateStart().AsTime())
+		q.SetDateStart(written(req.GetDateStart().AsTime()))
 	} else {
 		q.SetDateStart(st.now())
 	}
 	if req.HasDateEnd() {
-		q.SetDateEnd(req.GetDateEnd().AsTime())
+		q.SetDateEnd(written(req.GetDateEnd().AsTime()))
 	}
 	if v, err := entuuid.FromBytes(req.GetEventId()); err != nil {
 		return nil, nil, status.Errorf(codes.InvalidArgument, "event_id: %s", err)
@@ -211,7 +211,7 @@ func (st PlacementServiceServer) create(ctx context.Context, req *loft.Placement
 		q.SetEventId(v)
 	}
 	if req.HasDateSuperseded() {
-		q.SetDateSuperseded(req.GetDateSuperseded().AsTime())
+		q.SetDateSuperseded(written(req.GetDateSuperseded().AsTime()))
 	}
 	if req.HasSupersededBy() {
 		if v, err := entuuid.FromBytes(req.GetSupersededBy()); err != nil {
@@ -224,7 +224,10 @@ func (st PlacementServiceServer) create(ctx context.Context, req *loft.Placement
 }
 
 func (s PlacementServiceServer) Add(ctx context.Context, req *loft.PlacementAddRequest) (*loft.Placement, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -239,7 +242,7 @@ func (s PlacementServiceServer) Add(ctx context.Context, req *loft.PlacementAddR
 	}
 
 	var stored *ent.Placement
-	if snapshotOptions(s.Rec, loft.PlacementService_Add_FullMethodName).Value {
+	if s.images(loft.PlacementService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -265,10 +268,11 @@ func (s PlacementServiceServer) Add(ctx context.Context, req *loft.PlacementAddR
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.PlacementService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.Placement",
+		By:     loft.PlacementService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -296,6 +300,9 @@ const placementAddManyRows = 500
 // is written. A refusal by the database is the whole statement's, and does
 // not say which row it was about.
 func (s PlacementServiceServer) AddMany(ctx context.Context, req *loft.PlacementAddManyRequest) (*loft.PlacementAddManyResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	items := req.GetItems()
 	if len(items) > PlacementAddManyMax {
 		return nil, status.Errorf(codes.InvalidArgument, "items: at most %d in one call, and there are %d", PlacementAddManyMax, len(items))
@@ -304,7 +311,7 @@ func (s PlacementServiceServer) AddMany(ctx context.Context, req *loft.Placement
 		return loft.PlacementAddManyResponse_builder{}.Build(), nil
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -313,7 +320,7 @@ func (s PlacementServiceServer) AddMany(ctx context.Context, req *loft.Placement
 	st := s
 	st.Db = tx.Db
 
-	images := snapshotOptions(s.Rec, loft.PlacementService_AddMany_FullMethodName).Value
+	images := s.images(loft.PlacementService_AddMany_FullMethodName).Value
 	qs := make([]*ent.PlacementCreate, len(items))
 	dss := make([][]func(v *loft.Placement), len(items))
 	stored := make([]*ent.Placement, len(items))
@@ -357,10 +364,11 @@ func (s PlacementServiceServer) AddMany(ctx context.Context, req *loft.Placement
 			if stored[i] != nil {
 				value = s.image(stored[i].Proto())
 			}
-			if err := record(ctx, s.Rec, st.Db, Change{
-				By:    loft.PlacementService_AddMany_FullMethodName,
-				Key:   u.Id,
-				Value: value,
+			if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+				Entity: "loft.Placement",
+				By:     loft.PlacementService_AddMany_FullMethodName,
+				Key:    u.Id,
+				Value:  value,
 			}); err != nil {
 				return nil, err
 			}
@@ -446,7 +454,9 @@ func (s PlacementServiceServer) Get(ctx context.Context, req *loft.PlacementGetR
 	}
 
 	q := s.Db.Placement.Query().Where(p)
-	PlacementSelectInit(q, req.GetSelect())
+	if err := PlacementSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -508,37 +518,76 @@ func PlacementSelectedFields(m *loft.PlacementSelect) []string {
 	return vs
 }
 
-func PlacementSelect(q *ent.PlacementQuery, m *loft.PlacementSelect) {
+// PlacementSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func PlacementSelect(ctx context.Context, scope Scope, q *ent.PlacementQuery, m *loft.PlacementSelect) error {
 	if !m.GetAll() {
 		fields := PlacementSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasChild() {
+		p, err := AssetNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithChild(func(q *ent.AssetQuery) {
-			q.Where(asset.DateErasedIsNil())
-			AssetSelect(q, m.GetChild())
+			if p != nil {
+				q.Where(p)
+			}
+			err = AssetSelect(ctx, scope, q, m.GetChild())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasParent() {
+		p, err := AssetNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithParent(func(q *ent.AssetQuery) {
-			q.Where(asset.DateErasedIsNil())
-			AssetSelect(q, m.GetParent())
+			if p != nil {
+				q.Where(p)
+			}
+			err = AssetSelect(ctx, scope, q, m.GetParent())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func PlacementSelectInit(q *ent.PlacementQuery, m *loft.PlacementSelect) {
+// PlacementSelectInit is [PlacementSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func PlacementSelectInit(ctx context.Context, scope Scope, q *ent.PlacementQuery, m *loft.PlacementSelect) error {
 	if m != nil {
-		PlacementSelect(q, m)
+		return PlacementSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s PlacementServiceServer) Patch(ctx context.Context, req *loft.PlacementPatchRequest) (*loft.Placement, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(placementOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -587,13 +636,6 @@ var placementOrmEntity = ormpatch.MustEntityOf(loft.File_loft_history_proto, "Pl
 var placementPatchColumns = entpatch.Columns{
 	1: placement.FieldId, 2: placement.TenantColumn, 8: placement.ChildColumn, 9: placement.ParentColumn, 10: placement.FieldMode, 11: placement.FieldSlot, 12: placement.FieldUFrom, 13: placement.FieldDateUpdated, 15: placement.FieldDateCreated, 16: placement.FieldUTo, 17: placement.FieldDateStart, 18: placement.FieldDateEnd, 19: placement.FieldEventId, 20: placement.FieldDateSuperseded, 21: placement.FieldSupersededBy}
 
-func (s PlacementServiceServer) Apply(ctx context.Context, req *loft.PlacementApplyRequest) (*loft.Placement, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.PlacementService_Apply_FullMethodName)
-}
-
 func (s PlacementServiceServer) apply(ctx context.Context, ref *loft.PlacementRef, doc *patchpb.Patch, by string) (*loft.Placement, error) {
 	plan := &ormpatch.Plan{Entity: placementOrmEntity}
 	if doc != nil {
@@ -605,6 +647,14 @@ func (s PlacementServiceServer) apply(ctx context.Context, ref *loft.PlacementRe
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 15, 17, 18, 20:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, placementPatchColumns, s.Db.Dialect())
@@ -615,7 +665,7 @@ func (s PlacementServiceServer) apply(ctx context.Context, ref *loft.PlacementRe
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -636,7 +686,7 @@ func (s PlacementServiceServer) apply(ctx context.Context, ref *loft.PlacementRe
 	}
 
 	var previous *loft.Placement
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -705,7 +755,8 @@ func (s PlacementServiceServer) apply(ctx context.Context, ref *loft.PlacementRe
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Placement",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -722,6 +773,9 @@ func (s PlacementServiceServer) apply(ctx context.Context, ref *loft.PlacementRe
 }
 
 func (s PlacementServiceServer) Erase(ctx context.Context, req *loft.PlacementRef) (*loft.PlacementEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := PlacementPick(req)
 	if err != nil {
 		return nil, err
@@ -731,7 +785,7 @@ func (s PlacementServiceServer) Erase(ctx context.Context, req *loft.PlacementRe
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -742,8 +796,8 @@ func (s PlacementServiceServer) Erase(ctx context.Context, req *loft.PlacementRe
 
 	var k any
 	var previous *loft.Placement
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.PlacementService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.PlacementService_Erase_FullMethodName)
 		var v *ent.Placement
 		var err error
 		if images.Previous {
@@ -768,10 +822,14 @@ func (s PlacementServiceServer) Erase(ctx context.Context, req *loft.PlacementRe
 	tx.Writing()
 	n, err := st.Db.Placement.Delete().Where(p).Exec(ctx)
 	if err != nil {
+		if err, ok := err.(*ent.ConstraintError); ok && sqlgraph.IsForeignKeyConstraintError(err) {
+			return nil, status.Error(codes.FailedPrecondition, "Placement is still named by another row and cannot be erased")
+		}
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Placement",
 			By:       loft.PlacementService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -813,11 +871,14 @@ type LinkServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewLinkServiceServer(db *ent.Client, opts ...Option) loft.LinkServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return LinkServiceServer{Store: s.Store}
 }
@@ -968,17 +1029,17 @@ func (st LinkServiceServer) create(ctx context.Context, req *loft.LinkAddRequest
 	q.SetRequired(req.GetRequired())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
 	if req.HasDateStart() {
-		q.SetDateStart(req.GetDateStart().AsTime())
+		q.SetDateStart(written(req.GetDateStart().AsTime()))
 	} else {
 		q.SetDateStart(st.now())
 	}
 	if req.HasDateEnd() {
-		q.SetDateEnd(req.GetDateEnd().AsTime())
+		q.SetDateEnd(written(req.GetDateEnd().AsTime()))
 	}
 	if v, err := entuuid.FromBytes(req.GetEventId()); err != nil {
 		return nil, nil, status.Errorf(codes.InvalidArgument, "event_id: %s", err)
@@ -986,7 +1047,7 @@ func (st LinkServiceServer) create(ctx context.Context, req *loft.LinkAddRequest
 		q.SetEventId(v)
 	}
 	if req.HasDateSuperseded() {
-		q.SetDateSuperseded(req.GetDateSuperseded().AsTime())
+		q.SetDateSuperseded(written(req.GetDateSuperseded().AsTime()))
 	}
 	if req.HasSupersededBy() {
 		if v, err := entuuid.FromBytes(req.GetSupersededBy()); err != nil {
@@ -999,7 +1060,10 @@ func (st LinkServiceServer) create(ctx context.Context, req *loft.LinkAddRequest
 }
 
 func (s LinkServiceServer) Add(ctx context.Context, req *loft.LinkAddRequest) (*loft.Link, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1014,7 +1078,7 @@ func (s LinkServiceServer) Add(ctx context.Context, req *loft.LinkAddRequest) (*
 	}
 
 	var stored *ent.Link
-	if snapshotOptions(s.Rec, loft.LinkService_Add_FullMethodName).Value {
+	if s.images(loft.LinkService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -1040,10 +1104,11 @@ func (s LinkServiceServer) Add(ctx context.Context, req *loft.LinkAddRequest) (*
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.LinkService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.Link",
+		By:     loft.LinkService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -1097,7 +1162,9 @@ func (s LinkServiceServer) Get(ctx context.Context, req *loft.LinkGetRequest) (*
 	}
 
 	q := s.Db.Link.Query().Where(p)
-	LinkSelectInit(q, req.GetSelect())
+	if err := LinkSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -1156,37 +1223,76 @@ func LinkSelectedFields(m *loft.LinkSelect) []string {
 	return vs
 }
 
-func LinkSelect(q *ent.LinkQuery, m *loft.LinkSelect) {
+// LinkSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func LinkSelect(ctx context.Context, scope Scope, q *ent.LinkQuery, m *loft.LinkSelect) error {
 	if !m.GetAll() {
 		fields := LinkSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasSource() {
+		p, err := AssetNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithSource(func(q *ent.AssetQuery) {
-			q.Where(asset.DateErasedIsNil())
-			AssetSelect(q, m.GetSource())
+			if p != nil {
+				q.Where(p)
+			}
+			err = AssetSelect(ctx, scope, q, m.GetSource())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasTarget() {
+		p, err := AssetNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTarget(func(q *ent.AssetQuery) {
-			q.Where(asset.DateErasedIsNil())
-			AssetSelect(q, m.GetTarget())
+			if p != nil {
+				q.Where(p)
+			}
+			err = AssetSelect(ctx, scope, q, m.GetTarget())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func LinkSelectInit(q *ent.LinkQuery, m *loft.LinkSelect) {
+// LinkSelectInit is [LinkSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func LinkSelectInit(ctx context.Context, scope Scope, q *ent.LinkQuery, m *loft.LinkSelect) error {
 	if m != nil {
-		LinkSelect(q, m)
+		return LinkSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s LinkServiceServer) Patch(ctx context.Context, req *loft.LinkPatchRequest) (*loft.Link, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(linkOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -1235,13 +1341,6 @@ var linkOrmEntity = ormpatch.MustEntityOf(loft.File_loft_history_proto, "Link")
 var linkPatchColumns = entpatch.Columns{
 	1: link.FieldId, 2: link.TenantColumn, 7: link.FieldLabels, 8: link.SourceColumn, 9: link.TargetColumn, 10: link.FieldKind, 11: link.FieldRequired, 13: link.FieldDateUpdated, 15: link.FieldDateCreated, 17: link.FieldDateStart, 18: link.FieldDateEnd, 19: link.FieldEventId, 20: link.FieldDateSuperseded, 21: link.FieldSupersededBy}
 
-func (s LinkServiceServer) Apply(ctx context.Context, req *loft.LinkApplyRequest) (*loft.Link, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.LinkService_Apply_FullMethodName)
-}
-
 func (s LinkServiceServer) apply(ctx context.Context, ref *loft.LinkRef, doc *patchpb.Patch, by string) (*loft.Link, error) {
 	plan := &ormpatch.Plan{Entity: linkOrmEntity}
 	if doc != nil {
@@ -1253,6 +1352,14 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *loft.LinkRef, doc *pa
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 15, 17, 18, 20:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, linkPatchColumns, s.Db.Dialect())
@@ -1263,7 +1370,7 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *loft.LinkRef, doc *pa
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1284,7 +1391,7 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *loft.LinkRef, doc *pa
 	}
 
 	var previous *loft.Link
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -1353,7 +1460,8 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *loft.LinkRef, doc *pa
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Link",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -1370,6 +1478,9 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *loft.LinkRef, doc *pa
 }
 
 func (s LinkServiceServer) Erase(ctx context.Context, req *loft.LinkRef) (*loft.LinkEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := LinkPick(req)
 	if err != nil {
 		return nil, err
@@ -1379,7 +1490,7 @@ func (s LinkServiceServer) Erase(ctx context.Context, req *loft.LinkRef) (*loft.
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1390,8 +1501,8 @@ func (s LinkServiceServer) Erase(ctx context.Context, req *loft.LinkRef) (*loft.
 
 	var k any
 	var previous *loft.Link
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.LinkService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.LinkService_Erase_FullMethodName)
 		var v *ent.Link
 		var err error
 		if images.Previous {
@@ -1416,10 +1527,14 @@ func (s LinkServiceServer) Erase(ctx context.Context, req *loft.LinkRef) (*loft.
 	tx.Writing()
 	n, err := st.Db.Link.Delete().Where(p).Exec(ctx)
 	if err != nil {
+		if err, ok := err.(*ent.ConstraintError); ok && sqlgraph.IsForeignKeyConstraintError(err) {
+			return nil, status.Error(codes.FailedPrecondition, "Link is still named by another row and cannot be erased")
+		}
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Link",
 			By:       loft.LinkService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -1461,11 +1576,14 @@ type StewardshipServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewStewardshipServiceServer(db *ent.Client, opts ...Option) loft.StewardshipServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return StewardshipServiceServer{Store: s.Store}
 }
@@ -1612,17 +1730,17 @@ func (st StewardshipServiceServer) create(ctx context.Context, req *loft.Steward
 	q.SetRole(req.GetRole())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
 	if req.HasDateStart() {
-		q.SetDateStart(req.GetDateStart().AsTime())
+		q.SetDateStart(written(req.GetDateStart().AsTime()))
 	} else {
 		q.SetDateStart(st.now())
 	}
 	if req.HasDateEnd() {
-		q.SetDateEnd(req.GetDateEnd().AsTime())
+		q.SetDateEnd(written(req.GetDateEnd().AsTime()))
 	}
 	if v, err := entuuid.FromBytes(req.GetEventId()); err != nil {
 		return nil, nil, status.Errorf(codes.InvalidArgument, "event_id: %s", err)
@@ -1630,7 +1748,7 @@ func (st StewardshipServiceServer) create(ctx context.Context, req *loft.Steward
 		q.SetEventId(v)
 	}
 	if req.HasDateSuperseded() {
-		q.SetDateSuperseded(req.GetDateSuperseded().AsTime())
+		q.SetDateSuperseded(written(req.GetDateSuperseded().AsTime()))
 	}
 	if req.HasSupersededBy() {
 		if v, err := entuuid.FromBytes(req.GetSupersededBy()); err != nil {
@@ -1643,7 +1761,10 @@ func (st StewardshipServiceServer) create(ctx context.Context, req *loft.Steward
 }
 
 func (s StewardshipServiceServer) Add(ctx context.Context, req *loft.StewardshipAddRequest) (*loft.Stewardship, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1658,7 +1779,7 @@ func (s StewardshipServiceServer) Add(ctx context.Context, req *loft.Stewardship
 	}
 
 	var stored *ent.Stewardship
-	if snapshotOptions(s.Rec, loft.StewardshipService_Add_FullMethodName).Value {
+	if s.images(loft.StewardshipService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -1684,10 +1805,11 @@ func (s StewardshipServiceServer) Add(ctx context.Context, req *loft.Stewardship
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.StewardshipService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.Stewardship",
+		By:     loft.StewardshipService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -1741,7 +1863,9 @@ func (s StewardshipServiceServer) Get(ctx context.Context, req *loft.Stewardship
 	}
 
 	q := s.Db.Stewardship.Query().Where(p)
-	StewardshipSelectInit(q, req.GetSelect())
+	if err := StewardshipSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -1794,37 +1918,76 @@ func StewardshipSelectedFields(m *loft.StewardshipSelect) []string {
 	return vs
 }
 
-func StewardshipSelect(q *ent.StewardshipQuery, m *loft.StewardshipSelect) {
+// StewardshipSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func StewardshipSelect(ctx context.Context, scope Scope, q *ent.StewardshipQuery, m *loft.StewardshipSelect) error {
 	if !m.GetAll() {
 		fields := StewardshipSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasAsset() {
+		p, err := AssetNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithAsset(func(q *ent.AssetQuery) {
-			q.Where(asset.DateErasedIsNil())
-			AssetSelect(q, m.GetAsset())
+			if p != nil {
+				q.Where(p)
+			}
+			err = AssetSelect(ctx, scope, q, m.GetAsset())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasParty() {
+		p, err := PartyNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithParty(func(q *ent.PartyQuery) {
-			q.Where(party.DateErasedIsNil())
-			PartySelect(q, m.GetParty())
+			if p != nil {
+				q.Where(p)
+			}
+			err = PartySelect(ctx, scope, q, m.GetParty())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func StewardshipSelectInit(q *ent.StewardshipQuery, m *loft.StewardshipSelect) {
+// StewardshipSelectInit is [StewardshipSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func StewardshipSelectInit(ctx context.Context, scope Scope, q *ent.StewardshipQuery, m *loft.StewardshipSelect) error {
 	if m != nil {
-		StewardshipSelect(q, m)
+		return StewardshipSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s StewardshipServiceServer) Patch(ctx context.Context, req *loft.StewardshipPatchRequest) (*loft.Stewardship, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(stewardshipOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -1873,13 +2036,6 @@ var stewardshipOrmEntity = ormpatch.MustEntityOf(loft.File_loft_history_proto, "
 var stewardshipPatchColumns = entpatch.Columns{
 	1: stewardship.FieldId, 2: stewardship.TenantColumn, 8: stewardship.AssetColumn, 9: stewardship.PartyColumn, 10: stewardship.FieldRole, 13: stewardship.FieldDateUpdated, 15: stewardship.FieldDateCreated, 17: stewardship.FieldDateStart, 18: stewardship.FieldDateEnd, 19: stewardship.FieldEventId, 20: stewardship.FieldDateSuperseded, 21: stewardship.FieldSupersededBy}
 
-func (s StewardshipServiceServer) Apply(ctx context.Context, req *loft.StewardshipApplyRequest) (*loft.Stewardship, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.StewardshipService_Apply_FullMethodName)
-}
-
 func (s StewardshipServiceServer) apply(ctx context.Context, ref *loft.StewardshipRef, doc *patchpb.Patch, by string) (*loft.Stewardship, error) {
 	plan := &ormpatch.Plan{Entity: stewardshipOrmEntity}
 	if doc != nil {
@@ -1891,6 +2047,14 @@ func (s StewardshipServiceServer) apply(ctx context.Context, ref *loft.Stewardsh
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 15, 17, 18, 20:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, stewardshipPatchColumns, s.Db.Dialect())
@@ -1901,7 +2065,7 @@ func (s StewardshipServiceServer) apply(ctx context.Context, ref *loft.Stewardsh
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1922,7 +2086,7 @@ func (s StewardshipServiceServer) apply(ctx context.Context, ref *loft.Stewardsh
 	}
 
 	var previous *loft.Stewardship
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -1991,7 +2155,8 @@ func (s StewardshipServiceServer) apply(ctx context.Context, ref *loft.Stewardsh
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Stewardship",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -2008,6 +2173,9 @@ func (s StewardshipServiceServer) apply(ctx context.Context, ref *loft.Stewardsh
 }
 
 func (s StewardshipServiceServer) Erase(ctx context.Context, req *loft.StewardshipRef) (*loft.StewardshipEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := StewardshipPick(req)
 	if err != nil {
 		return nil, err
@@ -2017,7 +2185,7 @@ func (s StewardshipServiceServer) Erase(ctx context.Context, req *loft.Stewardsh
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -2028,8 +2196,8 @@ func (s StewardshipServiceServer) Erase(ctx context.Context, req *loft.Stewardsh
 
 	var k any
 	var previous *loft.Stewardship
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.StewardshipService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.StewardshipService_Erase_FullMethodName)
 		var v *ent.Stewardship
 		var err error
 		if images.Previous {
@@ -2054,10 +2222,14 @@ func (s StewardshipServiceServer) Erase(ctx context.Context, req *loft.Stewardsh
 	tx.Writing()
 	n, err := st.Db.Stewardship.Delete().Where(p).Exec(ctx)
 	if err != nil {
+		if err, ok := err.(*ent.ConstraintError); ok && sqlgraph.IsForeignKeyConstraintError(err) {
+			return nil, status.Error(codes.FailedPrecondition, "Stewardship is still named by another row and cannot be erased")
+		}
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.Stewardship",
 			By:       loft.StewardshipService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,

@@ -51,7 +51,9 @@ import (
 	rostercore "github.com/lesomnus/roster/server/core"
 	"github.com/lesomnus/roster/server/front"
 	"github.com/lesomnus/roster/standing"
+	"github.com/lesomnus/xli/cfg/ref"
 
+	"github.com/lesomnus/loft/internal/refusal"
 	"github.com/lesomnus/loft/server/policy"
 )
 
@@ -62,14 +64,16 @@ type Config struct {
 	Addr string `yaml:"addr"`
 	// Insecure dials an external roster in plaintext, for a lab.
 	Insecure bool `yaml:"insecure"`
-	// CaFile pins the CA an external roster's certificate chains to; empty is
-	// the system pool.
-	CaFile string `yaml:"ca_file"`
+	// Ca pins the CA an external roster's certificate chains to, as PEM: the
+	// bundle itself, or `${file:/path}` -- a value, as payday's `tls.ca` is,
+	// read when the store opens. Empty is the system pool.
+	Ca ref.String `yaml:"ca"`
 	// Key is the key Loft acts with on an external roster: `env:NAME`,
 	// `file:PATH`, or the key itself. It is the tenant's own key (`rt_`,
-	// roster's `docs/apps.md` shape C), on the holder `loft` installed there
-	// (`roster app install --tenant <alias> ... loft`, then `roster key add
-	// --tenant <alias> --holder loft`): one tenant, the key's own, which no
+	// roster's `docs/apps.md` shape C), on the holder `loft` installing it
+	// as an app made there (`roster app install --tenant <alias> --allow ...
+	// --serves '/loft.*/*' loft`, then `roster key add --tenant <alias>
+	// --holder loft`, [AllowMethods]): one tenant, the key's own, which no
 	// call can name another of.
 	Key string `yaml:"key"`
 	// Db is the embedded roster's database. Empty is `roster.db` in the
@@ -117,7 +121,8 @@ const Agent = "loft"
 // somebody can administer it, with no way to sign in until it is given one.
 const RosterAdministrator = rostercore.Administers
 
-// AgentMethods is what that holder may call:
+// AgentMethods is everything that holder calls at roster, and what the
+// tenant's key on it allows:
 //
 //   - what roster's `standing` asks for ([standing.Methods]: somebody's
 //     standing, the stream of what stopped being good about somebody, and the
@@ -131,27 +136,60 @@ const RosterAdministrator = rostercore.Administers
 //   - and the roles Loft ships (`policy.Roles`, #327's decision 31): written
 //     into the tenant and read back (`RoleService/Add`, `Get`), widened by
 //     what a release brings (`Widen`), and the first owner bound to one
-//     (`BindingService/Add`) -- with every method of Loft's, `/loft.*/*`,
-//     since nobody writes a role or a binding that grants what they do not
-//     hold themselves (roster's escalation rule). It gives nobody anything
-//     here: Loft asks roster about whoever calls it, and is never called as
-//     itself.
+//     (`BindingService/Add`). Those are roster's `app-administrator`'s, which
+//     installing Loft binds for Loft to its holder: roster's verbs over what
+//     is Loft's own there, its roles and their bindings and nothing else of
+//     the tenant's. So they are in the key's list and not in [AllowMethods].
 //
-// It is the `--role` an external roster installs Loft with, and what the
-// tenant's key allows; `--administer` gives the tenant's administrators Loft's
-// methods too, without which nobody there could bind the roles it writes:
+// It gives nobody anything here: Loft asks roster about whoever calls it, and
+// is never called as itself.
+var AgentMethods = func() []string {
+	out := []string{}
+	for _, m := range slices.Concat(standing.Methods, reach.Methods, []string{
+		rstr.VouchService_Verify_FullMethodName,
+		rstr.TenantService_Get_FullMethodName,
+		rstr.MeService_Get_FullMethodName,
+	}, ownVerbs) {
+		if !slices.Contains(out, m) {
+			out = append(out, m)
+		}
+	}
+	return out
+}()
+
+// ownVerbs are the verbs of [AgentMethods] that roster's `app-administrator`
+// gives Loft over its own roles, and that no role of roster's at the tenant is
+// to: what Loft writes its roles with and binds the first owner by.
+var ownVerbs = []string{
+	rstr.RoleService_Add_FullMethodName,
+	rstr.RoleService_Get_FullMethodName,
+	rstr.RoleService_Widen_FullMethodName,
+	rstr.BindingService_Add_FullMethodName,
+}
+
+// AllowMethods is what Loft is installed with at roster (`roster app install
+// --allow`, and `Allow` of roster's `cli.InstallApp` on the roster in this
+// process): [AgentMethods] but the verbs over Loft's own roles, which
+// installing it gives it as `app-administrator`. It is the role of roster's
+// `loft-app`, bound to Loft's holder, on either roster.
 //
-//	roster app install --tenant acme --role <AgentMethods, by commas> --administer '/loft.*/*' loft
-//	roster key add --tenant acme --holder loft --name loft --allow <the same>
+// Installing Loft (roster's `docs/apps.md`, *Installing one*) writes beside it
+// `loft-everything`, a role of Loft's naming [LoftMethods] (`--serves`), bound
+// to Loft's holder -- so that the roles it writes are grants it may make --
+// and to the people `--administer` names, who hold every method of Loft's
+// a role may hold and may bind Loft's roles at roster; and binds
+// `app-administrator` for Loft to the holder and to the same people. An
+// external roster installs it so, with the tenant's key on that holder:
 //
-// Installing again leaves a role the tenant has as the tenant has it
-// (roster's `docs/apps.md`): a role is changed by patching it, with the whole
-// list --
+//	roster --as <operator> app install --tenant acme --allow <AllowMethods, by commas> --serves '/loft.*/*' --administer admin loft
+//	roster --as <operator> key add --tenant acme --holder loft --name loft --allow <AgentMethods, by commas>
+//
+// and the roster in this process the same way, naming nobody: Loft binds its
+// own roles there, and there are no screens to administer it by. Installing
+// again leaves a role the tenant has as the tenant has it: one is changed by
+// patching it, with the whole list, at roster's own box --
 //
 //	roster --as <operator> role patch @acme/loft-app '{"methods": [...], "date_updated_force": true}'
-//
-// -- at roster's own box, naming the operator who does it where there is a
-// control plane (roster#221) --
 //
 // While the role lacks one of them, nobody's person record is found by the
 // address they checked at roster, a session learns what roster says of its
@@ -161,28 +199,11 @@ const RosterAdministrator = rostercore.Administers
 // People are made, given passwords and suspended at roster, by whoever
 // administers the tenant there; on the embedded roster Loft does those through
 // the deployment's own door, which is not a role.
-var AgentMethods = func() []string {
-	out := []string{}
-	for _, m := range slices.Concat(standing.Methods, reach.Methods, []string{
-		rstr.VouchService_Verify_FullMethodName,
-		rstr.TenantService_Get_FullMethodName,
-		rstr.MeService_Get_FullMethodName,
-		rstr.RoleService_Add_FullMethodName,
-		rstr.RoleService_Get_FullMethodName,
-		rstr.RoleService_Widen_FullMethodName,
-		rstr.BindingService_Add_FullMethodName,
-		LoftMethods,
-	}) {
-		if !slices.Contains(out, m) {
-			out = append(out, m)
-		}
-	}
-	return out
-}()
+var AllowMethods = slices.DeleteFunc(slices.Clone(AgentMethods), func(m string) bool { return slices.Contains(ownVerbs, m) })
 
-// LoftMethods is every method of Loft's, as a pattern: what Loft's own role
-// holds so that the roles it writes are grants it may make, and what the
-// tenant's administrators are given with it (`--administer`).
+// LoftMethods is every method of Loft's, as a pattern: what installing Loft
+// serves (`--serves`), the role of Loft's `loft-everything` bound to Loft's
+// holder and to the people named to administer it.
 const LoftMethods = "/loft.*/*"
 
 // prefixTenantKey is what a tenant's key begins with, the way roster reads
@@ -210,17 +231,17 @@ var (
 	// ErrSecondFactor is a right password for somebody who has more to prove:
 	// a second factor, which they prove at roster's issuer. A password alone
 	// is never a sign-in for them.
-	ErrSecondFactor = errors.New("a second factor is asked for: sign in through the issuer")
+	ErrSecondFactor = refusal.New(codes.FailedPrecondition, "a second factor is asked for: sign in through the issuer")
 	// ErrNoTenant is the tenant this deployment serves not being there: on
 	// the roster in this process before `loft init` made it, and on a roster
 	// of its own before its operator did, or a key of another one's.
-	ErrNoTenant = errors.New("the tenant this deployment serves is not there")
+	ErrNoTenant = refusal.New(codes.FailedPrecondition, "the tenant this deployment serves is not there")
 	// ErrNoPerson is nobody by that name in the tenant this deployment
 	// serves: `standing`'s, which [Store.StandingOf] answers.
 	ErrNoPerson = standing.ErrNoPerson
 	// ErrExternal is an operation only the embedded roster takes: on an
 	// external one it is the tenant administrator's, at roster.
-	ErrExternal = errors.New("people and the tenant are made at roster, which is not this process")
+	ErrExternal = refusal.New(codes.FailedPrecondition, "people and the tenant are made at roster, which is not this process")
 	// ErrUnreachable is a roster that could not be asked. A session is not
 	// served while it lasts: what roster would have said is not known. It is
 	// `standing`'s, which [Store.Held] answers.
@@ -275,8 +296,8 @@ func Open(ctx context.Context, cfg Config, stateDir string, log *slog.Logger) (*
 	}
 	s := &Store{cfg: cfg, log: log, agents: map[string]bool{}, now: time.Now}
 	if cfg.Embedded() {
-		if cfg.Key != "" || cfg.CaFile != "" || cfg.Insecure || cfg.AccountUrl != "" || cfg.ConsoleUrl != "" {
-			return nil, errors.New("auth.roster: key, ca_file, insecure, account_url and console_url are an external roster's, and addr names none")
+		if cfg.Key != "" || !cfg.Ca.IsZero() || cfg.Insecure || cfg.AccountUrl != "" || cfg.ConsoleUrl != "" {
+			return nil, errors.New("auth.roster: key, ca, insecure, account_url and console_url are an external roster's, and addr names none")
 		}
 		em, err := openEmbedded(ctx, cfg, stateDir, log)
 		if err != nil {
@@ -314,14 +335,14 @@ func Open(ctx context.Context, cfg Config, stateDir string, log *slog.Logger) (*
 	switch {
 	case cfg.Insecure:
 		creds = insecure.NewCredentials()
-	case cfg.CaFile != "":
-		pem, err := os.ReadFile(cfg.CaFile)
+	case !cfg.Ca.IsZero():
+		pem, err := cfg.Ca.Value()
 		if err != nil {
-			return nil, fmt.Errorf("auth.roster.ca_file: %w", err)
+			return nil, fmt.Errorf("auth.roster.ca: %w", err)
 		}
 		pool := x509.NewCertPool()
-		if !pool.AppendCertsFromPEM(pem) {
-			return nil, fmt.Errorf("auth.roster.ca_file: %s holds no certificate", cfg.CaFile)
+		if !pool.AppendCertsFromPEM([]byte(pem)) {
+			return nil, errors.New("auth.roster.ca: no certificate in it")
 		}
 		creds = credentials.NewTLS(&tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12})
 	default:
@@ -542,8 +563,8 @@ func (s *Store) Verify(ctx context.Context, login, password string) (Person, err
 			// roster never answers ok beside a continuation: the password was
 			// right, and it is not a sign-in on its own.
 			return Person{}, ErrSecondFactor
-		case res.GetDateLocked() != nil:
-			return Person{}, Locked{Until: res.GetDateLocked().AsTime()}
+		case res.GetDateUnlocked() != nil:
+			return Person{}, Locked{Until: res.GetDateUnlocked().AsTime()}
 		}
 
 		return Person{}, ErrRefused
@@ -653,7 +674,7 @@ func (s *Store) tenantAlias(ctx context.Context) (string, error) {
 		return "", err
 	}
 	if s.cfg.Tenant != "" && s.cfg.Tenant != own {
-		return "", fmt.Errorf("auth.roster.tenant: @%s, and this deployment's key is @%s's", s.cfg.Tenant, own)
+		return "", refusal.Errorf(codes.FailedPrecondition, "auth.roster.tenant: @%s, and this deployment's key is @%s's", s.cfg.Tenant, own)
 	}
 
 	return own, nil
@@ -785,6 +806,7 @@ func (s *Store) WriteRoles(ctx context.Context, roles []policy.Role) ([]string, 
 		}
 		if _, err := c.Add(as, rstr.RoleAddRequest_builder{
 			Tenant: tref, Alias: r.Alias, Name: r.Name, Desc: r.Desc, Methods: r.Methods,
+			App: rstr.HolderRef_builder{Slug: rstr.HolderRefBySlug_builder{Alias: z.Ptr(Agent), Tenant: tref}.Build()}.Build(),
 		}.Build()); err != nil {
 			if status.Code(err) == codes.AlreadyExists {
 				// Written meanwhile, by another `init`: the tenant's.
@@ -827,7 +849,7 @@ func (s *Store) Bind(ctx context.Context, role string, holder pdid.Id) error {
 
 // ErrRoleGone is a role the tenant at roster has none by the alias Loft wrote
 // it under: taken away, or made another, which is the tenant's.
-var ErrRoleGone = errors.New("the tenant at roster has no role by that alias")
+var ErrRoleGone = refusal.New(codes.NotFound, "the tenant at roster has no role by that alias")
 
 // WidenRole gives the tenant's role `alias` at roster `methods` as well, as
 // the holder Loft is there (`RoleService.Widen`, #327's decision 32): only

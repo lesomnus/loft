@@ -11,6 +11,7 @@ import (
 	"github.com/lesomnus/loft/internal/ent/event"
 	"github.com/lesomnus/loft/internal/ent/levyannotice"
 	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
+	"github.com/lesomnus/loft/internal/moment"
 )
 
 // ended is how many notices of what became of the workspaces the first pass
@@ -58,13 +59,13 @@ func (t *Teller) ends(ctx context.Context) (ended, error) {
 	}
 	have := map[said]bool{}
 	for _, v := range vs {
-		have[said{v.Workspace, v.Kind, moment(v.DateOccurred)}] = true
+		have[said{v.Workspace, v.Kind, moment.Of(v.DateOccurred)}] = true
 	}
 
 	notices := &Notices{Now: t.Now}
 	creates := []*ent.LevyanNoticeCreate{}
 	add := func(kind string, workspace uuid.UUID, at time.Time) bool {
-		k := said{workspace, kind, moment(at)}
+		k := said{workspace, kind, moment.Of(at)}
 		if have[k] {
 			return false
 		}

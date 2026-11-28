@@ -8,15 +8,14 @@ import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Audit, AuditSchema } from "./audit_pb.js";
 import { file_loft_payday_audit } from "./audit_pb.js";
-import type { Patch } from "../../patch/patch_pb.js";
-import { file_patch_patch } from "../../patch/patch_pb.js";
+import { file_orm } from "../../orm_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file loft/payday/audit_svc.g.proto.
  */
 export const file_loft_payday_audit_svc_g: GenFile = /*@__PURE__*/
-  fileDesc("Ch1sb2Z0L3BheWRheS9hdWRpdF9zdmMuZy5wcm90bxIEbG9mdCL+AgoPQXVkaXRBZGRSZXF1ZXN0EgoKAmlkGAEgASgMEhgKCXRlbmFudF9pZBgCIAEoDEIFqgECCAISFwoIYWN0b3JfaWQYCCABKAxCBaoBAggCEhcKCHRyYWNlX2lkGAkgASgMQgWqAQIIAhIVCgZhY3Rpb24YCiABKAlCBaoBAggCEhgKCW9iamVjdF9pZBgLIAEoDEIFqgECCAISFAoFcGF0Y2gYDCABKAxCBaoBAggCEjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHgoPYWN0b3JfdGVuYW50X2lkGBAgASgMQgWqAQIIAhIUCgV2YWx1ZRgRIAEoDEIFqgECCAISHQoVY291bnRlcnBhcnRfdGVuYW50X2lkGBIgASgMEg4KBmRvbWFpbhgTIAEoDRIOCgZmaWVsZHMYFCADKA0SDgoGZGlnZXN0GBUgASgMEhUKDWRpZ2VzdF9maWVsZHMYFiADKA0iUQoPQXVkaXRHZXRSZXF1ZXN0EhsKA3JlZhgBIAEoCzIOLmxvZnQuQXVkaXRSZWYSIQoGc2VsZWN0GAIgASgLMhEubG9mdC5BdWRpdFNlbGVjdCIfCghBdWRpdFJlZhIMCgJpZBgBIAEoDEgAQgUKA2tleSKnAgoLQXVkaXRTZWxlY3QSCwoDYWxsGAEgASgIEhEKCXRlbmFudF9pZBgCIAEoCBIQCghhY3Rvcl9pZBgIIAEoCBIQCgh0cmFjZV9pZBgJIAEoCBIOCgZhY3Rpb24YCiABKAgSEQoJb2JqZWN0X2lkGAsgASgIEg0KBXBhdGNoGAwgASgIEhQKDGRhdGVfY3JlYXRlZBgPIAEoCBIXCg9hY3Rvcl90ZW5hbnRfaWQYECABKAgSDQoFdmFsdWUYESABKAgSHQoVY291bnRlcnBhcnRfdGVuYW50X2lkGBIgASgIEg4KBmRvbWFpbhgTIAEoCBIOCgZmaWVsZHMYFCABKAgSDgoGZGlnZXN0GBUgASgIEhUKDWRpZ2VzdF9maWVsZHMYFiABKAgiywIKEUF1ZGl0UGF0Y2hSZXF1ZXN0EhsKA3JlZhgBIAEoCzIOLmxvZnQuQXVkaXRSZWYSEQoJdGVuYW50X2lkGAQgASgMEhAKCGFjdG9yX2lkGBAgASgMEhAKCHRyYWNlX2lkGBIgASgMEg4KBmFjdGlvbhgUIAEoCRIRCglvYmplY3RfaWQYFiABKAwSDQoFcGF0Y2gYGCABKAwSFwoPYWN0b3JfdGVuYW50X2lkGCAgASgMEg0KBXZhbHVlGCIgASgMEh0KFWNvdW50ZXJwYXJ0X3RlbmFudF9pZBgkIAEoDBIiChpjb3VudGVycGFydF90ZW5hbnRfaWRfbnVsbBglIAEoCBIOCgZkb21haW4YJiABKA0SDgoGZmllbGRzGCggAygNEg4KBmRpZ2VzdBgqIAEoDBIVCg1kaWdlc3RfZmllbGRzGCwgAygNIk0KEUF1ZGl0QXBwbHlSZXF1ZXN0EhsKA3JlZhgBIAEoCzIOLmxvZnQuQXVkaXRSZWYSGwoFcGF0Y2gYAiABKAsyDC5wYXRjaC5QYXRjaCIkChJBdWRpdEVyYXNlUmVzcG9uc2USDgoGZXJhc2VkGAEgASgIInkKEEF1ZGl0TGlzdFJlcXVlc3QSIgoHZmlsdGVycxgBIAMoCzIRLmxvZnQuQXVkaXRGaWx0ZXISEwoEc2l6ZRgCIAEoBUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCEhYKB3JldmVyc2UYBCABKAhCBaoBAggCIkQKEUF1ZGl0TGlzdFJlc3BvbnNlEhoKBWl0ZW1zGAEgAygLMgsubG9mdC5BdWRpdBITCgRuZXh0GAIgASgJQgWqAQIIAiJ9CgtBdWRpdEZpbHRlchIRCglvYmplY3RfaWQYASABKAwSEAoIYWN0b3JfaWQYAiABKAwSEQoJdGVuYW50X2lkGAMgASgMEhcKD2FjdG9yX3RlbmFudF9pZBgEIAEoDBIdChVjb3VudGVycGFydF90ZW5hbnRfaWQYBSABKAwiPwoSQXVkaXRSZWNlbnRSZXF1ZXN0EhMKBHNpemUYASABKA1CBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAiJGChNBdWRpdFJlY2VudFJlc3BvbnNlEhoKBWl0ZW1zGAEgAygLMgsubG9mdC5BdWRpdBITCgRuZXh0GAIgASgJQgWqAQIIAjLtAgoMQXVkaXRTZXJ2aWNlEikKA0FkZBIVLmxvZnQuQXVkaXRBZGRSZXF1ZXN0GgsubG9mdC5BdWRpdBIpCgNHZXQSFS5sb2Z0LkF1ZGl0R2V0UmVxdWVzdBoLLmxvZnQuQXVkaXQSLQoFUGF0Y2gSFy5sb2Z0LkF1ZGl0UGF0Y2hSZXF1ZXN0GgsubG9mdC5BdWRpdBItCgVBcHBseRIXLmxvZnQuQXVkaXRBcHBseVJlcXVlc3QaCy5sb2Z0LkF1ZGl0EjEKBUVyYXNlEg4ubG9mdC5BdWRpdFJlZhoYLmxvZnQuQXVkaXRFcmFzZVJlc3BvbnNlEjcKBExpc3QSFi5sb2Z0LkF1ZGl0TGlzdFJlcXVlc3QaFy5sb2Z0LkF1ZGl0TGlzdFJlc3BvbnNlEj0KBlJlY2VudBIYLmxvZnQuQXVkaXRSZWNlbnRSZXF1ZXN0GhkubG9mdC5BdWRpdFJlY2VudFJlc3BvbnNlQhpaGGdpdGh1Yi5jb20vbGVzb21udXMvbG9mdGIIZWRpdGlvbnNw6Ac", [file_google_protobuf_timestamp, file_loft_payday_audit, file_patch_patch]);
+  fileDesc("Ch1sb2Z0L3BheWRheS9hdWRpdF9zdmMuZy5wcm90bxIEbG9mdCL1AwoPQXVkaXRBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEASHgoJdGVuYW50X2lkGAIgASgMQguqAQIIAuqCFgIQQBIdCghhY3Rvcl9pZBgIIAEoDEILqgECCALqghYCEEASGQoJY2FsbGVyX2lkGBcgASgMQgbqghYCEEASIAoQY2FsbGVyX3RlbmFudF9pZBgYIAEoDEIG6oIWAhBAEhAKCHByZXNlbmNlGBkgASgJEhcKCHRyYWNlX2lkGAkgASgMQgWqAQIIAhIVCgZhY3Rpb24YCiABKAlCBaoBAggCEh4KCW9iamVjdF9pZBgLIAEoDEILqgECCALqghYCEEASFAoFcGF0Y2gYDCABKAxCBaoBAggCEjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJAoPYWN0b3JfdGVuYW50X2lkGBAgASgMQguqAQIIAuqCFgIQQBIUCgV2YWx1ZRgRIAEoDEIFqgECCAISJQoVY291bnRlcnBhcnRfdGVuYW50X2lkGBIgASgMQgbqghYCEEASDgoGZG9tYWluGBMgASgNEg4KBmZpZWxkcxgUIAMoDRIOCgZkaWdlc3QYFSABKAwSFQoNZGlnZXN0X2ZpZWxkcxgWIAMoDSJRCg9BdWRpdEdldFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5BdWRpdFJlZhIhCgZzZWxlY3QYAiABKAsyES5sb2Z0LkF1ZGl0U2VsZWN0IicKCEF1ZGl0UmVmEhQKAmlkGAEgASgMQgbqghYCEEBIAEIFCgNrZXki5gIKC0F1ZGl0U2VsZWN0EgsKA2FsbBgBIAEoCBIRCgl0ZW5hbnRfaWQYAiABKAgSEAoIYWN0b3JfaWQYCCABKAgSEQoJY2FsbGVyX2lkGBcgASgIEhgKEGNhbGxlcl90ZW5hbnRfaWQYGCABKAgSEAoIcHJlc2VuY2UYGSABKAgSEAoIdHJhY2VfaWQYCSABKAgSDgoGYWN0aW9uGAogASgIEhEKCW9iamVjdF9pZBgLIAEoCBINCgVwYXRjaBgMIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgSFwoPYWN0b3JfdGVuYW50X2lkGBAgASgIEg0KBXZhbHVlGBEgASgIEh0KFWNvdW50ZXJwYXJ0X3RlbmFudF9pZBgSIAEoCBIOCgZkb21haW4YEyABKAgSDgoGZmllbGRzGBQgASgIEg4KBmRpZ2VzdBgVIAEoCBIVCg1kaWdlc3RfZmllbGRzGBYgASgIIpwBChBBdWRpdExpc3RSZXF1ZXN0EiIKB2ZpbHRlcnMYASADKAsyES5sb2Z0LkF1ZGl0RmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAhIhCgZzZWxlY3QYBiABKAsyES5sb2Z0LkF1ZGl0U2VsZWN0IkQKEUF1ZGl0TGlzdFJlc3BvbnNlEhoKBWl0ZW1zGAEgAygLMgsubG9mdC5BdWRpdBITCgRuZXh0GAIgASgJQgWqAQIIAiKlAQoLQXVkaXRGaWx0ZXISGQoJb2JqZWN0X2lkGAEgASgMQgbqghYCEEASGAoIYWN0b3JfaWQYAiABKAxCBuqCFgIQQBIZCgl0ZW5hbnRfaWQYAyABKAxCBuqCFgIQQBIfCg9hY3Rvcl90ZW5hbnRfaWQYBCABKAxCBuqCFgIQQBIlChVjb3VudGVycGFydF90ZW5hbnRfaWQYBSABKAxCBuqCFgIQQCI/ChJBdWRpdFJlY2VudFJlcXVlc3QSEwoEc2l6ZRgBIAEoDUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCIkYKE0F1ZGl0UmVjZW50UmVzcG9uc2USGgoFaXRlbXMYASADKAsyCy5sb2Z0LkF1ZGl0EhMKBG5leHQYAiABKAlCBaoBAggCMtwBCgxBdWRpdFNlcnZpY2USKQoDQWRkEhUubG9mdC5BdWRpdEFkZFJlcXVlc3QaCy5sb2Z0LkF1ZGl0EikKA0dldBIVLmxvZnQuQXVkaXRHZXRSZXF1ZXN0GgsubG9mdC5BdWRpdBI3CgRMaXN0EhYubG9mdC5BdWRpdExpc3RSZXF1ZXN0GhcubG9mdC5BdWRpdExpc3RSZXNwb25zZRI9CgZSZWNlbnQSGC5sb2Z0LkF1ZGl0UmVjZW50UmVxdWVzdBoZLmxvZnQuQXVkaXRSZWNlbnRSZXNwb25zZUIaWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnRiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_loft_payday_audit, file_orm]);
 
 /**
  * @generated from message loft.AuditAddRequest
@@ -36,6 +35,21 @@ export type AuditAddRequest = Message<"loft.AuditAddRequest"> & {
    * @generated from field: bytes actor_id = 8 [features.field_presence = IMPLICIT];
    */
   actorId: Uint8Array;
+
+  /**
+   * @generated from field: bytes caller_id = 23;
+   */
+  callerId: Uint8Array;
+
+  /**
+   * @generated from field: bytes caller_tenant_id = 24;
+   */
+  callerTenantId: Uint8Array;
+
+  /**
+   * @generated from field: string presence = 25;
+   */
+  presence: string;
 
   /**
    * @generated from field: bytes trace_id = 9 [features.field_presence = IMPLICIT];
@@ -170,6 +184,21 @@ export type AuditSelect = Message<"loft.AuditSelect"> & {
   actorId: boolean;
 
   /**
+   * @generated from field: bool caller_id = 23;
+   */
+  callerId: boolean;
+
+  /**
+   * @generated from field: bool caller_tenant_id = 24;
+   */
+  callerTenantId: boolean;
+
+  /**
+   * @generated from field: bool presence = 25;
+   */
+  presence: boolean;
+
+  /**
    * @generated from field: bool trace_id = 9;
    */
   traceId: boolean;
@@ -238,143 +267,6 @@ export const AuditSelectSchema: GenMessage<AuditSelect> = /*@__PURE__*/
   messageDesc(file_loft_payday_audit_svc_g, 3);
 
 /**
- * @generated from message loft.AuditPatchRequest
- */
-export type AuditPatchRequest = Message<"loft.AuditPatchRequest"> & {
-  /**
-   * @generated from field: loft.AuditRef ref = 1;
-   */
-  ref?: AuditRef | undefined;
-
-  /**
-   * @generated from field: bytes tenant_id = 4;
-   */
-  tenantId: Uint8Array;
-
-  /**
-   * @generated from field: bytes actor_id = 16;
-   */
-  actorId: Uint8Array;
-
-  /**
-   * @generated from field: bytes trace_id = 18;
-   */
-  traceId: Uint8Array;
-
-  /**
-   * @generated from field: string action = 20;
-   */
-  action: string;
-
-  /**
-   * @generated from field: bytes object_id = 22;
-   */
-  objectId: Uint8Array;
-
-  /**
-   * @generated from field: bytes patch = 24;
-   */
-  patch: Uint8Array;
-
-  /**
-   * @generated from field: bytes actor_tenant_id = 32;
-   */
-  actorTenantId: Uint8Array;
-
-  /**
-   * @generated from field: bytes value = 34;
-   */
-  value: Uint8Array;
-
-  /**
-   * @generated from field: bytes counterpart_tenant_id = 36;
-   */
-  counterpartTenantId: Uint8Array;
-
-  /**
-   * Clear counterpart_tenant_id instead of writing it.
-   * It takes a field of its own because an unset value already means
-   * "leave it alone", so no value could have meant NULL. It wins
-   * outright: setting both this and counterpart_tenant_id clears.
-   *
-   * @generated from field: bool counterpart_tenant_id_null = 37;
-   */
-  counterpartTenantIdNull: boolean;
-
-  /**
-   * @generated from field: uint32 domain = 38;
-   */
-  domain: number;
-
-  /**
-   * @generated from field: repeated uint32 fields = 40;
-   */
-  fields: number[];
-
-  /**
-   * @generated from field: bytes digest = 42;
-   */
-  digest: Uint8Array;
-
-  /**
-   * @generated from field: repeated uint32 digest_fields = 44;
-   */
-  digestFields: number[];
-};
-
-/**
- * Describes the message loft.AuditPatchRequest.
- * Use `create(AuditPatchRequestSchema)` to create a new message.
- */
-export const AuditPatchRequestSchema: GenMessage<AuditPatchRequest> = /*@__PURE__*/
-  messageDesc(file_loft_payday_audit_svc_g, 4);
-
-/**
- * @generated from message loft.AuditApplyRequest
- */
-export type AuditApplyRequest = Message<"loft.AuditApplyRequest"> & {
-  /**
-   * @generated from field: loft.AuditRef ref = 1;
-   */
-  ref?: AuditRef | undefined;
-
-  /**
-   * @generated from field: patch.Patch patch = 2;
-   */
-  patch?: Patch | undefined;
-};
-
-/**
- * Describes the message loft.AuditApplyRequest.
- * Use `create(AuditApplyRequestSchema)` to create a new message.
- */
-export const AuditApplyRequestSchema: GenMessage<AuditApplyRequest> = /*@__PURE__*/
-  messageDesc(file_loft_payday_audit_svc_g, 5);
-
-/**
- * @generated from message loft.AuditEraseResponse
- */
-export type AuditEraseResponse = Message<"loft.AuditEraseResponse"> & {
-  /**
-   * Erased is whether this call is the one that erased the row.
-   *
-   * False for a row that was already gone, was never there, or is out
-   * of this caller's reach -- which are one answer on purpose, and the
-   * reason the RPC does not fail instead.
-   *
-   * @generated from field: bool erased = 1;
-   */
-  erased: boolean;
-};
-
-/**
- * Describes the message loft.AuditEraseResponse.
- * Use `create(AuditEraseResponseSchema)` to create a new message.
- */
-export const AuditEraseResponseSchema: GenMessage<AuditEraseResponse> = /*@__PURE__*/
-  messageDesc(file_loft_payday_audit_svc_g, 6);
-
-/**
  * @generated from message loft.AuditListRequest
  */
 export type AuditListRequest = Message<"loft.AuditListRequest"> & {
@@ -414,6 +306,20 @@ export type AuditListRequest = Message<"loft.AuditListRequest"> & {
    * @generated from field: bool reverse = 4 [features.field_presence = IMPLICIT];
    */
   reverse: boolean;
+
+  /**
+   * Which fields of each row to answer with, and which edges filled and how
+   * deep, as a Get's select says it. Unset is what a list answers without
+   * one. Each row is read as a Get of it with this select would read it, each
+   * edge through what the caller may see of its entity; a list costs one
+   * read for the rows and one for each edge selected, at any depth, however
+   * many rows the page holds.
+   *
+   * Field 6 in every entity: 5 is the order's, declared or not.
+   *
+   * @generated from field: loft.AuditSelect select = 6;
+   */
+  select?: AuditSelect | undefined;
 };
 
 /**
@@ -421,7 +327,7 @@ export type AuditListRequest = Message<"loft.AuditListRequest"> & {
  * Use `create(AuditListRequestSchema)` to create a new message.
  */
 export const AuditListRequestSchema: GenMessage<AuditListRequest> = /*@__PURE__*/
-  messageDesc(file_loft_payday_audit_svc_g, 7);
+  messageDesc(file_loft_payday_audit_svc_g, 4);
 
 /**
  * @generated from message loft.AuditListResponse
@@ -451,7 +357,7 @@ export type AuditListResponse = Message<"loft.AuditListResponse"> & {
  * Use `create(AuditListResponseSchema)` to create a new message.
  */
 export const AuditListResponseSchema: GenMessage<AuditListResponse> = /*@__PURE__*/
-  messageDesc(file_loft_payday_audit_svc_g, 8);
+  messageDesc(file_loft_payday_audit_svc_g, 5);
 
 /**
  * @generated from message loft.AuditFilter
@@ -488,7 +394,7 @@ export type AuditFilter = Message<"loft.AuditFilter"> & {
  * Use `create(AuditFilterSchema)` to create a new message.
  */
 export const AuditFilterSchema: GenMessage<AuditFilter> = /*@__PURE__*/
-  messageDesc(file_loft_payday_audit_svc_g, 9);
+  messageDesc(file_loft_payday_audit_svc_g, 6);
 
 /**
  * @generated from message loft.AuditRecentRequest
@@ -512,7 +418,7 @@ export type AuditRecentRequest = Message<"loft.AuditRecentRequest"> & {
  * Use `create(AuditRecentRequestSchema)` to create a new message.
  */
 export const AuditRecentRequestSchema: GenMessage<AuditRecentRequest> = /*@__PURE__*/
-  messageDesc(file_loft_payday_audit_svc_g, 10);
+  messageDesc(file_loft_payday_audit_svc_g, 7);
 
 /**
  * @generated from message loft.AuditRecentResponse
@@ -536,7 +442,7 @@ export type AuditRecentResponse = Message<"loft.AuditRecentResponse"> & {
  * Use `create(AuditRecentResponseSchema)` to create a new message.
  */
 export const AuditRecentResponseSchema: GenMessage<AuditRecentResponse> = /*@__PURE__*/
-  messageDesc(file_loft_payday_audit_svc_g, 11);
+  messageDesc(file_loft_payday_audit_svc_g, 8);
 
 /**
  * @generated from service loft.AuditService
@@ -561,36 +467,6 @@ export const AuditService: GenService<{
     methodKind: "unary";
     input: typeof AuditGetRequestSchema;
     output: typeof AuditSchema;
-  },
-  /**
-   * Patch updates an existing Audit
-   *
-   * @generated from rpc loft.AuditService.Patch
-   */
-  patch: {
-    methodKind: "unary";
-    input: typeof AuditPatchRequestSchema;
-    output: typeof AuditSchema;
-  },
-  /**
-   * Apply applies a patch document to an existing Audit
-   *
-   * @generated from rpc loft.AuditService.Apply
-   */
-  apply: {
-    methodKind: "unary";
-    input: typeof AuditApplyRequestSchema;
-    output: typeof AuditSchema;
-  },
-  /**
-   * Erase deletes a Audit
-   *
-   * @generated from rpc loft.AuditService.Erase
-   */
-  erase: {
-    methodKind: "unary";
-    input: typeof AuditRefSchema;
-    output: typeof AuditEraseResponseSchema;
   },
   /**
    * List reads Audits a page at a time.

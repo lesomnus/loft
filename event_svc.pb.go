@@ -7,6 +7,7 @@
 package loft
 
 import (
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	anypb "google.golang.org/protobuf/types/known/anypb"
@@ -1103,6 +1104,7 @@ type EventListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *EventSelect           `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -1162,6 +1164,13 @@ func (x *EventListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *EventListRequest) GetSelect() *EventSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *EventListRequest) SetFilters(v []*EventFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1176,6 +1185,21 @@ func (x *EventListRequest) SetAfter(v string) {
 
 func (x *EventListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *EventListRequest) SetSelect(v *EventSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *EventListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *EventListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type EventListRequest_builder struct {
@@ -1198,6 +1222,15 @@ type EventListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *EventSelect
 }
 
 func (b0 EventListRequest_builder) Build() *EventListRequest {
@@ -1208,6 +1241,7 @@ func (b0 EventListRequest_builder) Build() *EventListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1759,20 +1793,20 @@ var File_loft_payday_event_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_payday_event_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1dloft/payday/event_svc.g.proto\x12\x04loft\x1a\x19google/protobuf/any.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17loft/payday/event.proto\x1a\x1eloft/payday/tenant_svc.g.proto\"\xa0\x03\n" +
-	"\x0fEventAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12'\n" +
+	"\x1dloft/payday/event_svc.g.proto\x12\x04loft\x1a\x19google/protobuf/any.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17loft/payday/event.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\torm.proto\"\xc0\x03\n" +
+	"\x0fEventAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x19\n" +
-	"\x04kind\x18\b \x01(\tB\x05\xaa\x01\x02\b\x02R\x04kind\x12\x19\n" +
-	"\bactor_id\x18\t \x01(\fR\aactorId\x12?\n" +
+	"\x04kind\x18\b \x01(\tB\x05\xaa\x01\x02\b\x02R\x04kind\x12!\n" +
+	"\bactor_id\x18\t \x01(\fB\x06\xea\x82\x16\x02\x10@R\aactorId\x12?\n" +
 	"\rdate_occurred\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\fdateOccurred\x12\x1d\n" +
-	"\x06reason\x18\v \x01(\tB\x05\xaa\x01\x02\b\x02R\x06reason\x12\x1d\n" +
+	"\x06reason\x18\v \x01(\tB\x05\xaa\x01\x02\b\x02R\x06reason\x12%\n" +
 	"\n" +
-	"subject_id\x18\f \x01(\fR\tsubjectId\x12=\n" +
+	"subject_id\x18\f \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\x12=\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x12\x19\n" +
-	"\btrace_id\x18\x10 \x01(\fR\atraceId\x12\x19\n" +
-	"\bcause_id\x18\x12 \x01(\fR\acauseId\x12*\n" +
+	"\btrace_id\x18\x10 \x01(\fR\atraceId\x12!\n" +
+	"\bcause_id\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\acauseId\x12*\n" +
 	"\x05value\x18\x13 \x01(\v2\x14.google.protobuf.AnyR\x05value\"B\n" +
 	"\x13EventAddManyRequest\x12+\n" +
 	"\x05items\x18\x01 \x03(\v2\x15.loft.EventAddRequestR\x05items\"9\n" +
@@ -1780,9 +1814,9 @@ const file_loft_payday_event_svc_g_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2\v.loft.EventR\x05items\"^\n" +
 	"\x0fEventGetRequest\x12 \n" +
 	"\x03ref\x18\x01 \x01(\v2\x0e.loft.EventRefR\x03ref\x12)\n" +
-	"\x06select\x18\x02 \x01(\v2\x11.loft.EventSelectR\x06select\"#\n" +
-	"\bEventRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x11.loft.EventSelectR\x06select\"+\n" +
+	"\bEventRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xe8\x02\n" +
 	"\vEventSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
@@ -1798,22 +1832,23 @@ const file_loft_payday_event_svc_g_proto_rawDesc = "" +
 	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\x12\x19\n" +
 	"\btrace_id\x18\x10 \x01(\bR\atraceId\x12\x19\n" +
 	"\bcause_id\x18\x12 \x01(\bR\acauseId\x12\x14\n" +
-	"\x05value\x18\x13 \x01(\bR\x05value\"\x98\x01\n" +
+	"\x05value\x18\x13 \x01(\bR\x05value\"\xc3\x01\n" +
 	"\x10EventListRequest\x12+\n" +
 	"\afilters\x18\x01 \x03(\v2\x11.loft.EventFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"Q\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12)\n" +
+	"\x06select\x18\x06 \x01(\v2\x11.loft.EventSelectR\x06select\"Q\n" +
 	"\x11EventListResponse\x12!\n" +
 	"\x05items\x18\x01 \x03(\v2\v.loft.EventR\x05items\x12\x19\n" +
-	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x98\x01\n" +
+	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xb0\x01\n" +
 	"\vEventFilter\x12 \n" +
-	"\x03ref\x18\x01 \x01(\v2\x0e.loft.EventRefR\x03ref\x12\x1d\n" +
+	"\x03ref\x18\x01 \x01(\v2\x0e.loft.EventRefR\x03ref\x12%\n" +
 	"\n" +
-	"subject_id\x18\x02 \x01(\fR\tsubjectId\x12\x12\n" +
-	"\x04kind\x18\x03 \x01(\tR\x04kind\x12\x19\n" +
-	"\bactor_id\x18\x04 \x01(\fR\aactorId\x12\x19\n" +
-	"\bcause_id\x18\x05 \x01(\fR\acauseId\"\x8a\x01\n" +
+	"subject_id\x18\x02 \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\x12\x12\n" +
+	"\x04kind\x18\x03 \x01(\tR\x04kind\x12!\n" +
+	"\bactor_id\x18\x04 \x01(\fB\x06\xea\x82\x16\x02\x10@R\aactorId\x12!\n" +
+	"\bcause_id\x18\x05 \x01(\fB\x06\xea\x82\x16\x02\x10@R\acauseId\"\x8a\x01\n" +
 	"\x12EventRecentRequest\x12\x19\n" +
 	"\x04size\x18\x01 \x01(\rB\x05\xaa\x01\x02\b\x02R\x04size\x12\x19\n" +
 	"\x04kind\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04kind\x12!\n" +
@@ -1864,27 +1899,28 @@ var file_loft_payday_event_svc_g_proto_depIdxs = []int32{
 	5,  // 7: loft.EventGetRequest.select:type_name -> loft.EventSelect
 	16, // 8: loft.EventSelect.tenant:type_name -> loft.TenantSelect
 	8,  // 9: loft.EventListRequest.filters:type_name -> loft.EventFilter
-	15, // 10: loft.EventListResponse.items:type_name -> loft.Event
-	4,  // 11: loft.EventFilter.ref:type_name -> loft.EventRef
-	15, // 12: loft.EventRecentResponse.items:type_name -> loft.Event
-	4,  // 13: loft.EventRedactRequest.ref:type_name -> loft.EventRef
-	0,  // 14: loft.EventService.Add:input_type -> loft.EventAddRequest
-	1,  // 15: loft.EventService.AddMany:input_type -> loft.EventAddManyRequest
-	3,  // 16: loft.EventService.Get:input_type -> loft.EventGetRequest
-	6,  // 17: loft.EventService.List:input_type -> loft.EventListRequest
-	9,  // 18: loft.EventService.Recent:input_type -> loft.EventRecentRequest
-	11, // 19: loft.EventService.Redact:input_type -> loft.EventRedactRequest
-	15, // 20: loft.EventService.Add:output_type -> loft.Event
-	2,  // 21: loft.EventService.AddMany:output_type -> loft.EventAddManyResponse
-	15, // 22: loft.EventService.Get:output_type -> loft.Event
-	7,  // 23: loft.EventService.List:output_type -> loft.EventListResponse
-	10, // 24: loft.EventService.Recent:output_type -> loft.EventRecentResponse
-	15, // 25: loft.EventService.Redact:output_type -> loft.Event
-	20, // [20:26] is the sub-list for method output_type
-	14, // [14:20] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	5,  // 10: loft.EventListRequest.select:type_name -> loft.EventSelect
+	15, // 11: loft.EventListResponse.items:type_name -> loft.Event
+	4,  // 12: loft.EventFilter.ref:type_name -> loft.EventRef
+	15, // 13: loft.EventRecentResponse.items:type_name -> loft.Event
+	4,  // 14: loft.EventRedactRequest.ref:type_name -> loft.EventRef
+	0,  // 15: loft.EventService.Add:input_type -> loft.EventAddRequest
+	1,  // 16: loft.EventService.AddMany:input_type -> loft.EventAddManyRequest
+	3,  // 17: loft.EventService.Get:input_type -> loft.EventGetRequest
+	6,  // 18: loft.EventService.List:input_type -> loft.EventListRequest
+	9,  // 19: loft.EventService.Recent:input_type -> loft.EventRecentRequest
+	11, // 20: loft.EventService.Redact:input_type -> loft.EventRedactRequest
+	15, // 21: loft.EventService.Add:output_type -> loft.Event
+	2,  // 22: loft.EventService.AddMany:output_type -> loft.EventAddManyResponse
+	15, // 23: loft.EventService.Get:output_type -> loft.Event
+	7,  // 24: loft.EventService.List:output_type -> loft.EventListResponse
+	10, // 25: loft.EventService.Recent:output_type -> loft.EventRecentResponse
+	15, // 26: loft.EventService.Redact:output_type -> loft.Event
+	21, // [21:27] is the sub-list for method output_type
+	15, // [15:21] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_loft_payday_event_svc_g_proto_init() }

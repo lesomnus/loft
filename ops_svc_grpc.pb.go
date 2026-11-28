@@ -22,7 +22,6 @@ const (
 	NotificationService_Add_FullMethodName      = "/loft.NotificationService/Add"
 	NotificationService_Get_FullMethodName      = "/loft.NotificationService/Get"
 	NotificationService_Patch_FullMethodName    = "/loft.NotificationService/Patch"
-	NotificationService_Apply_FullMethodName    = "/loft.NotificationService/Apply"
 	NotificationService_Erase_FullMethodName    = "/loft.NotificationService/Erase"
 	NotificationService_List_FullMethodName     = "/loft.NotificationService/List"
 	NotificationService_Inbox_FullMethodName    = "/loft.NotificationService/Inbox"
@@ -40,8 +39,6 @@ type NotificationServiceClient interface {
 	Get(ctx context.Context, in *NotificationGetRequest, opts ...grpc.CallOption) (*Notification, error)
 	// Patch updates an existing Notification
 	Patch(ctx context.Context, in *NotificationPatchRequest, opts ...grpc.CallOption) (*Notification, error)
-	// Apply applies a patch document to an existing Notification
-	Apply(ctx context.Context, in *NotificationApplyRequest, opts ...grpc.CallOption) (*Notification, error)
 	// Erase deletes a Notification
 	Erase(ctx context.Context, in *NotificationRef, opts ...grpc.CallOption) (*NotificationEraseResponse, error)
 	// List reads Notifications a page at a time.
@@ -85,16 +82,6 @@ func (c *notificationServiceClient) Patch(ctx context.Context, in *NotificationP
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Notification)
 	err := c.cc.Invoke(ctx, NotificationService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *notificationServiceClient) Apply(ctx context.Context, in *NotificationApplyRequest, opts ...grpc.CallOption) (*Notification, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Notification)
-	err := c.cc.Invoke(ctx, NotificationService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -161,8 +148,6 @@ type NotificationServiceServer interface {
 	Get(context.Context, *NotificationGetRequest) (*Notification, error)
 	// Patch updates an existing Notification
 	Patch(context.Context, *NotificationPatchRequest) (*Notification, error)
-	// Apply applies a patch document to an existing Notification
-	Apply(context.Context, *NotificationApplyRequest) (*Notification, error)
 	// Erase deletes a Notification
 	Erase(context.Context, *NotificationRef) (*NotificationEraseResponse, error)
 	// List reads Notifications a page at a time.
@@ -190,9 +175,6 @@ func (UnimplementedNotificationServiceServer) Get(context.Context, *Notification
 }
 func (UnimplementedNotificationServiceServer) Patch(context.Context, *NotificationPatchRequest) (*Notification, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedNotificationServiceServer) Apply(context.Context, *NotificationApplyRequest) (*Notification, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedNotificationServiceServer) Erase(context.Context, *NotificationRef) (*NotificationEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -280,24 +262,6 @@ func _NotificationService_Patch_Handler(srv interface{}, ctx context.Context, de
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(NotificationServiceServer).Patch(ctx, req.(*NotificationPatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _NotificationService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(NotificationApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(NotificationServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: NotificationService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(NotificationServiceServer).Apply(ctx, req.(*NotificationApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -412,10 +376,6 @@ var NotificationService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _NotificationService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _NotificationService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _NotificationService_Erase_Handler,
 		},
@@ -444,7 +404,6 @@ const (
 	TenantContractService_Add_FullMethodName   = "/loft.TenantContractService/Add"
 	TenantContractService_Get_FullMethodName   = "/loft.TenantContractService/Get"
 	TenantContractService_Patch_FullMethodName = "/loft.TenantContractService/Patch"
-	TenantContractService_Apply_FullMethodName = "/loft.TenantContractService/Apply"
 	TenantContractService_Erase_FullMethodName = "/loft.TenantContractService/Erase"
 	TenantContractService_List_FullMethodName  = "/loft.TenantContractService/List"
 )
@@ -459,8 +418,6 @@ type TenantContractServiceClient interface {
 	Get(ctx context.Context, in *TenantContractGetRequest, opts ...grpc.CallOption) (*TenantContract, error)
 	// Patch updates an existing TenantContract
 	Patch(ctx context.Context, in *TenantContractPatchRequest, opts ...grpc.CallOption) (*TenantContract, error)
-	// Apply applies a patch document to an existing TenantContract
-	Apply(ctx context.Context, in *TenantContractApplyRequest, opts ...grpc.CallOption) (*TenantContract, error)
 	// Erase deletes a TenantContract
 	Erase(ctx context.Context, in *TenantContractRef, opts ...grpc.CallOption) (*TenantContractEraseResponse, error)
 	// List reads TenantContracts a page at a time.
@@ -505,16 +462,6 @@ func (c *tenantContractServiceClient) Patch(ctx context.Context, in *TenantContr
 	return out, nil
 }
 
-func (c *tenantContractServiceClient) Apply(ctx context.Context, in *TenantContractApplyRequest, opts ...grpc.CallOption) (*TenantContract, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(TenantContract)
-	err := c.cc.Invoke(ctx, TenantContractService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *tenantContractServiceClient) Erase(ctx context.Context, in *TenantContractRef, opts ...grpc.CallOption) (*TenantContractEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(TenantContractEraseResponse)
@@ -545,8 +492,6 @@ type TenantContractServiceServer interface {
 	Get(context.Context, *TenantContractGetRequest) (*TenantContract, error)
 	// Patch updates an existing TenantContract
 	Patch(context.Context, *TenantContractPatchRequest) (*TenantContract, error)
-	// Apply applies a patch document to an existing TenantContract
-	Apply(context.Context, *TenantContractApplyRequest) (*TenantContract, error)
 	// Erase deletes a TenantContract
 	Erase(context.Context, *TenantContractRef) (*TenantContractEraseResponse, error)
 	// List reads TenantContracts a page at a time.
@@ -569,9 +514,6 @@ func (UnimplementedTenantContractServiceServer) Get(context.Context, *TenantCont
 }
 func (UnimplementedTenantContractServiceServer) Patch(context.Context, *TenantContractPatchRequest) (*TenantContract, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedTenantContractServiceServer) Apply(context.Context, *TenantContractApplyRequest) (*TenantContract, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedTenantContractServiceServer) Erase(context.Context, *TenantContractRef) (*TenantContractEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -654,24 +596,6 @@ func _TenantContractService_Patch_Handler(srv interface{}, ctx context.Context, 
 	return interceptor(ctx, in, info, handler)
 }
 
-func _TenantContractService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(TenantContractApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(TenantContractServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: TenantContractService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(TenantContractServiceServer).Apply(ctx, req.(*TenantContractApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _TenantContractService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(TenantContractRef)
 	if err := dec(in); err != nil {
@@ -728,10 +652,6 @@ var TenantContractService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _TenantContractService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _TenantContractService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _TenantContractService_Erase_Handler,
 		},
@@ -748,7 +668,6 @@ const (
 	LegalHoldService_Add_FullMethodName   = "/loft.LegalHoldService/Add"
 	LegalHoldService_Get_FullMethodName   = "/loft.LegalHoldService/Get"
 	LegalHoldService_Patch_FullMethodName = "/loft.LegalHoldService/Patch"
-	LegalHoldService_Apply_FullMethodName = "/loft.LegalHoldService/Apply"
 	LegalHoldService_Erase_FullMethodName = "/loft.LegalHoldService/Erase"
 	LegalHoldService_List_FullMethodName  = "/loft.LegalHoldService/List"
 )
@@ -763,8 +682,6 @@ type LegalHoldServiceClient interface {
 	Get(ctx context.Context, in *LegalHoldGetRequest, opts ...grpc.CallOption) (*LegalHold, error)
 	// Patch updates an existing LegalHold
 	Patch(ctx context.Context, in *LegalHoldPatchRequest, opts ...grpc.CallOption) (*LegalHold, error)
-	// Apply applies a patch document to an existing LegalHold
-	Apply(ctx context.Context, in *LegalHoldApplyRequest, opts ...grpc.CallOption) (*LegalHold, error)
 	// Erase deletes a LegalHold
 	Erase(ctx context.Context, in *LegalHoldRef, opts ...grpc.CallOption) (*LegalHoldEraseResponse, error)
 	// List reads LegalHolds a page at a time.
@@ -809,16 +726,6 @@ func (c *legalHoldServiceClient) Patch(ctx context.Context, in *LegalHoldPatchRe
 	return out, nil
 }
 
-func (c *legalHoldServiceClient) Apply(ctx context.Context, in *LegalHoldApplyRequest, opts ...grpc.CallOption) (*LegalHold, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(LegalHold)
-	err := c.cc.Invoke(ctx, LegalHoldService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *legalHoldServiceClient) Erase(ctx context.Context, in *LegalHoldRef, opts ...grpc.CallOption) (*LegalHoldEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(LegalHoldEraseResponse)
@@ -849,8 +756,6 @@ type LegalHoldServiceServer interface {
 	Get(context.Context, *LegalHoldGetRequest) (*LegalHold, error)
 	// Patch updates an existing LegalHold
 	Patch(context.Context, *LegalHoldPatchRequest) (*LegalHold, error)
-	// Apply applies a patch document to an existing LegalHold
-	Apply(context.Context, *LegalHoldApplyRequest) (*LegalHold, error)
 	// Erase deletes a LegalHold
 	Erase(context.Context, *LegalHoldRef) (*LegalHoldEraseResponse, error)
 	// List reads LegalHolds a page at a time.
@@ -873,9 +778,6 @@ func (UnimplementedLegalHoldServiceServer) Get(context.Context, *LegalHoldGetReq
 }
 func (UnimplementedLegalHoldServiceServer) Patch(context.Context, *LegalHoldPatchRequest) (*LegalHold, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedLegalHoldServiceServer) Apply(context.Context, *LegalHoldApplyRequest) (*LegalHold, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedLegalHoldServiceServer) Erase(context.Context, *LegalHoldRef) (*LegalHoldEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -958,24 +860,6 @@ func _LegalHoldService_Patch_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
-func _LegalHoldService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(LegalHoldApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(LegalHoldServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: LegalHoldService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(LegalHoldServiceServer).Apply(ctx, req.(*LegalHoldApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _LegalHoldService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(LegalHoldRef)
 	if err := dec(in); err != nil {
@@ -1032,10 +916,6 @@ var LegalHoldService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _LegalHoldService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _LegalHoldService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _LegalHoldService_Erase_Handler,
 		},
@@ -1052,7 +932,6 @@ const (
 	AccessReviewService_Add_FullMethodName   = "/loft.AccessReviewService/Add"
 	AccessReviewService_Get_FullMethodName   = "/loft.AccessReviewService/Get"
 	AccessReviewService_Patch_FullMethodName = "/loft.AccessReviewService/Patch"
-	AccessReviewService_Apply_FullMethodName = "/loft.AccessReviewService/Apply"
 	AccessReviewService_Erase_FullMethodName = "/loft.AccessReviewService/Erase"
 	AccessReviewService_List_FullMethodName  = "/loft.AccessReviewService/List"
 )
@@ -1067,8 +946,6 @@ type AccessReviewServiceClient interface {
 	Get(ctx context.Context, in *AccessReviewGetRequest, opts ...grpc.CallOption) (*AccessReview, error)
 	// Patch updates an existing AccessReview
 	Patch(ctx context.Context, in *AccessReviewPatchRequest, opts ...grpc.CallOption) (*AccessReview, error)
-	// Apply applies a patch document to an existing AccessReview
-	Apply(ctx context.Context, in *AccessReviewApplyRequest, opts ...grpc.CallOption) (*AccessReview, error)
 	// Erase deletes a AccessReview
 	Erase(ctx context.Context, in *AccessReviewRef, opts ...grpc.CallOption) (*AccessReviewEraseResponse, error)
 	// List reads AccessReviews a page at a time.
@@ -1113,16 +990,6 @@ func (c *accessReviewServiceClient) Patch(ctx context.Context, in *AccessReviewP
 	return out, nil
 }
 
-func (c *accessReviewServiceClient) Apply(ctx context.Context, in *AccessReviewApplyRequest, opts ...grpc.CallOption) (*AccessReview, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(AccessReview)
-	err := c.cc.Invoke(ctx, AccessReviewService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *accessReviewServiceClient) Erase(ctx context.Context, in *AccessReviewRef, opts ...grpc.CallOption) (*AccessReviewEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(AccessReviewEraseResponse)
@@ -1153,8 +1020,6 @@ type AccessReviewServiceServer interface {
 	Get(context.Context, *AccessReviewGetRequest) (*AccessReview, error)
 	// Patch updates an existing AccessReview
 	Patch(context.Context, *AccessReviewPatchRequest) (*AccessReview, error)
-	// Apply applies a patch document to an existing AccessReview
-	Apply(context.Context, *AccessReviewApplyRequest) (*AccessReview, error)
 	// Erase deletes a AccessReview
 	Erase(context.Context, *AccessReviewRef) (*AccessReviewEraseResponse, error)
 	// List reads AccessReviews a page at a time.
@@ -1177,9 +1042,6 @@ func (UnimplementedAccessReviewServiceServer) Get(context.Context, *AccessReview
 }
 func (UnimplementedAccessReviewServiceServer) Patch(context.Context, *AccessReviewPatchRequest) (*AccessReview, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedAccessReviewServiceServer) Apply(context.Context, *AccessReviewApplyRequest) (*AccessReview, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedAccessReviewServiceServer) Erase(context.Context, *AccessReviewRef) (*AccessReviewEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -1262,24 +1124,6 @@ func _AccessReviewService_Patch_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AccessReviewService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(AccessReviewApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AccessReviewServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AccessReviewService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AccessReviewServiceServer).Apply(ctx, req.(*AccessReviewApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _AccessReviewService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(AccessReviewRef)
 	if err := dec(in); err != nil {
@@ -1334,10 +1178,6 @@ var AccessReviewService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _AccessReviewService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _AccessReviewService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

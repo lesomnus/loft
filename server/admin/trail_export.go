@@ -32,6 +32,7 @@ import (
 	"github.com/lesomnus/loft/internal/ent"
 	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/lesomnus/loft/internal/identity"
+	"github.com/lesomnus/loft/internal/refusal"
 	"github.com/lesomnus/loft/server/operator"
 	"github.com/lesomnus/loft/server/pd"
 )
@@ -336,9 +337,9 @@ func recipientsOf(vs []string) ([]age.Recipient, error) {
 var sealing = &plugin.ClientUI{
 	DisplayMessage: func(name, message string) error { return nil },
 	RequestValue: func(name, prompt string, _ bool) (string, error) {
-		return "", fmt.Errorf("age-plugin-%s asks %q, and sealing asks nothing", name, prompt)
+		return "", refusal.Errorf(codes.FailedPrecondition, "age-plugin-%s asks %q, and sealing asks nothing", name, prompt)
 	},
 	Confirm: func(name, prompt, _, _ string) (bool, error) {
-		return false, fmt.Errorf("age-plugin-%s asks %q, and sealing asks nothing", name, prompt)
+		return false, refusal.Errorf(codes.FailedPrecondition, "age-plugin-%s asks %q, and sealing asks nothing", name, prompt)
 	},
 }

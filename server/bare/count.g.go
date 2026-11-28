@@ -8,12 +8,10 @@ import (
 	errors "errors"
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
-	asset "github.com/lesomnus/loft/internal/ent/asset"
 	countfinding "github.com/lesomnus/loft/internal/ent/countfinding"
 	inventorycount "github.com/lesomnus/loft/internal/ent/inventorycount"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -37,11 +35,14 @@ type InventoryCountServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewInventoryCountServiceServer(db *ent.Client, opts ...Option) loft.InventoryCountServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return InventoryCountServiceServer{Store: s.Store}
 }
@@ -171,12 +172,12 @@ func (st InventoryCountServiceServer) create(ctx context.Context, req *loft.Inve
 	}
 	q.SetStatus(req.GetStatus())
 	if req.HasDateStarted() {
-		q.SetDateStarted(req.GetDateStarted().AsTime())
+		q.SetDateStarted(written(req.GetDateStarted().AsTime()))
 	} else {
 		q.SetDateStarted(st.now())
 	}
 	if req.HasDateClosed() {
-		q.SetDateClosed(req.GetDateClosed().AsTime())
+		q.SetDateClosed(written(req.GetDateClosed().AsTime()))
 	}
 	if req.HasStartedBy() {
 		if v, err := entuuid.FromBytes(req.GetStartedBy()); err != nil {
@@ -187,7 +188,7 @@ func (st InventoryCountServiceServer) create(ctx context.Context, req *loft.Inve
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -197,7 +198,10 @@ func (st InventoryCountServiceServer) create(ctx context.Context, req *loft.Inve
 }
 
 func (s InventoryCountServiceServer) Add(ctx context.Context, req *loft.InventoryCountAddRequest) (*loft.InventoryCount, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -212,7 +216,7 @@ func (s InventoryCountServiceServer) Add(ctx context.Context, req *loft.Inventor
 	}
 
 	var stored *ent.InventoryCount
-	if snapshotOptions(s.Rec, loft.InventoryCountService_Add_FullMethodName).Value {
+	if s.images(loft.InventoryCountService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -238,10 +242,11 @@ func (s InventoryCountServiceServer) Add(ctx context.Context, req *loft.Inventor
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.InventoryCountService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.InventoryCount",
+		By:     loft.InventoryCountService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -295,7 +300,9 @@ func (s InventoryCountServiceServer) Get(ctx context.Context, req *loft.Inventor
 	}
 
 	q := s.Db.InventoryCount.Query().Where(p)
-	InventoryCountSelectInit(q, req.GetSelect())
+	if err := InventoryCountSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -357,31 +364,61 @@ func InventoryCountSelectedFields(m *loft.InventoryCountSelect) []string {
 	return vs
 }
 
-func InventoryCountSelect(q *ent.InventoryCountQuery, m *loft.InventoryCountSelect) {
+// InventoryCountSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func InventoryCountSelect(ctx context.Context, scope Scope, q *ent.InventoryCountQuery, m *loft.InventoryCountSelect) error {
 	if !m.GetAll() {
 		fields := InventoryCountSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasScope() {
+		p, err := AssetNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithScope(func(q *ent.AssetQuery) {
-			q.Where(asset.DateErasedIsNil())
-			AssetSelect(q, m.GetScope())
+			if p != nil {
+				q.Where(p)
+			}
+			err = AssetSelect(ctx, scope, q, m.GetScope())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func InventoryCountSelectInit(q *ent.InventoryCountQuery, m *loft.InventoryCountSelect) {
+// InventoryCountSelectInit is [InventoryCountSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func InventoryCountSelectInit(ctx context.Context, scope Scope, q *ent.InventoryCountQuery, m *loft.InventoryCountSelect) error {
 	if m != nil {
-		InventoryCountSelect(q, m)
+		return InventoryCountSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s InventoryCountServiceServer) Patch(ctx context.Context, req *loft.InventoryCountPatchRequest) (*loft.InventoryCount, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(inventoryCountOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -430,13 +467,6 @@ var inventoryCountOrmEntity = ormpatch.MustEntityOf(loft.File_loft_count_proto, 
 var inventoryCountPatchColumns = entpatch.Columns{
 	1: inventorycount.FieldId, 2: inventorycount.TenantColumn, 5: inventorycount.FieldName, 6: inventorycount.FieldDesc, 8: inventorycount.ScopeColumn, 9: inventorycount.FieldStatus, 10: inventorycount.FieldDateStarted, 11: inventorycount.FieldDateClosed, 12: inventorycount.FieldStartedBy, 13: inventorycount.FieldDateUpdated, 14: inventorycount.FieldDateErased, 15: inventorycount.FieldDateCreated, 16: inventorycount.FieldSelfService, 17: inventorycount.FieldFindingsVersion}
 
-func (s InventoryCountServiceServer) Apply(ctx context.Context, req *loft.InventoryCountApplyRequest) (*loft.InventoryCount, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.InventoryCountService_Apply_FullMethodName)
-}
-
 func (s InventoryCountServiceServer) apply(ctx context.Context, ref *loft.InventoryCountRef, doc *patchpb.Patch, by string) (*loft.InventoryCount, error) {
 	plan := &ormpatch.Plan{Entity: inventoryCountOrmEntity}
 	if doc != nil {
@@ -448,6 +478,14 @@ func (s InventoryCountServiceServer) apply(ctx context.Context, ref *loft.Invent
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 10, 11, 13, 14, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, inventoryCountPatchColumns, s.Db.Dialect())
@@ -458,7 +496,7 @@ func (s InventoryCountServiceServer) apply(ctx context.Context, ref *loft.Invent
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -479,7 +517,7 @@ func (s InventoryCountServiceServer) apply(ctx context.Context, ref *loft.Invent
 	}
 
 	var previous *loft.InventoryCount
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -548,7 +586,8 @@ func (s InventoryCountServiceServer) apply(ctx context.Context, ref *loft.Invent
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.InventoryCount",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -565,6 +604,9 @@ func (s InventoryCountServiceServer) apply(ctx context.Context, ref *loft.Invent
 }
 
 func (s InventoryCountServiceServer) Erase(ctx context.Context, req *loft.InventoryCountRef) (*loft.InventoryCountEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := InventoryCountPick(req)
 	if err != nil {
 		return nil, err
@@ -574,7 +616,7 @@ func (s InventoryCountServiceServer) Erase(ctx context.Context, req *loft.Invent
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -585,8 +627,8 @@ func (s InventoryCountServiceServer) Erase(ctx context.Context, req *loft.Invent
 
 	var k any
 	var previous *loft.InventoryCount
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.InventoryCountService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.InventoryCountService_Erase_FullMethodName)
 		var v *ent.InventoryCount
 		var err error
 		if images.Previous {
@@ -617,7 +659,8 @@ func (s InventoryCountServiceServer) Erase(ctx context.Context, req *loft.Invent
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.InventoryCount",
 			By:       loft.InventoryCountService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -677,11 +720,14 @@ type CountFindingServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewCountFindingServiceServer(db *ent.Client, opts ...Option) loft.CountFindingServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return CountFindingServiceServer{Store: s.Store}
 }
@@ -845,7 +891,7 @@ func (st CountFindingServiceServer) create(ctx context.Context, req *loft.CountF
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -857,7 +903,7 @@ func (st CountFindingServiceServer) create(ctx context.Context, req *loft.CountF
 		}
 	}
 	if req.HasDateSeen() {
-		q.SetDateSeen(req.GetDateSeen().AsTime())
+		q.SetDateSeen(written(req.GetDateSeen().AsTime()))
 	} else {
 		q.SetDateSeen(st.now())
 	}
@@ -870,13 +916,16 @@ func (st CountFindingServiceServer) create(ctx context.Context, req *loft.CountF
 	}
 	q.SetResolution(req.GetResolution())
 	if req.HasDateResolved() {
-		q.SetDateResolved(req.GetDateResolved().AsTime())
+		q.SetDateResolved(written(req.GetDateResolved().AsTime()))
 	}
 	return q, ds, nil
 }
 
 func (s CountFindingServiceServer) Add(ctx context.Context, req *loft.CountFindingAddRequest) (*loft.CountFinding, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -891,7 +940,7 @@ func (s CountFindingServiceServer) Add(ctx context.Context, req *loft.CountFindi
 	}
 
 	var stored *ent.CountFinding
-	if snapshotOptions(s.Rec, loft.CountFindingService_Add_FullMethodName).Value {
+	if s.images(loft.CountFindingService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -917,10 +966,11 @@ func (s CountFindingServiceServer) Add(ctx context.Context, req *loft.CountFindi
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    loft.CountFindingService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "loft.CountFinding",
+		By:     loft.CountFindingService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -974,7 +1024,9 @@ func (s CountFindingServiceServer) Get(ctx context.Context, req *loft.CountFindi
 	}
 
 	q := s.Db.CountFinding.Query().Where(p)
-	CountFindingSelectInit(q, req.GetSelect())
+	if err := CountFindingSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -1036,37 +1088,76 @@ func CountFindingSelectedFields(m *loft.CountFindingSelect) []string {
 	return vs
 }
 
-func CountFindingSelect(q *ent.CountFindingQuery, m *loft.CountFindingSelect) {
+// CountFindingSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func CountFindingSelect(ctx context.Context, scope Scope, q *ent.CountFindingQuery, m *loft.CountFindingSelect) error {
 	if !m.GetAll() {
 		fields := CountFindingSelectedFields(m)
 		q.Select(fields...)
 	}
 	if m.HasTenant() {
+		p, err := TenantNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithTenant(func(q *ent.TenantQuery) {
-			TenantSelect(q, m.GetTenant())
+			if p != nil {
+				q.Where(p)
+			}
+			err = TenantSelect(ctx, scope, q, m.GetTenant())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasCount() {
+		p, err := InventoryCountNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithCount(func(q *ent.InventoryCountQuery) {
-			q.Where(inventorycount.DateErasedIsNil())
-			InventoryCountSelect(q, m.GetCount())
+			if p != nil {
+				q.Where(p)
+			}
+			err = InventoryCountSelect(ctx, scope, q, m.GetCount())
 		})
+		if err != nil {
+			return err
+		}
 	}
 	if m.HasAsset() {
+		p, err := AssetNarrow(ctx, scope, nil)
+		if err != nil {
+			return err
+		}
 		q.WithAsset(func(q *ent.AssetQuery) {
-			q.Where(asset.DateErasedIsNil())
-			AssetSelect(q, m.GetAsset())
+			if p != nil {
+				q.Where(p)
+			}
+			err = AssetSelect(ctx, scope, q, m.GetAsset())
 		})
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
-func CountFindingSelectInit(q *ent.CountFindingQuery, m *loft.CountFindingSelect) {
+// CountFindingSelectInit is [CountFindingSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func CountFindingSelectInit(ctx context.Context, scope Scope, q *ent.CountFindingQuery, m *loft.CountFindingSelect) error {
 	if m != nil {
-		CountFindingSelect(q, m)
+		return CountFindingSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s CountFindingServiceServer) Patch(ctx context.Context, req *loft.CountFindingPatchRequest) (*loft.CountFinding, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(countFindingOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -1115,13 +1206,6 @@ var countFindingOrmEntity = ormpatch.MustEntityOf(loft.File_loft_count_proto, "C
 var countFindingPatchColumns = entpatch.Columns{
 	1: countfinding.FieldId, 2: countfinding.TenantColumn, 6: countfinding.FieldDesc, 8: countfinding.CountColumn, 9: countfinding.AssetColumn, 10: countfinding.FieldLabelId, 11: countfinding.FieldKind, 12: countfinding.FieldObservedParentId, 13: countfinding.FieldDateUpdated, 15: countfinding.FieldDateCreated, 16: countfinding.FieldExpectedParentId, 17: countfinding.FieldDateSeen, 18: countfinding.FieldRecordedBy, 19: countfinding.FieldResolution, 20: countfinding.FieldDateResolved}
 
-func (s CountFindingServiceServer) Apply(ctx context.Context, req *loft.CountFindingApplyRequest) (*loft.CountFinding, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
-	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), loft.CountFindingService_Apply_FullMethodName)
-}
-
 func (s CountFindingServiceServer) apply(ctx context.Context, ref *loft.CountFindingRef, doc *patchpb.Patch, by string) (*loft.CountFinding, error) {
 	plan := &ormpatch.Plan{Entity: countFindingOrmEntity}
 	if doc != nil {
@@ -1133,6 +1217,14 @@ func (s CountFindingServiceServer) apply(ctx context.Context, ref *loft.CountFin
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 15, 17, 20:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, countFindingPatchColumns, s.Db.Dialect())
@@ -1143,7 +1235,7 @@ func (s CountFindingServiceServer) apply(ctx context.Context, ref *loft.CountFin
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1164,7 +1256,7 @@ func (s CountFindingServiceServer) apply(ctx context.Context, ref *loft.CountFin
 	}
 
 	var previous *loft.CountFinding
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -1233,7 +1325,8 @@ func (s CountFindingServiceServer) apply(ctx context.Context, ref *loft.CountFin
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.CountFinding",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -1250,6 +1343,9 @@ func (s CountFindingServiceServer) apply(ctx context.Context, ref *loft.CountFin
 }
 
 func (s CountFindingServiceServer) Erase(ctx context.Context, req *loft.CountFindingRef) (*loft.CountFindingEraseResponse, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	p, err := CountFindingPick(req)
 	if err != nil {
 		return nil, err
@@ -1259,7 +1355,7 @@ func (s CountFindingServiceServer) Erase(ctx context.Context, req *loft.CountFin
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1270,8 +1366,8 @@ func (s CountFindingServiceServer) Erase(ctx context.Context, req *loft.CountFin
 
 	var k any
 	var previous *loft.CountFinding
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, loft.CountFindingService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(loft.CountFindingService_Erase_FullMethodName)
 		var v *ent.CountFinding
 		var err error
 		if images.Previous {
@@ -1296,10 +1392,14 @@ func (s CountFindingServiceServer) Erase(ctx context.Context, req *loft.CountFin
 	tx.Writing()
 	n, err := st.Db.CountFinding.Delete().Where(p).Exec(ctx)
 	if err != nil {
+		if err, ok := err.(*ent.ConstraintError); ok && sqlgraph.IsForeignKeyConstraintError(err) {
+			return nil, status.Error(codes.FailedPrecondition, "CountFinding is still named by another row and cannot be erased")
+		}
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "loft.CountFinding",
 			By:       loft.CountFindingService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
