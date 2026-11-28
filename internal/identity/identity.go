@@ -67,9 +67,10 @@ type Config struct {
 	CaFile string `yaml:"ca_file"`
 	// Key is the key Loft acts with on an external roster: `env:NAME`,
 	// `file:PATH`, or the key itself. It is the tenant's own key (`rt_`,
-	// roster's `docs/apps.md` shape C), on the holder `loft` installed there
-	// (`roster app install --tenant <alias> ... loft`, then `roster key add
-	// --tenant <alias> --holder loft`): one tenant, the key's own, which no
+	// roster's `docs/apps.md` shape C), on the holder `loft` installing it
+	// as an app made there (`roster app install --tenant <alias> --allow ...
+	// --serves '/loft.*/*' loft`, then `roster key add --tenant <alias>
+	// --holder loft`, [AllowMethods]): one tenant, the key's own, which no
 	// call can name another of.
 	Key string `yaml:"key"`
 	// Db is the embedded roster's database. Empty is `roster.db` in the

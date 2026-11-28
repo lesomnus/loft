@@ -60,9 +60,11 @@ spin:
 #
 # `addr` is a roster deployment of its own. `key` is what Loft acts with there,
 # as `env:NAME`, `file:PATH` or the key itself: the `rt_` of the tenant this
-# deployment serves, on the holder installing Loft made there (`roster app
-# install --tenant acme ... loft`, then `roster key add --tenant acme --holder
-# loft`; roster's docs/apps.md, shape C).
+# deployment serves, on the holder installing Loft as an app made there
+# (`roster --as <operator> app install --tenant acme --allow ... --serves
+# '/loft.*/*' --administer admin loft`, then `roster --as <operator> key add
+# --tenant acme --holder loft`; roster's docs/apps.md, shape C, and
+# docs/dev/identity.md).
 #
 # `tenant` is the roster tenant this deployment serves (D85), which is its
 # workspace: `loft init` puts it up by the same identifier, and a holder of it

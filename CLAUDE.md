@@ -366,12 +366,25 @@ on: who owns the workspace is whom roster binds `loft-owner`, which a
 member leaving here does not change (D89). `loft identity depart` does it now
 for one member, and `Lifecycle.Reconcile` finds what the stream missed -- it
 replays nothing -- every `app.members.reconcile` by itself, and now with
-`loft identity reconcile`. The role Loft is installed with carries every
-method in `identity.AgentMethods` -- `/loft.*/*` among them, so that the
-roles it writes are grants it may make -- and is installed with `--administer
-'/loft.*/*'`, without which the tenant's administrators could bind none of
-them; installing again leaves an existing role as it is, and a role is
-changed with `roster role patch`, the whole list (`docs/dev/identity.md`).
+`loft identity reconcile`. While roster cannot be asked the sweep decides
+nothing of whom it could not ask, and fails no pass for it.
+
+Loft is an app at roster (roster's `docs/apps.md`), installed on either
+roster by one road with the same lists (D92): `roster app install` beside
+it, roster's `cli.InstallApp` in this process (`identity.embedded.agent`).
+`--allow` is `identity.AllowMethods`, roster's role `loft-app`: what Loft
+asks roster, and no verb over Loft's roles; `--serves '/loft.*/*'` is
+`loft-everything`, a role of Loft's bound to its holder, so that the roles
+it writes are grants it may make; and roster's `app-administrator`, bound
+for Loft, is how it writes, widens and binds them. `--administer` names
+nobody in this process, and beside it whom the operator names -- the docs
+say the tenant's `admin` -- who then holds every method a role of Loft's may
+hold and binds Loft's roles at roster. The key allows
+`identity.AgentMethods`, the role and binding verbs among them. Every role
+Loft writes says `app`. Installing again leaves an existing role as it is:
+`loft-app` is changed with `roster role patch`, the whole list
+(`docs/dev/identity.md`), and in this process Loft adds to it what a later
+build asks.
 
 Through roster's issuer instead (`auth.sso`, `server/sso`), Loft is a relying
 party in the `itself` shape of roster's `docs/relying-party.md`: `GET
