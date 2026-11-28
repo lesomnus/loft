@@ -13,7 +13,8 @@ x-search: &search
   LOFT_APP_SEARCH_OPENSEARCH_ADDRS: https://opensearch:9200
   LOFT_APP_SEARCH_OPENSEARCH_USERNAME: loft
   LOFT_APP_SEARCH_OPENSEARCH_PASSWORD: file:/run/secrets/search_password
-  LOFT_APP_SEARCH_OPENSEARCH_CA_FILE: /run/secrets/search-ca.pem
+  # A value, the PEM or a reference to it; `$$` is compose's `$`.
+  LOFT_APP_SEARCH_OPENSEARCH_CA: $${file:/run/secrets/search-ca.pem}
 
 services:
   opensearch:

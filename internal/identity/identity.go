@@ -51,6 +51,7 @@ import (
 	rostercore "github.com/lesomnus/roster/server/core"
 	"github.com/lesomnus/roster/server/front"
 	"github.com/lesomnus/roster/standing"
+	"github.com/lesomnus/xli/cfg/ref"
 
 	"github.com/lesomnus/loft/internal/refusal"
 	"github.com/lesomnus/loft/server/policy"
@@ -63,9 +64,10 @@ type Config struct {
 	Addr string `yaml:"addr"`
 	// Insecure dials an external roster in plaintext, for a lab.
 	Insecure bool `yaml:"insecure"`
-	// CaFile pins the CA an external roster's certificate chains to; empty is
-	// the system pool.
-	CaFile string `yaml:"ca_file"`
+	// Ca pins the CA an external roster's certificate chains to, as PEM: the
+	// bundle itself, or `${file:/path}` -- a value, as payday's `tls.ca` is,
+	// read when the store opens. Empty is the system pool.
+	Ca ref.String `yaml:"ca"`
 	// Key is the key Loft acts with on an external roster: `env:NAME`,
 	// `file:PATH`, or the key itself. It is the tenant's own key (`rt_`,
 	// roster's `docs/apps.md` shape C), on the holder `loft` installing it
@@ -294,8 +296,8 @@ func Open(ctx context.Context, cfg Config, stateDir string, log *slog.Logger) (*
 	}
 	s := &Store{cfg: cfg, log: log, agents: map[string]bool{}, now: time.Now}
 	if cfg.Embedded() {
-		if cfg.Key != "" || cfg.CaFile != "" || cfg.Insecure || cfg.AccountUrl != "" || cfg.ConsoleUrl != "" {
-			return nil, errors.New("auth.roster: key, ca_file, insecure, account_url and console_url are an external roster's, and addr names none")
+		if cfg.Key != "" || !cfg.Ca.IsZero() || cfg.Insecure || cfg.AccountUrl != "" || cfg.ConsoleUrl != "" {
+			return nil, errors.New("auth.roster: key, ca, insecure, account_url and console_url are an external roster's, and addr names none")
 		}
 		em, err := openEmbedded(ctx, cfg, stateDir, log)
 		if err != nil {
@@ -333,14 +335,14 @@ func Open(ctx context.Context, cfg Config, stateDir string, log *slog.Logger) (*
 	switch {
 	case cfg.Insecure:
 		creds = insecure.NewCredentials()
-	case cfg.CaFile != "":
-		pem, err := os.ReadFile(cfg.CaFile)
+	case !cfg.Ca.IsZero():
+		pem, err := cfg.Ca.Value()
 		if err != nil {
-			return nil, fmt.Errorf("auth.roster.ca_file: %w", err)
+			return nil, fmt.Errorf("auth.roster.ca: %w", err)
 		}
 		pool := x509.NewCertPool()
-		if !pool.AppendCertsFromPEM(pem) {
-			return nil, fmt.Errorf("auth.roster.ca_file: %s holds no certificate", cfg.CaFile)
+		if !pool.AppendCertsFromPEM([]byte(pem)) {
+			return nil, errors.New("auth.roster.ca: no certificate in it")
 		}
 		creds = credentials.NewTLS(&tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12})
 	default:

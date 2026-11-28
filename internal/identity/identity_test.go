@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync/atomic"
@@ -16,6 +17,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/xli"
+	"github.com/lesomnus/xli/cfg/ref"
 	"github.com/lesomnus/z"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
@@ -897,4 +899,26 @@ func TestTheRosterInThisProcessSaysWhereItIs(t *testing.T) {
 
 	x.NotNil(s.em)
 	x.NotNil(s.em.rs.Auth, "served with what a roster falls back on, and its warning")
+}
+
+// TestTheRostersCaIsAValue: `auth.roster.ca` is the PEM, or `${file:…}`, as
+// payday's `tls.ca` is; one with no certificate in it is refused as the store
+// opens, by its key. On the roster in this process it is refused as any of an
+// external roster's keys is.
+func TestTheRostersCaIsAValue(t *testing.T) {
+	x := require.New(t)
+	ctx := t.Context()
+
+	var pem ref.String
+	x.NoError(pem.UnmarshalText([]byte("no certificate")))
+	_, err := Open(ctx, Config{Addr: "127.0.0.1:1", Key: "rt_nobody", Ca: pem}, "", nil)
+	x.ErrorContains(err, "auth.roster.ca: no certificate in it")
+
+	var missing ref.String
+	x.NoError(missing.SetFile(filepath.Join(t.TempDir(), "none.pem")))
+	_, err = Open(ctx, Config{Addr: "127.0.0.1:1", Key: "rt_nobody", Ca: missing}, "", nil)
+	x.ErrorContains(err, "auth.roster.ca: ")
+
+	_, err = Open(ctx, Config{Ca: pem}, t.TempDir(), nil)
+	x.ErrorContains(err, "key, ca, insecure, account_url and console_url are an external roster's")
 }

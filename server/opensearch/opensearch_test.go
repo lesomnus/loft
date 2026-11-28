@@ -14,6 +14,7 @@ import (
 	"time"
 	"uuid"
 
+	"github.com/lesomnus/xli/cfg/ref"
 	"github.com/stretchr/testify/require"
 
 	"github.com/lesomnus/loft/internal/ent"
@@ -68,7 +69,8 @@ func TestAConfigurationItCannotUseIsRefused(t *testing.T) {
 		{opensearch.Config{Addrs: []string{"https://admin:secret@search-0:9200"}}, "username and password"},
 		{opensearch.Config{Addrs: []string{"https://search-0:9200"}, Index: "Loft"}, "not the start of an index name"},
 		{opensearch.Config{Addrs: []string{"https://search-0:9200"}, Index: "-loft"}, "not the start of an index name"},
-		{opensearch.Config{Addrs: []string{"https://search-0:9200"}, CaFile: filepath.Join(t.TempDir(), "none.pem")}, "ca_file"},
+		{withCa(t, "none.pem", nil), "app.search.opensearch.ca"},
+		{withCa(t, "empty.pem", []byte("no certificate\n")), "app.search.opensearch.ca: no certificate in it"},
 	} {
 		_, err := opensearch.New(v.c, plain)
 		require.ErrorContains(t, err, v.says, "%+v", v.c)
@@ -126,7 +128,8 @@ func TestItSignsInAndTrustsTheCaItIsGiven(t *testing.T) {
 		x.True(ok)
 		return os.Getenv(v), nil
 	}
-	good := opensearch.Config{Addrs: []string{s.URL}, Username: "loft", Password: "env:LOFT_TEST_SEARCH_PASSWORD", CaFile: ca}
+	good := opensearch.Config{Addrs: []string{s.URL}, Username: "loft", Password: "env:LOFT_TEST_SEARCH_PASSWORD"}
+	x.NoError(good.Ca.SetFile(ca))
 	c, err := opensearch.New(good, resolve)
 	x.NoError(err)
 	_, err = c.Status(t.Context(), opensearch.Assets)
@@ -144,7 +147,7 @@ func TestItSignsInAndTrustsTheCaItIsGiven(t *testing.T) {
 	x.Equal("security_exception", e.Type)
 
 	untrusted := good
-	untrusted.CaFile = ""
+	untrusted.Ca = ref.String{}
 	c, err = opensearch.New(untrusted, resolve)
 	x.NoError(err)
 	_, err = c.Status(t.Context(), opensearch.Assets)
@@ -223,4 +226,17 @@ func TestADocumentIsFoldedAndVersionedByItsNewestRow(t *testing.T) {
 	x.Empty(d.Type)
 	x.Empty(d.TypeId)
 	x.Equal(a.TenantId.String(), d.Tenant)
+}
+
+// withCa is a configuration whose CA is the file `name`, written with `b`
+// unless it is nil.
+func withCa(t *testing.T, name string, b []byte) opensearch.Config {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), name)
+	if b != nil {
+		require.NoError(t, os.WriteFile(path, b, 0o600))
+	}
+	c := opensearch.Config{Addrs: []string{"https://search-0:9200"}}
+	require.NoError(t, c.Ca.SetFile(path))
+	return c
 }

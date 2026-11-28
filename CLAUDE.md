@@ -69,7 +69,10 @@ payday's grant ends at `date_expired`, so an epoch-7 store's
 `app.billing.levyan.tls` name no files any more (`cert`, `key`,
 `client_ca` and `ca` hold the PEM or `${file:…}`), so an epoch-7
 configuration that says `cert_file`, `key_file`, `client_ca_file` or
-`ca_file` there is refused.
+`ca_file` there is refused. Loft's own two keys that named a CA's file,
+`auth.roster.ca_file` and `app.search.opensearch.ca_file`, are values the
+same way (`auth.roster.ca`, `app.search.opensearch.ca`), and an epoch-7
+configuration that says either is refused too.
 
 From launch the rules below that keep an earlier build's data readable
 apply, and the epoch does not move without the owner's word.

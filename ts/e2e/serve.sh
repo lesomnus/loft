@@ -97,7 +97,10 @@ if [ -n "${E2E_OPENSEARCH:-}" ]; then
 		;;
 	esac
 	export LOFT_APP_SEARCH_OPENSEARCH_ADDRS="$scheme://$node"
-	export LOFT_APP_SEARCH_OPENSEARCH_CA_FILE="${E2E_OPENSEARCH_CA:-}"
+	# The CA as a value (`app.search.opensearch.ca`): a reference to its file.
+	if [ -n "${E2E_OPENSEARCH_CA:-}" ]; then
+		export LOFT_APP_SEARCH_OPENSEARCH_CA="\${file:${E2E_OPENSEARCH_CA}}"
+	fi
 	export LOFT_APP_SEARCH_OPENSEARCH_INDEX="e2e-$port"
 fi
 export LOFT_DB_MIGRATE=true

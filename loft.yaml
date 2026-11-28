@@ -89,7 +89,7 @@ spin:
 #     # tenant: acme
 #     # account_url: https://id.example.com/
 #     # console_url: https://roster.example.com/
-#     # ca_file: /etc/loft/roster-ca.pem
+#     # ca: ${file:/etc/loft/roster-ca.pem}   # the PEM, or a reference to it
 #   # or, in this process on PostgreSQL:
 #   roster:
 #     db:

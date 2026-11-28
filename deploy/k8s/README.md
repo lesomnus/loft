@@ -133,7 +133,7 @@ resources:
       ```
 
     - **base가 하는 것.** Secret `loft-roster-key`의 `key`를 세 컨테이너(`migrate`, `loft`, `loft-admin`)의 `/run/secrets/loft-roster/`에 붙입니다. 셋 모두 설정의 roster를 열고, 열 때 키를 읽기 때문입니다. 이 Secret도, Secret `loft`의 `roster-db-dsn`도 `optional`입니다. 그래서 같은 base로 내장 roster도 띄웁니다.
-    - **설정.** base의 `config.yaml`이 이 모양입니다. 섬기는 테넌트는 키의 테넌트이고, `tenant:`를 적으면 그것과 맞아야 합니다. roster의 참조 배포는 클러스터 안에서 평문 gRPC(Service `roster-data`, 8080)이므로 `insecure: true`를 씁니다. 그 참조 배포에는 NetworkPolicy가 없으니, roster의 오버레이가 Loft의 파드(와 roster를 묻는 다른 앱의 파드)만 그 포트에 닿게 합니다. 그 밖이면 TLS이고, 사설 CA는 `ca_file`로 줍니다.
+    - **설정.** base의 `config.yaml`이 이 모양입니다. 섬기는 테넌트는 키의 테넌트이고, `tenant:`를 적으면 그것과 맞아야 합니다. roster의 참조 배포는 클러스터 안에서 평문 gRPC(Service `roster-data`, 8080)이므로 `insecure: true`를 씁니다. 그 참조 배포에는 NetworkPolicy가 없으니, roster의 오버레이가 Loft의 파드(와 roster를 묻는 다른 앱의 파드)만 그 포트에 닿게 합니다. 그 밖이면 TLS이고, 사설 CA는 `ca`로 줍니다(PEM 그대로, 또는 `${file:/경로}`).
 
       ```yaml
       auth:
