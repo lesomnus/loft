@@ -52,6 +52,7 @@ import (
 	"github.com/lesomnus/roster/server/front"
 	"github.com/lesomnus/roster/standing"
 
+	"github.com/lesomnus/loft/internal/refusal"
 	"github.com/lesomnus/loft/server/policy"
 )
 
@@ -228,17 +229,17 @@ var (
 	// ErrSecondFactor is a right password for somebody who has more to prove:
 	// a second factor, which they prove at roster's issuer. A password alone
 	// is never a sign-in for them.
-	ErrSecondFactor = errors.New("a second factor is asked for: sign in through the issuer")
+	ErrSecondFactor = refusal.New(codes.FailedPrecondition, "a second factor is asked for: sign in through the issuer")
 	// ErrNoTenant is the tenant this deployment serves not being there: on
 	// the roster in this process before `loft init` made it, and on a roster
 	// of its own before its operator did, or a key of another one's.
-	ErrNoTenant = errors.New("the tenant this deployment serves is not there")
+	ErrNoTenant = refusal.New(codes.FailedPrecondition, "the tenant this deployment serves is not there")
 	// ErrNoPerson is nobody by that name in the tenant this deployment
 	// serves: `standing`'s, which [Store.StandingOf] answers.
 	ErrNoPerson = standing.ErrNoPerson
 	// ErrExternal is an operation only the embedded roster takes: on an
 	// external one it is the tenant administrator's, at roster.
-	ErrExternal = errors.New("people and the tenant are made at roster, which is not this process")
+	ErrExternal = refusal.New(codes.FailedPrecondition, "people and the tenant are made at roster, which is not this process")
 	// ErrUnreachable is a roster that could not be asked. A session is not
 	// served while it lasts: what roster would have said is not known. It is
 	// `standing`'s, which [Store.Held] answers.
@@ -671,7 +672,7 @@ func (s *Store) tenantAlias(ctx context.Context) (string, error) {
 		return "", err
 	}
 	if s.cfg.Tenant != "" && s.cfg.Tenant != own {
-		return "", fmt.Errorf("auth.roster.tenant: @%s, and this deployment's key is @%s's", s.cfg.Tenant, own)
+		return "", refusal.Errorf(codes.FailedPrecondition, "auth.roster.tenant: @%s, and this deployment's key is @%s's", s.cfg.Tenant, own)
 	}
 
 	return own, nil
@@ -846,7 +847,7 @@ func (s *Store) Bind(ctx context.Context, role string, holder pdid.Id) error {
 
 // ErrRoleGone is a role the tenant at roster has none by the alias Loft wrote
 // it under: taken away, or made another, which is the tenant's.
-var ErrRoleGone = errors.New("the tenant at roster has no role by that alias")
+var ErrRoleGone = refusal.New(codes.NotFound, "the tenant at roster has no role by that alias")
 
 // WidenRole gives the tenant's role `alias` at roster `methods` as well, as
 // the holder Loft is there (`RoleService.Widen`, #327's decision 32): only

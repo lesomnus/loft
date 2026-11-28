@@ -27,6 +27,8 @@ import (
 	"github.com/lesomnus/roster/rstr"
 	rostercore "github.com/lesomnus/roster/server/core"
 	"github.com/lesomnus/roster/server/forget"
+
+	"github.com/lesomnus/loft/internal/refusal"
 )
 
 // embedded is roster in this process: its server on an in-process listener
@@ -252,7 +254,7 @@ func (s *Store) EnsureTenant(ctx context.Context, want Tenant) (Tenant, error) {
 	t, err := s.Tenant(ctx)
 	switch {
 	case err == nil && t.Id != want.Id:
-		return Tenant{}, fmt.Errorf("@%s at roster is %s, and the workspace here is %s", alias, t.Id, want.Id)
+		return Tenant{}, refusal.Errorf(codes.FailedPrecondition, "@%s at roster is %s, and the workspace here is %s", alias, t.Id, want.Id)
 	case !errors.Is(err, ErrNoTenant):
 		return t, err
 	}
@@ -515,7 +517,7 @@ func (s *Store) Adopt(ctx context.Context, people []Adoptee, password string) (A
 
 	for _, p := range people {
 		if p.Alias == Agent {
-			return out, fmt.Errorf("@%s/%s: the name Loft acts by at roster; nobody else can have it there", alias, p.Alias)
+			return out, refusal.Errorf(codes.FailedPrecondition, "@%s/%s: the name Loft acts by at roster; nobody else can have it there", alias, p.Alias)
 		}
 		if _, err := own.Holder().Get(ctx, rstr.HolderGetRequest_builder{Ref: rstr.HolderRef_builder{Id: p.Id.Bytes()}.Build()}.Build()); err == nil {
 			continue
@@ -545,7 +547,7 @@ func (s *Store) Adopt(ctx context.Context, people []Adoptee, password string) (A
 				return out, fmt.Errorf("@%s/%s: %w", alias, p.Alias, err)
 			}
 		case err == nil:
-			return out, fmt.Errorf("@%s/%s: somebody else at roster already", alias, p.Alias)
+			return out, refusal.Errorf(codes.AlreadyExists, "@%s/%s: somebody else at roster already", alias, p.Alias)
 		case status.Code(err) != codes.NotFound:
 			return out, err
 		}

@@ -13,12 +13,14 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"slices"
 
 	"github.com/lesomnus/payday/trail"
+
+	"github.com/lesomnus/loft/internal/refusal"
+	"google.golang.org/grpc/codes"
 )
 
 // Format is what an export says it is, in its manifest, and the one format a
@@ -53,20 +55,20 @@ type Signature struct {
 var (
 	// ErrUnsigned is an export with no signature: one written by a deployment
 	// with no key, which nothing can say has not been changed since.
-	ErrUnsigned = errors.New("the export is not signed")
+	ErrUnsigned = refusal.New(codes.InvalidArgument, "the export is not signed")
 
 	// ErrUntrusted is an export signed by a key nobody said to believe.
-	ErrUntrusted = errors.New("the export is signed by a key that is not trusted")
+	ErrUntrusted = refusal.New(codes.InvalidArgument, "the export is signed by a key that is not trusted")
 
 	// ErrForged is a manifest its signature is not over.
-	ErrForged = errors.New("the export's manifest is not what its key signed")
+	ErrForged = refusal.New(codes.InvalidArgument, "the export's manifest is not what its key signed")
 
 	// ErrAltered is a file that is not what the manifest says it is, or one
 	// it does not list, or one it lists that is not there.
-	ErrAltered = errors.New("the export is not what its manifest says")
+	ErrAltered = refusal.New(codes.InvalidArgument, "the export is not what its manifest says")
 
 	// ErrFormat is an export of a format this build does not read.
-	ErrFormat = errors.New("the export is of a format this build does not read")
+	ErrFormat = refusal.New(codes.InvalidArgument, "the export is of a format this build does not read")
 )
 
 // statement is the bytes a manifest's signature is over: the manifest, after
