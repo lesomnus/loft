@@ -45,6 +45,7 @@ import (
 	"github.com/lesomnus/loft/internal/ent"
 	"github.com/lesomnus/loft/internal/ent/event"
 	"github.com/lesomnus/loft/internal/ent/treelock"
+	"github.com/lesomnus/loft/internal/moment"
 	"github.com/lesomnus/loft/server/mail"
 	"github.com/lesomnus/loft/server/opensearch"
 	"github.com/lesomnus/loft/server/operator"
@@ -369,7 +370,7 @@ func (s Domain) read(ctx context.Context) (*Tx, error) {
 		drv:    s.drv,
 		actor:  fr.Actor,
 		tenant: fr.Tenant,
-		now:    moment(s.deps.now()),
+		now:    moment.Of(s.deps.now()),
 	}, nil
 }
 
@@ -387,11 +388,6 @@ func (t *Tx) store() (past.Store, error) {
 	t.past = past.WithClock(st, func() time.Time { return t.now })
 	return t.past, nil
 }
-
-// moment is a time as the database keeps it, and as payday's past writes one
-// down: in UTC, to the microsecond. An operation's own moment is one, so that
-// what it writes and what it reads back are the same instant.
-func moment(v time.Time) time.Time { return v.UTC().Truncate(time.Microsecond) }
 
 // run is a transaction for an actor in a tenant, over `server`. A deployment's
 // own work passes pdid.Nil as the actor and an ungated server.
@@ -424,7 +420,7 @@ func (d *Deps) run(ctx context.Context, server app.Server, drv dialect.Driver, a
 		drv:    tdrv,
 		actor:  actor,
 		tenant: tenant,
-		now:    moment(d.now()),
+		now:    moment.Of(d.now()),
 		shared: sh,
 	}
 	t.past = past.WithClock(st, func() time.Time { return t.now })
@@ -492,7 +488,7 @@ func (t *Tx) at(v *timestamppb.Timestamp, field string) (time.Time, error) {
 		return t.now, nil
 	}
 
-	at := moment(v.AsTime())
+	at := moment.Of(v.AsTime())
 	if at.After(t.now.Add(5 * time.Minute)) {
 		return time.Time{}, invalid(field, "미래 시각은 기록할 수 없습니다. 이미 일어난 일을 기록합니다")
 	}
@@ -670,7 +666,7 @@ func (t *Tx) lockTree() error {
 		// row of the trail either (payday#108). Two first changes at once
 		// make one, and the second then holds it as it would have held one
 		// that was there.
-		now := t.deps.now()
+		now := moment.Of(t.deps.now())
 		if err := t.insertOnce(treelock.Table, []string{treelock.FieldTenantId},
 			[]string{treelock.FieldId, treelock.FieldTenantId, treelock.FieldVersion, treelock.FieldDateCreated, treelock.FieldDateUpdated},
 			pdid.New(pd.TreeLockDomain).Uuid(), t.tenant.Uuid(), 0, now, now,
@@ -712,7 +708,7 @@ func (t *Tx) insertOnce(table string, unique, columns []string, values ...any) e
 func (t *Tx) holds() {
 	if !t.locked {
 		t.locked = true
-		t.now = moment(t.deps.now())
+		t.now = moment.Of(t.deps.now())
 	}
 }
 

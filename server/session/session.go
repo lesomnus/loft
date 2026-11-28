@@ -46,6 +46,7 @@ import (
 	"github.com/lesomnus/loft/internal/ent/session"
 	"github.com/lesomnus/loft/internal/ent/signinfailure"
 	"github.com/lesomnus/loft/internal/identity"
+	"github.com/lesomnus/loft/internal/moment"
 	"github.com/lesomnus/loft/server/clientaddr"
 	"github.com/lesomnus/loft/server/pd"
 	"github.com/lesomnus/loft/server/tenancy"
@@ -170,7 +171,7 @@ func (s Store) Put(ctx context.Context, v authsession.Session) error {
 	}
 
 	// Put is also how the idle clock moves: the same key, again.
-	now := time.Now()
+	now := moment.Now()
 	n, err := s.Db.Session.Update().
 		Where(session.Secret(s.Kept(v.Key)), session.DateErasedIsNil()).
 		SetNillableDateIdle(nonzero(v.Idle)).
@@ -262,7 +263,7 @@ func (s Store) Adopt(ctx context.Context, member pdid.Id, kept, grant []byte, id
 	if _, err := grantOf(grant); err != nil {
 		return fmt.Errorf("session: what it allows: %w", err)
 	}
-	now := time.Now()
+	now := moment.Now()
 	return s.Db.Session.Create().
 		SetId(pdid.New(pd.SessionDomain).Uuid()).
 		SetHolder(member.Uuid()).
@@ -297,10 +298,14 @@ func (s Store) Sweep(ctx context.Context) error {
 	return err
 }
 
+// nonzero is a deadline as the table keeps it, or none: what authsession
+// hands in -- an idle clock it moved, a session's end -- is written as a
+// read gives it back (lesomnus/payday#324).
 func nonzero(t time.Time) *time.Time {
 	if t.IsZero() {
 		return nil
 	}
+	t = moment.Of(t)
 	return &t
 }
 
@@ -559,7 +564,7 @@ func (f Failures) Fail(ctx context.Context, subject []byte) error {
 	return f.Db.SignInFailure.Create().
 		SetId(pdid.New(pd.SignInFailureDomain).Uuid()).
 		SetSubject(subject).
-		SetDateCreated(f.now()).
+		SetDateCreated(moment.Of(f.now())).
 		Exec(ctx)
 }
 

@@ -13,6 +13,7 @@ import (
 	"github.com/lesomnus/loft/internal/ent"
 	"github.com/lesomnus/loft/internal/ent/asset"
 	"github.com/lesomnus/loft/internal/ent/tagcounter"
+	"github.com/lesomnus/loft/internal/moment"
 	"github.com/lesomnus/loft/server/pd"
 )
 
@@ -140,7 +141,7 @@ func (t *Tx) makeTagCounter(prefix string) error {
 	if err != nil {
 		return err
 	}
-	now := t.deps.now()
+	now := moment.Of(t.deps.now())
 	return t.insertOnce(tagcounter.Table, []string{tagcounter.FieldTenantId, tagcounter.FieldPrefix},
 		[]string{tagcounter.FieldId, tagcounter.FieldTenantId, tagcounter.FieldPrefix, tagcounter.FieldLast, tagcounter.FieldDateUpdated, tagcounter.FieldDateCreated},
 		pdid.New(pd.TagCounterDomain).Uuid(), t.tenant.Uuid(), prefix, last, now, now,
@@ -212,7 +213,7 @@ func (t *Tx) makeUpTags(prefix string, c *ent.TagCounter, n int, skip map[string
 	}
 
 	if c != nil {
-		if err := t.db.TagCounter.UpdateOneId(c.Id).SetLast(last).SetDateUpdated(t.deps.now()).Exec(t.ctx); err != nil {
+		if err := t.db.TagCounter.UpdateOneId(c.Id).SetLast(last).SetDateUpdated(moment.Of(t.deps.now())).Exec(t.ctx); err != nil {
 			return nil, err
 		}
 		c.Last = last

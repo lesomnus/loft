@@ -31,6 +31,7 @@ import (
 	"github.com/lesomnus/loft/internal/ent/attachment"
 	"github.com/lesomnus/loft/internal/ent/migrate"
 	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
+	"github.com/lesomnus/loft/internal/moment"
 	"github.com/lesomnus/loft/server/operator"
 	"github.com/lesomnus/loft/server/pd"
 )
@@ -282,7 +283,7 @@ func (d Deployment) Import(ctx context.Context, r io.ReaderAt, size int64, o Imp
 	// and on the trail with them: what the past's own `Begin` would have
 	// written, and cannot, in a workspace with nobody in it to have done it
 	// (payday#151). Its message is what it holds; it keeps no sentence.
-	now := d.now().UTC().Truncate(time.Microsecond)
+	now := moment.Of(d.now())
 	value, err := anypb.New(app.WorkspaceImported_builder{
 		DateExported: timestamppb.New(m.DateExported),
 		Manifest:     out.Manifest,

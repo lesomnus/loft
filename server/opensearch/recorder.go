@@ -13,6 +13,7 @@ import (
 	"github.com/lesomnus/loft/internal/ent/asset"
 	"github.com/lesomnus/loft/internal/ent/itemmodel"
 	"github.com/lesomnus/loft/internal/ent/party"
+	"github.com/lesomnus/loft/internal/moment"
 	"github.com/lesomnus/loft/server/bare"
 	"github.com/lesomnus/loft/server/pd"
 )
@@ -122,7 +123,7 @@ func Remember(ctx context.Context, db *ent.Client, tenant uuid.UUID) error {
 					SetId(pdid.New(pd.SearchStaleDomain).Uuid()).
 					SetKind(kind).
 					SetKey(k).
-					SetDateCreated(now)
+					SetDateCreated(moment.Of(now))
 			}
 			if err := db.SearchStale.CreateBulk(rows...).Exec(ctx); err != nil {
 				return err
@@ -137,6 +138,6 @@ func stale(ctx context.Context, db *ent.Client, kind string, key uuid.UUID, now 
 		SetId(pdid.New(pd.SearchStaleDomain).Uuid()).
 		SetKind(kind).
 		SetKey(key).
-		SetDateCreated(now).
+		SetDateCreated(moment.Of(now)).
 		Exec(ctx)
 }

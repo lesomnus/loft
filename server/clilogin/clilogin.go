@@ -58,6 +58,7 @@ import (
 	entclilogin "github.com/lesomnus/loft/internal/ent/clilogin"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	entsession "github.com/lesomnus/loft/internal/ent/session"
+	"github.com/lesomnus/loft/internal/moment"
 	"github.com/lesomnus/loft/server/clientaddr"
 	"github.com/lesomnus/loft/server/pd"
 	"github.com/lesomnus/loft/server/session"
@@ -316,9 +317,9 @@ func (l *Logins) start(w http.ResponseWriter, r *http.Request) {
 			SetAddress(origin).
 			SetGrant(grant).
 			SetState(pending).
-			SetDateExpires(now.Add(Ttl)).
-			SetDateCreated(now).
-			SetDateUpdated(now).
+			SetDateExpires(moment.Of(now.Add(Ttl))).
+			SetDateCreated(moment.Of(now)).
+			SetDateUpdated(moment.Of(now)).
 			Save(ctx)
 	})
 	if err != nil {
@@ -437,7 +438,7 @@ func (l *Logins) answer(to string) http.HandlerFunc {
 			u := db.CliLogin.UpdateOneId(v.Id).
 				Where(entclilogin.State(pending)).
 				SetState(to).
-				SetDateUpdated(now)
+				SetDateUpdated(moment.Of(now))
 			if to == approved {
 				u = u.SetHolder(p.Uuid())
 			}

@@ -43,6 +43,7 @@ import (
 
 	"github.com/lesomnus/loft/internal/ent"
 	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
+	"github.com/lesomnus/loft/internal/moment"
 	"github.com/lesomnus/loft/server/domain"
 	"github.com/lesomnus/loft/server/levyan"
 	"github.com/lesomnus/loft/server/offboard"
@@ -192,7 +193,7 @@ func (c Closing) Destroy(ctx context.Context, t *ent.Tenant, how How, dry bool) 
 	// Once: a destruction run again told it when it first ran. levyan is
 	// told whatever became of the reading: a destruction is the law's, and a
 	// workspace destroyed is billed for nothing after it either way.
-	at := c.now().UTC().Truncate(time.Microsecond)
+	at := moment.Of(c.now())
 	if err := c.Notices.Destroy(ctx, c.Db, id, at); err != nil {
 		return out, fmt.Errorf("levyan, to be told it was destroyed: %w", err)
 	}

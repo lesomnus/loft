@@ -23,6 +23,7 @@ import (
 	"github.com/lesomnus/loft/internal/ent/countfinding"
 	"github.com/lesomnus/loft/internal/ent/inventorycount"
 	"github.com/lesomnus/loft/internal/ent/stock"
+	"github.com/lesomnus/loft/internal/moment"
 )
 
 // The reports (design 9.14) are what the people who run the register read of
@@ -57,15 +58,15 @@ func (t *Tx) period(from, to *timestamppb.Timestamp, back func(time.Time) time.T
 	z := t.zone()
 	var f, e time.Time
 	if given(to) {
-		e = moment(to.AsTime())
+		e = moment.Of(to.AsTime())
 	} else {
 		n := t.now.In(z)
-		e = moment(time.Date(n.Year(), n.Month(), n.Day()+1, 0, 0, 0, 0, z))
+		e = moment.Of(time.Date(n.Year(), n.Month(), n.Day()+1, 0, 0, 0, 0, z))
 	}
 	if given(from) {
-		f = moment(from.AsTime())
+		f = moment.Of(from.AsTime())
 	} else {
-		f = moment(back(e.In(z)))
+		f = moment.Of(back(e.In(z)))
 	}
 	if !f.Before(e) {
 		return time.Time{}, time.Time{}, invalid("date_to", "기간의 끝은 시작보다 뒤여야 합니다")
