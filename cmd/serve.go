@@ -262,6 +262,36 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 		return nil, err
 	}
 
+	// What Build makes is given back by a Build that fails after it, as Close
+	// gives it back: the pool; the broker the Watch is built on, which may
+	// hold connections of its own (lesomnus/payday#323); roster, the one in
+	// this process with its database or the connection to the one beside
+	// it; the search engine's client; levyan's connection. Each is closed
+	// here once it exists, rather than beside every return below, where one
+	// line too few was a pool or a roster left open (as lesomnus/roster#650,
+	// lesomnus/shale#344 and levyan's Build do).
+	var (
+		w      *watch.Watch
+		engine *opensearch.Client
+		people *identity.Store
+		s      *Server
+		built  bool
+	)
+	defer func() {
+		if built {
+			return
+		}
+		if s != nil {
+			s.Levyan.Close()
+		}
+		engine.Close()
+		if people != nil {
+			people.Close()
+		}
+		w.Close()
+		db.Close()
+	}()
+
 	// The ent client is the app's to build, which is why config hands back a
 	// *sql.DB and the dialect rather than a client: the client is generated
 	// into this app from this app's schema, and payday has no name for it.
@@ -278,19 +308,10 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// wall is a predicate and a predicate belongs in the WHERE.
 	b, err := c.Watch.Build(ctx, c.Db)
 	if err != nil {
-		db.Close()
 		return nil, err
 	}
 
-	w := watch.New(b)
-	// Given back by a Build that fails from here on, as Close gives it back:
-	// a broker may hold connections of its own (lesomnus/payday#323).
-	built := false
-	defer func() {
-		if !built {
-			w.Close()
-		}
-	}()
+	w = watch.New(b)
 
 	// The recorders, in the order they are told. The trail is required -- a
 	// write it could not account for is undone -- and the rest say for
@@ -306,7 +327,6 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// that a setting nobody handed over is not a setting that does nothing.
 	content, err := c.Audit.Contents()
 	if err != nil {
-		db.Close()
 		return nil, err
 	}
 	// The access record's after the publish (loft#136): what it writes at the
@@ -317,9 +337,8 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// The search engine, when one is named (D31). What makes a document of
 	// its index stale is written down with the write itself, and a loop below
 	// makes it again.
-	engine, err := opensearch.New(c.App.Search.Opensearch, identity.ResolveRef)
+	engine, err = opensearch.New(c.App.Search.Opensearch, identity.ResolveRef)
 	if err != nil {
-		db.Close()
 		return nil, err
 	}
 	if engine != nil {
@@ -343,7 +362,6 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 
 	deps, err := depsOf(c)
 	if err != nil {
-		db.Close()
 		return nil, err
 	}
 	// What the domain writes beneath the servers is on the trail as its act,
@@ -359,9 +377,8 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 
 	// Who people are is roster's: one of its own, or one in this process on a
 	// database of its own.
-	people, err := identity.Open(ctx, c.Auth.Roster, c.StateDir(), log.From(ctx))
+	people, err = identity.Open(ctx, c.Auth.Roster, c.StateDir(), log.From(ctx))
 	if err != nil {
-		db.Close()
 		return nil, err
 	}
 	deps.People = people
@@ -374,8 +391,6 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 
 	sink, err := pd.NewSink(client, opts...)
 	if err != nil {
-		people.Close()
-		db.Close()
 		return nil, err
 	}
 
@@ -383,8 +398,6 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// it keeps (D36).
 	walled, err := pd.NewSink(client, append(opts, bare.WithScope(pd.Wall()))...)
 	if err != nil {
-		people.Close()
-		db.Close()
 		return nil, err
 	}
 
@@ -394,8 +407,6 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// asked once, about the method the caller named, before any of this.
 	stacked, err := app.Build(walled.WithWatch(w), pd.AuditBuild(), pd.GateBuild(), domain.Build(drv, deps))
 	if err != nil {
-		people.Close()
-		db.Close()
 		return nil, err
 	}
 
@@ -406,13 +417,11 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// whenever nobody is asking.
 	base, err := app.Build(sink.WithWatch(w), pd.AuditBuild())
 	if err != nil {
-		people.Close()
-		db.Close()
 		return nil, err
 	}
 	ungated := domain.New(base, drv, deps)
 
-	s := &Server{Db: db, Ent: client, Drv: drv, Dialect: dialect, Watch: w, Walled: stacked, Ungated: ungated, Base: base, Deps: deps, Identity: people, Search: engine, Notices: notices}
+	s = &Server{Db: db, Ent: client, Drv: drv, Dialect: dialect, Watch: w, Walled: stacked, Ungated: ungated, Base: base, Deps: deps, Identity: people, Search: engine, Notices: notices}
 	s.Contents = func() (audit.Contents, error) { return content, nil }
 	deps.Finder = engine
 	// Who somebody roster vouched for is here: a member, made the first time
@@ -452,16 +461,12 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// issuer is the only way in, so a deployment that turns passwords off and
 	// names none is one nobody could sign in to.
 	if c.Auth.SsoOnly && !c.Auth.Sso.On() {
-		people.Close()
-		db.Close()
 		return nil, errors.New("auth.sso_only: with no auth.sso.issuer, nobody could sign in")
 	}
 	if c.Auth.Sso.On() && people.Embedded() {
 		log.From(ctx).WarnContext(ctx, "auth.sso: the roster in this process has no issuer of its own; the issuer named has to vouch for people in its tenant")
 	}
 	if s.Sso, err = sso.New(c.Auth.Sso, c.App.App(), !c.Auth.SsoOnly, s.Sessions, people, s.Members); err != nil {
-		people.Close()
-		db.Close()
 		return nil, err
 	}
 	// Who read or wrote whose personal data (loft#136). A read's row is
@@ -554,8 +559,6 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// long somebody's evidence lasts; see `audit:` in the configuration file.
 	p, err := c.Audit.Policy()
 	if err != nil {
-		db.Close()
-
 		return nil, err
 	}
 
@@ -569,8 +572,6 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// on, and its policy says so where it is logged.
 	if c.Spin.Lease != "" && c.Spin.Lease != config.LeaseNone {
 		if p.Lease, err = c.Spin.Build(ctx, c.Db); err != nil {
-			db.Close()
-
 			return nil, err
 		}
 	}
@@ -615,9 +616,6 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// service (`closing.Destroy`).
 	if c.App.Billing.Levyan.On() {
 		if s.Levyan, err = levyan.Dial(c.App.Billing.Levyan, identity.ResolveRef); err != nil {
-			people.Close()
-			db.Close()
-
 			return nil, err
 		}
 		s.Meters = &meter.Reader{

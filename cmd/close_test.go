@@ -2,6 +2,7 @@ package cmd_test
 
 import (
 	"context"
+	"path/filepath"
 	"sync/atomic"
 	"testing"
 
@@ -53,7 +54,8 @@ func countedConfig(t *testing.T) cmd.Config {
 // and Close closed the pool and left the broker, which on `watch.broker:
 // postgres` held two connections outside the pool until the process ended
 // (lesomnus/payday#323). And a Build that failed once the broker was made
-// gave nothing back for anybody to close.
+// gave nothing back for anybody to close: not the broker, and past roster
+// not roster in this process, whose database stayed open.
 func TestClosingAServerClosesItsBroker(t *testing.T) {
 	ctx := context.Background()
 
@@ -67,7 +69,7 @@ func TestClosingAServerClosesItsBroker(t *testing.T) {
 		x.Equal(int32(1), b.closed.Load(), "the server's broker outlived it")
 	})
 
-	t.Run("a server that could not be built", func(t *testing.T) {
+	t.Run("a server that could not be built, before roster", func(t *testing.T) {
 		x := require.New(t)
 		c := countedConfig(t)
 		// Refused after the broker is made: nobody could sign in.
@@ -76,5 +78,28 @@ func TestClosingAServerClosesItsBroker(t *testing.T) {
 		x.ErrorContains(err, "auth.sso_only")
 		b := <-countedBrokers
 		x.Equal(int32(1), b.closed.Load(), "a Build that failed kept the broker it made")
+	})
+
+	t.Run("a server that could not be built, after roster", func(t *testing.T) {
+		x := require.New(t)
+		// On files, in WAL: SQLite takes the `-wal` file away when the last
+		// connection to the database closes, so one left is a pool still
+		// open -- Loft's, or the roster's in this process (roster.db,
+		// beside it).
+		dir := t.TempDir()
+		c := cmd.Config{}
+		c.Db.Driver = "sqlite3"
+		c.Db.Dsn = "file:" + filepath.Join(dir, "loft.db") + "?_pragma=foreign_keys(1)&_pragma=journal_mode(wal)"
+		c.Watch.Broker = "counted"
+		c.App.Files = t.TempDir()
+		// Refused after roster is opened: a lease that is no lease's name.
+		c.Spin.Lease = "no-such-lease"
+		_, err := cmd.Build(ctx, c)
+		x.ErrorContains(err, "spin.lease")
+		b := <-countedBrokers
+		x.Equal(int32(1), b.closed.Load(), "a Build that failed kept the broker it made")
+		left, err := filepath.Glob(filepath.Join(dir, "*-wal"))
+		x.NoError(err)
+		x.Empty(left, "a Build that failed kept a database open")
 	})
 }
