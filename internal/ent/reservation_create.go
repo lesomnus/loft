@@ -119,16 +119,16 @@ func (_c *ReservationCreate) SetNillableDateCreated(v *time.Time) *ReservationCr
 	return _c
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_c *ReservationCreate) SetDateExpires(v time.Time) *ReservationCreate {
-	_c.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_c *ReservationCreate) SetDateExpired(v time.Time) *ReservationCreate {
+	_c.mutation.SetDateExpired(v)
 	return _c
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_c *ReservationCreate) SetNillableDateExpires(v *time.Time) *ReservationCreate {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_c *ReservationCreate) SetNillableDateExpired(v *time.Time) *ReservationCreate {
 	if v != nil {
-		_c.SetDateExpires(*v)
+		_c.SetDateExpired(*v)
 	}
 	return _c
 }
@@ -360,9 +360,9 @@ func (_c *ReservationCreate) createSpec() (*Reservation, *sqlgraph.CreateSpec) {
 		_spec.SetField(reservation.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
-	if value, ok := _c.mutation.DateExpires(); ok {
-		_spec.SetField(reservation.FieldDateExpires, field.TypeTime, value)
-		_node.DateExpires = &value
+	if value, ok := _c.mutation.DateExpired(); ok {
+		_spec.SetField(reservation.FieldDateExpired, field.TypeTime, value)
+		_node.DateExpired = &value
 	}
 	if value, ok := _c.mutation.Rrule(); ok {
 		_spec.SetField(reservation.FieldRrule, field.TypeString, value)

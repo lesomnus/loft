@@ -12013,7 +12013,7 @@ func (b0 AttachmentUrlRequest_builder) Build() *AttachmentUrlRequest {
 type AttachmentUrlResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Url         string                 `protobuf:"bytes,1,opt,name=url"`
-	xxx_hidden_DateExpires *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=date_expired,json=dateExpired"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -12050,9 +12050,9 @@ func (x *AttachmentUrlResponse) GetUrl() string {
 	return ""
 }
 
-func (x *AttachmentUrlResponse) GetDateExpires() *timestamppb.Timestamp {
+func (x *AttachmentUrlResponse) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -12061,26 +12061,26 @@ func (x *AttachmentUrlResponse) SetUrl(v string) {
 	x.xxx_hidden_Url = v
 }
 
-func (x *AttachmentUrlResponse) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *AttachmentUrlResponse) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
-func (x *AttachmentUrlResponse) HasDateExpires() bool {
+func (x *AttachmentUrlResponse) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
-func (x *AttachmentUrlResponse) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *AttachmentUrlResponse) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 type AttachmentUrlResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	Url         string
-	DateExpires *timestamppb.Timestamp
+	DateExpired *timestamppb.Timestamp
 }
 
 func (b0 AttachmentUrlResponse_builder) Build() *AttachmentUrlResponse {
@@ -12088,7 +12088,7 @@ func (b0 AttachmentUrlResponse_builder) Build() *AttachmentUrlResponse {
 	b, x := &b0, m0
 	_, _ = b, x
 	x.xxx_hidden_Url = b.Url
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	return m0
 }
 
@@ -12644,7 +12644,7 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\x03ref\x18\x01 \x01(\v2\x13.loft.AttachmentRefR\x03ref\"o\n" +
 	"\x15AttachmentUrlResponse\x12\x17\n" +
 	"\x03url\x18\x01 \x01(\tB\x05\xaa\x01\x02\b\x02R\x03url\x12=\n" +
-	"\fdate_expires\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires2\x84\n" +
+	"\fdate_expired\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired2\x84\n" +
 	"\n" +
 	"\fAssetService\x12)\n" +
 	"\x03Add\x12\x15.loft.AssetAddRequest\x1a\v.loft.Asset\x12@\n" +
@@ -12928,7 +12928,7 @@ var file_loft_asset_svc_g_proto_depIdxs = []int32{
 	73,  // 127: loft.AttachmentWatchResponse.items:type_name -> loft.AttachmentWatchItem
 	101, // 128: loft.AttachmentWatchItem.value:type_name -> loft.Attachment
 	64,  // 129: loft.AttachmentUrlRequest.ref:type_name -> loft.AttachmentRef
-	93,  // 130: loft.AttachmentUrlResponse.date_expires:type_name -> google.protobuf.Timestamp
+	93,  // 130: loft.AttachmentUrlResponse.date_expired:type_name -> google.protobuf.Timestamp
 	0,   // 131: loft.AssetService.Add:input_type -> loft.AssetAddRequest
 	3,   // 132: loft.AssetService.AddMany:input_type -> loft.AssetAddManyRequest
 	6,   // 133: loft.AssetService.Get:input_type -> loft.AssetGetRequest

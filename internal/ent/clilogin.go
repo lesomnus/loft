@@ -34,8 +34,8 @@ type CliLogin struct {
 	Grant []byte `json:"grant,omitempty"`
 	// State holds the value of the "state" field.
 	State string `json:"state,omitempty"`
-	// DateExpires holds the value of the "date_expires" field.
-	DateExpires time.Time `json:"date_expires,omitempty"`
+	// DateExpired holds the value of the "date_expired" field.
+	DateExpired time.Time `json:"date_expired,omitempty"`
 	// DateUpdated holds the value of the "date_updated" field.
 	DateUpdated time.Time `json:"date_updated,omitempty"`
 	// DateErased holds the value of the "date_erased" field.
@@ -54,7 +54,7 @@ func (*CliLogin) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case clilogin.FieldCode, clilogin.FieldClient, clilogin.FieldOrigin, clilogin.FieldAddress, clilogin.FieldState:
 			values[i] = new(sql.NullString)
-		case clilogin.FieldDateExpires, clilogin.FieldDateUpdated, clilogin.FieldDateErased, clilogin.FieldDateCreated:
+		case clilogin.FieldDateExpired, clilogin.FieldDateUpdated, clilogin.FieldDateErased, clilogin.FieldDateCreated:
 			values[i] = new(sql.NullTime)
 		case clilogin.FieldHolder:
 			values[i] = new(sql.Null[uuid.UUID])
@@ -136,11 +136,11 @@ func (_m *CliLogin) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.State = value.String
 			}
-		case clilogin.FieldDateExpires:
+		case clilogin.FieldDateExpired:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field date_expires", values[i])
+				return fmt.Errorf("unexpected type %T for field date_expired", values[i])
 			} else if value.Valid {
-				_m.DateExpires = value.Time
+				_m.DateExpired = value.Time
 			}
 		case clilogin.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -223,8 +223,8 @@ func (_m *CliLogin) String() string {
 	builder.WriteString("state=")
 	builder.WriteString(_m.State)
 	builder.WriteString(", ")
-	builder.WriteString("date_expires=")
-	builder.WriteString(_m.DateExpires.Format(time.ANSIC))
+	builder.WriteString("date_expired=")
+	builder.WriteString(_m.DateExpired.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("date_updated=")
 	builder.WriteString(_m.DateUpdated.Format(time.ANSIC))

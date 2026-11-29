@@ -175,7 +175,7 @@ func (s Store) Put(ctx context.Context, v authsession.Session) error {
 	n, err := s.Db.Session.Update().
 		Where(session.Secret(s.Kept(v.Key)), session.DateErasedIsNil()).
 		SetNillableDateIdle(nonzero(v.Idle)).
-		SetNillableDateExpires(nonzero(v.Expires)).
+		SetNillableDateExpired(nonzero(v.Expires)).
 		SetDateUpdated(now).
 		Save(ctx)
 	if err != nil || n > 0 {
@@ -188,7 +188,7 @@ func (s Store) Put(ctx context.Context, v authsession.Session) error {
 		SetSecret(s.Kept(v.Key)).
 		SetGrant(whole).
 		SetNillableDateIdle(nonzero(v.Idle)).
-		SetNillableDateExpires(nonzero(v.Expires)).
+		SetNillableDateExpired(nonzero(v.Expires)).
 		SetDateCreated(now).
 		SetDateUpdated(now)
 	if held != nil {
@@ -229,8 +229,8 @@ func (s Store) Get(ctx context.Context, key string) (authsession.Session, error)
 		Id:    pdid.Id(v.Holder).String(),
 		Grant: g,
 	}
-	if v.DateExpires != nil {
-		out.Expires = *v.DateExpires
+	if v.DateExpired != nil {
+		out.Expires = *v.DateExpired
 	}
 	if v.DateIdle != nil {
 		out.Idle = *v.DateIdle
@@ -270,7 +270,7 @@ func (s Store) Adopt(ctx context.Context, member pdid.Id, kept, grant []byte, id
 		SetSecret(kept).
 		SetGrant(grant).
 		SetNillableDateIdle(nonzero(idle)).
-		SetNillableDateExpires(nonzero(expires)).
+		SetNillableDateExpired(nonzero(expires)).
 		SetDateCreated(now).
 		SetDateUpdated(now).
 		Exec(ctx)
@@ -292,7 +292,7 @@ func (s Store) End(ctx context.Context, member pdid.Id, before time.Time) (int, 
 func (s Store) Sweep(ctx context.Context) error {
 	now := time.Now()
 	_, err := s.Db.Session.Delete().Where(session.Or(
-		session.DateExpiresLT(now),
+		session.DateExpiredLT(now),
 		session.DateIdleLT(now),
 	)).Exec(ctx)
 	return err

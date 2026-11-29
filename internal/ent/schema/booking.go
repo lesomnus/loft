@@ -108,7 +108,7 @@ func (Reservation) Fields() []ent.Field {
 		field.Time("date_created").
 			Immutable().
 			Optional(),
-		field.Time("date_expires").
+		field.Time("date_expired").
 			Nillable().
 			Optional(),
 		field.String("rrule"),

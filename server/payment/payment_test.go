@@ -167,8 +167,8 @@ func TestWhatLevyansOperatorGaveIsMovedAsSaid(t *testing.T) {
 			Billable: "774.193548", Pooled: "700", Pools: []*levyanv1.LinePool{levyanv1.LinePool_builder{Pool: "pl-1", Taken: "700"}.Build()},
 			Amount: "7419.3548",
 		}.Build()},
-		Allowances: []*levyanv1.Allowance{levyanv1.Allowance_builder{Id: "al-1", Meter: "loft.assets.active", Quantity: 500, DateEffective: timestamppb.Now(), DateExpires: until}.Build()},
-		Pools:      []*levyanv1.Pool{levyanv1.Pool_builder{Id: "pl-1", Meter: "loft.assets.active", Granted: 10000, Left: "9300", DateEffective: timestamppb.Now(), DateExpires: expires}.Build()},
+		Allowances: []*levyanv1.Allowance{levyanv1.Allowance_builder{Id: "al-1", Meter: "loft.assets.active", Quantity: 500, DateEffective: timestamppb.Now(), DateExpired: until}.Build()},
+		Pools:      []*levyanv1.Pool{levyanv1.Pool_builder{Id: "pl-1", Meter: "loft.assets.active", Granted: 10000, Left: "9300", DateEffective: timestamppb.Now(), DateExpired: expires}.Build()},
 		Total:      7419,
 	}.Build()}.Build()
 	usage := &app.PaymentGetUsageResponse{}
@@ -178,15 +178,15 @@ func TestWhatLevyansOperatorGaveIsMovedAsSaid(t *testing.T) {
 	x.Equal([]string{"pl-1", "700"}, []string{l.GetPools()[0].GetPool(), l.GetPools()[0].GetTaken()})
 	a := usage.GetUsage().GetAllowances()[0]
 	x.Equal([]any{"al-1", "loft.assets.active", int64(500)}, []any{a.GetId(), a.GetMeter(), a.GetQuantity()})
-	x.True(until.AsTime().Equal(a.GetDateExpires().AsTime()))
+	x.True(until.AsTime().Equal(a.GetDateExpired().AsTime()))
 	p := usage.GetUsage().GetPools()[0]
 	x.Equal([]any{"pl-1", int64(10000), "9300"}, []any{p.GetId(), p.GetGranted(), p.GetLeft()})
-	x.True(expires.AsTime().Equal(p.GetDateExpires().AsTime()))
+	x.True(expires.AsTime().Equal(p.GetDateExpired().AsTime()))
 
-	credit := levyanv1.Credit_builder{Id: "cr-1", Workspace: "ws-1", Granted: 100000, Left: 70000, Currency: "KRW", DateExpires: expires, DateCreated: timestamppb.Now()}.Build()
+	credit := levyanv1.Credit_builder{Id: "cr-1", Workspace: "ws-1", Granted: 100000, Left: 70000, Currency: "KRW", DateExpired: expires, DateCreated: timestamppb.Now()}.Build()
 	payer := &app.PaymentGetPayerResponse{}
 	x.NoError(move(levyanv1.GetPayerResponse_builder{Payer: levyanv1.Payer_builder{Workspace: "ws-1", Credits: []*levyanv1.Credit{credit}}.Build()}.Build(), payer))
 	c := payer.GetPayer().GetCredits()[0]
 	x.Equal([]any{"cr-1", "ws-1", int64(100000), int64(70000), "KRW"}, []any{c.GetId(), c.GetWorkspace(), c.GetGranted(), c.GetLeft(), c.GetCurrency()})
-	x.True(expires.AsTime().Equal(c.GetDateExpires().AsTime()))
+	x.True(expires.AsTime().Equal(c.GetDateExpired().AsTime()))
 }

@@ -74,6 +74,23 @@ configuration that says `cert_file`, `key_file`, `client_ca_file` or
 same way (`auth.roster.ca`, `app.search.opensearch.ca`), and an epoch-7
 configuration that says either is refused too.
 
+Epoch 9 is levyan's epoch 3 (loft#357, Claude's, 2026-11-29): an end is
+`date_expired`, as payday names it, in levyan's API, and Loft's copy of it
+follows name for name, so what `PaymentService` answers of a credit, an
+allowance and a pool is `dateExpired`, and a page of an epoch-8 build reads
+no end of any. Loft's own four are `date_expired` too, one name for one
+thing: a reservation's hold, a session's end, a terminal's sign-in's and an
+attachment's address's (`AttachmentUrlResponse`, which `AssetService` and
+the others answer as `dateExpired`). An epoch-8 store keeps
+`reservation.date_expires`, `session.date_expires` and
+`clilogin.date_expires`, which nothing reads; all three take NULL --
+`CliLogin`'s `default: ""` is the build's, not the database's -- so a row
+written after `loft migrate` fails on none, and instead its holds never
+run out, its sessions end only when idle, and its terminals waiting to be
+signed in are over. Its exports hold `Reservation.dateExpires` in
+`rows/reservation.jsonl`, for a reservation held as it was exported, and a
+restore refuses that line; sessions and sign-ins are not exported.
+
 From launch the rules below that keep an earlier build's data readable
 apply, and the epoch does not move without the owner's word.
 

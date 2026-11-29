@@ -70,9 +70,9 @@ func Grant(v []byte) predicate.Session {
 	return predicate.Session(sql.FieldEQ(FieldGrant, v))
 }
 
-// DateExpires applies equality check predicate on the "date_expires" field. It's identical to DateExpiresEQ.
-func DateExpires(v time.Time) predicate.Session {
-	return predicate.Session(sql.FieldEQ(FieldDateExpires, v))
+// DateExpired applies equality check predicate on the "date_expired" field. It's identical to DateExpiredEQ.
+func DateExpired(v time.Time) predicate.Session {
+	return predicate.Session(sql.FieldEQ(FieldDateExpired, v))
 }
 
 // DateIdle applies equality check predicate on the "date_idle" field. It's identical to DateIdleEQ.
@@ -220,54 +220,54 @@ func GrantLTE(v []byte) predicate.Session {
 	return predicate.Session(sql.FieldLTE(FieldGrant, v))
 }
 
-// DateExpiresEQ applies the EQ predicate on the "date_expires" field.
-func DateExpiresEQ(v time.Time) predicate.Session {
-	return predicate.Session(sql.FieldEQ(FieldDateExpires, v))
+// DateExpiredEQ applies the EQ predicate on the "date_expired" field.
+func DateExpiredEQ(v time.Time) predicate.Session {
+	return predicate.Session(sql.FieldEQ(FieldDateExpired, v))
 }
 
-// DateExpiresNEQ applies the NEQ predicate on the "date_expires" field.
-func DateExpiresNEQ(v time.Time) predicate.Session {
-	return predicate.Session(sql.FieldNEQ(FieldDateExpires, v))
+// DateExpiredNEQ applies the NEQ predicate on the "date_expired" field.
+func DateExpiredNEQ(v time.Time) predicate.Session {
+	return predicate.Session(sql.FieldNEQ(FieldDateExpired, v))
 }
 
-// DateExpiresIn applies the In predicate on the "date_expires" field.
-func DateExpiresIn(vs ...time.Time) predicate.Session {
-	return predicate.Session(sql.FieldIn(FieldDateExpires, vs...))
+// DateExpiredIn applies the In predicate on the "date_expired" field.
+func DateExpiredIn(vs ...time.Time) predicate.Session {
+	return predicate.Session(sql.FieldIn(FieldDateExpired, vs...))
 }
 
-// DateExpiresNotIn applies the NotIn predicate on the "date_expires" field.
-func DateExpiresNotIn(vs ...time.Time) predicate.Session {
-	return predicate.Session(sql.FieldNotIn(FieldDateExpires, vs...))
+// DateExpiredNotIn applies the NotIn predicate on the "date_expired" field.
+func DateExpiredNotIn(vs ...time.Time) predicate.Session {
+	return predicate.Session(sql.FieldNotIn(FieldDateExpired, vs...))
 }
 
-// DateExpiresGT applies the GT predicate on the "date_expires" field.
-func DateExpiresGT(v time.Time) predicate.Session {
-	return predicate.Session(sql.FieldGT(FieldDateExpires, v))
+// DateExpiredGT applies the GT predicate on the "date_expired" field.
+func DateExpiredGT(v time.Time) predicate.Session {
+	return predicate.Session(sql.FieldGT(FieldDateExpired, v))
 }
 
-// DateExpiresGTE applies the GTE predicate on the "date_expires" field.
-func DateExpiresGTE(v time.Time) predicate.Session {
-	return predicate.Session(sql.FieldGTE(FieldDateExpires, v))
+// DateExpiredGTE applies the GTE predicate on the "date_expired" field.
+func DateExpiredGTE(v time.Time) predicate.Session {
+	return predicate.Session(sql.FieldGTE(FieldDateExpired, v))
 }
 
-// DateExpiresLT applies the LT predicate on the "date_expires" field.
-func DateExpiresLT(v time.Time) predicate.Session {
-	return predicate.Session(sql.FieldLT(FieldDateExpires, v))
+// DateExpiredLT applies the LT predicate on the "date_expired" field.
+func DateExpiredLT(v time.Time) predicate.Session {
+	return predicate.Session(sql.FieldLT(FieldDateExpired, v))
 }
 
-// DateExpiresLTE applies the LTE predicate on the "date_expires" field.
-func DateExpiresLTE(v time.Time) predicate.Session {
-	return predicate.Session(sql.FieldLTE(FieldDateExpires, v))
+// DateExpiredLTE applies the LTE predicate on the "date_expired" field.
+func DateExpiredLTE(v time.Time) predicate.Session {
+	return predicate.Session(sql.FieldLTE(FieldDateExpired, v))
 }
 
-// DateExpiresIsNil applies the IsNil predicate on the "date_expires" field.
-func DateExpiresIsNil() predicate.Session {
-	return predicate.Session(sql.FieldIsNull(FieldDateExpires))
+// DateExpiredIsNil applies the IsNil predicate on the "date_expired" field.
+func DateExpiredIsNil() predicate.Session {
+	return predicate.Session(sql.FieldIsNull(FieldDateExpired))
 }
 
-// DateExpiresNotNil applies the NotNil predicate on the "date_expires" field.
-func DateExpiresNotNil() predicate.Session {
-	return predicate.Session(sql.FieldNotNull(FieldDateExpires))
+// DateExpiredNotNil applies the NotNil predicate on the "date_expired" field.
+func DateExpiredNotNil() predicate.Session {
+	return predicate.Session(sql.FieldNotNull(FieldDateExpired))
 }
 
 // DateIdleEQ applies the EQ predicate on the "date_idle" field.

@@ -77,8 +77,8 @@ func (e *Reservation) Proto() *loft.Reservation {
 		x.SetDateErased(timestamppb.New(*e.DateErased))
 	}
 	x.SetDateCreated(timestamppb.New(e.DateCreated))
-	if e.DateExpires != nil {
-		x.SetDateExpires(timestamppb.New(*e.DateExpires))
+	if e.DateExpired != nil {
+		x.SetDateExpired(timestamppb.New(*e.DateExpired))
 	}
 	x.SetRrule(e.Rrule)
 	if e.SeriesId != nil {

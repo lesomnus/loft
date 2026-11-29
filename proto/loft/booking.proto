@@ -127,7 +127,7 @@ message Reservation {
     default: ""
   }];
 
-  google.protobuf.Timestamp date_expires = 16 [(orm.field) = {nullable: true}];
+  google.protobuf.Timestamp date_expired = 16 [(orm.field) = {nullable: true}];
   // An RFC 5545 rule, for the first of a series.
   string rrule = 17 [(payday.field) = {personal: false}];
   bytes series_id = 18 [(orm.field) = {

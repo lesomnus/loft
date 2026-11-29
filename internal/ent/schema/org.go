@@ -88,7 +88,7 @@ func (Session) Fields() []ent.Field {
 		field.Uuid("holder"),
 		field.Bytes("secret"),
 		field.Bytes("grant"),
-		field.Time("date_expires").
+		field.Time("date_expired").
 			Nillable().
 			Optional(),
 		field.Time("date_idle").
@@ -141,7 +141,7 @@ func (CliLogin) Fields() []ent.Field {
 			Optional(),
 		field.Bytes("grant"),
 		field.String("state"),
-		field.Time("date_expires").
+		field.Time("date_expired").
 			Optional(),
 		field.Time("date_updated"),
 		field.Time("date_erased").

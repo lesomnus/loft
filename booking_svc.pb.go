@@ -3588,7 +3588,7 @@ type ReservationAddRequest struct {
 	xxx_hidden_DateStart     *timestamppb.Timestamp  `protobuf:"bytes,11,opt,name=date_start,json=dateStart"`
 	xxx_hidden_DateEnd       *timestamppb.Timestamp  `protobuf:"bytes,12,opt,name=date_end,json=dateEnd"`
 	xxx_hidden_DateCreated   *timestamppb.Timestamp  `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
-	xxx_hidden_DateExpires   *timestamppb.Timestamp  `protobuf:"bytes,16,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired   *timestamppb.Timestamp  `protobuf:"bytes,16,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_Rrule         string                  `protobuf:"bytes,17,opt,name=rrule"`
 	xxx_hidden_SeriesId      []byte                  `protobuf:"bytes,18,opt,name=series_id,json=seriesId"`
 	xxx_hidden_DecidedBy     []byte                  `protobuf:"bytes,19,opt,name=decided_by,json=decidedBy"`
@@ -3700,9 +3700,9 @@ func (x *ReservationAddRequest) GetDateCreated() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *ReservationAddRequest) GetDateExpires() *timestamppb.Timestamp {
+func (x *ReservationAddRequest) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -3833,8 +3833,8 @@ func (x *ReservationAddRequest) SetDateCreated(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateCreated = v
 }
 
-func (x *ReservationAddRequest) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *ReservationAddRequest) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *ReservationAddRequest) SetRrule(v string) {
@@ -3942,11 +3942,11 @@ func (x *ReservationAddRequest) HasDateCreated() bool {
 	return x.xxx_hidden_DateCreated != nil
 }
 
-func (x *ReservationAddRequest) HasDateExpires() bool {
+func (x *ReservationAddRequest) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *ReservationAddRequest) HasSeriesId() bool {
@@ -4035,8 +4035,8 @@ func (x *ReservationAddRequest) ClearDateCreated() {
 	x.xxx_hidden_DateCreated = nil
 }
 
-func (x *ReservationAddRequest) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *ReservationAddRequest) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 func (x *ReservationAddRequest) ClearSeriesId() {
@@ -4091,7 +4091,7 @@ type ReservationAddRequest_builder struct {
 	DateStart     *timestamppb.Timestamp
 	DateEnd       *timestamppb.Timestamp
 	DateCreated   *timestamppb.Timestamp
-	DateExpires   *timestamppb.Timestamp
+	DateExpired   *timestamppb.Timestamp
 	Rrule         string
 	SeriesId      []byte
 	DecidedBy     []byte
@@ -4128,7 +4128,7 @@ func (b0 ReservationAddRequest_builder) Build() *ReservationAddRequest {
 	x.xxx_hidden_DateStart = b.DateStart
 	x.xxx_hidden_DateEnd = b.DateEnd
 	x.xxx_hidden_DateCreated = b.DateCreated
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	x.xxx_hidden_Rrule = b.Rrule
 	if b.SeriesId != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 21)
@@ -4478,7 +4478,7 @@ type ReservationSelect struct {
 	xxx_hidden_DateUpdated   bool                   `protobuf:"varint,13,opt,name=date_updated,json=dateUpdated"`
 	xxx_hidden_DateErased    bool                   `protobuf:"varint,14,opt,name=date_erased,json=dateErased"`
 	xxx_hidden_DateCreated   bool                   `protobuf:"varint,15,opt,name=date_created,json=dateCreated"`
-	xxx_hidden_DateExpires   bool                   `protobuf:"varint,16,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired   bool                   `protobuf:"varint,16,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_Rrule         bool                   `protobuf:"varint,17,opt,name=rrule"`
 	xxx_hidden_SeriesId      bool                   `protobuf:"varint,18,opt,name=series_id,json=seriesId"`
 	xxx_hidden_DecidedBy     bool                   `protobuf:"varint,19,opt,name=decided_by,json=decidedBy"`
@@ -4598,9 +4598,9 @@ func (x *ReservationSelect) GetDateCreated() bool {
 	return false
 }
 
-func (x *ReservationSelect) GetDateExpires() bool {
+func (x *ReservationSelect) GetDateExpired() bool {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return false
 }
@@ -4691,8 +4691,8 @@ func (x *ReservationSelect) SetDateCreated(v bool) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 17)
 }
 
-func (x *ReservationSelect) SetDateExpires(v bool) {
-	x.xxx_hidden_DateExpires = v
+func (x *ReservationSelect) SetDateExpired(v bool) {
+	x.xxx_hidden_DateExpired = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 17)
 }
 
@@ -4800,7 +4800,7 @@ func (x *ReservationSelect) HasDateCreated() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
 }
 
-func (x *ReservationSelect) HasDateExpires() bool {
+func (x *ReservationSelect) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
@@ -4893,9 +4893,9 @@ func (x *ReservationSelect) ClearDateCreated() {
 	x.xxx_hidden_DateCreated = false
 }
 
-func (x *ReservationSelect) ClearDateExpires() {
+func (x *ReservationSelect) ClearDateExpired() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
-	x.xxx_hidden_DateExpires = false
+	x.xxx_hidden_DateExpired = false
 }
 
 func (x *ReservationSelect) ClearRrule() {
@@ -4933,7 +4933,7 @@ type ReservationSelect_builder struct {
 	DateUpdated   *bool
 	DateErased    *bool
 	DateCreated   *bool
-	DateExpires   *bool
+	DateExpired   *bool
 	Rrule         *bool
 	SeriesId      *bool
 	DecidedBy     *bool
@@ -4986,9 +4986,9 @@ func (b0 ReservationSelect_builder) Build() *ReservationSelect {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 17)
 		x.xxx_hidden_DateCreated = *b.DateCreated
 	}
-	if b.DateExpires != nil {
+	if b.DateExpired != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 17)
-		x.xxx_hidden_DateExpires = *b.DateExpires
+		x.xxx_hidden_DateExpired = *b.DateExpired
 	}
 	if b.Rrule != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 17)
@@ -5021,8 +5021,8 @@ type ReservationPatchRequest struct {
 	xxx_hidden_DateEnd           *timestamppb.Timestamp `protobuf:"bytes,24,opt,name=date_end,json=dateEnd"`
 	xxx_hidden_DateUpdated       *timestamppb.Timestamp `protobuf:"bytes,26,opt,name=date_updated,json=dateUpdated"`
 	xxx_hidden_DateUpdatedForce  bool                   `protobuf:"varint,27,opt,name=date_updated_force,json=dateUpdatedForce"`
-	xxx_hidden_DateExpires       *timestamppb.Timestamp `protobuf:"bytes,32,opt,name=date_expires,json=dateExpires"`
-	xxx_hidden_DateExpiresNull   bool                   `protobuf:"varint,33,opt,name=date_expires_null,json=dateExpiresNull"`
+	xxx_hidden_DateExpired       *timestamppb.Timestamp `protobuf:"bytes,32,opt,name=date_expired,json=dateExpired"`
+	xxx_hidden_DateExpiredNull   bool                   `protobuf:"varint,33,opt,name=date_expired_null,json=dateExpiredNull"`
 	xxx_hidden_Rrule             *string                `protobuf:"bytes,34,opt,name=rrule"`
 	xxx_hidden_SeriesId          []byte                 `protobuf:"bytes,36,opt,name=series_id,json=seriesId"`
 	xxx_hidden_SeriesIdNull      bool                   `protobuf:"varint,37,opt,name=series_id_null,json=seriesIdNull"`
@@ -5140,16 +5140,16 @@ func (x *ReservationPatchRequest) GetDateUpdatedForce() bool {
 	return false
 }
 
-func (x *ReservationPatchRequest) GetDateExpires() *timestamppb.Timestamp {
+func (x *ReservationPatchRequest) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
 
-func (x *ReservationPatchRequest) GetDateExpiresNull() bool {
+func (x *ReservationPatchRequest) GetDateExpiredNull() bool {
 	if x != nil {
-		return x.xxx_hidden_DateExpiresNull
+		return x.xxx_hidden_DateExpiredNull
 	}
 	return false
 }
@@ -5255,12 +5255,12 @@ func (x *ReservationPatchRequest) SetDateUpdatedForce(v bool) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 19)
 }
 
-func (x *ReservationPatchRequest) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *ReservationPatchRequest) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
-func (x *ReservationPatchRequest) SetDateExpiresNull(v bool) {
-	x.xxx_hidden_DateExpiresNull = v
+func (x *ReservationPatchRequest) SetDateExpiredNull(v bool) {
+	x.xxx_hidden_DateExpiredNull = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 19)
 }
 
@@ -5374,14 +5374,14 @@ func (x *ReservationPatchRequest) HasDateUpdatedForce() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
 }
 
-func (x *ReservationPatchRequest) HasDateExpires() bool {
+func (x *ReservationPatchRequest) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
-func (x *ReservationPatchRequest) HasDateExpiresNull() bool {
+func (x *ReservationPatchRequest) HasDateExpiredNull() bool {
 	if x == nil {
 		return false
 	}
@@ -5483,13 +5483,13 @@ func (x *ReservationPatchRequest) ClearDateUpdatedForce() {
 	x.xxx_hidden_DateUpdatedForce = false
 }
 
-func (x *ReservationPatchRequest) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *ReservationPatchRequest) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
-func (x *ReservationPatchRequest) ClearDateExpiresNull() {
+func (x *ReservationPatchRequest) ClearDateExpiredNull() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
-	x.xxx_hidden_DateExpiresNull = false
+	x.xxx_hidden_DateExpiredNull = false
 }
 
 func (x *ReservationPatchRequest) ClearRrule() {
@@ -5555,12 +5555,12 @@ type ReservationPatchRequest_builder struct {
 	// refused rather than assumed, because an unset field cannot be told
 	// apart from a caller who never considered locking at all.
 	DateUpdatedForce *bool
-	DateExpires      *timestamppb.Timestamp
-	// Clear date_expires instead of writing it.
+	DateExpired      *timestamppb.Timestamp
+	// Clear date_expired instead of writing it.
 	// It takes a field of its own because an unset value already means
 	// "leave it alone", so no value could have meant NULL. It wins
-	// outright: setting both this and date_expires clears.
-	DateExpiresNull *bool
+	// outright: setting both this and date_expired clears.
+	DateExpiredNull *bool
 	Rrule           *string
 	SeriesId        []byte
 	// Clear series_id instead of writing it.
@@ -5614,10 +5614,10 @@ func (b0 ReservationPatchRequest_builder) Build() *ReservationPatchRequest {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 19)
 		x.xxx_hidden_DateUpdatedForce = *b.DateUpdatedForce
 	}
-	x.xxx_hidden_DateExpires = b.DateExpires
-	if b.DateExpiresNull != nil {
+	x.xxx_hidden_DateExpired = b.DateExpired
+	if b.DateExpiredNull != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 19)
-		x.xxx_hidden_DateExpiresNull = *b.DateExpiresNull
+		x.xxx_hidden_DateExpiredNull = *b.DateExpiredNull
 	}
 	if b.Rrule != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 19)
@@ -10884,7 +10884,7 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"date_start\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tdateStart\x125\n" +
 	"\bdate_end\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\adateEnd\x12=\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x12=\n" +
-	"\fdate_expires\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\x12\x1b\n" +
+	"\fdate_expired\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\x12\x1b\n" +
 	"\x05rrule\x18\x11 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05rrule\x12#\n" +
 	"\tseries_id\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\bseriesId\x12%\n" +
 	"\n" +
@@ -10921,7 +10921,7 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\vdate_erased\x18\x0e \x01(\bR\n" +
 	"dateErased\x12!\n" +
 	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\x12!\n" +
-	"\fdate_expires\x18\x10 \x01(\bR\vdateExpires\x12\x14\n" +
+	"\fdate_expired\x18\x10 \x01(\bR\vdateExpired\x12\x14\n" +
 	"\x05rrule\x18\x11 \x01(\bR\x05rrule\x12\x1b\n" +
 	"\tseries_id\x18\x12 \x01(\bR\bseriesId\x12\x1d\n" +
 	"\n" +
@@ -10940,8 +10940,8 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\bdate_end\x18\x18 \x01(\v2\x1a.google.protobuf.TimestampR\adateEnd\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
 	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12=\n" +
-	"\fdate_expires\x18  \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\x12*\n" +
-	"\x11date_expires_null\x18! \x01(\bR\x0fdateExpiresNull\x12\x14\n" +
+	"\fdate_expired\x18  \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\x12*\n" +
+	"\x11date_expired_null\x18! \x01(\bR\x0fdateExpiredNull\x12\x14\n" +
 	"\x05rrule\x18\" \x01(\tR\x05rrule\x12#\n" +
 	"\tseries_id\x18$ \x01(\fB\x06\xea\x82\x16\x02\x10@R\bseriesId\x12$\n" +
 	"\x0eseries_id_null\x18% \x01(\bR\fseriesIdNull\x12%\n" +
@@ -11305,7 +11305,7 @@ var file_loft_booking_svc_g_proto_depIdxs = []int32{
 	66,  // 36: loft.ReservationAddRequest.date_start:type_name -> google.protobuf.Timestamp
 	66,  // 37: loft.ReservationAddRequest.date_end:type_name -> google.protobuf.Timestamp
 	66,  // 38: loft.ReservationAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	66,  // 39: loft.ReservationAddRequest.date_expires:type_name -> google.protobuf.Timestamp
+	66,  // 39: loft.ReservationAddRequest.date_expired:type_name -> google.protobuf.Timestamp
 	66,  // 40: loft.ReservationAddRequest.date_checked_in:type_name -> google.protobuf.Timestamp
 	21,  // 41: loft.ReservationAddRequest.items:type_name -> loft.ReservationItemSpec
 	64,  // 42: loft.ReservationItemSpec.resource:type_name -> loft.AssetRef
@@ -11317,7 +11317,7 @@ var file_loft_booking_svc_g_proto_depIdxs = []int32{
 	66,  // 48: loft.ReservationPatchRequest.date_start:type_name -> google.protobuf.Timestamp
 	66,  // 49: loft.ReservationPatchRequest.date_end:type_name -> google.protobuf.Timestamp
 	66,  // 50: loft.ReservationPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	66,  // 51: loft.ReservationPatchRequest.date_expires:type_name -> google.protobuf.Timestamp
+	66,  // 51: loft.ReservationPatchRequest.date_expired:type_name -> google.protobuf.Timestamp
 	66,  // 52: loft.ReservationPatchRequest.date_checked_in:type_name -> google.protobuf.Timestamp
 	29,  // 53: loft.ReservationListRequest.filters:type_name -> loft.ReservationFilter
 	24,  // 54: loft.ReservationListRequest.select:type_name -> loft.ReservationSelect

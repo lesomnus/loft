@@ -49,8 +49,8 @@ func (e *Session) Proto() *loft.Session {
 	x.SetHolder(e.Holder[:])
 	x.SetSecret(e.Secret)
 	x.SetGrant(e.Grant)
-	if e.DateExpires != nil {
-		x.SetDateExpires(timestamppb.New(*e.DateExpires))
+	if e.DateExpired != nil {
+		x.SetDateExpired(timestamppb.New(*e.DateExpired))
 	}
 	if e.DateIdle != nil {
 		x.SetDateIdle(timestamppb.New(*e.DateIdle))
@@ -78,7 +78,7 @@ func (e *CliLogin) Proto() *loft.CliLogin {
 	}
 	x.SetGrant(e.Grant)
 	x.SetState(e.State)
-	x.SetDateExpires(timestamppb.New(e.DateExpires))
+	x.SetDateExpired(timestamppb.New(e.DateExpired))
 	x.SetDateUpdated(timestamppb.New(e.DateUpdated))
 	if e.DateErased != nil {
 		x.SetDateErased(timestamppb.New(*e.DateErased))

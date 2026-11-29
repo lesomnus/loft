@@ -1246,7 +1246,7 @@ type BillingCredit struct {
 	xxx_hidden_Granted        int64                  `protobuf:"varint,4,opt,name=granted"`
 	xxx_hidden_Left           int64                  `protobuf:"varint,5,opt,name=left"`
 	xxx_hidden_Currency       string                 `protobuf:"bytes,6,opt,name=currency"`
-	xxx_hidden_DateExpires    *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired    *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_DateCreated    *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=date_created,json=dateCreated"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
@@ -1319,9 +1319,9 @@ func (x *BillingCredit) GetCurrency() string {
 	return ""
 }
 
-func (x *BillingCredit) GetDateExpires() *timestamppb.Timestamp {
+func (x *BillingCredit) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -1357,19 +1357,19 @@ func (x *BillingCredit) SetCurrency(v string) {
 	x.xxx_hidden_Currency = v
 }
 
-func (x *BillingCredit) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *BillingCredit) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *BillingCredit) SetDateCreated(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateCreated = v
 }
 
-func (x *BillingCredit) HasDateExpires() bool {
+func (x *BillingCredit) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *BillingCredit) HasDateCreated() bool {
@@ -1379,8 +1379,8 @@ func (x *BillingCredit) HasDateCreated() bool {
 	return x.xxx_hidden_DateCreated != nil
 }
 
-func (x *BillingCredit) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *BillingCredit) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 func (x *BillingCredit) ClearDateCreated() {
@@ -1399,7 +1399,7 @@ type BillingCredit_builder struct {
 	Granted     int64
 	Left        int64
 	Currency    string
-	DateExpires *timestamppb.Timestamp
+	DateExpired *timestamppb.Timestamp
 	DateCreated *timestamppb.Timestamp
 }
 
@@ -1413,7 +1413,7 @@ func (b0 BillingCredit_builder) Build() *BillingCredit {
 	x.xxx_hidden_Granted = b.Granted
 	x.xxx_hidden_Left = b.Left
 	x.xxx_hidden_Currency = b.Currency
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	x.xxx_hidden_DateCreated = b.DateCreated
 	return m0
 }
@@ -2250,7 +2250,7 @@ type BillingAllowance struct {
 	xxx_hidden_Meter         string                 `protobuf:"bytes,2,opt,name=meter"`
 	xxx_hidden_Quantity      int64                  `protobuf:"varint,3,opt,name=quantity"`
 	xxx_hidden_DateEffective *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=date_effective,json=dateEffective"`
-	xxx_hidden_DateExpires   *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired   *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=date_expired,json=dateExpired"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -2308,9 +2308,9 @@ func (x *BillingAllowance) GetDateEffective() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *BillingAllowance) GetDateExpires() *timestamppb.Timestamp {
+func (x *BillingAllowance) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -2331,8 +2331,8 @@ func (x *BillingAllowance) SetDateEffective(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateEffective = v
 }
 
-func (x *BillingAllowance) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *BillingAllowance) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *BillingAllowance) HasDateEffective() bool {
@@ -2342,19 +2342,19 @@ func (x *BillingAllowance) HasDateEffective() bool {
 	return x.xxx_hidden_DateEffective != nil
 }
 
-func (x *BillingAllowance) HasDateExpires() bool {
+func (x *BillingAllowance) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *BillingAllowance) ClearDateEffective() {
 	x.xxx_hidden_DateEffective = nil
 }
 
-func (x *BillingAllowance) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *BillingAllowance) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 type BillingAllowance_builder struct {
@@ -2365,11 +2365,11 @@ type BillingAllowance_builder struct {
 	Meter string
 	// How much more each period includes, in the meter's unit.
 	Quantity int64
-	// In force from `date_effective`, and until `date_expires` when it says
+	// In force from `date_effective`, and until `date_expired` when it says
 	// one -- the first moment it is not -- and until an operator ends it when
 	// it does not.
 	DateEffective *timestamppb.Timestamp
-	DateExpires   *timestamppb.Timestamp
+	DateExpired   *timestamppb.Timestamp
 }
 
 func (b0 BillingAllowance_builder) Build() *BillingAllowance {
@@ -2380,7 +2380,7 @@ func (b0 BillingAllowance_builder) Build() *BillingAllowance {
 	x.xxx_hidden_Meter = b.Meter
 	x.xxx_hidden_Quantity = b.Quantity
 	x.xxx_hidden_DateEffective = b.DateEffective
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	return m0
 }
 
@@ -2396,7 +2396,7 @@ type BillingPool struct {
 	xxx_hidden_Granted       int64                  `protobuf:"varint,3,opt,name=granted"`
 	xxx_hidden_Left          string                 `protobuf:"bytes,4,opt,name=left"`
 	xxx_hidden_DateEffective *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=date_effective,json=dateEffective"`
-	xxx_hidden_DateExpires   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=date_expired,json=dateExpired"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache
 }
@@ -2461,9 +2461,9 @@ func (x *BillingPool) GetDateEffective() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *BillingPool) GetDateExpires() *timestamppb.Timestamp {
+func (x *BillingPool) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -2488,8 +2488,8 @@ func (x *BillingPool) SetDateEffective(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateEffective = v
 }
 
-func (x *BillingPool) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *BillingPool) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *BillingPool) HasDateEffective() bool {
@@ -2499,19 +2499,19 @@ func (x *BillingPool) HasDateEffective() bool {
 	return x.xxx_hidden_DateEffective != nil
 }
 
-func (x *BillingPool) HasDateExpires() bool {
+func (x *BillingPool) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *BillingPool) ClearDateEffective() {
 	x.xxx_hidden_DateEffective = nil
 }
 
-func (x *BillingPool) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *BillingPool) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 type BillingPool_builder struct {
@@ -2525,9 +2525,9 @@ type BillingPool_builder struct {
 	Granted int64
 	Left    string
 	// In force from `date_effective`; no period that begins from
-	// `date_expires` on takes from it.
+	// `date_expired` on takes from it.
 	DateEffective *timestamppb.Timestamp
-	DateExpires   *timestamppb.Timestamp
+	DateExpired   *timestamppb.Timestamp
 }
 
 func (b0 BillingPool_builder) Build() *BillingPool {
@@ -2539,7 +2539,7 @@ func (b0 BillingPool_builder) Build() *BillingPool {
 	x.xxx_hidden_Granted = b.Granted
 	x.xxx_hidden_Left = b.Left
 	x.xxx_hidden_DateEffective = b.DateEffective
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	return m0
 }
 
@@ -3084,7 +3084,7 @@ const file_loft_payment_proto_rawDesc = "" +
 	"\agranted\x18\x04 \x01(\x03R\agranted\x12\x12\n" +
 	"\x04left\x18\x05 \x01(\x03R\x04left\x12\x1a\n" +
 	"\bcurrency\x18\x06 \x01(\tR\bcurrency\x12=\n" +
-	"\fdate_expires\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\x12=\n" +
+	"\fdate_expired\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\x12=\n" +
 	"\fdate_created\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"\x95\x01\n" +
 	"\rBillingPeriod\x129\n" +
 	"\n" +
@@ -3133,14 +3133,14 @@ const file_loft_payment_proto_rawDesc = "" +
 	"\x05meter\x18\x02 \x01(\tR\x05meter\x12\x1a\n" +
 	"\bquantity\x18\x03 \x01(\x03R\bquantity\x12A\n" +
 	"\x0edate_effective\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\rdateEffective\x12=\n" +
-	"\fdate_expires\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\"\xe3\x01\n" +
+	"\fdate_expired\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\"\xe3\x01\n" +
 	"\vBillingPool\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05meter\x18\x02 \x01(\tR\x05meter\x12\x18\n" +
 	"\agranted\x18\x03 \x01(\x03R\agranted\x12\x12\n" +
 	"\x04left\x18\x04 \x01(\tR\x04left\x12A\n" +
 	"\x0edate_effective\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\rdateEffective\x12=\n" +
-	"\fdate_expires\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpires\"\xb5\x02\n" +
+	"\fdate_expired\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\vdateExpired\"\xb5\x02\n" +
 	"\x10BillingStatement\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1c\n" +
 	"\tworkspace\x18\x02 \x01(\tR\tworkspace\x12+\n" +
@@ -3256,7 +3256,7 @@ var file_loft_payment_proto_depIdxs = []int32{
 	27, // 9: loft.BillingLink.date_end:type_name -> google.protobuf.Timestamp
 	2,  // 10: loft.BillingLink.began:type_name -> loft.BillingLinkBegan
 	3,  // 11: loft.BillingLink.ended:type_name -> loft.BillingLinkEnded
-	27, // 12: loft.BillingCredit.date_expires:type_name -> google.protobuf.Timestamp
+	27, // 12: loft.BillingCredit.date_expired:type_name -> google.protobuf.Timestamp
 	27, // 13: loft.BillingCredit.date_created:type_name -> google.protobuf.Timestamp
 	27, // 14: loft.BillingPeriod.date_start:type_name -> google.protobuf.Timestamp
 	27, // 15: loft.BillingPeriod.date_end:type_name -> google.protobuf.Timestamp
@@ -3282,9 +3282,9 @@ var file_loft_payment_proto_depIdxs = []int32{
 	22, // 35: loft.BillingUsage.allowances:type_name -> loft.BillingAllowance
 	23, // 36: loft.BillingUsage.pools:type_name -> loft.BillingPool
 	27, // 37: loft.BillingAllowance.date_effective:type_name -> google.protobuf.Timestamp
-	27, // 38: loft.BillingAllowance.date_expires:type_name -> google.protobuf.Timestamp
+	27, // 38: loft.BillingAllowance.date_expired:type_name -> google.protobuf.Timestamp
 	27, // 39: loft.BillingPool.date_effective:type_name -> google.protobuf.Timestamp
-	27, // 40: loft.BillingPool.date_expires:type_name -> google.protobuf.Timestamp
+	27, // 40: loft.BillingPool.date_expired:type_name -> google.protobuf.Timestamp
 	18, // 41: loft.BillingStatement.period:type_name -> loft.BillingPeriod
 	0,  // 42: loft.BillingStatement.channel:type_name -> loft.BillingChannel
 	25, // 43: loft.BillingStatement.lines:type_name -> loft.BillingLine

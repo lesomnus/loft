@@ -29624,7 +29624,7 @@ func ResourceProjector(db *ent.Client, scope bare.Scope, guard resource.Guard) r
 				{Number: 13, Name: entReservation.FieldDateUpdated, Type: 65, Nullable: false, Key: 0},
 				{Number: 14, Name: entReservation.FieldDateErased, Type: 65, Nullable: true, Key: 0},
 				{Number: 15, Name: entReservation.FieldDateCreated, Type: 65, Nullable: false, Key: 0},
-				{Number: 16, Name: entReservation.FieldDateExpires, Type: 65, Nullable: true, Key: 0},
+				{Number: 16, Name: entReservation.FieldDateExpired, Type: 65, Nullable: true, Key: 0},
 				{Number: 17, Name: entReservation.FieldRrule, Type: 9, Nullable: false, Key: 0},
 				{Number: 20, Name: entReservation.FieldDateCheckedIn, Type: 65, Nullable: true, Key: 0},
 			}, v)

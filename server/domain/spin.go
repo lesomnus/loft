@@ -162,7 +162,7 @@ func (t *Tx) release(id pdid.Id, to string) error {
 	if _, err := t.next.Reservation().Patch(t.ctx, app.ReservationPatchRequest_builder{
 		Ref:              app.ReservationRef_builder{Id: id.Bytes()}.Build(),
 		Status:           z.Ptr(to),
-		DateExpiresNull:  z.Ptr(true),
+		DateExpiredNull:  z.Ptr(true),
 		DateUpdatedForce: z.Ptr(true),
 	}.Build()); err != nil {
 		return err
@@ -203,7 +203,7 @@ func sweepHolds(t *Tx) error {
 	rs, err := t.db.Reservation.Query().Where(
 		reservation.TenantId(t.tenant.Uuid()),
 		reservation.Status(resHeld),
-		reservation.DateExpiresLT(t.now),
+		reservation.DateExpiredLT(t.now),
 		reservation.DateErasedIsNil(),
 	).Limit(200).All(t.ctx)
 	if err != nil || len(rs) == 0 {
@@ -532,7 +532,7 @@ func (t *Tx) closedPast(since time.Time) ([]*ent.Reservation, error) {
 		reservation.TenantId(t.tenant.Uuid()),
 		reservation.DateErasedIsNil(),
 		reservation.Or(
-			reservation.And(reservation.Status(resHeld), reservation.DateExpiresGTE(since), reservation.DateExpiresLT(t.now)),
+			reservation.And(reservation.Status(resHeld), reservation.DateExpiredGTE(since), reservation.DateExpiredLT(t.now)),
 			reservation.And(reservation.Status(resRequested), reservation.DateStartGTE(since), reservation.DateStartLT(t.now)),
 			reservation.And(
 				reservation.Status(resConfirmed),
@@ -568,8 +568,8 @@ func (t *Tx) closedPast(since time.Time) ([]*ent.Reservation, error) {
 			switch {
 			case r.DateErased != nil:
 				continue
-			case r.Status == resHeld && r.DateExpires != nil:
-				due = *r.DateExpires
+			case r.Status == resHeld && r.DateExpired != nil:
+				due = *r.DateExpired
 			case r.Status == resRequested:
 				due = r.DateStart
 			case r.Status == resConfirmed && r.DateCheckedIn == nil:

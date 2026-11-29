@@ -557,7 +557,7 @@ type Reservation struct {
 	xxx_hidden_DateUpdated   *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=date_updated,json=dateUpdated"`
 	xxx_hidden_DateErased    *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=date_erased,json=dateErased"`
 	xxx_hidden_DateCreated   *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
-	xxx_hidden_DateExpires   *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=date_expires,json=dateExpires"`
+	xxx_hidden_DateExpired   *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=date_expired,json=dateExpired"`
 	xxx_hidden_Rrule         string                 `protobuf:"bytes,17,opt,name=rrule"`
 	xxx_hidden_SeriesId      []byte                 `protobuf:"bytes,18,opt,name=series_id,json=seriesId"`
 	xxx_hidden_DecidedBy     []byte                 `protobuf:"bytes,19,opt,name=decided_by,json=decidedBy"`
@@ -675,9 +675,9 @@ func (x *Reservation) GetDateCreated() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Reservation) GetDateExpires() *timestamppb.Timestamp {
+func (x *Reservation) GetDateExpired() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateExpires
+		return x.xxx_hidden_DateExpired
 	}
 	return nil
 }
@@ -764,8 +764,8 @@ func (x *Reservation) SetDateCreated(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateCreated = v
 }
 
-func (x *Reservation) SetDateExpires(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpires = v
+func (x *Reservation) SetDateExpired(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateExpired = v
 }
 
 func (x *Reservation) SetRrule(v string) {
@@ -839,11 +839,11 @@ func (x *Reservation) HasDateCreated() bool {
 	return x.xxx_hidden_DateCreated != nil
 }
 
-func (x *Reservation) HasDateExpires() bool {
+func (x *Reservation) HasDateExpired() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateExpires != nil
+	return x.xxx_hidden_DateExpired != nil
 }
 
 func (x *Reservation) HasDateCheckedIn() bool {
@@ -881,8 +881,8 @@ func (x *Reservation) ClearDateCreated() {
 	x.xxx_hidden_DateCreated = nil
 }
 
-func (x *Reservation) ClearDateExpires() {
-	x.xxx_hidden_DateExpires = nil
+func (x *Reservation) ClearDateExpired() {
+	x.xxx_hidden_DateExpired = nil
 }
 
 func (x *Reservation) ClearDateCheckedIn() {
@@ -913,7 +913,7 @@ type Reservation_builder struct {
 	DateUpdated *timestamppb.Timestamp
 	DateErased  *timestamppb.Timestamp
 	DateCreated *timestamppb.Timestamp
-	DateExpires *timestamppb.Timestamp
+	DateExpired *timestamppb.Timestamp
 	// An RFC 5545 rule, for the first of a series.
 	Rrule         string
 	SeriesId      []byte
@@ -937,7 +937,7 @@ func (b0 Reservation_builder) Build() *Reservation {
 	x.xxx_hidden_DateUpdated = b.DateUpdated
 	x.xxx_hidden_DateErased = b.DateErased
 	x.xxx_hidden_DateCreated = b.DateCreated
-	x.xxx_hidden_DateExpires = b.DateExpires
+	x.xxx_hidden_DateExpired = b.DateExpired
 	x.xxx_hidden_Rrule = b.Rrule
 	x.xxx_hidden_SeriesId = b.SeriesId
 	x.xxx_hidden_DecidedBy = b.DecidedBy
@@ -1505,7 +1505,7 @@ const file_loft_booking_proto_rawDesc = "" +
 	"\vdate_erased\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x92\x01\x00R\n" +
 	"dateErased\x12H\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated\x12E\n" +
-	"\fdate_expires\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\vdateExpires\x12\x1c\n" +
+	"\fdate_expired\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\vdateExpired\x12\x1c\n" +
 	"\x05rrule\x18\x11 \x01(\tB\x06\xaa\xc1\x16\x02\x18\x00R\x05rrule\x12%\n" +
 	"\tseries_id\x18\x12 \x01(\fB\b\xea\x82\x16\x04\x10@8\x01R\bseriesId\x12'\n" +
 	"\n" +
@@ -1627,7 +1627,7 @@ var file_loft_booking_proto_depIdxs = []int32{
 	8,  // 11: loft.Reservation.date_updated:type_name -> google.protobuf.Timestamp
 	8,  // 12: loft.Reservation.date_erased:type_name -> google.protobuf.Timestamp
 	8,  // 13: loft.Reservation.date_created:type_name -> google.protobuf.Timestamp
-	8,  // 14: loft.Reservation.date_expires:type_name -> google.protobuf.Timestamp
+	8,  // 14: loft.Reservation.date_expired:type_name -> google.protobuf.Timestamp
 	8,  // 15: loft.Reservation.date_checked_in:type_name -> google.protobuf.Timestamp
 	6,  // 16: loft.ReservationItem.tenant:type_name -> loft.Tenant
 	3,  // 17: loft.ReservationItem.reservation:type_name -> loft.Reservation

@@ -435,7 +435,7 @@ message ReservationAddRequest {
   google.protobuf.Timestamp date_start = 11;
   google.protobuf.Timestamp date_end = 12;
   google.protobuf.Timestamp date_created = 15;
-  google.protobuf.Timestamp date_expires = 16;
+  google.protobuf.Timestamp date_expired = 16;
   string rrule = 17 [features.field_presence = IMPLICIT];
   bytes series_id = 18 [(orm.field) = {type: TYPE_UUID}];
   bytes decided_by = 19 [(orm.field) = {type: TYPE_UUID}];
@@ -481,7 +481,7 @@ message ReservationSelect {
   bool date_updated = 13;
   bool date_erased = 14;
   bool date_created = 15;
-  bool date_expires = 16;
+  bool date_expired = 16;
   bool rrule = 17;
   bool series_id = 18;
   bool decided_by = 19;
@@ -515,12 +515,12 @@ message ReservationPatchRequest {
   // refused rather than assumed, because an unset field cannot be told
   // apart from a caller who never considered locking at all.
   bool date_updated_force = 27;
-  google.protobuf.Timestamp date_expires = 32;
-  // Clear date_expires instead of writing it.
+  google.protobuf.Timestamp date_expired = 32;
+  // Clear date_expired instead of writing it.
   // It takes a field of its own because an unset value already means
   // "leave it alone", so no value could have meant NULL. It wins
-  // outright: setting both this and date_expires clears.
-  bool date_expires_null = 33;
+  // outright: setting both this and date_expired clears.
+  bool date_expired_null = 33;
   string rrule = 34;
   bytes series_id = 36 [(orm.field) = {type: TYPE_UUID}];
   // Clear series_id instead of writing it.

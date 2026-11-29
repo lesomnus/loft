@@ -44,8 +44,8 @@ func TestATimeLoftWritesItselfIsWhatTheDatabaseKeeps(t *testing.T) {
 			require.NoError(t, err)
 			v, err := w.s.Ent.Session.Query().Where(entsession.Holder(w.memberId(kim).Uuid())).Only(ctx)
 			require.NoError(t, err)
-			require.Equal(t, moment.Of(odd.Add(time.Hour)), v.DateExpires.UTC(), "what the row says the session ends at")
-			return []time.Time{*v.DateExpires, *v.DateIdle, v.DateCreated, v.DateUpdated}
+			require.Equal(t, moment.Of(odd.Add(time.Hour)), v.DateExpired.UTC(), "what the row says the session ends at")
+			return []time.Time{*v.DateExpired, *v.DateIdle, v.DateCreated, v.DateUpdated}
 		}},
 		{"a sign-in that failed", func(t *testing.T) []time.Time {
 			f := session.Failures{Db: w.s.Ent, Now: func() time.Time { return odd }}

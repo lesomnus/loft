@@ -896,8 +896,8 @@ func (st ReservationServiceServer) create(ctx context.Context, req *loft.Reserva
 	} else {
 		q.SetDateCreated(st.now())
 	}
-	if req.HasDateExpires() {
-		q.SetDateExpires(written(req.GetDateExpires().AsTime()))
+	if req.HasDateExpired() {
+		q.SetDateExpired(written(req.GetDateExpired().AsTime()))
 	}
 	q.SetRrule(req.GetRrule())
 	if req.HasSeriesId() {
@@ -1077,8 +1077,8 @@ func ReservationSelectedFields(m *loft.ReservationSelect) []string {
 	if m.GetDateCreated() {
 		vs = append(vs, reservation.FieldDateCreated)
 	}
-	if m.GetDateExpires() {
-		vs = append(vs, reservation.FieldDateExpires)
+	if m.GetDateExpired() {
+		vs = append(vs, reservation.FieldDateExpired)
 	}
 	if m.GetRrule() {
 		vs = append(vs, reservation.FieldRrule)
@@ -1197,7 +1197,7 @@ func ReservationGetKey(ctx context.Context, db *ent.Client, ref *loft.Reservatio
 var reservationOrmEntity = ormpatch.MustEntityOf(loft.File_loft_booking_proto, "Reservation")
 
 var reservationPatchColumns = entpatch.Columns{
-	1: reservation.FieldId, 2: reservation.TenantColumn, 5: reservation.FieldName, 6: reservation.FieldDesc, 8: reservation.PartyColumn, 9: reservation.FieldRequestedBy, 10: reservation.FieldStatus, 11: reservation.FieldDateStart, 12: reservation.FieldDateEnd, 13: reservation.FieldDateUpdated, 14: reservation.FieldDateErased, 15: reservation.FieldDateCreated, 16: reservation.FieldDateExpires, 17: reservation.FieldRrule, 18: reservation.FieldSeriesId, 19: reservation.FieldDecidedBy, 20: reservation.FieldDateCheckedIn}
+	1: reservation.FieldId, 2: reservation.TenantColumn, 5: reservation.FieldName, 6: reservation.FieldDesc, 8: reservation.PartyColumn, 9: reservation.FieldRequestedBy, 10: reservation.FieldStatus, 11: reservation.FieldDateStart, 12: reservation.FieldDateEnd, 13: reservation.FieldDateUpdated, 14: reservation.FieldDateErased, 15: reservation.FieldDateCreated, 16: reservation.FieldDateExpired, 17: reservation.FieldRrule, 18: reservation.FieldSeriesId, 19: reservation.FieldDecidedBy, 20: reservation.FieldDateCheckedIn}
 
 func (s ReservationServiceServer) apply(ctx context.Context, ref *loft.ReservationRef, doc *patchpb.Patch, by string) (*loft.Reservation, error) {
 	plan := &ormpatch.Plan{Entity: reservationOrmEntity}

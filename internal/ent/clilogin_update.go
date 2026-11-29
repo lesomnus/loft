@@ -132,23 +132,23 @@ func (_u *CliLoginUpdate) SetNillableState(v *string) *CliLoginUpdate {
 	return _u
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_u *CliLoginUpdate) SetDateExpires(v time.Time) *CliLoginUpdate {
-	_u.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_u *CliLoginUpdate) SetDateExpired(v time.Time) *CliLoginUpdate {
+	_u.mutation.SetDateExpired(v)
 	return _u
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_u *CliLoginUpdate) SetNillableDateExpires(v *time.Time) *CliLoginUpdate {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_u *CliLoginUpdate) SetNillableDateExpired(v *time.Time) *CliLoginUpdate {
 	if v != nil {
-		_u.SetDateExpires(*v)
+		_u.SetDateExpired(*v)
 	}
 	return _u
 }
 
-// ClearDateExpires clears the value of the "date_expires" field.
-func (_u *CliLoginUpdate) ClearDateExpires() *CliLoginUpdate {
-	_u.mutation.ClearDateExpires()
+// ClearDateExpired clears the value of the "date_expired" field.
+func (_u *CliLoginUpdate) ClearDateExpired() *CliLoginUpdate {
+	_u.mutation.ClearDateExpired()
 	return _u
 }
 
@@ -284,14 +284,14 @@ func (_u *CliLoginUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if e, ok := _u.mutation.FieldExpr(clilogin.FieldState); ok {
 		_spec.SetField(clilogin.FieldState, field.TypeString, e)
 	}
-	if value, ok := _u.mutation.DateExpires(); ok {
-		_spec.SetField(clilogin.FieldDateExpires, field.TypeTime, value)
+	if value, ok := _u.mutation.DateExpired(); ok {
+		_spec.SetField(clilogin.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldDateExpires); ok {
-		_spec.SetField(clilogin.FieldDateExpires, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(clilogin.FieldDateExpired); ok {
+		_spec.SetField(clilogin.FieldDateExpired, field.TypeTime, e)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(clilogin.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(clilogin.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
 		_spec.SetField(clilogin.FieldDateUpdated, field.TypeTime, value)
@@ -435,23 +435,23 @@ func (_u *CliLoginUpdateOne) SetNillableState(v *string) *CliLoginUpdateOne {
 	return _u
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_u *CliLoginUpdateOne) SetDateExpires(v time.Time) *CliLoginUpdateOne {
-	_u.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_u *CliLoginUpdateOne) SetDateExpired(v time.Time) *CliLoginUpdateOne {
+	_u.mutation.SetDateExpired(v)
 	return _u
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_u *CliLoginUpdateOne) SetNillableDateExpires(v *time.Time) *CliLoginUpdateOne {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_u *CliLoginUpdateOne) SetNillableDateExpired(v *time.Time) *CliLoginUpdateOne {
 	if v != nil {
-		_u.SetDateExpires(*v)
+		_u.SetDateExpired(*v)
 	}
 	return _u
 }
 
-// ClearDateExpires clears the value of the "date_expires" field.
-func (_u *CliLoginUpdateOne) ClearDateExpires() *CliLoginUpdateOne {
-	_u.mutation.ClearDateExpires()
+// ClearDateExpired clears the value of the "date_expired" field.
+func (_u *CliLoginUpdateOne) ClearDateExpired() *CliLoginUpdateOne {
+	_u.mutation.ClearDateExpired()
 	return _u
 }
 
@@ -617,14 +617,14 @@ func (_u *CliLoginUpdateOne) sqlSave(ctx context.Context) (_node *CliLogin, err 
 	if e, ok := _u.mutation.FieldExpr(clilogin.FieldState); ok {
 		_spec.SetField(clilogin.FieldState, field.TypeString, e)
 	}
-	if value, ok := _u.mutation.DateExpires(); ok {
-		_spec.SetField(clilogin.FieldDateExpires, field.TypeTime, value)
+	if value, ok := _u.mutation.DateExpired(); ok {
+		_spec.SetField(clilogin.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldDateExpires); ok {
-		_spec.SetField(clilogin.FieldDateExpires, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(clilogin.FieldDateExpired); ok {
+		_spec.SetField(clilogin.FieldDateExpired, field.TypeTime, e)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(clilogin.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(clilogin.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
 		_spec.SetField(clilogin.FieldDateUpdated, field.TypeTime, value)

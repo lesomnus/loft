@@ -25,7 +25,7 @@ type Mutation struct {
 	holder        *uuid.UUID
 	grant         *[]byte
 	state         *string
-	date_expires  *time.Time
+	date_expired  *time.Time
 	date_updated  *time.Time
 	date_erased   *time.Time
 	date_created  *time.Time
@@ -231,40 +231,40 @@ func (m *Mutation) ResetState() {
 	delete(m.exprs, FieldState)
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (m *Mutation) SetDateExpires(t time.Time) {
-	m.date_expires = &t
-	delete(m.clearedFields, FieldDateExpires)
-	delete(m.exprs, FieldDateExpires)
+// SetDateExpired sets the "date_expired" field.
+func (m *Mutation) SetDateExpired(t time.Time) {
+	m.date_expired = &t
+	delete(m.clearedFields, FieldDateExpired)
+	delete(m.exprs, FieldDateExpired)
 }
 
-// DateExpires returns the value of the "date_expires" field in the mutation.
-func (m *Mutation) DateExpires() (r time.Time, exists bool) {
-	v := m.date_expires
+// DateExpired returns the value of the "date_expired" field in the mutation.
+func (m *Mutation) DateExpired() (r time.Time, exists bool) {
+	v := m.date_expired
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearDateExpires clears the value of the "date_expires" field.
-func (m *Mutation) ClearDateExpires() {
-	m.date_expires = nil
-	delete(m.exprs, FieldDateExpires)
-	m.clearedFields[FieldDateExpires] = struct{}{}
+// ClearDateExpired clears the value of the "date_expired" field.
+func (m *Mutation) ClearDateExpired() {
+	m.date_expired = nil
+	delete(m.exprs, FieldDateExpired)
+	m.clearedFields[FieldDateExpired] = struct{}{}
 }
 
-// DateExpiresCleared returns if the "date_expires" field was cleared in this mutation.
-func (m *Mutation) DateExpiresCleared() bool {
-	_, ok := m.clearedFields[FieldDateExpires]
+// DateExpiredCleared returns if the "date_expired" field was cleared in this mutation.
+func (m *Mutation) DateExpiredCleared() bool {
+	_, ok := m.clearedFields[FieldDateExpired]
 	return ok
 }
 
-// ResetDateExpires resets all changes to the "date_expires" field.
-func (m *Mutation) ResetDateExpires() {
-	m.date_expires = nil
-	delete(m.clearedFields, FieldDateExpires)
-	delete(m.exprs, FieldDateExpires)
+// ResetDateExpired resets all changes to the "date_expired" field.
+func (m *Mutation) ResetDateExpired() {
+	m.date_expired = nil
+	delete(m.clearedFields, FieldDateExpired)
+	delete(m.exprs, FieldDateExpired)
 }
 
 // SetDateUpdated sets the "date_updated" field.
@@ -416,8 +416,8 @@ func (m *Mutation) Fields() []string {
 	if m.state != nil || m.exprs[FieldState] != nil {
 		fields = append(fields, FieldState)
 	}
-	if m.date_expires != nil || m.exprs[FieldDateExpires] != nil {
-		fields = append(fields, FieldDateExpires)
+	if m.date_expired != nil || m.exprs[FieldDateExpired] != nil {
+		fields = append(fields, FieldDateExpired)
 	}
 	if m.date_updated != nil || m.exprs[FieldDateUpdated] != nil {
 		fields = append(fields, FieldDateUpdated)
@@ -458,8 +458,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Grant()
 	case FieldState:
 		return m.State()
-	case FieldDateExpires:
-		return m.DateExpires()
+	case FieldDateExpired:
+		return m.DateExpired()
 	case FieldDateUpdated:
 		return m.DateUpdated()
 	case FieldDateErased:
@@ -565,7 +565,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetState(v)
 		return nil
-	case FieldDateExpires:
+	case FieldDateExpired:
 		v, ok := value.(time.Time)
 		if !ok {
 			if e, ok := value.(sql.Querier); ok {
@@ -573,7 +573,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			}
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetDateExpires(v)
+		m.SetDateExpired(v)
 		return nil
 	case FieldDateUpdated:
 		v, ok := value.(time.Time)
@@ -643,8 +643,8 @@ func (m *Mutation) SetFieldExpr(name string, expr sql.Querier) error {
 		m.ResetGrant()
 	case FieldState:
 		m.ResetState()
-	case FieldDateExpires:
-		m.ResetDateExpires()
+	case FieldDateExpired:
+		m.ResetDateExpired()
 	case FieldDateUpdated:
 		m.ResetDateUpdated()
 	case FieldDateErased:
@@ -696,8 +696,8 @@ func (m *Mutation) ExprFields() []string {
 	if _, ok := m.exprs[FieldState]; ok {
 		fields = append(fields, FieldState)
 	}
-	if _, ok := m.exprs[FieldDateExpires]; ok {
-		fields = append(fields, FieldDateExpires)
+	if _, ok := m.exprs[FieldDateExpired]; ok {
+		fields = append(fields, FieldDateExpired)
 	}
 	if _, ok := m.exprs[FieldDateUpdated]; ok {
 		fields = append(fields, FieldDateUpdated)
@@ -737,8 +737,8 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldHolder) {
 		fields = append(fields, FieldHolder)
 	}
-	if m.FieldCleared(FieldDateExpires) {
-		fields = append(fields, FieldDateExpires)
+	if m.FieldCleared(FieldDateExpired) {
+		fields = append(fields, FieldDateExpired)
 	}
 	if m.FieldCleared(FieldDateErased) {
 		fields = append(fields, FieldDateErased)
@@ -763,8 +763,8 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldHolder:
 		m.ClearHolder()
 		return nil
-	case FieldDateExpires:
-		m.ClearDateExpires()
+	case FieldDateExpired:
+		m.ClearDateExpired()
 		return nil
 	case FieldDateErased:
 		m.ClearDateErased()
@@ -804,8 +804,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldState:
 		m.ResetState()
 		return nil
-	case FieldDateExpires:
-		m.ResetDateExpires()
+	case FieldDateExpired:
+		m.ResetDateExpired()
 		return nil
 	case FieldDateUpdated:
 		m.ResetDateUpdated()

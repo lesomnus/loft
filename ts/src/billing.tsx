@@ -220,13 +220,13 @@ const expiresSoon = 30 * 24 * 3600_000
 
 /** Whether `c` expires within `expiresSoon`. */
 function soonGone(c: BillingCredit, now: Date): boolean {
-	const d = dateOf(c.dateExpires)
+	const d = dateOf(c.dateExpired)
 	return d !== undefined && d.getTime() - now.getTime() <= expiresSoon
 }
 
 /** What is left of a credit, of what was granted, and until when: "70,000원 남음 (100,000원 중, 2027. 10. 31.까지)". */
 function creditText(c: BillingCredit): string {
-	const until = lastDay(c.dateExpires)
+	const until = lastDay(c.dateExpired)
 	return `${money(c.left, c.currency)} 남음 (${money(c.granted, c.currency)} 중${until === '' ? '' : `, ${until}까지`})`
 }
 
@@ -381,7 +381,7 @@ function UsageSaid(props: { usage: BillingUsage; credits: BillingCredit[] }): Re
 /** An allowance as the usage says it: "프로모션 무료량: 활성 자산 +500개 (2027. 4. 30.까지)", and from when, where that is past the period's start. */
 function allowanceText(a: BillingAllowance, unit: string, start: Date | undefined): string {
 	const from = dateOf(a.dateEffective)
-	const when = [from !== undefined && start !== undefined && from > start ? `${fmt(from, 'date')}부터` : '', a.dateExpires !== undefined ? `${lastDay(a.dateExpires)}까지` : '']
+	const when = [from !== undefined && start !== undefined && from > start ? `${fmt(from, 'date')}부터` : '', a.dateExpired !== undefined ? `${lastDay(a.dateExpired)}까지` : '']
 		.filter((v) => v !== '')
 		.join(' ')
 	return `프로모션 무료량: ${meterWord[a.meter] ?? a.meter} +${quantity(a.quantity * 1_000_000n, unit)}${when === '' ? '' : ` (${when})`}`
@@ -429,7 +429,7 @@ function PoolSaid(props: { p: BillingPool; unit: string; takes: bigint; start: D
 	const left = micros(p.left)
 	const after = left - takes
 	const from = dateOf(p.dateEffective)
-	const when = [from !== undefined && props.start !== undefined && from > props.start ? `${fmt(from, 'date')}부터` : '', p.dateExpires !== undefined ? `${lastDay(p.dateExpires)}까지` : '']
+	const when = [from !== undefined && props.start !== undefined && from > props.start ? `${fmt(from, 'date')}부터` : '', p.dateExpired !== undefined ? `${lastDay(p.dateExpired)}까지` : '']
 		.filter((v) => v !== '')
 		.join(' ')
 	return (

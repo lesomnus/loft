@@ -378,7 +378,7 @@ func TestASignInNobodyApprovedIsNotOne(t *testing.T) {
 		err := s.login(func(code string) {
 			// Asked the length of its wait ago.
 			x.NoError(s.s.Ent.CliLogin.Update().Where(clilogin.Code(code)).
-				SetDateExpires(time.Now().Add(-time.Second)).Exec(context.Background()))
+				SetDateExpired(time.Now().Add(-time.Second)).Exec(context.Background()))
 			status, _ := s.http(http.MethodPost, "/cli/logins/approve", cookie, map[string]string{"code": code})
 			x.Equal(http.StatusNotFound, status, "an approval after it ran out")
 		})
