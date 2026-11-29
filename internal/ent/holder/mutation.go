@@ -24,7 +24,7 @@ type Mutation struct {
 	date_updated  *time.Time
 	date_erased   *time.Time
 	date_created  *time.Time
-	date_leaving  *time.Time
+	date_left     *time.Time
 	mail_off      *bool
 	clearedFields map[string]struct{}
 	exprs         map[string]sql.Querier
@@ -236,40 +236,40 @@ func (m *Mutation) ResetDateCreated() {
 	delete(m.clearedFields, FieldDateCreated)
 }
 
-// SetDateLeaving sets the "date_leaving" field.
-func (m *Mutation) SetDateLeaving(t time.Time) {
-	m.date_leaving = &t
-	delete(m.clearedFields, FieldDateLeaving)
-	delete(m.exprs, FieldDateLeaving)
+// SetDateLeft sets the "date_left" field.
+func (m *Mutation) SetDateLeft(t time.Time) {
+	m.date_left = &t
+	delete(m.clearedFields, FieldDateLeft)
+	delete(m.exprs, FieldDateLeft)
 }
 
-// DateLeaving returns the value of the "date_leaving" field in the mutation.
-func (m *Mutation) DateLeaving() (r time.Time, exists bool) {
-	v := m.date_leaving
+// DateLeft returns the value of the "date_left" field in the mutation.
+func (m *Mutation) DateLeft() (r time.Time, exists bool) {
+	v := m.date_left
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearDateLeaving clears the value of the "date_leaving" field.
-func (m *Mutation) ClearDateLeaving() {
-	m.date_leaving = nil
-	delete(m.exprs, FieldDateLeaving)
-	m.clearedFields[FieldDateLeaving] = struct{}{}
+// ClearDateLeft clears the value of the "date_left" field.
+func (m *Mutation) ClearDateLeft() {
+	m.date_left = nil
+	delete(m.exprs, FieldDateLeft)
+	m.clearedFields[FieldDateLeft] = struct{}{}
 }
 
-// DateLeavingCleared returns if the "date_leaving" field was cleared in this mutation.
-func (m *Mutation) DateLeavingCleared() bool {
-	_, ok := m.clearedFields[FieldDateLeaving]
+// DateLeftCleared returns if the "date_left" field was cleared in this mutation.
+func (m *Mutation) DateLeftCleared() bool {
+	_, ok := m.clearedFields[FieldDateLeft]
 	return ok
 }
 
-// ResetDateLeaving resets all changes to the "date_leaving" field.
-func (m *Mutation) ResetDateLeaving() {
-	m.date_leaving = nil
-	delete(m.clearedFields, FieldDateLeaving)
-	delete(m.exprs, FieldDateLeaving)
+// ResetDateLeft resets all changes to the "date_left" field.
+func (m *Mutation) ResetDateLeft() {
+	m.date_left = nil
+	delete(m.clearedFields, FieldDateLeft)
+	delete(m.exprs, FieldDateLeft)
 }
 
 // SetMailOff sets the "mail_off" field.
@@ -395,8 +395,8 @@ func (m *Mutation) Fields() []string {
 	if m.date_created != nil {
 		fields = append(fields, FieldDateCreated)
 	}
-	if m.date_leaving != nil || m.exprs[FieldDateLeaving] != nil {
-		fields = append(fields, FieldDateLeaving)
+	if m.date_left != nil || m.exprs[FieldDateLeft] != nil {
+		fields = append(fields, FieldDateLeft)
 	}
 	if m.mail_off != nil || m.exprs[FieldMailOff] != nil {
 		fields = append(fields, FieldMailOff)
@@ -432,8 +432,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.DateErased()
 	case FieldDateCreated:
 		return m.DateCreated()
-	case FieldDateLeaving:
-		return m.DateLeaving()
+	case FieldDateLeft:
+		return m.DateLeft()
 	case FieldMailOff:
 		return m.MailOff()
 	case FieldTenantId:
@@ -527,7 +527,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetDateCreated(v)
 		return nil
-	case FieldDateLeaving:
+	case FieldDateLeft:
 		v, ok := value.(time.Time)
 		if !ok {
 			if e, ok := value.(sql.Querier); ok {
@@ -535,7 +535,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			}
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetDateLeaving(v)
+		m.SetDateLeft(v)
 		return nil
 	case FieldMailOff:
 		v, ok := value.(bool)
@@ -593,8 +593,8 @@ func (m *Mutation) SetFieldExpr(name string, expr sql.Querier) error {
 		m.ResetDateErased()
 	case FieldDateCreated:
 		return fmt.Errorf("field %s cannot be assigned an expression: it is immutable, and an expression is written only by an update", name)
-	case FieldDateLeaving:
-		m.ResetDateLeaving()
+	case FieldDateLeft:
+		m.ResetDateLeft()
 	case FieldMailOff:
 		m.ResetMailOff()
 	case FieldTenantId:
@@ -638,8 +638,8 @@ func (m *Mutation) ExprFields() []string {
 	if _, ok := m.exprs[FieldDateErased]; ok {
 		fields = append(fields, FieldDateErased)
 	}
-	if _, ok := m.exprs[FieldDateLeaving]; ok {
-		fields = append(fields, FieldDateLeaving)
+	if _, ok := m.exprs[FieldDateLeft]; ok {
+		fields = append(fields, FieldDateLeft)
 	}
 	if _, ok := m.exprs[FieldMailOff]; ok {
 		fields = append(fields, FieldMailOff)
@@ -682,8 +682,8 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldDateCreated) {
 		fields = append(fields, FieldDateCreated)
 	}
-	if m.FieldCleared(FieldDateLeaving) {
-		fields = append(fields, FieldDateLeaving)
+	if m.FieldCleared(FieldDateLeft) {
+		fields = append(fields, FieldDateLeft)
 	}
 	return fields
 }
@@ -708,8 +708,8 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldDateCreated:
 		m.ClearDateCreated()
 		return nil
-	case FieldDateLeaving:
-		m.ClearDateLeaving()
+	case FieldDateLeft:
+		m.ClearDateLeft()
 		return nil
 	}
 	return fmt.Errorf("unknown Holder nullable field %s", name)
@@ -740,8 +740,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldDateCreated:
 		m.ResetDateCreated()
 		return nil
-	case FieldDateLeaving:
-		m.ResetDateLeaving()
+	case FieldDateLeft:
+		m.ResetDateLeft()
 		return nil
 	case FieldMailOff:
 		m.ResetMailOff()

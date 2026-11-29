@@ -201,7 +201,7 @@ func state(t *app.Tenant) string {
 	if !t.HasDateClosed() {
 		return "open"
 	}
-	return fmt.Sprintf("closed %s by %s, destroyed %s", dayOf(t.GetDateClosed()), t.GetClosedBy(), dayOf(t.GetDateDestroy()))
+	return fmt.Sprintf("closed %s by %s, destroyed %s", dayOf(t.GetDateClosed()), t.GetClosedBy(), dayOf(t.GetDateDestroyed()))
 }
 
 func printTenant(self *xli.Command, t *app.Tenant) {
@@ -221,16 +221,16 @@ func printShow(self *xli.Command, v *app.OperatorTenantShowResponse) {
 	w := v.GetWindow()
 	self.Printf("  keeps\thistory %s, access record %s, restore %s once closed, then %s\n",
 		days(w.GetKeepDays(), "forever"), days(w.GetAccessDays(), "forever"), days(w.GetRestoreDays(), "forever"), leaving(w.GetPurge()))
-	if w.HasDateKeepUntil() {
-		self.Printf("  history\tuntil %s, then %s: made shorter, and waiting out the grace\n", dayOf(w.GetDateKeepUntil()), days(w.GetKeepThenDays(), "forever"))
+	if w.HasDateKeptUntil() {
+		self.Printf("  history\tuntil %s, then %s: made shorter, and waiting out the grace\n", dayOf(w.GetDateKeptUntil()), days(w.GetKeepThenDays(), "forever"))
 	}
-	if w.HasDateAccessUntil() {
-		self.Printf("  access record\tuntil %s, then %s: made shorter, and waiting out the grace\n", dayOf(w.GetDateAccessUntil()), days(w.GetAccessThenDays(), "forever"))
+	if w.HasDateAccessKeptUntil() {
+		self.Printf("  access record\tuntil %s, then %s: made shorter, and waiting out the grace\n", dayOf(w.GetDateAccessKeptUntil()), days(w.GetAccessThenDays(), "forever"))
 	}
 	for _, m := range v.GetMembers() {
 		leaving := ""
-		if m.HasDateLeaving() {
-			leaving = "\tleaving since " + dayOf(m.GetDateLeaving())
+		if m.HasDateLeft() {
+			leaving = "\tleaving since " + dayOf(m.GetDateLeft())
 		}
 		self.Printf("  member\t@%s\t%s%s\n", m.GetAlias(), m.GetName(), leaving)
 	}
@@ -391,7 +391,7 @@ func newCmdTenantClose() *xli.Command {
 			}
 			t := v.GetTenant()
 			if t.HasDateClosed() {
-				self.Printf("@%s is closed already, since %s; destroyed after %s\n", t.GetAlias(), dayOf(t.GetDateClosed()), dayOf(t.GetDateDestroy()))
+				self.Printf("@%s is closed already, since %s; destroyed after %s\n", t.GetAlias(), dayOf(t.GetDateClosed()), dayOf(t.GetDateDestroyed()))
 				return nil
 			}
 			if !yes(self) {

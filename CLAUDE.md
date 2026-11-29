@@ -91,6 +91,32 @@ signed in are over. Its exports hold `Reservation.dateExpires` in
 `rows/reservation.jsonl`, for a reservation held as it was exported, and a
 restore refuses that line; sessions and sign-ins are not exported.
 
+Epoch 10 is levyan's epoch 4 (loft#358, Claude's, 2026-11-29): a moment is
+named for its event in the past tense, payday's rule, at the owner's word
+("모두 과거형으로 바꿔"), in levyan's API, and Loft's copy of it follows name
+for name, so what `PaymentService` answers of a dunning is
+`dateNextRetried` and `dateGraceEnded` and of a collection `dateEnded`, and
+a page of an epoch-9 build, reading no `dateNextRetry`, says of a failed
+charge that no retry is to come. Nothing of these is stored. Loft's own
+moments named by a verb in another tense take its past participle too: a
+workspace's `date_destroyed` (`Tenant`, and the `workspace.close` event's),
+a member's `date_left` (`Holder`), and a workspace's windows as an operator
+reads them, `date_kept_until` and `date_access_kept_until`
+(`OperatorTenantWindow`; in JSON `dateKeptUntil` and
+`dateAccessKeptUntil`). An epoch-9 store keeps `tenant.date_destroy` and
+`holder.date_leaving`, which nothing reads; both take NULL, so a row
+written after `loft migrate` fails on neither, and instead a workspace
+closed there is never destroyed by the sweep (it looks for a
+`date_destroyed` passed), may be restored at any time, and its closed page
+names no day, and a member who was leaving is in good standing again until
+the next reconcile marks them from then, to wait the whole grace. Its
+events are stored as JSON and read without what a field no longer names,
+so its `workspace.close` events read with no day, which nothing reads of
+them. Its exports hold `Tenant.dateDestroy` in the manifest of a closed
+workspace, `Holder.dateLeaving` in `rows/holder.jsonl` for a member
+leaving, and `dateDestroy` in the `workspace.close` events of
+`rows/event.jsonl`, and a restore refuses each.
+
 From launch the rules below that keep an earlier build's data readable
 apply, and the epoch does not move without the owner's word.
 
@@ -375,7 +401,7 @@ An external roster's sync stream (roster's `standing` package, roster#210:
 process) is handed to `server/lifecycle`, so that roster's word lands
 when it is said: signed out everywhere ends the sessions that began before it,
 suspended or erased ends them all, and erased marks the membership
-`Holder.date_leaving`. roster's `restore` and `forget` are on the
+`Holder.date_left`. roster's `restore` and `forget` are on the
 stream too since roster#215 -- a restore is an event about somebody that is
 no erasure, and clears the mark -- but the stream does not replay what was
 said while Loft was not listening, so whatever acts on a mark asks roster

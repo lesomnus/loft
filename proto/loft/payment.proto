@@ -109,7 +109,7 @@ message BillingCollection {
 
   // When the subscription ends or pauses, as somebody scheduled it at the
   // merchant; unset for nothing scheduled.
-  google.protobuf.Timestamp date_ends = 3;
+  google.protobuf.Timestamp date_ended = 3;
 }
 
 enum BillingCollectionState {
@@ -257,9 +257,9 @@ message BillingDunning {
 
   // When it is charged next; unset when no retry is to come, and it is
   // charged once its billing account can be collected again.
-  google.protobuf.Timestamp date_next_retry = 5;
+  google.protobuf.Timestamp date_next_retried = 5;
 
-  google.protobuf.Timestamp date_grace_ends = 6;
+  google.protobuf.Timestamp date_grace_ended = 6;
   google.protobuf.Timestamp date_restricted = 7;
 
   // From when every workspace it bills is read-only, the second stage of

@@ -28,8 +28,8 @@ func (e *Holder) Proto() *loft.Holder {
 		x.SetDateErased(timestamppb.New(*e.DateErased))
 	}
 	x.SetDateCreated(timestamppb.New(e.DateCreated))
-	if e.DateLeaving != nil {
-		x.SetDateLeaving(timestamppb.New(*e.DateLeaving))
+	if e.DateLeft != nil {
+		x.SetDateLeft(timestamppb.New(*e.DateLeft))
 	}
 	x.SetMailOff(e.MailOff)
 	return x

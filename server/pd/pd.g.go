@@ -29200,7 +29200,7 @@ func ResourceProjector(db *ent.Client, scope bare.Scope, guard resource.Guard) r
 				{Number: 13, Name: entHolder.FieldDateUpdated, Type: 65, Nullable: false, Key: 0},
 				{Number: 14, Name: entHolder.FieldDateErased, Type: 65, Nullable: true, Key: 0},
 				{Number: 15, Name: entHolder.FieldDateCreated, Type: 65, Nullable: false, Key: 0},
-				{Number: 10, Name: entHolder.FieldDateLeaving, Type: 65, Nullable: true, Key: 0},
+				{Number: 10, Name: entHolder.FieldDateLeft, Type: 65, Nullable: true, Key: 0},
 				{Number: 11, Name: entHolder.FieldMailOff, Type: 8, Nullable: false, Key: 0},
 			}, v)
 			if err != nil {
@@ -29810,7 +29810,7 @@ func ResourceProjector(db *ent.Client, scope bare.Scope, guard resource.Guard) r
 				{Number: 8, Name: entTenant.FieldDateClosed, Type: 65, Nullable: true, Key: 0},
 				{Number: 9, Name: entTenant.FieldClosedBy, Type: 9, Nullable: false, Key: 0},
 				{Number: 10, Name: entTenant.FieldCloseReason, Type: 9, Nullable: false, Key: 0},
-				{Number: 11, Name: entTenant.FieldDateDestroy, Type: 65, Nullable: true, Key: 0},
+				{Number: 11, Name: entTenant.FieldDateDestroyed, Type: 65, Nullable: true, Key: 0},
 				{Number: 12, Name: entTenant.FieldTimezone, Type: 9, Nullable: false, Key: 0},
 				{Number: 16, Name: entTenant.FieldCurrency, Type: 9, Nullable: false, Key: 0},
 				{Number: 17, Name: entTenant.FieldNoShowMinutes, Type: 5, Nullable: false, Key: 0},

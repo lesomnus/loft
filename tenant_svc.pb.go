@@ -33,7 +33,7 @@ type TenantAddRequest struct {
 	xxx_hidden_DateClosed              *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=date_closed,json=dateClosed"`
 	xxx_hidden_ClosedBy                string                 `protobuf:"bytes,9,opt,name=closed_by,json=closedBy"`
 	xxx_hidden_CloseReason             string                 `protobuf:"bytes,10,opt,name=close_reason,json=closeReason"`
-	xxx_hidden_DateDestroy             *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=date_destroy,json=dateDestroy"`
+	xxx_hidden_DateDestroyed           *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=date_destroyed,json=dateDestroyed"`
 	xxx_hidden_Timezone                *string                `protobuf:"bytes,12,opt,name=timezone"`
 	xxx_hidden_Currency                *string                `protobuf:"bytes,16,opt,name=currency"`
 	xxx_hidden_NoShowMinutes           int32                  `protobuf:"varint,17,opt,name=no_show_minutes,json=noShowMinutes"`
@@ -139,9 +139,9 @@ func (x *TenantAddRequest) GetCloseReason() string {
 	return ""
 }
 
-func (x *TenantAddRequest) GetDateDestroy() *timestamppb.Timestamp {
+func (x *TenantAddRequest) GetDateDestroyed() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateDestroy
+		return x.xxx_hidden_DateDestroyed
 	}
 	return nil
 }
@@ -269,8 +269,8 @@ func (x *TenantAddRequest) SetCloseReason(v string) {
 	x.xxx_hidden_CloseReason = v
 }
 
-func (x *TenantAddRequest) SetDateDestroy(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateDestroy = v
+func (x *TenantAddRequest) SetDateDestroyed(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateDestroyed = v
 }
 
 func (x *TenantAddRequest) SetTimezone(v string) {
@@ -347,11 +347,11 @@ func (x *TenantAddRequest) HasDateClosed() bool {
 	return x.xxx_hidden_DateClosed != nil
 }
 
-func (x *TenantAddRequest) HasDateDestroy() bool {
+func (x *TenantAddRequest) HasDateDestroyed() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateDestroy != nil
+	return x.xxx_hidden_DateDestroyed != nil
 }
 
 func (x *TenantAddRequest) HasTimezone() bool {
@@ -444,8 +444,8 @@ func (x *TenantAddRequest) ClearDateClosed() {
 	x.xxx_hidden_DateClosed = nil
 }
 
-func (x *TenantAddRequest) ClearDateDestroy() {
-	x.xxx_hidden_DateDestroy = nil
+func (x *TenantAddRequest) ClearDateDestroyed() {
+	x.xxx_hidden_DateDestroyed = nil
 }
 
 func (x *TenantAddRequest) ClearTimezone() {
@@ -513,7 +513,7 @@ type TenantAddRequest_builder struct {
 	DateClosed              *timestamppb.Timestamp
 	ClosedBy                string
 	CloseReason             string
-	DateDestroy             *timestamppb.Timestamp
+	DateDestroyed           *timestamppb.Timestamp
 	Timezone                *string
 	Currency                *string
 	NoShowMinutes           *int32
@@ -543,7 +543,7 @@ func (b0 TenantAddRequest_builder) Build() *TenantAddRequest {
 	x.xxx_hidden_DateClosed = b.DateClosed
 	x.xxx_hidden_ClosedBy = b.ClosedBy
 	x.xxx_hidden_CloseReason = b.CloseReason
-	x.xxx_hidden_DateDestroy = b.DateDestroy
+	x.xxx_hidden_DateDestroyed = b.DateDestroyed
 	if b.Timezone != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 21)
 		x.xxx_hidden_Timezone = b.Timezone
@@ -856,7 +856,7 @@ type TenantSelect struct {
 	xxx_hidden_DateClosed              bool                   `protobuf:"varint,8,opt,name=date_closed,json=dateClosed"`
 	xxx_hidden_ClosedBy                bool                   `protobuf:"varint,9,opt,name=closed_by,json=closedBy"`
 	xxx_hidden_CloseReason             bool                   `protobuf:"varint,10,opt,name=close_reason,json=closeReason"`
-	xxx_hidden_DateDestroy             bool                   `protobuf:"varint,11,opt,name=date_destroy,json=dateDestroy"`
+	xxx_hidden_DateDestroyed           bool                   `protobuf:"varint,11,opt,name=date_destroyed,json=dateDestroyed"`
 	xxx_hidden_Timezone                bool                   `protobuf:"varint,12,opt,name=timezone"`
 	xxx_hidden_Currency                bool                   `protobuf:"varint,16,opt,name=currency"`
 	xxx_hidden_NoShowMinutes           bool                   `protobuf:"varint,17,opt,name=no_show_minutes,json=noShowMinutes"`
@@ -969,9 +969,9 @@ func (x *TenantSelect) GetCloseReason() bool {
 	return false
 }
 
-func (x *TenantSelect) GetDateDestroy() bool {
+func (x *TenantSelect) GetDateDestroyed() bool {
 	if x != nil {
-		return x.xxx_hidden_DateDestroy
+		return x.xxx_hidden_DateDestroyed
 	}
 	return false
 }
@@ -1103,8 +1103,8 @@ func (x *TenantSelect) SetCloseReason(v bool) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 22)
 }
 
-func (x *TenantSelect) SetDateDestroy(v bool) {
-	x.xxx_hidden_DateDestroy = v
+func (x *TenantSelect) SetDateDestroyed(v bool) {
+	x.xxx_hidden_DateDestroyed = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 22)
 }
 
@@ -1233,7 +1233,7 @@ func (x *TenantSelect) HasCloseReason() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
 }
 
-func (x *TenantSelect) HasDateDestroy() bool {
+func (x *TenantSelect) HasDateDestroyed() bool {
 	if x == nil {
 		return false
 	}
@@ -1367,9 +1367,9 @@ func (x *TenantSelect) ClearCloseReason() {
 	x.xxx_hidden_CloseReason = false
 }
 
-func (x *TenantSelect) ClearDateDestroy() {
+func (x *TenantSelect) ClearDateDestroyed() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
-	x.xxx_hidden_DateDestroy = false
+	x.xxx_hidden_DateDestroyed = false
 }
 
 func (x *TenantSelect) ClearTimezone() {
@@ -1440,7 +1440,7 @@ type TenantSelect_builder struct {
 	DateClosed              *bool
 	ClosedBy                *bool
 	CloseReason             *bool
-	DateDestroy             *bool
+	DateDestroyed           *bool
 	Timezone                *bool
 	Currency                *bool
 	NoShowMinutes           *bool
@@ -1498,9 +1498,9 @@ func (b0 TenantSelect_builder) Build() *TenantSelect {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 22)
 		x.xxx_hidden_CloseReason = *b.CloseReason
 	}
-	if b.DateDestroy != nil {
+	if b.DateDestroyed != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 22)
-		x.xxx_hidden_DateDestroy = *b.DateDestroy
+		x.xxx_hidden_DateDestroyed = *b.DateDestroyed
 	}
 	if b.Timezone != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 22)
@@ -1562,8 +1562,8 @@ type TenantPatchRequest struct {
 	xxx_hidden_DateClosedNull              bool                   `protobuf:"varint,17,opt,name=date_closed_null,json=dateClosedNull"`
 	xxx_hidden_ClosedBy                    *string                `protobuf:"bytes,18,opt,name=closed_by,json=closedBy"`
 	xxx_hidden_CloseReason                 *string                `protobuf:"bytes,20,opt,name=close_reason,json=closeReason"`
-	xxx_hidden_DateDestroy                 *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=date_destroy,json=dateDestroy"`
-	xxx_hidden_DateDestroyNull             bool                   `protobuf:"varint,23,opt,name=date_destroy_null,json=dateDestroyNull"`
+	xxx_hidden_DateDestroyed               *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=date_destroyed,json=dateDestroyed"`
+	xxx_hidden_DateDestroyedNull           bool                   `protobuf:"varint,23,opt,name=date_destroyed_null,json=dateDestroyedNull"`
 	xxx_hidden_Timezone                    *string                `protobuf:"bytes,24,opt,name=timezone"`
 	xxx_hidden_Currency                    *string                `protobuf:"bytes,32,opt,name=currency"`
 	xxx_hidden_NoShowMinutes               int32                  `protobuf:"varint,34,opt,name=no_show_minutes,json=noShowMinutes"`
@@ -1700,16 +1700,16 @@ func (x *TenantPatchRequest) GetCloseReason() string {
 	return ""
 }
 
-func (x *TenantPatchRequest) GetDateDestroy() *timestamppb.Timestamp {
+func (x *TenantPatchRequest) GetDateDestroyed() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateDestroy
+		return x.xxx_hidden_DateDestroyed
 	}
 	return nil
 }
 
-func (x *TenantPatchRequest) GetDateDestroyNull() bool {
+func (x *TenantPatchRequest) GetDateDestroyedNull() bool {
 	if x != nil {
-		return x.xxx_hidden_DateDestroyNull
+		return x.xxx_hidden_DateDestroyedNull
 	}
 	return false
 }
@@ -1862,12 +1862,12 @@ func (x *TenantPatchRequest) SetCloseReason(v string) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 26)
 }
 
-func (x *TenantPatchRequest) SetDateDestroy(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateDestroy = v
+func (x *TenantPatchRequest) SetDateDestroyed(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateDestroyed = v
 }
 
-func (x *TenantPatchRequest) SetDateDestroyNull(v bool) {
-	x.xxx_hidden_DateDestroyNull = v
+func (x *TenantPatchRequest) SetDateDestroyedNull(v bool) {
+	x.xxx_hidden_DateDestroyedNull = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 26)
 }
 
@@ -2004,14 +2004,14 @@ func (x *TenantPatchRequest) HasCloseReason() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
 }
 
-func (x *TenantPatchRequest) HasDateDestroy() bool {
+func (x *TenantPatchRequest) HasDateDestroyed() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateDestroy != nil
+	return x.xxx_hidden_DateDestroyed != nil
 }
 
-func (x *TenantPatchRequest) HasDateDestroyNull() bool {
+func (x *TenantPatchRequest) HasDateDestroyedNull() bool {
 	if x == nil {
 		return false
 	}
@@ -2156,13 +2156,13 @@ func (x *TenantPatchRequest) ClearCloseReason() {
 	x.xxx_hidden_CloseReason = nil
 }
 
-func (x *TenantPatchRequest) ClearDateDestroy() {
-	x.xxx_hidden_DateDestroy = nil
+func (x *TenantPatchRequest) ClearDateDestroyed() {
+	x.xxx_hidden_DateDestroyed = nil
 }
 
-func (x *TenantPatchRequest) ClearDateDestroyNull() {
+func (x *TenantPatchRequest) ClearDateDestroyedNull() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
-	x.xxx_hidden_DateDestroyNull = false
+	x.xxx_hidden_DateDestroyedNull = false
 }
 
 func (x *TenantPatchRequest) ClearTimezone() {
@@ -2258,12 +2258,12 @@ type TenantPatchRequest_builder struct {
 	DateClosedNull *bool
 	ClosedBy       *string
 	CloseReason    *string
-	DateDestroy    *timestamppb.Timestamp
-	// Clear date_destroy instead of writing it.
+	DateDestroyed  *timestamppb.Timestamp
+	// Clear date_destroyed instead of writing it.
 	// It takes a field of its own because an unset value already means
 	// "leave it alone", so no value could have meant NULL. It wins
-	// outright: setting both this and date_destroy clears.
-	DateDestroyNull   *bool
+	// outright: setting both this and date_destroyed clears.
+	DateDestroyedNull *bool
 	Timezone          *string
 	Currency          *string
 	NoShowMinutes     *int32
@@ -2323,10 +2323,10 @@ func (b0 TenantPatchRequest_builder) Build() *TenantPatchRequest {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 26)
 		x.xxx_hidden_CloseReason = b.CloseReason
 	}
-	x.xxx_hidden_DateDestroy = b.DateDestroy
-	if b.DateDestroyNull != nil {
+	x.xxx_hidden_DateDestroyed = b.DateDestroyed
+	if b.DateDestroyedNull != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 26)
-		x.xxx_hidden_DateDestroyNull = *b.DateDestroyNull
+		x.xxx_hidden_DateDestroyedNull = *b.DateDestroyedNull
 	}
 	if b.Timezone != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 26)
@@ -3721,7 +3721,7 @@ var File_loft_payday_tenant_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_payday_tenant_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1eloft/payday/tenant_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18loft/payday/tenant.proto\x1a\torm.proto\"\xf2\a\n" +
+	"\x1eloft/payday/tenant_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18loft/payday/tenant.proto\x1a\torm.proto\"\xf6\a\n" +
 	"\x10TenantAddRequest\x12\x16\n" +
 	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12\x1b\n" +
 	"\x05alias\x18\x04 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05alias\x12\x19\n" +
@@ -3733,8 +3733,8 @@ const file_loft_payday_tenant_svc_g_proto_rawDesc = "" +
 	"dateClosed\x12\"\n" +
 	"\tclosed_by\x18\t \x01(\tB\x05\xaa\x01\x02\b\x02R\bclosedBy\x12(\n" +
 	"\fclose_reason\x18\n" +
-	" \x01(\tB\x05\xaa\x01\x02\b\x02R\vcloseReason\x12=\n" +
-	"\fdate_destroy\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\vdateDestroy\x12\x1a\n" +
+	" \x01(\tB\x05\xaa\x01\x02\b\x02R\vcloseReason\x12A\n" +
+	"\x0edate_destroyed\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\rdateDestroyed\x12\x1a\n" +
 	"\btimezone\x18\f \x01(\tR\btimezone\x12\x1a\n" +
 	"\bcurrency\x18\x10 \x01(\tR\bcurrency\x12&\n" +
 	"\x0fno_show_minutes\x18\x11 \x01(\x05R\rnoShowMinutes\x12\x1b\n" +
@@ -3755,7 +3755,7 @@ const file_loft_payday_tenant_svc_g_proto_rawDesc = "" +
 	"\tTenantRef\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x12\x16\n" +
 	"\x05alias\x18\x04 \x01(\tH\x00R\x05aliasB\x05\n" +
-	"\x03key\"\xfd\x05\n" +
+	"\x03key\"\x81\x06\n" +
 	"\fTenantSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12\x14\n" +
 	"\x05alias\x18\x04 \x01(\bR\x05alias\x12\x12\n" +
@@ -3768,8 +3768,8 @@ const file_loft_payday_tenant_svc_g_proto_rawDesc = "" +
 	"dateClosed\x12\x1b\n" +
 	"\tclosed_by\x18\t \x01(\bR\bclosedBy\x12!\n" +
 	"\fclose_reason\x18\n" +
-	" \x01(\bR\vcloseReason\x12!\n" +
-	"\fdate_destroy\x18\v \x01(\bR\vdateDestroy\x12\x1a\n" +
+	" \x01(\bR\vcloseReason\x12%\n" +
+	"\x0edate_destroyed\x18\v \x01(\bR\rdateDestroyed\x12\x1a\n" +
 	"\btimezone\x18\f \x01(\bR\btimezone\x12\x1a\n" +
 	"\bcurrency\x18\x10 \x01(\bR\bcurrency\x12&\n" +
 	"\x0fno_show_minutes\x18\x11 \x01(\bR\rnoShowMinutes\x12\x1b\n" +
@@ -3780,7 +3780,7 @@ const file_loft_payday_tenant_svc_g_proto_rawDesc = "" +
 	"\x13date_keep_shortened\x18\x16 \x01(\bR\x11dateKeepShortened\x125\n" +
 	"\x17access_keep_days_before\x18\x17 \x01(\bR\x14accessKeepDaysBefore\x12;\n" +
 	"\x1adate_access_keep_shortened\x18\x18 \x01(\bR\x17dateAccessKeepShortened\x12#\n" +
-	"\rroles_release\x18\x19 \x01(\bR\frolesRelease\"\xe1\t\n" +
+	"\rroles_release\x18\x19 \x01(\bR\frolesRelease\"\xe9\t\n" +
 	"\x12TenantPatchRequest\x12!\n" +
 	"\x03ref\x18\x01 \x01(\v2\x0f.loft.TenantRefR\x03ref\x12\x14\n" +
 	"\x05alias\x18\b \x01(\tR\x05alias\x12\x12\n" +
@@ -3794,9 +3794,9 @@ const file_loft_payday_tenant_svc_g_proto_rawDesc = "" +
 	"dateClosed\x12(\n" +
 	"\x10date_closed_null\x18\x11 \x01(\bR\x0edateClosedNull\x12\x1b\n" +
 	"\tclosed_by\x18\x12 \x01(\tR\bclosedBy\x12!\n" +
-	"\fclose_reason\x18\x14 \x01(\tR\vcloseReason\x12=\n" +
-	"\fdate_destroy\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\vdateDestroy\x12*\n" +
-	"\x11date_destroy_null\x18\x17 \x01(\bR\x0fdateDestroyNull\x12\x1a\n" +
+	"\fclose_reason\x18\x14 \x01(\tR\vcloseReason\x12A\n" +
+	"\x0edate_destroyed\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\rdateDestroyed\x12.\n" +
+	"\x13date_destroyed_null\x18\x17 \x01(\bR\x11dateDestroyedNull\x12\x1a\n" +
 	"\btimezone\x18\x18 \x01(\tR\btimezone\x12\x1a\n" +
 	"\bcurrency\x18  \x01(\tR\bcurrency\x12&\n" +
 	"\x0fno_show_minutes\x18\" \x01(\x05R\rnoShowMinutes\x12\x1b\n" +
@@ -3906,7 +3906,7 @@ var file_loft_payday_tenant_svc_g_proto_depIdxs = []int32{
 	16, // 0: loft.TenantAddRequest.labels:type_name -> loft.TenantAddRequest.LabelsEntry
 	19, // 1: loft.TenantAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	19, // 2: loft.TenantAddRequest.date_closed:type_name -> google.protobuf.Timestamp
-	19, // 3: loft.TenantAddRequest.date_destroy:type_name -> google.protobuf.Timestamp
+	19, // 3: loft.TenantAddRequest.date_destroyed:type_name -> google.protobuf.Timestamp
 	19, // 4: loft.TenantAddRequest.date_keep_shortened:type_name -> google.protobuf.Timestamp
 	19, // 5: loft.TenantAddRequest.date_access_keep_shortened:type_name -> google.protobuf.Timestamp
 	2,  // 6: loft.TenantGetRequest.ref:type_name -> loft.TenantRef
@@ -3915,7 +3915,7 @@ var file_loft_payday_tenant_svc_g_proto_depIdxs = []int32{
 	17, // 9: loft.TenantPatchRequest.labels:type_name -> loft.TenantPatchRequest.LabelsEntry
 	19, // 10: loft.TenantPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
 	19, // 11: loft.TenantPatchRequest.date_closed:type_name -> google.protobuf.Timestamp
-	19, // 12: loft.TenantPatchRequest.date_destroy:type_name -> google.protobuf.Timestamp
+	19, // 12: loft.TenantPatchRequest.date_destroyed:type_name -> google.protobuf.Timestamp
 	19, // 13: loft.TenantPatchRequest.date_keep_shortened:type_name -> google.protobuf.Timestamp
 	19, // 14: loft.TenantPatchRequest.date_access_keep_shortened:type_name -> google.protobuf.Timestamp
 	8,  // 15: loft.TenantListRequest.filters:type_name -> loft.TenantFilter

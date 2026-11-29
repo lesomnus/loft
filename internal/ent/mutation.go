@@ -6178,21 +6178,21 @@ func (m *HolderMutation) OldDateCreated(ctx context.Context) (v time.Time, err e
 	return oldValue.DateCreated, nil
 }
 
-// OldDateLeaving returns the old "date_leaving" field's value of the Holder entity.
+// OldDateLeft returns the old "date_left" field's value of the Holder entity.
 // If the Holder object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HolderMutation) OldDateLeaving(ctx context.Context) (v *time.Time, err error) {
+func (m *HolderMutation) OldDateLeft(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDateLeaving is only allowed on UpdateOne operations")
+		return v, errors.New("OldDateLeft is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.Id(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDateLeaving requires an Id field in the mutation")
+		return v, errors.New("OldDateLeft requires an Id field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDateLeaving: %w", err)
+		return v, fmt.Errorf("querying old value for OldDateLeft: %w", err)
 	}
-	return oldValue.DateLeaving, nil
+	return oldValue.DateLeft, nil
 }
 
 // OldMailOff returns the old "mail_off" field's value of the Holder entity.
@@ -6248,8 +6248,8 @@ func (m *HolderMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldDateErased(ctx)
 	case holder.FieldDateCreated:
 		return m.OldDateCreated(ctx)
-	case holder.FieldDateLeaving:
-		return m.OldDateLeaving(ctx)
+	case holder.FieldDateLeft:
+		return m.OldDateLeft(ctx)
 	case holder.FieldMailOff:
 		return m.OldMailOff(ctx)
 	case holder.FieldTenantId:
@@ -13291,21 +13291,21 @@ func (m *TenantMutation) OldCloseReason(ctx context.Context) (v string, err erro
 	return oldValue.CloseReason, nil
 }
 
-// OldDateDestroy returns the old "date_destroy" field's value of the Tenant entity.
+// OldDateDestroyed returns the old "date_destroyed" field's value of the Tenant entity.
 // If the Tenant object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *TenantMutation) OldDateDestroy(ctx context.Context) (v *time.Time, err error) {
+func (m *TenantMutation) OldDateDestroyed(ctx context.Context) (v *time.Time, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldDateDestroy is only allowed on UpdateOne operations")
+		return v, errors.New("OldDateDestroyed is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.Id(); !exists || m.oldValue == nil {
-		return v, errors.New("OldDateDestroy requires an Id field in the mutation")
+		return v, errors.New("OldDateDestroyed requires an Id field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDateDestroy: %w", err)
+		return v, fmt.Errorf("querying old value for OldDateDestroyed: %w", err)
 	}
-	return oldValue.DateDestroy, nil
+	return oldValue.DateDestroyed, nil
 }
 
 // OldTimezone returns the old "timezone" field's value of the Tenant entity.
@@ -13518,8 +13518,8 @@ func (m *TenantMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldClosedBy(ctx)
 	case tenant.FieldCloseReason:
 		return m.OldCloseReason(ctx)
-	case tenant.FieldDateDestroy:
-		return m.OldDateDestroy(ctx)
+	case tenant.FieldDateDestroyed:
+		return m.OldDateDestroyed(ctx)
 	case tenant.FieldTimezone:
 		return m.OldTimezone(ctx)
 	case tenant.FieldCurrency:

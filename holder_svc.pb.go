@@ -31,7 +31,7 @@ type HolderAddRequest struct {
 	xxx_hidden_Desc        string                 `protobuf:"bytes,6,opt,name=desc"`
 	xxx_hidden_Labels      map[string]string      `protobuf:"bytes,7,rep,name=labels" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	xxx_hidden_DateCreated *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
-	xxx_hidden_DateLeaving *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=date_leaving,json=dateLeaving"`
+	xxx_hidden_DateLeft    *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=date_left,json=dateLeft"`
 	xxx_hidden_MailOff     bool                   `protobuf:"varint,11,opt,name=mail_off,json=mailOff"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
@@ -113,9 +113,9 @@ func (x *HolderAddRequest) GetDateCreated() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *HolderAddRequest) GetDateLeaving() *timestamppb.Timestamp {
+func (x *HolderAddRequest) GetDateLeft() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateLeaving
+		return x.xxx_hidden_DateLeft
 	}
 	return nil
 }
@@ -159,8 +159,8 @@ func (x *HolderAddRequest) SetDateCreated(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateCreated = v
 }
 
-func (x *HolderAddRequest) SetDateLeaving(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateLeaving = v
+func (x *HolderAddRequest) SetDateLeft(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateLeft = v
 }
 
 func (x *HolderAddRequest) SetMailOff(v bool) {
@@ -188,11 +188,11 @@ func (x *HolderAddRequest) HasDateCreated() bool {
 	return x.xxx_hidden_DateCreated != nil
 }
 
-func (x *HolderAddRequest) HasDateLeaving() bool {
+func (x *HolderAddRequest) HasDateLeft() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateLeaving != nil
+	return x.xxx_hidden_DateLeft != nil
 }
 
 func (x *HolderAddRequest) ClearId() {
@@ -208,8 +208,8 @@ func (x *HolderAddRequest) ClearDateCreated() {
 	x.xxx_hidden_DateCreated = nil
 }
 
-func (x *HolderAddRequest) ClearDateLeaving() {
-	x.xxx_hidden_DateLeaving = nil
+func (x *HolderAddRequest) ClearDateLeft() {
+	x.xxx_hidden_DateLeft = nil
 }
 
 type HolderAddRequest_builder struct {
@@ -222,7 +222,7 @@ type HolderAddRequest_builder struct {
 	Desc        string
 	Labels      map[string]string
 	DateCreated *timestamppb.Timestamp
-	DateLeaving *timestamppb.Timestamp
+	DateLeft    *timestamppb.Timestamp
 	MailOff     bool
 }
 
@@ -240,7 +240,7 @@ func (b0 HolderAddRequest_builder) Build() *HolderAddRequest {
 	x.xxx_hidden_Desc = b.Desc
 	x.xxx_hidden_Labels = b.Labels
 	x.xxx_hidden_DateCreated = b.DateCreated
-	x.xxx_hidden_DateLeaving = b.DateLeaving
+	x.xxx_hidden_DateLeft = b.DateLeft
 	x.xxx_hidden_MailOff = b.MailOff
 	return m0
 }
@@ -622,7 +622,7 @@ type HolderSelect struct {
 	xxx_hidden_DateUpdated bool                   `protobuf:"varint,13,opt,name=date_updated,json=dateUpdated"`
 	xxx_hidden_DateErased  bool                   `protobuf:"varint,14,opt,name=date_erased,json=dateErased"`
 	xxx_hidden_DateCreated bool                   `protobuf:"varint,15,opt,name=date_created,json=dateCreated"`
-	xxx_hidden_DateLeaving bool                   `protobuf:"varint,10,opt,name=date_leaving,json=dateLeaving"`
+	xxx_hidden_DateLeft    bool                   `protobuf:"varint,10,opt,name=date_left,json=dateLeft"`
 	xxx_hidden_MailOff     bool                   `protobuf:"varint,11,opt,name=mail_off,json=mailOff"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
@@ -718,9 +718,9 @@ func (x *HolderSelect) GetDateCreated() bool {
 	return false
 }
 
-func (x *HolderSelect) GetDateLeaving() bool {
+func (x *HolderSelect) GetDateLeft() bool {
 	if x != nil {
-		return x.xxx_hidden_DateLeaving
+		return x.xxx_hidden_DateLeft
 	}
 	return false
 }
@@ -776,8 +776,8 @@ func (x *HolderSelect) SetDateCreated(v bool) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 11)
 }
 
-func (x *HolderSelect) SetDateLeaving(v bool) {
-	x.xxx_hidden_DateLeaving = v
+func (x *HolderSelect) SetDateLeft(v bool) {
+	x.xxx_hidden_DateLeft = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 11)
 }
 
@@ -849,7 +849,7 @@ func (x *HolderSelect) HasDateCreated() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
 }
 
-func (x *HolderSelect) HasDateLeaving() bool {
+func (x *HolderSelect) HasDateLeft() bool {
 	if x == nil {
 		return false
 	}
@@ -907,9 +907,9 @@ func (x *HolderSelect) ClearDateCreated() {
 	x.xxx_hidden_DateCreated = false
 }
 
-func (x *HolderSelect) ClearDateLeaving() {
+func (x *HolderSelect) ClearDateLeft() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
-	x.xxx_hidden_DateLeaving = false
+	x.xxx_hidden_DateLeft = false
 }
 
 func (x *HolderSelect) ClearMailOff() {
@@ -929,7 +929,7 @@ type HolderSelect_builder struct {
 	DateUpdated *bool
 	DateErased  *bool
 	DateCreated *bool
-	DateLeaving *bool
+	DateLeft    *bool
 	MailOff     *bool
 }
 
@@ -970,9 +970,9 @@ func (b0 HolderSelect_builder) Build() *HolderSelect {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 11)
 		x.xxx_hidden_DateCreated = *b.DateCreated
 	}
-	if b.DateLeaving != nil {
+	if b.DateLeft != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 11)
-		x.xxx_hidden_DateLeaving = *b.DateLeaving
+		x.xxx_hidden_DateLeft = *b.DateLeft
 	}
 	if b.MailOff != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 11)
@@ -990,8 +990,8 @@ type HolderPatchRequest struct {
 	xxx_hidden_Labels           map[string]string      `protobuf:"bytes,14,rep,name=labels" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	xxx_hidden_DateUpdated      *timestamppb.Timestamp `protobuf:"bytes,26,opt,name=date_updated,json=dateUpdated"`
 	xxx_hidden_DateUpdatedForce bool                   `protobuf:"varint,27,opt,name=date_updated_force,json=dateUpdatedForce"`
-	xxx_hidden_DateLeaving      *timestamppb.Timestamp `protobuf:"bytes,20,opt,name=date_leaving,json=dateLeaving"`
-	xxx_hidden_DateLeavingNull  bool                   `protobuf:"varint,21,opt,name=date_leaving_null,json=dateLeavingNull"`
+	xxx_hidden_DateLeft         *timestamppb.Timestamp `protobuf:"bytes,20,opt,name=date_left,json=dateLeft"`
+	xxx_hidden_DateLeftNull     bool                   `protobuf:"varint,21,opt,name=date_left_null,json=dateLeftNull"`
 	xxx_hidden_MailOff          bool                   `protobuf:"varint,22,opt,name=mail_off,json=mailOff"`
 	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
 	XXX_presence                [1]uint32
@@ -1082,16 +1082,16 @@ func (x *HolderPatchRequest) GetDateUpdatedForce() bool {
 	return false
 }
 
-func (x *HolderPatchRequest) GetDateLeaving() *timestamppb.Timestamp {
+func (x *HolderPatchRequest) GetDateLeft() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateLeaving
+		return x.xxx_hidden_DateLeft
 	}
 	return nil
 }
 
-func (x *HolderPatchRequest) GetDateLeavingNull() bool {
+func (x *HolderPatchRequest) GetDateLeftNull() bool {
 	if x != nil {
-		return x.xxx_hidden_DateLeavingNull
+		return x.xxx_hidden_DateLeftNull
 	}
 	return false
 }
@@ -1135,12 +1135,12 @@ func (x *HolderPatchRequest) SetDateUpdatedForce(v bool) {
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 10)
 }
 
-func (x *HolderPatchRequest) SetDateLeaving(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateLeaving = v
+func (x *HolderPatchRequest) SetDateLeft(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateLeft = v
 }
 
-func (x *HolderPatchRequest) SetDateLeavingNull(v bool) {
-	x.xxx_hidden_DateLeavingNull = v
+func (x *HolderPatchRequest) SetDateLeftNull(v bool) {
+	x.xxx_hidden_DateLeftNull = v
 	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 10)
 }
 
@@ -1191,14 +1191,14 @@ func (x *HolderPatchRequest) HasDateUpdatedForce() bool {
 	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
 }
 
-func (x *HolderPatchRequest) HasDateLeaving() bool {
+func (x *HolderPatchRequest) HasDateLeft() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateLeaving != nil
+	return x.xxx_hidden_DateLeft != nil
 }
 
-func (x *HolderPatchRequest) HasDateLeavingNull() bool {
+func (x *HolderPatchRequest) HasDateLeftNull() bool {
 	if x == nil {
 		return false
 	}
@@ -1240,13 +1240,13 @@ func (x *HolderPatchRequest) ClearDateUpdatedForce() {
 	x.xxx_hidden_DateUpdatedForce = false
 }
 
-func (x *HolderPatchRequest) ClearDateLeaving() {
-	x.xxx_hidden_DateLeaving = nil
+func (x *HolderPatchRequest) ClearDateLeft() {
+	x.xxx_hidden_DateLeft = nil
 }
 
-func (x *HolderPatchRequest) ClearDateLeavingNull() {
+func (x *HolderPatchRequest) ClearDateLeftNull() {
 	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
-	x.xxx_hidden_DateLeavingNull = false
+	x.xxx_hidden_DateLeftNull = false
 }
 
 func (x *HolderPatchRequest) ClearMailOff() {
@@ -1276,13 +1276,13 @@ type HolderPatchRequest_builder struct {
 	// refused rather than assumed, because an unset field cannot be told
 	// apart from a caller who never considered locking at all.
 	DateUpdatedForce *bool
-	DateLeaving      *timestamppb.Timestamp
-	// Clear date_leaving instead of writing it.
+	DateLeft         *timestamppb.Timestamp
+	// Clear date_left instead of writing it.
 	// It takes a field of its own because an unset value already means
 	// "leave it alone", so no value could have meant NULL. It wins
-	// outright: setting both this and date_leaving clears.
-	DateLeavingNull *bool
-	MailOff         *bool
+	// outright: setting both this and date_left clears.
+	DateLeftNull *bool
+	MailOff      *bool
 }
 
 func (b0 HolderPatchRequest_builder) Build() *HolderPatchRequest {
@@ -1308,10 +1308,10 @@ func (b0 HolderPatchRequest_builder) Build() *HolderPatchRequest {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 10)
 		x.xxx_hidden_DateUpdatedForce = *b.DateUpdatedForce
 	}
-	x.xxx_hidden_DateLeaving = b.DateLeaving
-	if b.DateLeavingNull != nil {
+	x.xxx_hidden_DateLeft = b.DateLeft
+	if b.DateLeftNull != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 10)
-		x.xxx_hidden_DateLeavingNull = *b.DateLeavingNull
+		x.xxx_hidden_DateLeftNull = *b.DateLeftNull
 	}
 	if b.MailOff != nil {
 		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 10)
@@ -2020,7 +2020,7 @@ var File_loft_payday_holder_svc_g_proto protoreflect.FileDescriptor
 
 const file_loft_payday_holder_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1eloft/payday/holder_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18loft/payday/holder.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\torm.proto\"\xbd\x03\n" +
+	"\x1eloft/payday/holder_svc.g.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x18loft/payday/holder.proto\x1a\x1eloft/payday/tenant_svc.g.proto\x1a\torm.proto\"\xb7\x03\n" +
 	"\x10HolderAddRequest\x12\x16\n" +
 	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12\x1b\n" +
@@ -2028,9 +2028,9 @@ const file_loft_payday_holder_svc_g_proto_rawDesc = "" +
 	"\x04name\x18\x05 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04name\x12\x19\n" +
 	"\x04desc\x18\x06 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04desc\x12:\n" +
 	"\x06labels\x18\a \x03(\v2\".loft.HolderAddRequest.LabelsEntryR\x06labels\x12=\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x12=\n" +
-	"\fdate_leaving\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampR\vdateLeaving\x12 \n" +
+	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\x127\n" +
+	"\tdate_left\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\bdateLeft\x12 \n" +
 	"\bmail_off\x18\v \x01(\bB\x05\xaa\x01\x02\b\x02R\amailOff\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -2044,7 +2044,7 @@ const file_loft_payday_holder_svc_g_proto_rawDesc = "" +
 	"\x03key\"P\n" +
 	"\x0fHolderRefBySlug\x12\x14\n" +
 	"\x05alias\x18\x04 \x01(\tR\x05alias\x12'\n" +
-	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\"\xc7\x02\n" +
+	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\"\xc1\x02\n" +
 	"\fHolderSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12*\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x12.loft.TenantSelectR\x06tenant\x12\x14\n" +
@@ -2055,10 +2055,10 @@ const file_loft_payday_holder_svc_g_proto_rawDesc = "" +
 	"\fdate_updated\x18\r \x01(\bR\vdateUpdated\x12\x1f\n" +
 	"\vdate_erased\x18\x0e \x01(\bR\n" +
 	"dateErased\x12!\n" +
-	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\x12!\n" +
-	"\fdate_leaving\x18\n" +
-	" \x01(\bR\vdateLeaving\x12\x19\n" +
-	"\bmail_off\x18\v \x01(\bR\amailOff\"\xe1\x03\n" +
+	"\fdate_created\x18\x0f \x01(\bR\vdateCreated\x12\x1b\n" +
+	"\tdate_left\x18\n" +
+	" \x01(\bR\bdateLeft\x12\x19\n" +
+	"\bmail_off\x18\v \x01(\bR\amailOff\"\xd5\x03\n" +
 	"\x12HolderPatchRequest\x12!\n" +
 	"\x03ref\x18\x01 \x01(\v2\x0f.loft.HolderRefR\x03ref\x12\x14\n" +
 	"\x05alias\x18\b \x01(\tR\x05alias\x12\x12\n" +
@@ -2067,9 +2067,9 @@ const file_loft_payday_holder_svc_g_proto_rawDesc = "" +
 	"\x04desc\x18\f \x01(\tR\x04desc\x12<\n" +
 	"\x06labels\x18\x0e \x03(\v2$.loft.HolderPatchRequest.LabelsEntryR\x06labels\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12=\n" +
-	"\fdate_leaving\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\vdateLeaving\x12*\n" +
-	"\x11date_leaving_null\x18\x15 \x01(\bR\x0fdateLeavingNull\x12\x19\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x127\n" +
+	"\tdate_left\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\bdateLeft\x12$\n" +
+	"\x0edate_left_null\x18\x15 \x01(\bR\fdateLeftNull\x12\x19\n" +
 	"\bmail_off\x18\x16 \x01(\bR\amailOff\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -2136,7 +2136,7 @@ var file_loft_payday_holder_svc_g_proto_depIdxs = []int32{
 	16, // 0: loft.HolderAddRequest.tenant:type_name -> loft.TenantRef
 	13, // 1: loft.HolderAddRequest.labels:type_name -> loft.HolderAddRequest.LabelsEntry
 	17, // 2: loft.HolderAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	17, // 3: loft.HolderAddRequest.date_leaving:type_name -> google.protobuf.Timestamp
+	17, // 3: loft.HolderAddRequest.date_left:type_name -> google.protobuf.Timestamp
 	2,  // 4: loft.HolderGetRequest.ref:type_name -> loft.HolderRef
 	4,  // 5: loft.HolderGetRequest.select:type_name -> loft.HolderSelect
 	3,  // 6: loft.HolderRef.slug:type_name -> loft.HolderRefBySlug
@@ -2145,7 +2145,7 @@ var file_loft_payday_holder_svc_g_proto_depIdxs = []int32{
 	2,  // 9: loft.HolderPatchRequest.ref:type_name -> loft.HolderRef
 	14, // 10: loft.HolderPatchRequest.labels:type_name -> loft.HolderPatchRequest.LabelsEntry
 	17, // 11: loft.HolderPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	17, // 12: loft.HolderPatchRequest.date_leaving:type_name -> google.protobuf.Timestamp
+	17, // 12: loft.HolderPatchRequest.date_left:type_name -> google.protobuf.Timestamp
 	9,  // 13: loft.HolderListRequest.filters:type_name -> loft.HolderFilter
 	4,  // 14: loft.HolderListRequest.select:type_name -> loft.HolderSelect
 	19, // 15: loft.HolderListResponse.items:type_name -> loft.Holder

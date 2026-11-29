@@ -82,16 +82,16 @@ func (_c *HolderCreate) SetNillableDateCreated(v *time.Time) *HolderCreate {
 	return _c
 }
 
-// SetDateLeaving sets the "date_leaving" field.
-func (_c *HolderCreate) SetDateLeaving(v time.Time) *HolderCreate {
-	_c.mutation.SetDateLeaving(v)
+// SetDateLeft sets the "date_left" field.
+func (_c *HolderCreate) SetDateLeft(v time.Time) *HolderCreate {
+	_c.mutation.SetDateLeft(v)
 	return _c
 }
 
-// SetNillableDateLeaving sets the "date_leaving" field if the given value is not nil.
-func (_c *HolderCreate) SetNillableDateLeaving(v *time.Time) *HolderCreate {
+// SetNillableDateLeft sets the "date_left" field if the given value is not nil.
+func (_c *HolderCreate) SetNillableDateLeft(v *time.Time) *HolderCreate {
 	if v != nil {
-		_c.SetDateLeaving(*v)
+		_c.SetDateLeft(*v)
 	}
 	return _c
 }
@@ -256,9 +256,9 @@ func (_c *HolderCreate) createSpec() (*Holder, *sqlgraph.CreateSpec) {
 		_spec.SetField(holder.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
-	if value, ok := _c.mutation.DateLeaving(); ok {
-		_spec.SetField(holder.FieldDateLeaving, field.TypeTime, value)
-		_node.DateLeaving = &value
+	if value, ok := _c.mutation.DateLeft(); ok {
+		_spec.SetField(holder.FieldDateLeft, field.TypeTime, value)
+		_node.DateLeft = &value
 	}
 	if value, ok := _c.mutation.MailOff(); ok {
 		_spec.SetField(holder.FieldMailOff, field.TypeBool, value)

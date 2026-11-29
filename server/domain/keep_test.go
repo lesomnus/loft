@@ -83,7 +83,7 @@ func TestAWorkspaceSaysHowLongItKeepsItsHistory(t *testing.T) {
 	x.NoError(err)
 	x.EqualValues(90, me.GetRestoreDays(), "what the owner is told of it")
 	closed := e.closeWhy("")
-	x.WithinDuration(e.now.Add(90*day), closed.GetDateDestroy().AsTime(), time.Minute, "destroyed on its own window, not the deployment's")
+	x.WithinDuration(e.now.Add(90*day), closed.GetDateDestroyed().AsTime(), time.Minute, "destroyed on its own window, not the deployment's")
 }
 
 // TestAPreviewSaysWhatAWindowTakesAndFromWhen (D36): before a change is saved,

@@ -34,8 +34,8 @@ type Holder struct {
 	DateErased *time.Time `json:"date_erased,omitempty"`
 	// DateCreated holds the value of the "date_created" field.
 	DateCreated time.Time `json:"date_created,omitempty"`
-	// DateLeaving holds the value of the "date_leaving" field.
-	DateLeaving *time.Time `json:"date_leaving,omitempty"`
+	// DateLeft holds the value of the "date_left" field.
+	DateLeft *time.Time `json:"date_left,omitempty"`
 	// MailOff holds the value of the "mail_off" field.
 	MailOff bool `json:"mail_off,omitempty"`
 	// TenantId holds the value of the "tenant_id" field.
@@ -77,7 +77,7 @@ func (*Holder) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case holder.FieldAlias, holder.FieldName, holder.FieldDesc:
 			values[i] = new(sql.NullString)
-		case holder.FieldDateUpdated, holder.FieldDateErased, holder.FieldDateCreated, holder.FieldDateLeaving:
+		case holder.FieldDateUpdated, holder.FieldDateErased, holder.FieldDateCreated, holder.FieldDateLeft:
 			values[i] = new(sql.NullTime)
 		case holder.FieldId, holder.FieldTenantId:
 			values[i] = new(uuid.UUID)
@@ -147,12 +147,12 @@ func (_m *Holder) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case holder.FieldDateLeaving:
+		case holder.FieldDateLeft:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field date_leaving", values[i])
+				return fmt.Errorf("unexpected type %T for field date_left", values[i])
 			} else if value.Valid {
-				_m.DateLeaving = new(time.Time)
-				*_m.DateLeaving = value.Time
+				_m.DateLeft = new(time.Time)
+				*_m.DateLeft = value.Time
 			}
 		case holder.FieldMailOff:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -230,8 +230,8 @@ func (_m *Holder) String() string {
 	builder.WriteString("date_created=")
 	builder.WriteString(_m.DateCreated.Format(time.ANSIC))
 	builder.WriteString(", ")
-	if v := _m.DateLeaving; v != nil {
-		builder.WriteString("date_leaving=")
+	if v := _m.DateLeft; v != nil {
+		builder.WriteString("date_left=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

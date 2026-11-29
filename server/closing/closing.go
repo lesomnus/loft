@@ -87,8 +87,8 @@ func (c Closing) now() time.Time {
 func (c Closing) Sweep(ctx context.Context) error {
 	ts, err := c.Db.Tenant.Query().Where(
 		enttenant.DateClosedNotNil(),
-		enttenant.DateDestroyNotNil(),
-		enttenant.DateDestroyLT(c.now()),
+		enttenant.DateDestroyedNotNil(),
+		enttenant.DateDestroyedLT(c.now()),
 	).All(ctx)
 	if err != nil {
 		return err

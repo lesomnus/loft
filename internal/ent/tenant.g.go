@@ -22,8 +22,8 @@ func (e *Tenant) Proto() *loft.Tenant {
 	}
 	x.SetClosedBy(e.ClosedBy)
 	x.SetCloseReason(e.CloseReason)
-	if e.DateDestroy != nil {
-		x.SetDateDestroy(timestamppb.New(*e.DateDestroy))
+	if e.DateDestroyed != nil {
+		x.SetDateDestroyed(timestamppb.New(*e.DateDestroyed))
 	}
 	x.SetTimezone(e.Timezone)
 	x.SetCurrency(e.Currency)

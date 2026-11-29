@@ -134,8 +134,8 @@ func (st TenantServiceServer) create(ctx context.Context, req *loft.TenantAddReq
 	}
 	q.SetClosedBy(req.GetClosedBy())
 	q.SetCloseReason(req.GetCloseReason())
-	if req.HasDateDestroy() {
-		q.SetDateDestroy(written(req.GetDateDestroy().AsTime()))
+	if req.HasDateDestroyed() {
+		q.SetDateDestroyed(written(req.GetDateDestroyed().AsTime()))
 	}
 	if req.HasTimezone() {
 		q.SetTimezone(req.GetTimezone())
@@ -348,8 +348,8 @@ func TenantSelectedFields(m *loft.TenantSelect) []string {
 	if m.GetCloseReason() {
 		vs = append(vs, tenant.FieldCloseReason)
 	}
-	if m.GetDateDestroy() {
-		vs = append(vs, tenant.FieldDateDestroy)
+	if m.GetDateDestroyed() {
+		vs = append(vs, tenant.FieldDateDestroyed)
 	}
 	if m.GetTimezone() {
 		vs = append(vs, tenant.FieldTimezone)
@@ -459,7 +459,7 @@ func TenantGetKey(ctx context.Context, db *ent.Client, ref *loft.TenantRef) (uui
 var tenantOrmEntity = ormpatch.MustEntityOf(loft.File_loft_payday_tenant_proto, "Tenant")
 
 var tenantPatchColumns = entpatch.Columns{
-	1: tenant.FieldId, 4: tenant.FieldAlias, 5: tenant.FieldName, 6: tenant.FieldDesc, 7: tenant.FieldLabels, 13: tenant.FieldDateUpdated, 15: tenant.FieldDateCreated, 8: tenant.FieldDateClosed, 9: tenant.FieldClosedBy, 10: tenant.FieldCloseReason, 11: tenant.FieldDateDestroy, 12: tenant.FieldTimezone, 16: tenant.FieldCurrency, 17: tenant.FieldNoShowMinutes, 18: tenant.FieldKeepDays, 19: tenant.FieldAccessKeepDays, 20: tenant.FieldRestoreDays, 21: tenant.FieldKeepDaysBefore, 22: tenant.FieldDateKeepShortened, 23: tenant.FieldAccessKeepDaysBefore, 24: tenant.FieldDateAccessKeepShortened, 25: tenant.FieldRolesRelease}
+	1: tenant.FieldId, 4: tenant.FieldAlias, 5: tenant.FieldName, 6: tenant.FieldDesc, 7: tenant.FieldLabels, 13: tenant.FieldDateUpdated, 15: tenant.FieldDateCreated, 8: tenant.FieldDateClosed, 9: tenant.FieldClosedBy, 10: tenant.FieldCloseReason, 11: tenant.FieldDateDestroyed, 12: tenant.FieldTimezone, 16: tenant.FieldCurrency, 17: tenant.FieldNoShowMinutes, 18: tenant.FieldKeepDays, 19: tenant.FieldAccessKeepDays, 20: tenant.FieldRestoreDays, 21: tenant.FieldKeepDaysBefore, 22: tenant.FieldDateKeepShortened, 23: tenant.FieldAccessKeepDaysBefore, 24: tenant.FieldDateAccessKeepShortened, 25: tenant.FieldRolesRelease}
 
 func (s TenantServiceServer) apply(ctx context.Context, ref *loft.TenantRef, doc *patchpb.Patch, by string) (*loft.Tenant, error) {
 	plan := &ormpatch.Plan{Entity: tenantOrmEntity}

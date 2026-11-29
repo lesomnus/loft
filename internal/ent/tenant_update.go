@@ -145,23 +145,23 @@ func (_u *TenantUpdate) SetNillableCloseReason(v *string) *TenantUpdate {
 	return _u
 }
 
-// SetDateDestroy sets the "date_destroy" field.
-func (_u *TenantUpdate) SetDateDestroy(v time.Time) *TenantUpdate {
-	_u.mutation.SetDateDestroy(v)
+// SetDateDestroyed sets the "date_destroyed" field.
+func (_u *TenantUpdate) SetDateDestroyed(v time.Time) *TenantUpdate {
+	_u.mutation.SetDateDestroyed(v)
 	return _u
 }
 
-// SetNillableDateDestroy sets the "date_destroy" field if the given value is not nil.
-func (_u *TenantUpdate) SetNillableDateDestroy(v *time.Time) *TenantUpdate {
+// SetNillableDateDestroyed sets the "date_destroyed" field if the given value is not nil.
+func (_u *TenantUpdate) SetNillableDateDestroyed(v *time.Time) *TenantUpdate {
 	if v != nil {
-		_u.SetDateDestroy(*v)
+		_u.SetDateDestroyed(*v)
 	}
 	return _u
 }
 
-// ClearDateDestroy clears the value of the "date_destroy" field.
-func (_u *TenantUpdate) ClearDateDestroy() *TenantUpdate {
-	_u.mutation.ClearDateDestroy()
+// ClearDateDestroyed clears the value of the "date_destroyed" field.
+func (_u *TenantUpdate) ClearDateDestroyed() *TenantUpdate {
+	_u.mutation.ClearDateDestroyed()
 	return _u
 }
 
@@ -538,14 +538,14 @@ func (_u *TenantUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if e, ok := _u.mutation.FieldExpr(tenant.FieldCloseReason); ok {
 		_spec.SetField(tenant.FieldCloseReason, field.TypeString, e)
 	}
-	if value, ok := _u.mutation.DateDestroy(); ok {
-		_spec.SetField(tenant.FieldDateDestroy, field.TypeTime, value)
+	if value, ok := _u.mutation.DateDestroyed(); ok {
+		_spec.SetField(tenant.FieldDateDestroyed, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldDateDestroy); ok {
-		_spec.SetField(tenant.FieldDateDestroy, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(tenant.FieldDateDestroyed); ok {
+		_spec.SetField(tenant.FieldDateDestroyed, field.TypeTime, e)
 	}
-	if _u.mutation.DateDestroyCleared() {
-		_spec.ClearField(tenant.FieldDateDestroy, field.TypeTime)
+	if _u.mutation.DateDestroyedCleared() {
+		_spec.ClearField(tenant.FieldDateDestroyed, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Timezone(); ok {
 		_spec.SetField(tenant.FieldTimezone, field.TypeString, value)
@@ -805,23 +805,23 @@ func (_u *TenantUpdateOne) SetNillableCloseReason(v *string) *TenantUpdateOne {
 	return _u
 }
 
-// SetDateDestroy sets the "date_destroy" field.
-func (_u *TenantUpdateOne) SetDateDestroy(v time.Time) *TenantUpdateOne {
-	_u.mutation.SetDateDestroy(v)
+// SetDateDestroyed sets the "date_destroyed" field.
+func (_u *TenantUpdateOne) SetDateDestroyed(v time.Time) *TenantUpdateOne {
+	_u.mutation.SetDateDestroyed(v)
 	return _u
 }
 
-// SetNillableDateDestroy sets the "date_destroy" field if the given value is not nil.
-func (_u *TenantUpdateOne) SetNillableDateDestroy(v *time.Time) *TenantUpdateOne {
+// SetNillableDateDestroyed sets the "date_destroyed" field if the given value is not nil.
+func (_u *TenantUpdateOne) SetNillableDateDestroyed(v *time.Time) *TenantUpdateOne {
 	if v != nil {
-		_u.SetDateDestroy(*v)
+		_u.SetDateDestroyed(*v)
 	}
 	return _u
 }
 
-// ClearDateDestroy clears the value of the "date_destroy" field.
-func (_u *TenantUpdateOne) ClearDateDestroy() *TenantUpdateOne {
-	_u.mutation.ClearDateDestroy()
+// ClearDateDestroyed clears the value of the "date_destroyed" field.
+func (_u *TenantUpdateOne) ClearDateDestroyed() *TenantUpdateOne {
+	_u.mutation.ClearDateDestroyed()
 	return _u
 }
 
@@ -1228,14 +1228,14 @@ func (_u *TenantUpdateOne) sqlSave(ctx context.Context) (_node *Tenant, err erro
 	if e, ok := _u.mutation.FieldExpr(tenant.FieldCloseReason); ok {
 		_spec.SetField(tenant.FieldCloseReason, field.TypeString, e)
 	}
-	if value, ok := _u.mutation.DateDestroy(); ok {
-		_spec.SetField(tenant.FieldDateDestroy, field.TypeTime, value)
+	if value, ok := _u.mutation.DateDestroyed(); ok {
+		_spec.SetField(tenant.FieldDateDestroyed, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldDateDestroy); ok {
-		_spec.SetField(tenant.FieldDateDestroy, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(tenant.FieldDateDestroyed); ok {
+		_spec.SetField(tenant.FieldDateDestroyed, field.TypeTime, e)
 	}
-	if _u.mutation.DateDestroyCleared() {
-		_spec.ClearField(tenant.FieldDateDestroy, field.TypeTime)
+	if _u.mutation.DateDestroyedCleared() {
+		_spec.ClearField(tenant.FieldDateDestroyed, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Timezone(); ok {
 		_spec.SetField(tenant.FieldTimezone, field.TypeString, value)

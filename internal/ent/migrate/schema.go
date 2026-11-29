@@ -836,7 +836,7 @@ var (
 		{Name: "date_updated", Type: field.TypeTime},
 		{Name: "date_erased", Type: field.TypeTime, Nullable: true},
 		{Name: "date_created", Type: field.TypeTime, Nullable: true},
-		{Name: "date_leaving", Type: field.TypeTime, Nullable: true},
+		{Name: "date_left", Type: field.TypeTime, Nullable: true},
 		{Name: "mail_off", Type: field.TypeBool},
 		{Name: "tenant_id", Type: field.TypeUuid},
 	}
@@ -1854,7 +1854,7 @@ var (
 		{Name: "date_closed", Type: field.TypeTime, Nullable: true},
 		{Name: "closed_by", Type: field.TypeString},
 		{Name: "close_reason", Type: field.TypeString},
-		{Name: "date_destroy", Type: field.TypeTime, Nullable: true},
+		{Name: "date_destroyed", Type: field.TypeTime, Nullable: true},
 		{Name: "timezone", Type: field.TypeString, Nullable: true, Default: ""},
 		{Name: "currency", Type: field.TypeString, Nullable: true, Default: ""},
 		{Name: "no_show_minutes", Type: field.TypeInt32, Nullable: true, Default: 0},

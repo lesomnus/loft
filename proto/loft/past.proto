@@ -214,7 +214,7 @@ option (payday.app) = {
 // workspace.* holds, by number:
 //
 //    1  by             string                     -- who closed or restored it: operator | deployment (D83)
-//    2  date_destroy   google.protobuf.Timestamp  -- when it is destroyed unless it is restored
+//    2  date_destroyed google.protobuf.Timestamp  -- when it is destroyed unless it is restored
 //    3  timezone       string                     -- the zone it says its own times in
 //    4  currency       string                     -- the currency it prices in
 //    5  no_show_minutes int32                     -- how long after a reservation begins nobody came
@@ -861,7 +861,7 @@ message WorkspaceClosed {
   option (payday.event) = {kinds: "workspace.close"};
 
   string by = 1;
-  google.protobuf.Timestamp date_destroy = 2;
+  google.protobuf.Timestamp date_destroyed = 2;
 }
 
 // WorkspaceRestored is a closed workspace opened again

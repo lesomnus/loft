@@ -17,7 +17,7 @@ export function People(): ReactNode {
 	const [open, setOpen] = useState<Party>()
 	const holders = useRpc(HolderService.method.list, c.may(HolderService.method.list) ? { size: 500 } : null)
 	// Memberships whose holder roster erased, which are leaving from then.
-	const leaving = useMemo(() => new Set((holders.data?.items ?? []).filter((h) => h.dateLeaving !== undefined).map((h) => idStr(h.id))), [holders.data])
+	const leaving = useMemo(() => new Set((holders.data?.items ?? []).filter((h) => h.dateLeft !== undefined).map((h) => idStr(h.id))), [holders.data])
 
 	const teams = c.parties.filter((p) => p.kind === 'team' || p.kind === 'org')
 	const people = c.parties.filter((p) => p.kind === 'person')

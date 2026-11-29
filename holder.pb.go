@@ -44,7 +44,7 @@ type Holder struct {
 	xxx_hidden_DateUpdated *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=date_updated,json=dateUpdated"`
 	xxx_hidden_DateErased  *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=date_erased,json=dateErased"`
 	xxx_hidden_DateCreated *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
-	xxx_hidden_DateLeaving *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=date_leaving,json=dateLeaving"`
+	xxx_hidden_DateLeft    *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=date_left,json=dateLeft"`
 	xxx_hidden_MailOff     bool                   `protobuf:"varint,11,opt,name=mail_off,json=mailOff"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
@@ -138,9 +138,9 @@ func (x *Holder) GetDateCreated() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Holder) GetDateLeaving() *timestamppb.Timestamp {
+func (x *Holder) GetDateLeft() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateLeaving
+		return x.xxx_hidden_DateLeft
 	}
 	return nil
 }
@@ -191,8 +191,8 @@ func (x *Holder) SetDateCreated(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateCreated = v
 }
 
-func (x *Holder) SetDateLeaving(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateLeaving = v
+func (x *Holder) SetDateLeft(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateLeft = v
 }
 
 func (x *Holder) SetMailOff(v bool) {
@@ -227,11 +227,11 @@ func (x *Holder) HasDateCreated() bool {
 	return x.xxx_hidden_DateCreated != nil
 }
 
-func (x *Holder) HasDateLeaving() bool {
+func (x *Holder) HasDateLeft() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateLeaving != nil
+	return x.xxx_hidden_DateLeft != nil
 }
 
 func (x *Holder) ClearTenant() {
@@ -250,8 +250,8 @@ func (x *Holder) ClearDateCreated() {
 	x.xxx_hidden_DateCreated = nil
 }
 
-func (x *Holder) ClearDateLeaving() {
-	x.xxx_hidden_DateLeaving = nil
+func (x *Holder) ClearDateLeft() {
+	x.xxx_hidden_DateLeft = nil
 }
 
 type Holder_builder struct {
@@ -299,7 +299,7 @@ type Holder_builder struct {
 	// then, and roster may still restore it within its grace. Null is a member
 	// in good standing, or one roster restored. Written by the deployment from
 	// what roster says (`server/lifecycle`), and by nobody else.
-	DateLeaving *timestamppb.Timestamp
+	DateLeft *timestamppb.Timestamp
 	// The person's own choice not to be mailed what they are told of here: the
 	// notifications still come, in the app. Theirs to set and nobody else's
 	// (`NotificationService.SetMail`).
@@ -319,7 +319,7 @@ func (b0 Holder_builder) Build() *Holder {
 	x.xxx_hidden_DateUpdated = b.DateUpdated
 	x.xxx_hidden_DateErased = b.DateErased
 	x.xxx_hidden_DateCreated = b.DateCreated
-	x.xxx_hidden_DateLeaving = b.DateLeaving
+	x.xxx_hidden_DateLeft = b.DateLeft
 	x.xxx_hidden_MailOff = b.MailOff
 	return m0
 }
@@ -328,7 +328,7 @@ var File_loft_payday_holder_proto protoreflect.FileDescriptor
 
 const file_loft_payday_holder_proto_rawDesc = "" +
 	"\n" +
-	"\x18loft/payday/holder.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\x1a\x18loft/payday/tenant.proto\"\x81\x06\n" +
+	"\x18loft/payday/holder.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\x1a\x18loft/payday/tenant.proto\"\xfb\x05\n" +
 	"\x06Holder\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12,\n" +
 	"\x06tenant\x18\x02 \x01(\v2\f.loft.TenantB\x06\xf2\x82\x16\x02@\x01R\x06tenant\x12\x1c\n" +
@@ -339,9 +339,9 @@ const file_loft_payday_holder_proto_rawDesc = "" +
 	"\fdate_updated\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x8a\x01\x00R\vdateUpdated\x12D\n" +
 	"\vdate_erased\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x92\x01\x00R\n" +
 	"dateErased\x12H\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated\x12E\n" +
-	"\fdate_leaving\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\vdateLeaving\x12\x19\n" +
+	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated\x12?\n" +
+	"\tdate_left\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\bdateLeft\x12\x19\n" +
 	"\bmail_off\x18\v \x01(\bR\amailOff\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -376,7 +376,7 @@ var file_loft_payday_holder_proto_depIdxs = []int32{
 	3, // 2: loft.Holder.date_updated:type_name -> google.protobuf.Timestamp
 	3, // 3: loft.Holder.date_erased:type_name -> google.protobuf.Timestamp
 	3, // 4: loft.Holder.date_created:type_name -> google.protobuf.Timestamp
-	3, // 5: loft.Holder.date_leaving:type_name -> google.protobuf.Timestamp
+	3, // 5: loft.Holder.date_left:type_name -> google.protobuf.Timestamp
 	6, // [6:6] is the sub-list for method output_type
 	6, // [6:6] is the sub-list for method input_type
 	6, // [6:6] is the sub-list for extension type_name

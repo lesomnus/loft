@@ -144,8 +144,8 @@ func (s operatorTenants) Show(ctx context.Context, req *app.OperatorTenantShowRe
 			Name:        h.Name,
 			DateCreated: timestamppb.New(h.DateCreated),
 		}.Build()
-		if h.DateLeaving != nil {
-			v.SetDateLeaving(timestamppb.New(*h.DateLeaving))
+		if h.DateLeft != nil {
+			v.SetDateLeft(timestamppb.New(*h.DateLeft))
 		}
 		members = append(members, v)
 	}
@@ -222,11 +222,11 @@ func (a Routes) window(ctx context.Context, t *ent.Tenant) (*app.OperatorTenantW
 		Apply:    a.C.App.Retention.Apply,
 	}.Build()
 	if u := retention.KeepOf(t).Until(now, d.Wait(), retention.Days); !u.IsZero() {
-		out.SetDateKeepUntil(timestamppb.New(u))
+		out.SetDateKeptUntil(timestamppb.New(u))
 		out.SetKeepThenDays(t.KeepDays)
 	}
 	if u := retention.AccessOf(t).Until(now, d.Wait(), d.AccessDays); !u.IsZero() {
-		out.SetDateAccessUntil(timestamppb.New(u))
+		out.SetDateAccessKeptUntil(timestamppb.New(u))
 		out.SetAccessThenDays(days(d.AccessDays(t.AccessKeepDays)))
 	}
 	if a.S.Trail.Tenants != nil {

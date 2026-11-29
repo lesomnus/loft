@@ -35,7 +35,7 @@ func (Tenant) Fields() []ent.Field {
 			Optional(),
 		field.String("closed_by"),
 		field.String("close_reason"),
-		field.Time("date_destroy").
+		field.Time("date_destroyed").
 			Nillable().
 			Optional(),
 		field.String("timezone").

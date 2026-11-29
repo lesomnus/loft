@@ -172,7 +172,7 @@ func TestAWorkspaceIsClosedAndRestoredByItsOperator(t *testing.T) {
 	x.NoError(err)
 	x.True(v.HasDateClosed())
 	x.Equal(domain.ClosedByOperator, v.GetClosedBy())
-	x.WithinDuration(time.Now().Add(30*24*time.Hour), v.GetDateDestroy().AsTime(), time.Minute)
+	x.WithinDuration(time.Now().Add(30*24*time.Hour), v.GetDateDestroyed().AsTime(), time.Minute)
 
 	// Every call into it is refused, whoever makes it: the workspace itself,
 	// what its people read first, its restore and its export among them.
@@ -197,7 +197,7 @@ func TestAWorkspaceIsClosedAndRestoredByItsOperator(t *testing.T) {
 		var said session.Answer
 		x.NoError(json.Unmarshal(rec.Body.Bytes(), &said))
 		x.NotNil(said.Workspace.Closed)
-		x.WithinDuration(v.GetDateDestroy().AsTime(), *said.Workspace.Destroy, time.Second)
+		x.WithinDuration(v.GetDateDestroyed().AsTime(), *said.Workspace.Destroy, time.Second)
 	}
 
 	// What it has, taken out by the operator before it goes.
@@ -229,7 +229,7 @@ func TestAClosedWorkspaceIsDestroyedOnceItsWindowIsOver(t *testing.T) {
 	w.closeIt("")
 
 	past := func() {
-		x.NoError(w.s.Ent.Tenant.UpdateOneId(id.Uuid()).SetDateDestroy(time.Now().Add(-time.Minute)).Exec(ctx))
+		x.NoError(w.s.Ent.Tenant.UpdateOneId(id.Uuid()).SetDateDestroyed(time.Now().Add(-time.Minute)).Exec(ctx))
 	}
 	past()
 	_, err = w.restoreIt()
@@ -277,7 +277,7 @@ func TestAClosedWorkspaceThatCannotRetireWaits(t *testing.T) {
 	x.NoError(err)
 	ref := app.TenantRef_builder{Id: w.tenant.GetId()}.Build()
 	w.closeIt("")
-	x.NoError(w.s.Ent.Tenant.UpdateOneId(id.Uuid()).SetDateDestroy(time.Now().Add(-time.Minute)).Exec(ctx))
+	x.NoError(w.s.Ent.Tenant.UpdateOneId(id.Uuid()).SetDateDestroyed(time.Now().Add(-time.Minute)).Exec(ctx))
 
 	alive := func() bool {
 		v, err := w.s.Ent.Tenant.Query().Where(enttenant.Alias(w.tenant.GetAlias())).Exist(ctx)

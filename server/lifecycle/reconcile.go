@@ -91,7 +91,7 @@ func (l Lifecycle) Reconcile(ctx context.Context, apply bool) (*Reconciled, erro
 	for _, h := range hs {
 		id := pdid.Id(h.Id)
 		ids = append(ids, id)
-		leaving[id] = h.DateLeaving != nil
+		leaving[id] = h.DateLeft != nil
 	}
 
 	v, err := l.People.Accounts().Reconcile(ctx, ids, func(id pdid.Id) bool { return leaving[id] })

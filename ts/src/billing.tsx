@@ -91,8 +91,8 @@ function dunningSaid(d: BillingDunning): string {
 		case BillingDeclineKind.REPLACE:
 			return `${failed}에 결제가 실패했습니다. 결제수단을 바꿔 주세요. ${restricts}`
 		default:
-			return d.dateNextRetry !== undefined
-				? `${failed}에 결제가 실패했습니다. ${fmt(d.dateNextRetry)}에 다시 시도합니다. ${restricts}`
+			return d.dateNextRetried !== undefined
+				? `${failed}에 결제가 실패했습니다. ${fmt(d.dateNextRetried)}에 다시 시도합니다. ${restricts}`
 				: `${failed}에 결제가 실패했고, 다시 시도할 일정이 남지 않았습니다. 결제수단을 바꾸면 바로 다시 청구합니다. ${restricts}`
 	}
 }
@@ -266,7 +266,7 @@ function useMembers(): Map<string, Member> {
 				holder: h.id,
 				name,
 				called: (party !== undefined && c.called(party.id)) || name,
-				leaving: h.dateLeaving !== undefined,
+				leaving: h.dateLeft !== undefined,
 			})
 		}
 		return out

@@ -93,16 +93,16 @@ func (_c *TenantCreate) SetCloseReason(v string) *TenantCreate {
 	return _c
 }
 
-// SetDateDestroy sets the "date_destroy" field.
-func (_c *TenantCreate) SetDateDestroy(v time.Time) *TenantCreate {
-	_c.mutation.SetDateDestroy(v)
+// SetDateDestroyed sets the "date_destroyed" field.
+func (_c *TenantCreate) SetDateDestroyed(v time.Time) *TenantCreate {
+	_c.mutation.SetDateDestroyed(v)
 	return _c
 }
 
-// SetNillableDateDestroy sets the "date_destroy" field if the given value is not nil.
-func (_c *TenantCreate) SetNillableDateDestroy(v *time.Time) *TenantCreate {
+// SetNillableDateDestroyed sets the "date_destroyed" field if the given value is not nil.
+func (_c *TenantCreate) SetNillableDateDestroyed(v *time.Time) *TenantCreate {
 	if v != nil {
-		_c.SetDateDestroy(*v)
+		_c.SetDateDestroyed(*v)
 	}
 	return _c
 }
@@ -468,9 +468,9 @@ func (_c *TenantCreate) createSpec() (*Tenant, *sqlgraph.CreateSpec) {
 		_spec.SetField(tenant.FieldCloseReason, field.TypeString, value)
 		_node.CloseReason = value
 	}
-	if value, ok := _c.mutation.DateDestroy(); ok {
-		_spec.SetField(tenant.FieldDateDestroy, field.TypeTime, value)
-		_node.DateDestroy = &value
+	if value, ok := _c.mutation.DateDestroyed(); ok {
+		_spec.SetField(tenant.FieldDateDestroyed, field.TypeTime, value)
+		_node.DateDestroyed = &value
 	}
 	if value, ok := _c.mutation.Timezone(); ok {
 		_spec.SetField(tenant.FieldTimezone, field.TypeString, value)

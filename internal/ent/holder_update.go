@@ -117,23 +117,23 @@ func (_u *HolderUpdate) ClearDateErased() *HolderUpdate {
 	return _u
 }
 
-// SetDateLeaving sets the "date_leaving" field.
-func (_u *HolderUpdate) SetDateLeaving(v time.Time) *HolderUpdate {
-	_u.mutation.SetDateLeaving(v)
+// SetDateLeft sets the "date_left" field.
+func (_u *HolderUpdate) SetDateLeft(v time.Time) *HolderUpdate {
+	_u.mutation.SetDateLeft(v)
 	return _u
 }
 
-// SetNillableDateLeaving sets the "date_leaving" field if the given value is not nil.
-func (_u *HolderUpdate) SetNillableDateLeaving(v *time.Time) *HolderUpdate {
+// SetNillableDateLeft sets the "date_left" field if the given value is not nil.
+func (_u *HolderUpdate) SetNillableDateLeft(v *time.Time) *HolderUpdate {
 	if v != nil {
-		_u.SetDateLeaving(*v)
+		_u.SetDateLeft(*v)
 	}
 	return _u
 }
 
-// ClearDateLeaving clears the value of the "date_leaving" field.
-func (_u *HolderUpdate) ClearDateLeaving() *HolderUpdate {
-	_u.mutation.ClearDateLeaving()
+// ClearDateLeft clears the value of the "date_left" field.
+func (_u *HolderUpdate) ClearDateLeft() *HolderUpdate {
+	_u.mutation.ClearDateLeft()
 	return _u
 }
 
@@ -254,14 +254,14 @@ func (_u *HolderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.DateCreatedCleared() {
 		_spec.ClearField(holder.FieldDateCreated, field.TypeTime)
 	}
-	if value, ok := _u.mutation.DateLeaving(); ok {
-		_spec.SetField(holder.FieldDateLeaving, field.TypeTime, value)
+	if value, ok := _u.mutation.DateLeft(); ok {
+		_spec.SetField(holder.FieldDateLeft, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(holder.FieldDateLeaving); ok {
-		_spec.SetField(holder.FieldDateLeaving, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(holder.FieldDateLeft); ok {
+		_spec.SetField(holder.FieldDateLeft, field.TypeTime, e)
 	}
-	if _u.mutation.DateLeavingCleared() {
-		_spec.ClearField(holder.FieldDateLeaving, field.TypeTime)
+	if _u.mutation.DateLeftCleared() {
+		_spec.ClearField(holder.FieldDateLeft, field.TypeTime)
 	}
 	if value, ok := _u.mutation.MailOff(); ok {
 		_spec.SetField(holder.FieldMailOff, field.TypeBool, value)
@@ -379,23 +379,23 @@ func (_u *HolderUpdateOne) ClearDateErased() *HolderUpdateOne {
 	return _u
 }
 
-// SetDateLeaving sets the "date_leaving" field.
-func (_u *HolderUpdateOne) SetDateLeaving(v time.Time) *HolderUpdateOne {
-	_u.mutation.SetDateLeaving(v)
+// SetDateLeft sets the "date_left" field.
+func (_u *HolderUpdateOne) SetDateLeft(v time.Time) *HolderUpdateOne {
+	_u.mutation.SetDateLeft(v)
 	return _u
 }
 
-// SetNillableDateLeaving sets the "date_leaving" field if the given value is not nil.
-func (_u *HolderUpdateOne) SetNillableDateLeaving(v *time.Time) *HolderUpdateOne {
+// SetNillableDateLeft sets the "date_left" field if the given value is not nil.
+func (_u *HolderUpdateOne) SetNillableDateLeft(v *time.Time) *HolderUpdateOne {
 	if v != nil {
-		_u.SetDateLeaving(*v)
+		_u.SetDateLeft(*v)
 	}
 	return _u
 }
 
-// ClearDateLeaving clears the value of the "date_leaving" field.
-func (_u *HolderUpdateOne) ClearDateLeaving() *HolderUpdateOne {
-	_u.mutation.ClearDateLeaving()
+// ClearDateLeft clears the value of the "date_left" field.
+func (_u *HolderUpdateOne) ClearDateLeft() *HolderUpdateOne {
+	_u.mutation.ClearDateLeft()
 	return _u
 }
 
@@ -546,14 +546,14 @@ func (_u *HolderUpdateOne) sqlSave(ctx context.Context) (_node *Holder, err erro
 	if _u.mutation.DateCreatedCleared() {
 		_spec.ClearField(holder.FieldDateCreated, field.TypeTime)
 	}
-	if value, ok := _u.mutation.DateLeaving(); ok {
-		_spec.SetField(holder.FieldDateLeaving, field.TypeTime, value)
+	if value, ok := _u.mutation.DateLeft(); ok {
+		_spec.SetField(holder.FieldDateLeft, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(holder.FieldDateLeaving); ok {
-		_spec.SetField(holder.FieldDateLeaving, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(holder.FieldDateLeft); ok {
+		_spec.SetField(holder.FieldDateLeft, field.TypeTime, e)
 	}
-	if _u.mutation.DateLeavingCleared() {
-		_spec.ClearField(holder.FieldDateLeaving, field.TypeTime)
+	if _u.mutation.DateLeftCleared() {
+		_spec.ClearField(holder.FieldDateLeft, field.TypeTime)
 	}
 	if value, ok := _u.mutation.MailOff(); ok {
 		_spec.SetField(holder.FieldMailOff, field.TypeBool, value)

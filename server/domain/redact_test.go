@@ -931,7 +931,7 @@ func TestAReasonIsTakenOutOfTheWorkspaceItClosed(t *testing.T) {
 	x.Empty(row.CloseReason, "taken out of the workspace")
 	x.Equal(was.ClosedBy, row.ClosedBy, "and the rest of the closing as it was")
 	x.Equal(was.DateClosed, row.DateClosed)
-	x.Equal(was.DateDestroy, row.DateDestroy)
+	x.Equal(was.DateDestroyed, row.DateDestroyed)
 	x.Equal(was.Name, row.Name)
 
 	last := e.lastLine(e.tenant.Uuid())
