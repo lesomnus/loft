@@ -732,7 +732,7 @@ func (s domainReservation) Add(ctx context.Context, req *app.ReservationAddReque
 				DateEnd:     ts(o[1]),
 			}.Build()
 			if expires != nil {
-				row.SetDateExpires(ts(*expires))
+				row.SetDateExpired(ts(*expires))
 			}
 			row.SetId(ids[i].Bytes())
 			if i == 0 {
@@ -982,7 +982,7 @@ func (s domainReservation) decide(ctx context.Context, req *app.ReservationDecid
 			switch to {
 			case resConfirmed, resRejected:
 				patch.SetDecidedBy(t.actor.Bytes())
-				patch.SetDateExpiresNull(true)
+				patch.SetDateExpiredNull(true)
 			case resInUse:
 				patch.SetDateCheckedIn(ts(t.now))
 			}
@@ -1129,7 +1129,7 @@ func (t *Tx) settleAllocations(rid pdid.Id, state string) error {
 func (s domainReservation) Confirm(ctx context.Context, req *app.ReservationDecideRequest) (*app.Reservation, error) {
 	var to string
 	return s.decideTo(ctx, req, "reservation.confirm", []string{resHeld}, &to, func(t *Tx, r *app.Reservation) error {
-		if r.HasDateExpires() && r.GetDateExpires().AsTime().Before(t.now) {
+		if r.HasDateExpired() && r.GetDateExpired().AsTime().Before(t.now) {
 			return failed("임시로 잡아 둔 시간이 지났습니다. 다시 예약하세요")
 		}
 		// Confirming a hold is booking what it held, which what is out of
@@ -1187,7 +1187,7 @@ func (s domainReservation) decideTo(ctx context.Context, req *app.ReservationDec
 		patch := app.ReservationPatchRequest_builder{
 			Ref:              req.GetRef(),
 			Status:           z.Ptr(*to),
-			DateExpiresNull:  z.Ptr(true),
+			DateExpiredNull:  z.Ptr(true),
 			DateUpdatedForce: z.Ptr(true),
 		}.Build()
 		out, err = t.next.Reservation().Patch(t.ctx, patch)

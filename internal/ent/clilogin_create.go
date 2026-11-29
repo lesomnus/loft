@@ -79,16 +79,16 @@ func (_c *CliLoginCreate) SetState(v string) *CliLoginCreate {
 	return _c
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_c *CliLoginCreate) SetDateExpires(v time.Time) *CliLoginCreate {
-	_c.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_c *CliLoginCreate) SetDateExpired(v time.Time) *CliLoginCreate {
+	_c.mutation.SetDateExpired(v)
 	return _c
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_c *CliLoginCreate) SetNillableDateExpires(v *time.Time) *CliLoginCreate {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_c *CliLoginCreate) SetNillableDateExpired(v *time.Time) *CliLoginCreate {
 	if v != nil {
-		_c.SetDateExpires(*v)
+		_c.SetDateExpired(*v)
 	}
 	return _c
 }
@@ -277,9 +277,9 @@ func (_c *CliLoginCreate) createSpec() (*CliLogin, *sqlgraph.CreateSpec) {
 		_spec.SetField(clilogin.FieldState, field.TypeString, value)
 		_node.State = value
 	}
-	if value, ok := _c.mutation.DateExpires(); ok {
-		_spec.SetField(clilogin.FieldDateExpires, field.TypeTime, value)
-		_node.DateExpires = value
+	if value, ok := _c.mutation.DateExpired(); ok {
+		_spec.SetField(clilogin.FieldDateExpired, field.TypeTime, value)
+		_node.DateExpired = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
 		_spec.SetField(clilogin.FieldDateUpdated, field.TypeTime, value)

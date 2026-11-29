@@ -166,23 +166,23 @@ func (_u *ReservationUpdate) ClearDateErased() *ReservationUpdate {
 	return _u
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_u *ReservationUpdate) SetDateExpires(v time.Time) *ReservationUpdate {
-	_u.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_u *ReservationUpdate) SetDateExpired(v time.Time) *ReservationUpdate {
+	_u.mutation.SetDateExpired(v)
 	return _u
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_u *ReservationUpdate) SetNillableDateExpires(v *time.Time) *ReservationUpdate {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_u *ReservationUpdate) SetNillableDateExpired(v *time.Time) *ReservationUpdate {
 	if v != nil {
-		_u.SetDateExpires(*v)
+		_u.SetDateExpired(*v)
 	}
 	return _u
 }
 
-// ClearDateExpires clears the value of the "date_expires" field.
-func (_u *ReservationUpdate) ClearDateExpires() *ReservationUpdate {
-	_u.mutation.ClearDateExpires()
+// ClearDateExpired clears the value of the "date_expired" field.
+func (_u *ReservationUpdate) ClearDateExpired() *ReservationUpdate {
+	_u.mutation.ClearDateExpired()
 	return _u
 }
 
@@ -384,14 +384,14 @@ func (_u *ReservationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if _u.mutation.DateCreatedCleared() {
 		_spec.ClearField(reservation.FieldDateCreated, field.TypeTime)
 	}
-	if value, ok := _u.mutation.DateExpires(); ok {
-		_spec.SetField(reservation.FieldDateExpires, field.TypeTime, value)
+	if value, ok := _u.mutation.DateExpired(); ok {
+		_spec.SetField(reservation.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateExpires); ok {
-		_spec.SetField(reservation.FieldDateExpires, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateExpired); ok {
+		_spec.SetField(reservation.FieldDateExpired, field.TypeTime, e)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(reservation.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(reservation.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Rrule(); ok {
 		_spec.SetField(reservation.FieldRrule, field.TypeString, value)
@@ -584,23 +584,23 @@ func (_u *ReservationUpdateOne) ClearDateErased() *ReservationUpdateOne {
 	return _u
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_u *ReservationUpdateOne) SetDateExpires(v time.Time) *ReservationUpdateOne {
-	_u.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_u *ReservationUpdateOne) SetDateExpired(v time.Time) *ReservationUpdateOne {
+	_u.mutation.SetDateExpired(v)
 	return _u
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_u *ReservationUpdateOne) SetNillableDateExpires(v *time.Time) *ReservationUpdateOne {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_u *ReservationUpdateOne) SetNillableDateExpired(v *time.Time) *ReservationUpdateOne {
 	if v != nil {
-		_u.SetDateExpires(*v)
+		_u.SetDateExpired(*v)
 	}
 	return _u
 }
 
-// ClearDateExpires clears the value of the "date_expires" field.
-func (_u *ReservationUpdateOne) ClearDateExpires() *ReservationUpdateOne {
-	_u.mutation.ClearDateExpires()
+// ClearDateExpired clears the value of the "date_expired" field.
+func (_u *ReservationUpdateOne) ClearDateExpired() *ReservationUpdateOne {
+	_u.mutation.ClearDateExpired()
 	return _u
 }
 
@@ -832,14 +832,14 @@ func (_u *ReservationUpdateOne) sqlSave(ctx context.Context) (_node *Reservation
 	if _u.mutation.DateCreatedCleared() {
 		_spec.ClearField(reservation.FieldDateCreated, field.TypeTime)
 	}
-	if value, ok := _u.mutation.DateExpires(); ok {
-		_spec.SetField(reservation.FieldDateExpires, field.TypeTime, value)
+	if value, ok := _u.mutation.DateExpired(); ok {
+		_spec.SetField(reservation.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateExpires); ok {
-		_spec.SetField(reservation.FieldDateExpires, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateExpired); ok {
+		_spec.SetField(reservation.FieldDateExpired, field.TypeTime, e)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(reservation.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(reservation.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Rrule(); ok {
 		_spec.SetField(reservation.FieldRrule, field.TypeString, value)

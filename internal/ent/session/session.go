@@ -17,8 +17,8 @@ const (
 	FieldSecret = "secret"
 	// FieldGrant holds the string denoting the grant field in the database.
 	FieldGrant = "grant"
-	// FieldDateExpires holds the string denoting the date_expires field in the database.
-	FieldDateExpires = "date_expires"
+	// FieldDateExpired holds the string denoting the date_expired field in the database.
+	FieldDateExpired = "date_expired"
 	// FieldDateIdle holds the string denoting the date_idle field in the database.
 	FieldDateIdle = "date_idle"
 	// FieldHeld holds the string denoting the held field in the database.
@@ -39,7 +39,7 @@ var Columns = []string{
 	FieldHolder,
 	FieldSecret,
 	FieldGrant,
-	FieldDateExpires,
+	FieldDateExpired,
 	FieldDateIdle,
 	FieldHeld,
 	FieldDateUpdated,
@@ -70,9 +70,9 @@ func ByHolder(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldHolder, opts...).ToFunc()
 }
 
-// ByDateExpires orders the results by the date_expires field.
-func ByDateExpires(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDateExpires, opts...).ToFunc()
+// ByDateExpired orders the results by the date_expired field.
+func ByDateExpired(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDateExpired, opts...).ToFunc()
 }
 
 // ByDateIdle orders the results by the date_idle field.

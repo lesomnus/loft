@@ -48,7 +48,7 @@ func TestARowPutPastTheServersSignsNobodyIn(t *testing.T) {
 			SetSecret(secret).
 			SetGrant([]byte("whole")).
 			SetDateIdle(now.Add(time.Hour)).
-			SetDateExpires(now.Add(time.Hour)).
+			SetDateExpired(now.Add(time.Hour)).
 			SetDateCreated(now).
 			SetDateUpdated(now).
 			Exec(ctx))

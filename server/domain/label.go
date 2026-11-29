@@ -448,5 +448,5 @@ func (s domainAttachment) Url(ctx context.Context, req *app.AttachmentUrlRequest
 		return nil, err
 	}
 	u, exp := t.deps.Sign.URL(t.deps.Links.Served(), v.GetObjectKey(), v.GetName(), t.now)
-	return app.AttachmentUrlResponse_builder{Url: u, DateExpires: ts(exp)}.Build(), nil
+	return app.AttachmentUrlResponse_builder{Url: u, DateExpired: ts(exp)}.Build(), nil
 }

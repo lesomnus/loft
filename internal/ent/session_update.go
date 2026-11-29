@@ -56,23 +56,23 @@ func (_u *SessionUpdate) SetGrant(v []byte) *SessionUpdate {
 	return _u
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_u *SessionUpdate) SetDateExpires(v time.Time) *SessionUpdate {
-	_u.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_u *SessionUpdate) SetDateExpired(v time.Time) *SessionUpdate {
+	_u.mutation.SetDateExpired(v)
 	return _u
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_u *SessionUpdate) SetNillableDateExpires(v *time.Time) *SessionUpdate {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_u *SessionUpdate) SetNillableDateExpired(v *time.Time) *SessionUpdate {
 	if v != nil {
-		_u.SetDateExpires(*v)
+		_u.SetDateExpired(*v)
 	}
 	return _u
 }
 
-// ClearDateExpires clears the value of the "date_expires" field.
-func (_u *SessionUpdate) ClearDateExpires() *SessionUpdate {
-	_u.mutation.ClearDateExpires()
+// ClearDateExpired clears the value of the "date_expired" field.
+func (_u *SessionUpdate) ClearDateExpired() *SessionUpdate {
+	_u.mutation.ClearDateExpired()
 	return _u
 }
 
@@ -207,14 +207,14 @@ func (_u *SessionUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if e, ok := _u.mutation.FieldExpr(session.FieldGrant); ok {
 		_spec.SetField(session.FieldGrant, field.TypeBytes, e)
 	}
-	if value, ok := _u.mutation.DateExpires(); ok {
-		_spec.SetField(session.FieldDateExpires, field.TypeTime, value)
+	if value, ok := _u.mutation.DateExpired(); ok {
+		_spec.SetField(session.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(session.FieldDateExpires); ok {
-		_spec.SetField(session.FieldDateExpires, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(session.FieldDateExpired); ok {
+		_spec.SetField(session.FieldDateExpired, field.TypeTime, e)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(session.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(session.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateIdle(); ok {
 		_spec.SetField(session.FieldDateIdle, field.TypeTime, value)
@@ -300,23 +300,23 @@ func (_u *SessionUpdateOne) SetGrant(v []byte) *SessionUpdateOne {
 	return _u
 }
 
-// SetDateExpires sets the "date_expires" field.
-func (_u *SessionUpdateOne) SetDateExpires(v time.Time) *SessionUpdateOne {
-	_u.mutation.SetDateExpires(v)
+// SetDateExpired sets the "date_expired" field.
+func (_u *SessionUpdateOne) SetDateExpired(v time.Time) *SessionUpdateOne {
+	_u.mutation.SetDateExpired(v)
 	return _u
 }
 
-// SetNillableDateExpires sets the "date_expires" field if the given value is not nil.
-func (_u *SessionUpdateOne) SetNillableDateExpires(v *time.Time) *SessionUpdateOne {
+// SetNillableDateExpired sets the "date_expired" field if the given value is not nil.
+func (_u *SessionUpdateOne) SetNillableDateExpired(v *time.Time) *SessionUpdateOne {
 	if v != nil {
-		_u.SetDateExpires(*v)
+		_u.SetDateExpired(*v)
 	}
 	return _u
 }
 
-// ClearDateExpires clears the value of the "date_expires" field.
-func (_u *SessionUpdateOne) ClearDateExpires() *SessionUpdateOne {
-	_u.mutation.ClearDateExpires()
+// ClearDateExpired clears the value of the "date_expired" field.
+func (_u *SessionUpdateOne) ClearDateExpired() *SessionUpdateOne {
+	_u.mutation.ClearDateExpired()
 	return _u
 }
 
@@ -481,14 +481,14 @@ func (_u *SessionUpdateOne) sqlSave(ctx context.Context) (_node *Session, err er
 	if e, ok := _u.mutation.FieldExpr(session.FieldGrant); ok {
 		_spec.SetField(session.FieldGrant, field.TypeBytes, e)
 	}
-	if value, ok := _u.mutation.DateExpires(); ok {
-		_spec.SetField(session.FieldDateExpires, field.TypeTime, value)
+	if value, ok := _u.mutation.DateExpired(); ok {
+		_spec.SetField(session.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(session.FieldDateExpires); ok {
-		_spec.SetField(session.FieldDateExpires, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(session.FieldDateExpired); ok {
+		_spec.SetField(session.FieldDateExpired, field.TypeTime, e)
 	}
-	if _u.mutation.DateExpiresCleared() {
-		_spec.ClearField(session.FieldDateExpires, field.TypeTime)
+	if _u.mutation.DateExpiredCleared() {
+		_spec.ClearField(session.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateIdle(); ok {
 		_spec.SetField(session.FieldDateIdle, field.TypeTime, value)

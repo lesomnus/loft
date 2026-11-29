@@ -317,7 +317,7 @@ func (l *Logins) start(w http.ResponseWriter, r *http.Request) {
 			SetAddress(origin).
 			SetGrant(grant).
 			SetState(pending).
-			SetDateExpires(moment.Of(now.Add(Ttl))).
+			SetDateExpired(moment.Of(now.Add(Ttl))).
 			SetDateCreated(moment.Of(now)).
 			SetDateUpdated(moment.Of(now)).
 			Save(ctx)
@@ -331,7 +331,7 @@ func (l *Logins) start(w http.ResponseWriter, r *http.Request) {
 		Id:       pdid.Id(v.Id).String(),
 		Code:     code,
 		Approve:  strings.TrimSuffix(l.App, "/") + "/cli?code=" + code,
-		Expires:  v.DateExpires,
+		Expires:  v.DateExpired,
 		Interval: Interval,
 		Cookie:   l.Cookie,
 	})
@@ -368,7 +368,7 @@ func (l *Logins) poll(w http.ResponseWriter, r *http.Request) {
 	}
 
 	state := v.State
-	if state == pending && !l.now().Before(v.DateExpires) {
+	if state == pending && !l.now().Before(v.DateExpired) {
 		state = expired
 	}
 	if state != pending {
@@ -396,7 +396,7 @@ func (l *Logins) show(w http.ResponseWriter, r *http.Request) {
 	}
 	reply(w, http.StatusOK, Asking{
 		Code: v.Code, Client: v.Client, Origin: v.Origin,
-		Created: v.DateCreated, Expires: v.DateExpires,
+		Created: v.DateCreated, Expires: v.DateExpired,
 		Allow: allow,
 	})
 }
@@ -473,7 +473,7 @@ func (l *Logins) waiting(w http.ResponseWriter, r *http.Request, code string) (*
 		return nil, false
 	}
 	v, err := l.Db.CliLogin.Query().Where(entclilogin.Code(code), entclilogin.State(pending)).First(r.Context())
-	if ent.IsNotFound(err) || (err == nil && !l.now().Before(v.DateExpires)) {
+	if ent.IsNotFound(err) || (err == nil && !l.now().Before(v.DateExpired)) {
 		http.Error(w, "no such sign-in, or it is too late: run `loft auth login` again", http.StatusNotFound)
 		return nil, false
 	}
@@ -487,7 +487,7 @@ func (l *Logins) waiting(w http.ResponseWriter, r *http.Request, code string) (*
 // Sweep deletes logins nobody will ask about again: answered or expired, and
 // a while past it -- each on the trail as gone.
 func (l *Logins) Sweep(ctx context.Context) error {
-	_, err := l.removed(ctx, Swept, entclilogin.DateExpiresLT(l.now().Add(-time.Hour)))
+	_, err := l.removed(ctx, Swept, entclilogin.DateExpiredLT(l.now().Add(-time.Hour)))
 	return err
 }
 
@@ -533,7 +533,7 @@ func (l *Logins) freeCode(ctx context.Context, now time.Time) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		taken, err := l.Db.CliLogin.Query().Where(entclilogin.Code(c), entclilogin.State(pending), entclilogin.DateExpiresGT(now)).Exist(ctx)
+		taken, err := l.Db.CliLogin.Query().Where(entclilogin.Code(c), entclilogin.State(pending), entclilogin.DateExpiredGT(now)).Exist(ctx)
 		if err != nil {
 			return "", err
 		}

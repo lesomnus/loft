@@ -386,7 +386,7 @@ function ReservationDialog(props: {
 				{props.resources.map((x) => names.get(idStr(x)) ?? '').join(', ')} · {c.called(r.party?.id)}
 			</p>
 			{r.rrule !== '' && <p className="mute small">반복: {r.rrule}</p>}
-			{r.status === 'held' && r.dateExpires !== undefined && <p className="warn small">{fmt(r.dateExpires, 'time')}까지 확정하지 않으면 풀립니다.</p>}
+			{r.status === 'held' && r.dateExpired !== undefined && <p className="warn small">{fmt(r.dateExpired, 'time')}까지 확정하지 않으면 풀립니다.</p>}
 			<Waiting conflicts={props.conflicts} />
 			<OutOfUse items={gone} more="분실·불용·폐기되었거나 삭제되어 수령할 때 건네지 않습니다." />
 			<Out items={props.out} />

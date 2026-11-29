@@ -199,7 +199,7 @@ CustodyLine(id, tenant, custody, asset? | stock? + quantity, date_out, date_retu
             condition_out, condition_in?)
 Bookable(id, tenant, asset, timezone, opening_hours, buffer_before, buffer_after, approval,
          min_duration, max_duration, lead_time, units, exclusive_group?, schedule_version)
-Reservation(id, tenant, requester, status, date_start, date_end, purpose, date_expires?, series?)
+Reservation(id, tenant, requester, status, date_start, date_end, purpose, date_expired?, series?)
 ReservationItem(id, tenant, reservation, resource, units)
 Allocation(id, tenant, resource, date_start, date_end, kind, blocking, exclusive, units,
            reservation?, work_order?)
@@ -908,7 +908,7 @@ levyan의 운영자는 워크스페이스와 결제 계정에 혜택을 준다(l
 
 7.14절부터 sweep은 닫힌 워크스페이스를 건너뛰므로, 복원된 뒤 첫 pass가 닫힌 동안 지난 예약을 노쇼로 해제하고 "체크인하지 않아"라고 알리며 이용률에서 노쇼로 셌다. 이제 복원(`Tx.restoreWorkspace`)이 자기 트랜잭션에서 그것을 정리한다. 소유자의 `TenantService.Restore`도, 운영자의 `loft tenant restore`가 부르는 진입점의 복구(`Deps.RestoreWorkspace`)도 모두 그것을 지난다.
 
-- **닫힌 동안 기한이 온 것**(`Tx.closedPast`, 구현에서 정한 것). 복원하는 트랜잭션이 워크스페이스의 `date_closed`(닫은 때)를 지우기 전에 읽고, 그때부터 지금까지(`date_closed` 이상, 지금 미만) 기한이 온 것을 찾는다. 기한은 sweep이 그것을 놓는 때다. 홀드는 `date_expires`(`sweepHolds`), 요청은 시작(`sweepRequests`), 체크인하지 않은 회의실은 시작 + 유예(`sweepNoShows`), 수령하지 않은 장비는 기간의 끝(유예가 더 늦으면 그것, 체크인을 받지 않으면 끝, `sweepNoShows`와 `sweepFinished`)이다. 닫힌 워크스페이스는 소유자의 조회와 복원 말고는 아무 호출도 받지 않으므로(8.4절) 그동안 누구도 확정·승인·체크인·수령할 수 없었다.
+- **닫힌 동안 기한이 온 것**(`Tx.closedPast`, 구현에서 정한 것). 복원하는 트랜잭션이 워크스페이스의 `date_closed`(닫은 때)를 지우기 전에 읽고, 그때부터 지금까지(`date_closed` 이상, 지금 미만) 기한이 온 것을 찾는다. 기한은 sweep이 그것을 놓는 때다. 홀드는 `date_expired`(`sweepHolds`), 요청은 시작(`sweepRequests`), 체크인하지 않은 회의실은 시작 + 유예(`sweepNoShows`), 수령하지 않은 장비는 기간의 끝(유예가 더 늦으면 그것, 체크인을 받지 않으면 끝, `sweepNoShows`와 `sweepFinished`)이다. 닫힌 워크스페이스는 소유자의 조회와 복원 말고는 아무 호출도 받지 않으므로(8.4절) 그동안 누구도 확정·승인·체크인·수령할 수 없었다.
   - 닫기 전에 기한이 왔는데 아직 sweep하지 않은 것은 열려 있던 동안의 일이라 정리하지 않는다. 다음 pass가 전처럼 놓는다.
   - 기한이 아직 오지 않은 것(유예가 남은 회의실, 기간이 남은 장비, 시작하지 않은 요청)은 다시 사람의 것이라 그대로 둔다.
   - 체크인을 받지 않는 워크스페이스의 회의실은 기한이 없다. 예약한 대로 쓴 것이고 끝나면 `sweepFinished`가 완료한다(4장, 7.14절). 체크인했거나 수령한 것도 끝이나 반납이 끝낸다.

@@ -106,7 +106,7 @@ message Session {
   bytes holder = 8 [(orm.field) = {type: TYPE_UUID}];
   bytes secret = 9 [(payday.field) = {secret: true}];
   bytes grant = 10;
-  google.protobuf.Timestamp date_expires = 11 [(orm.field) = {nullable: true}];
+  google.protobuf.Timestamp date_expired = 11 [(orm.field) = {nullable: true}];
   google.protobuf.Timestamp date_idle = 12 [(orm.field) = {nullable: true}];
 
   // What the sign-in kept beside the session, as JSON: for one that came
@@ -193,9 +193,9 @@ message CliLogin {
   bytes grant = 19;
 
   // `pending`, `approved` or `denied`. One still pending after
-  // `date_expires` is expired, which is said where it is read.
+  // `date_expired` is expired, which is said where it is read.
   string state = 16;
-  google.protobuf.Timestamp date_expires = 17 [(orm.field) = {default: ""}];
+  google.protobuf.Timestamp date_expired = 17 [(orm.field) = {default: ""}];
 
   google.protobuf.Timestamp date_updated = 13 [(orm.field) = {version: {}}];
   google.protobuf.Timestamp date_erased = 14 [(orm.field) = {erased: {}}];

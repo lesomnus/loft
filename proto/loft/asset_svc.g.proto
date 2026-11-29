@@ -1177,5 +1177,5 @@ message AttachmentUrlRequest {
 
 message AttachmentUrlResponse {
   string url = 1 [features.field_presence = IMPLICIT];
-  google.protobuf.Timestamp date_expires = 2;
+  google.protobuf.Timestamp date_expired = 2;
 }
