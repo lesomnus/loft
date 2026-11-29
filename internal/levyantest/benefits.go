@@ -68,8 +68,8 @@ func (v *Levyan) Pool(workspace string, p *levyanv1.Pool) *levyanv1.Pool {
 	if !p.HasDateEffective() {
 		p.SetDateEffective(timestamppb.Now())
 	}
-	if !p.HasDateExpires() {
-		p.SetDateExpires(timestamppb.New(p.GetDateEffective().AsTime().AddDate(1, 0, 0)))
+	if !p.HasDateExpired() {
+		p.SetDateExpired(timestamppb.New(p.GetDateEffective().AsTime().AddDate(1, 0, 0)))
 	}
 	if p.GetLeft() == "" {
 		p.SetLeft(decimal(new(big.Rat).SetInt64(p.GetGranted())))
@@ -95,8 +95,8 @@ func (v *Levyan) Credit(c *levyanv1.Credit) *levyanv1.Credit {
 	if !c.HasDateCreated() {
 		c.SetDateCreated(timestamppb.Now())
 	}
-	if !c.HasDateExpires() {
-		c.SetDateExpires(timestamppb.New(c.GetDateCreated().AsTime().AddDate(1, 0, 0)))
+	if !c.HasDateExpired() {
+		c.SetDateExpired(timestamppb.New(c.GetDateCreated().AsTime().AddDate(1, 0, 0)))
 	}
 	if c.GetLeft() == 0 {
 		c.SetLeft(c.GetGranted())
@@ -167,7 +167,7 @@ func (v *Levyan) ClosePeriod(workspace string) *levyanv1.Statement {
 func (v *Levyan) creditOf(workspace string, now time.Time) []*levyanv1.Credit {
 	out := []*levyanv1.Credit{}
 	for _, c := range v.credits {
-		if c.GetWorkspace() == workspace && c.GetLeft() > 0 && c.GetDateExpires().AsTime().After(now) {
+		if c.GetWorkspace() == workspace && c.GetLeft() > 0 && c.GetDateExpired().AsTime().After(now) {
 			out = append(out, proto.CloneOf(c))
 		}
 	}
@@ -189,7 +189,7 @@ func (v *Levyan) billingAccount(id string) *levyanv1.BillingAccount {
 
 func soonestFirst(cs []*levyanv1.Credit) {
 	sort.SliceStable(cs, func(i, j int) bool {
-		return cs[i].GetDateExpires().AsTime().Before(cs[j].GetDateExpires().AsTime())
+		return cs[i].GetDateExpired().AsTime().Before(cs[j].GetDateExpired().AsTime())
 	})
 }
 
@@ -198,7 +198,7 @@ func soonestFirst(cs []*levyanv1.Credit) {
 func (v *Levyan) allowancesIn(workspace string, start, end time.Time) []*levyanv1.Allowance {
 	out := []*levyanv1.Allowance{}
 	for _, a := range v.allowances[workspace] {
-		if a.GetDateEffective().AsTime().Before(end) && (!a.HasDateExpires() || a.GetDateExpires().AsTime().After(start)) {
+		if a.GetDateEffective().AsTime().Before(end) && (!a.HasDateExpired() || a.GetDateExpired().AsTime().After(start)) {
 			out = append(out, a)
 		}
 	}
@@ -213,11 +213,11 @@ func (v *Levyan) allowancesIn(workspace string, start, end time.Time) []*levyanv
 func (v *Levyan) poolsIn(workspace string, start, end time.Time) []*levyanv1.Pool {
 	out := []*levyanv1.Pool{}
 	for _, p := range v.pools[workspace] {
-		if p.GetDateEffective().AsTime().Before(end) && p.GetDateExpires().AsTime().After(start) {
+		if p.GetDateEffective().AsTime().Before(end) && p.GetDateExpired().AsTime().After(start) {
 			out = append(out, p)
 		}
 	}
-	sort.SliceStable(out, func(i, j int) bool { return out[i].GetDateExpires().AsTime().Before(out[j].GetDateExpires().AsTime()) })
+	sort.SliceStable(out, func(i, j int) bool { return out[i].GetDateExpired().AsTime().Before(out[j].GetDateExpired().AsTime()) })
 	return out
 }
 
@@ -274,8 +274,8 @@ func (v *Levyan) rated(workspace string, start, end time.Time) ([]*levyanv1.Line
 			if from.Before(start) {
 				from = start
 			}
-			if a.HasDateExpires() && a.GetDateExpires().AsTime().Before(to) {
-				to = a.GetDateExpires().AsTime()
+			if a.HasDateExpired() && a.GetDateExpired().AsTime().Before(to) {
+				to = a.GetDateExpired().AsTime()
 			}
 			if !to.After(from) {
 				continue

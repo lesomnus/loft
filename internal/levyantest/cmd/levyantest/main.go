@@ -264,7 +264,7 @@ func main() {
 		if err := moment(q, "from", a.SetDateEffective); err != nil {
 			return err
 		}
-		if err := moment(q, "until", a.SetDateExpires); err != nil {
+		if err := moment(q, "until", a.SetDateExpired); err != nil {
 			return err
 		}
 		v.Allow(ws, a)
@@ -283,7 +283,7 @@ func main() {
 		if err := moment(q, "from", p.SetDateEffective); err != nil {
 			return err
 		}
-		if err := moment(q, "expires", p.SetDateExpires); err != nil {
+		if err := moment(q, "expires", p.SetDateExpired); err != nil {
 			return err
 		}
 		v.Pool(ws, p)
@@ -299,7 +299,7 @@ func main() {
 			return err
 		}
 		c := levyanv1.Credit_builder{Workspace: ws, Granted: n}.Build()
-		if err := moment(q, "expires", c.SetDateExpires); err != nil {
+		if err := moment(q, "expires", c.SetDateExpired); err != nil {
 			return err
 		}
 		v.Credit(c)

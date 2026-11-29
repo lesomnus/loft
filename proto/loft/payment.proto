@@ -188,7 +188,7 @@ message BillingCredit {
   int64 left = 5;
   string currency = 6;
 
-  google.protobuf.Timestamp date_expires = 7;
+  google.protobuf.Timestamp date_expired = 7;
   google.protobuf.Timestamp date_created = 8;
 }
 
@@ -325,11 +325,11 @@ message BillingAllowance {
   // How much more each period includes, in the meter's unit.
   int64 quantity = 3;
 
-  // In force from `date_effective`, and until `date_expires` when it says
+  // In force from `date_effective`, and until `date_expired` when it says
   // one -- the first moment it is not -- and until an operator ends it when
   // it does not.
   google.protobuf.Timestamp date_effective = 4;
-  google.protobuf.Timestamp date_expires = 5;
+  google.protobuf.Timestamp date_expired = 5;
 }
 
 // BillingPool is a bundle of a meter levyan's operator gave a workspace --
@@ -349,9 +349,9 @@ message BillingPool {
   string left = 4;
 
   // In force from `date_effective`; no period that begins from
-  // `date_expires` on takes from it.
+  // `date_expired` on takes from it.
   google.protobuf.Timestamp date_effective = 5;
-  google.protobuf.Timestamp date_expires = 6;
+  google.protobuf.Timestamp date_expired = 6;
 }
 
 // BillingStatement is what one workspace came to over one closed period.

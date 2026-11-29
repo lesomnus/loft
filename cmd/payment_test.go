@@ -222,9 +222,9 @@ func TestWhatLevyansOperatorGaveIsRelayed(t *testing.T) {
 	now := time.Now()
 	before, _ := levyantest.PeriodBefore(now)
 	until, expires := now.AddDate(0, 6, 0).UTC().Truncate(time.Second), now.AddDate(1, 0, 0).UTC().Truncate(time.Second)
-	allowance := fake.Allow(ws, levyanv1.Allowance_builder{Meter: "loft.assets.active", Quantity: 2, DateEffective: timestamppb.New(before), DateExpires: timestamppb.New(until)}.Build())
-	ten := fake.Pool(ws, levyanv1.Pool_builder{Meter: "loft.assets.active", Granted: 10, DateEffective: timestamppb.New(before), DateExpires: timestamppb.New(expires)}.Build())
-	five := fake.Pool(ws, levyanv1.Pool_builder{Meter: "loft.members", Granted: 5, DateEffective: timestamppb.New(before), DateExpires: timestamppb.New(expires.AddDate(1, 0, 0))}.Build())
+	allowance := fake.Allow(ws, levyanv1.Allowance_builder{Meter: "loft.assets.active", Quantity: 2, DateEffective: timestamppb.New(before), DateExpired: timestamppb.New(until)}.Build())
+	ten := fake.Pool(ws, levyanv1.Pool_builder{Meter: "loft.assets.active", Granted: 10, DateEffective: timestamppb.New(before), DateExpired: timestamppb.New(expires)}.Build())
+	five := fake.Pool(ws, levyanv1.Pool_builder{Meter: "loft.members", Granted: 5, DateEffective: timestamppb.New(before), DateExpired: timestamppb.New(expires.AddDate(1, 0, 0))}.Build())
 	closed := fake.ClosePeriod(ws)
 
 	// What is billable past what is included, taken out of the pools before
@@ -236,11 +236,11 @@ func TestWhatLevyansOperatorGaveIsRelayed(t *testing.T) {
 	a := usage.GetAllowances()[0]
 	x.Equal([]any{allowance.GetId(), "loft.assets.active", int64(2)}, []any{a.GetId(), a.GetMeter(), a.GetQuantity()})
 	x.Equal(before, a.GetDateEffective().AsTime())
-	x.Equal(until, a.GetDateExpires().AsTime())
+	x.Equal(until, a.GetDateExpired().AsTime())
 	x.Len(usage.GetPools(), 2)
 	x.Equal([]string{ten.GetId(), five.GetId()}, []string{usage.GetPools()[0].GetId(), usage.GetPools()[1].GetId()}, "the soonest to expire first")
 	x.Equal([]any{int64(10), "9"}, []any{usage.GetPools()[0].GetGranted(), usage.GetPools()[0].GetLeft()}, "what the period closed left")
-	x.Equal(expires, usage.GetPools()[0].GetDateExpires().AsTime())
+	x.Equal(expires, usage.GetPools()[0].GetDateExpired().AsTime())
 	x.Equal("4", usage.GetPools()[1].GetLeft())
 	lines := map[string]*app.BillingLine{}
 	for _, l := range usage.GetLines() {
@@ -267,7 +267,7 @@ func TestWhatLevyansOperatorGaveIsRelayed(t *testing.T) {
 	}
 
 	// Credit granted the workspace, and another workspace.
-	mine := fake.Credit(levyanv1.Credit_builder{Workspace: ws, Granted: 70000, DateExpires: timestamppb.New(until)}.Build())
+	mine := fake.Credit(levyanv1.Credit_builder{Workspace: ws, Granted: 70000, DateExpired: timestamppb.New(until)}.Build())
 	fake.Credit(levyanv1.Credit_builder{Workspace: pdid.New(1).String(), Granted: 1000}.Build())
 
 	// Whoever runs it reads the workspace's, and only that.
@@ -278,7 +278,7 @@ func TestWhatLevyansOperatorGaveIsRelayed(t *testing.T) {
 		x.Len(p.GetPayer().GetCredits(), 1)
 		c := p.GetPayer().GetCredits()[0]
 		x.Equal([]any{mine.GetId(), ws, "", int64(70000), int64(70000), "KRW"}, []any{c.GetId(), c.GetWorkspace(), c.GetBillingAccount(), c.GetGranted(), c.GetLeft(), c.GetCurrency()})
-		x.Equal(until, c.GetDateExpires().AsTime())
+		x.Equal(until, c.GetDateExpired().AsTime())
 	}
 }
 
