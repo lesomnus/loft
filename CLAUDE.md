@@ -91,6 +91,14 @@ signed in are over. Its exports hold `Reservation.dateExpires` in
 `rows/reservation.jsonl`, for a reservation held as it was exported, and a
 restore refuses that line; sessions and sign-ins are not exported.
 
+Epoch 10 is levyan's epoch 4 (loft#358, Claude's, 2026-11-29): a moment is
+named for its event in the past tense, payday's rule, at the owner's word
+("모두 과거형으로 바꿔"), in levyan's API, and Loft's copy of it follows name
+for name, so what `PaymentService` answers of a dunning is
+`dateNextRetried` and `dateGraceEnded` and of a collection `dateEnded`, and
+a page of an epoch-9 build, reading no `dateNextRetry`, says of a failed
+charge that no retry is to come. Nothing of these is stored.
+
 From launch the rules below that keep an earlier build's data readable
 apply, and the epoch does not move without the owner's word.
 

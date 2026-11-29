@@ -170,12 +170,12 @@ func main() {
 			BillingAccount: ba,
 			Kind:           kind,
 			DateFailed:     timestamppb.New(failed),
-			DateGraceEnds:  timestamppb.New(from),
+			DateGraceEnded: timestamppb.New(from),
 			DateRestricted: timestamppb.New(from),
 			DateReadonly:   timestamppb.New(readonly),
 		}.Build()
 		if kind == levyanv1.DeclineKind_DECLINE_KIND_TEMPORARY {
-			d.SetDateNextRetry(timestamppb.New(now.Add(24 * time.Hour)))
+			d.SetDateNextRetried(timestamppb.New(now.Add(24 * time.Hour)))
 		}
 		v.Dun(d, ws.String())
 		w.WriteHeader(http.StatusNoContent)

@@ -97,7 +97,7 @@ func TestWhoPaysIsTheWorkspacesToReadAndItsOwnersToOffer(t *testing.T) {
 	retry, from, readonly := time.Now().Add(24*time.Hour), time.Now().Add(7*24*time.Hour), time.Now().Add(60*24*time.Hour)
 	fake.Dun(levyanv1.Dunning_builder{
 		Invoice: "inv-1", Kind: levyanv1.DeclineKind_DECLINE_KIND_TEMPORARY, DateFailed: timestamppb.Now(),
-		DateNextRetry: timestamppb.New(retry), DateGraceEnds: timestamppb.New(from), DateRestricted: timestamppb.New(from),
+		DateNextRetried: timestamppb.New(retry), DateGraceEnded: timestamppb.New(from), DateRestricted: timestamppb.New(from),
 		DateReadonly: timestamppb.New(readonly),
 	}.Build(), ws.String())
 	p, err = pay.GetPayer(w.owner, app.PaymentGetPayerRequest_builder{}.Build())
@@ -105,7 +105,7 @@ func TestWhoPaysIsTheWorkspacesToReadAndItsOwnersToOffer(t *testing.T) {
 	x.Len(p.GetPayer().GetDunning(), 1)
 	d := p.GetPayer().GetDunning()[0]
 	x.Equal(app.BillingDeclineKind_BILLING_DECLINE_KIND_TEMPORARY, d.GetKind())
-	x.WithinDuration(retry, d.GetDateNextRetry().AsTime(), time.Second)
+	x.WithinDuration(retry, d.GetDateNextRetried().AsTime(), time.Second)
 	x.WithinDuration(from, d.GetDateRestricted().AsTime(), time.Second)
 	x.WithinDuration(readonly, d.GetDateReadonly().AsTime(), time.Second)
 

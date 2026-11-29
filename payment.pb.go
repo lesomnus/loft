@@ -835,7 +835,7 @@ type BillingCollection struct {
 	state                protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_State     BillingCollectionState `protobuf:"varint,1,opt,name=state,enum=loft.BillingCollectionState"`
 	xxx_hidden_DateSince *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=date_since,json=dateSince"`
-	xxx_hidden_DateEnds  *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=date_ends,json=dateEnds"`
+	xxx_hidden_DateEnded *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=date_ended,json=dateEnded"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -879,9 +879,9 @@ func (x *BillingCollection) GetDateSince() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *BillingCollection) GetDateEnds() *timestamppb.Timestamp {
+func (x *BillingCollection) GetDateEnded() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateEnds
+		return x.xxx_hidden_DateEnded
 	}
 	return nil
 }
@@ -894,8 +894,8 @@ func (x *BillingCollection) SetDateSince(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateSince = v
 }
 
-func (x *BillingCollection) SetDateEnds(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateEnds = v
+func (x *BillingCollection) SetDateEnded(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateEnded = v
 }
 
 func (x *BillingCollection) HasDateSince() bool {
@@ -905,19 +905,19 @@ func (x *BillingCollection) HasDateSince() bool {
 	return x.xxx_hidden_DateSince != nil
 }
 
-func (x *BillingCollection) HasDateEnds() bool {
+func (x *BillingCollection) HasDateEnded() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateEnds != nil
+	return x.xxx_hidden_DateEnded != nil
 }
 
 func (x *BillingCollection) ClearDateSince() {
 	x.xxx_hidden_DateSince = nil
 }
 
-func (x *BillingCollection) ClearDateEnds() {
-	x.xxx_hidden_DateEnds = nil
+func (x *BillingCollection) ClearDateEnded() {
+	x.xxx_hidden_DateEnded = nil
 }
 
 type BillingCollection_builder struct {
@@ -928,7 +928,7 @@ type BillingCollection_builder struct {
 	DateSince *timestamppb.Timestamp
 	// When the subscription ends or pauses, as somebody scheduled it at the
 	// merchant; unset for nothing scheduled.
-	DateEnds *timestamppb.Timestamp
+	DateEnded *timestamppb.Timestamp
 }
 
 func (b0 BillingCollection_builder) Build() *BillingCollection {
@@ -937,7 +937,7 @@ func (b0 BillingCollection_builder) Build() *BillingCollection {
 	_, _ = b, x
 	x.xxx_hidden_State = b.State
 	x.xxx_hidden_DateSince = b.DateSince
-	x.xxx_hidden_DateEnds = b.DateEnds
+	x.xxx_hidden_DateEnded = b.DateEnded
 	return m0
 }
 
@@ -1816,17 +1816,17 @@ func (b0 BillingPayer_builder) Build() *BillingPayer {
 // levyan tells nobody: this deployment shows it to the people who run the
 // workspaces it bills.
 type BillingDunning struct {
-	state                     protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Invoice        string                 `protobuf:"bytes,1,opt,name=invoice"`
-	xxx_hidden_BillingAccount string                 `protobuf:"bytes,2,opt,name=billing_account,json=billingAccount"`
-	xxx_hidden_Kind           BillingDeclineKind     `protobuf:"varint,3,opt,name=kind,enum=loft.BillingDeclineKind"`
-	xxx_hidden_DateFailed     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=date_failed,json=dateFailed"`
-	xxx_hidden_DateNextRetry  *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=date_next_retry,json=dateNextRetry"`
-	xxx_hidden_DateGraceEnds  *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=date_grace_ends,json=dateGraceEnds"`
-	xxx_hidden_DateRestricted *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=date_restricted,json=dateRestricted"`
-	xxx_hidden_DateReadonly   *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=date_readonly,json=dateReadonly"`
-	unknownFields             protoimpl.UnknownFields
-	sizeCache                 protoimpl.SizeCache
+	state                      protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Invoice         string                 `protobuf:"bytes,1,opt,name=invoice"`
+	xxx_hidden_BillingAccount  string                 `protobuf:"bytes,2,opt,name=billing_account,json=billingAccount"`
+	xxx_hidden_Kind            BillingDeclineKind     `protobuf:"varint,3,opt,name=kind,enum=loft.BillingDeclineKind"`
+	xxx_hidden_DateFailed      *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=date_failed,json=dateFailed"`
+	xxx_hidden_DateNextRetried *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=date_next_retried,json=dateNextRetried"`
+	xxx_hidden_DateGraceEnded  *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=date_grace_ended,json=dateGraceEnded"`
+	xxx_hidden_DateRestricted  *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=date_restricted,json=dateRestricted"`
+	xxx_hidden_DateReadonly    *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=date_readonly,json=dateReadonly"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
 }
 
 func (x *BillingDunning) Reset() {
@@ -1882,16 +1882,16 @@ func (x *BillingDunning) GetDateFailed() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *BillingDunning) GetDateNextRetry() *timestamppb.Timestamp {
+func (x *BillingDunning) GetDateNextRetried() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateNextRetry
+		return x.xxx_hidden_DateNextRetried
 	}
 	return nil
 }
 
-func (x *BillingDunning) GetDateGraceEnds() *timestamppb.Timestamp {
+func (x *BillingDunning) GetDateGraceEnded() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateGraceEnds
+		return x.xxx_hidden_DateGraceEnded
 	}
 	return nil
 }
@@ -1926,12 +1926,12 @@ func (x *BillingDunning) SetDateFailed(v *timestamppb.Timestamp) {
 	x.xxx_hidden_DateFailed = v
 }
 
-func (x *BillingDunning) SetDateNextRetry(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateNextRetry = v
+func (x *BillingDunning) SetDateNextRetried(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateNextRetried = v
 }
 
-func (x *BillingDunning) SetDateGraceEnds(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateGraceEnds = v
+func (x *BillingDunning) SetDateGraceEnded(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateGraceEnded = v
 }
 
 func (x *BillingDunning) SetDateRestricted(v *timestamppb.Timestamp) {
@@ -1949,18 +1949,18 @@ func (x *BillingDunning) HasDateFailed() bool {
 	return x.xxx_hidden_DateFailed != nil
 }
 
-func (x *BillingDunning) HasDateNextRetry() bool {
+func (x *BillingDunning) HasDateNextRetried() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateNextRetry != nil
+	return x.xxx_hidden_DateNextRetried != nil
 }
 
-func (x *BillingDunning) HasDateGraceEnds() bool {
+func (x *BillingDunning) HasDateGraceEnded() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateGraceEnds != nil
+	return x.xxx_hidden_DateGraceEnded != nil
 }
 
 func (x *BillingDunning) HasDateRestricted() bool {
@@ -1981,12 +1981,12 @@ func (x *BillingDunning) ClearDateFailed() {
 	x.xxx_hidden_DateFailed = nil
 }
 
-func (x *BillingDunning) ClearDateNextRetry() {
-	x.xxx_hidden_DateNextRetry = nil
+func (x *BillingDunning) ClearDateNextRetried() {
+	x.xxx_hidden_DateNextRetried = nil
 }
 
-func (x *BillingDunning) ClearDateGraceEnds() {
-	x.xxx_hidden_DateGraceEnds = nil
+func (x *BillingDunning) ClearDateGraceEnded() {
+	x.xxx_hidden_DateGraceEnded = nil
 }
 
 func (x *BillingDunning) ClearDateRestricted() {
@@ -2008,9 +2008,9 @@ type BillingDunning_builder struct {
 	DateFailed *timestamppb.Timestamp
 	// When it is charged next; unset when no retry is to come, and it is
 	// charged once its billing account can be collected again.
-	DateNextRetry  *timestamppb.Timestamp
-	DateGraceEnds  *timestamppb.Timestamp
-	DateRestricted *timestamppb.Timestamp
+	DateNextRetried *timestamppb.Timestamp
+	DateGraceEnded  *timestamppb.Timestamp
+	DateRestricted  *timestamppb.Timestamp
 	// From when every workspace it bills is read-only, the second stage of
 	// their restriction (`loft.readonly`): sixty days after its first failure
 	// by default, and never sooner than `date_restricted`; until it is paid.
@@ -2025,8 +2025,8 @@ func (b0 BillingDunning_builder) Build() *BillingDunning {
 	x.xxx_hidden_BillingAccount = b.BillingAccount
 	x.xxx_hidden_Kind = b.Kind
 	x.xxx_hidden_DateFailed = b.DateFailed
-	x.xxx_hidden_DateNextRetry = b.DateNextRetry
-	x.xxx_hidden_DateGraceEnds = b.DateGraceEnds
+	x.xxx_hidden_DateNextRetried = b.DateNextRetried
+	x.xxx_hidden_DateGraceEnded = b.DateGraceEnded
 	x.xxx_hidden_DateRestricted = b.DateRestricted
 	x.xxx_hidden_DateReadonly = b.DateReadonly
 	return m0
@@ -3056,12 +3056,13 @@ const file_loft_payment_proto_rawDesc = "" +
 	"\x13PaymentOfferRequest\x12\x16\n" +
 	"\x06holder\x18\x01 \x01(\fR\x06holder\"@\n" +
 	"\x14PaymentOfferResponse\x12(\n" +
-	"\x05offer\x18\x01 \x01(\v2\x12.loft.BillingOfferR\x05offer\"\xbb\x01\n" +
+	"\x05offer\x18\x01 \x01(\v2\x12.loft.BillingOfferR\x05offer\"\xbd\x01\n" +
 	"\x11BillingCollection\x122\n" +
 	"\x05state\x18\x01 \x01(\x0e2\x1c.loft.BillingCollectionStateR\x05state\x129\n" +
 	"\n" +
-	"date_since\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tdateSince\x127\n" +
-	"\tdate_ends\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\bdateEnds\"\x95\x01\n" +
+	"date_since\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tdateSince\x129\n" +
+	"\n" +
+	"date_ended\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tdateEnded\"\x95\x01\n" +
 	"\fBillingOffer\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1c\n" +
 	"\tworkspace\x18\x02 \x01(\tR\tworkspace\x12\x18\n" +
@@ -3104,15 +3105,15 @@ const file_loft_payment_proto_rawDesc = "" +
 	"\adunning\x18\b \x03(\v2\x14.loft.BillingDunningR\adunning\x12?\n" +
 	"\rdate_readonly\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\fdateReadonly\x12-\n" +
 	"\acredits\x18\n" +
-	" \x03(\v2\x13.loft.BillingCreditR\acredits\"\xcc\x03\n" +
+	" \x03(\v2\x13.loft.BillingCreditR\acredits\"\xd2\x03\n" +
 	"\x0eBillingDunning\x12\x18\n" +
 	"\ainvoice\x18\x01 \x01(\tR\ainvoice\x12'\n" +
 	"\x0fbilling_account\x18\x02 \x01(\tR\x0ebillingAccount\x12,\n" +
 	"\x04kind\x18\x03 \x01(\x0e2\x18.loft.BillingDeclineKindR\x04kind\x12;\n" +
 	"\vdate_failed\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"dateFailed\x12B\n" +
-	"\x0fdate_next_retry\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\rdateNextRetry\x12B\n" +
-	"\x0fdate_grace_ends\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\rdateGraceEnds\x12C\n" +
+	"dateFailed\x12F\n" +
+	"\x11date_next_retried\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x0fdateNextRetried\x12D\n" +
+	"\x10date_grace_ended\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x0edateGraceEnded\x12C\n" +
 	"\x0fdate_restricted\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\x0edateRestricted\x12?\n" +
 	"\rdate_readonly\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\fdateReadonly\"\xff\x02\n" +
 	"\fBillingUsage\x12\x1c\n" +
@@ -3250,7 +3251,7 @@ var file_loft_payment_proto_depIdxs = []int32{
 	15, // 3: loft.PaymentOfferResponse.offer:type_name -> loft.BillingOffer
 	1,  // 4: loft.BillingCollection.state:type_name -> loft.BillingCollectionState
 	27, // 5: loft.BillingCollection.date_since:type_name -> google.protobuf.Timestamp
-	27, // 6: loft.BillingCollection.date_ends:type_name -> google.protobuf.Timestamp
+	27, // 6: loft.BillingCollection.date_ended:type_name -> google.protobuf.Timestamp
 	27, // 7: loft.BillingOffer.date_offered:type_name -> google.protobuf.Timestamp
 	27, // 8: loft.BillingLink.date_start:type_name -> google.protobuf.Timestamp
 	27, // 9: loft.BillingLink.date_end:type_name -> google.protobuf.Timestamp
@@ -3271,8 +3272,8 @@ var file_loft_payment_proto_depIdxs = []int32{
 	17, // 24: loft.BillingPayer.credits:type_name -> loft.BillingCredit
 	4,  // 25: loft.BillingDunning.kind:type_name -> loft.BillingDeclineKind
 	27, // 26: loft.BillingDunning.date_failed:type_name -> google.protobuf.Timestamp
-	27, // 27: loft.BillingDunning.date_next_retry:type_name -> google.protobuf.Timestamp
-	27, // 28: loft.BillingDunning.date_grace_ends:type_name -> google.protobuf.Timestamp
+	27, // 27: loft.BillingDunning.date_next_retried:type_name -> google.protobuf.Timestamp
+	27, // 28: loft.BillingDunning.date_grace_ended:type_name -> google.protobuf.Timestamp
 	27, // 29: loft.BillingDunning.date_restricted:type_name -> google.protobuf.Timestamp
 	27, // 30: loft.BillingDunning.date_readonly:type_name -> google.protobuf.Timestamp
 	18, // 31: loft.BillingUsage.period:type_name -> loft.BillingPeriod
