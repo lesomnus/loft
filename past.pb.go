@@ -4389,11 +4389,11 @@ func (b0 WorkOrderFinished_builder) Build() *WorkOrderFinished {
 // operator, or the deployment when nobody was left in it (D83); and when it
 // is destroyed unless it is restored.
 type WorkspaceClosed struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_By          string                 `protobuf:"bytes,1,opt,name=by"`
-	xxx_hidden_DateDestroy *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=date_destroy,json=dateDestroy"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                    protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_By            string                 `protobuf:"bytes,1,opt,name=by"`
+	xxx_hidden_DateDestroyed *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=date_destroyed,json=dateDestroyed"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *WorkspaceClosed) Reset() {
@@ -4428,9 +4428,9 @@ func (x *WorkspaceClosed) GetBy() string {
 	return ""
 }
 
-func (x *WorkspaceClosed) GetDateDestroy() *timestamppb.Timestamp {
+func (x *WorkspaceClosed) GetDateDestroyed() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateDestroy
+		return x.xxx_hidden_DateDestroyed
 	}
 	return nil
 }
@@ -4439,26 +4439,26 @@ func (x *WorkspaceClosed) SetBy(v string) {
 	x.xxx_hidden_By = v
 }
 
-func (x *WorkspaceClosed) SetDateDestroy(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateDestroy = v
+func (x *WorkspaceClosed) SetDateDestroyed(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateDestroyed = v
 }
 
-func (x *WorkspaceClosed) HasDateDestroy() bool {
+func (x *WorkspaceClosed) HasDateDestroyed() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateDestroy != nil
+	return x.xxx_hidden_DateDestroyed != nil
 }
 
-func (x *WorkspaceClosed) ClearDateDestroy() {
-	x.xxx_hidden_DateDestroy = nil
+func (x *WorkspaceClosed) ClearDateDestroyed() {
+	x.xxx_hidden_DateDestroyed = nil
 }
 
 type WorkspaceClosed_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	By          string
-	DateDestroy *timestamppb.Timestamp
+	By            string
+	DateDestroyed *timestamppb.Timestamp
 }
 
 func (b0 WorkspaceClosed_builder) Build() *WorkspaceClosed {
@@ -4466,7 +4466,7 @@ func (b0 WorkspaceClosed_builder) Build() *WorkspaceClosed {
 	b, x := &b0, m0
 	_, _ = b, x
 	x.xxx_hidden_By = b.By
-	x.xxx_hidden_DateDestroy = b.DateDestroy
+	x.xxx_hidden_DateDestroyed = b.DateDestroyed
 	return m0
 }
 
@@ -5957,10 +5957,10 @@ const file_loft_past_proto_rawDesc = "" +
 	"\x04cost\x18\a \x01(\x03R\x04cost\x12\x1a\n" +
 	"\bcurrency\x18\b \x01(\tR\bcurrency:\x1f\x92\xbb\x16\x1b\n" +
 	"\twork.done\n" +
-	"\x0ework.cancelled\"w\n" +
+	"\x0ework.cancelled\"{\n" +
 	"\x0fWorkspaceClosed\x12\x0e\n" +
-	"\x02by\x18\x01 \x01(\tR\x02by\x12=\n" +
-	"\fdate_destroy\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\vdateDestroy:\x15\x92\xbb\x16\x11\n" +
+	"\x02by\x18\x01 \x01(\tR\x02by\x12A\n" +
+	"\x0edate_destroyed\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\rdateDestroyed:\x15\x92\xbb\x16\x11\n" +
 	"\x0fworkspace.close\"V\n" +
 	"\x11WorkspaceRestored\x12\x0e\n" +
 	"\x02by\x18\x01 \x01(\tR\x02by\x12\x18\n" +
@@ -6095,7 +6095,7 @@ var file_loft_past_proto_depIdxs = []int32{
 	49, // 4: loft.ReservationAdded.date_start:type_name -> google.protobuf.Timestamp
 	49, // 5: loft.ReservationAdded.date_end:type_name -> google.protobuf.Timestamp
 	49, // 6: loft.ReservationAllocationChanged.date_start:type_name -> google.protobuf.Timestamp
-	49, // 7: loft.WorkspaceClosed.date_destroy:type_name -> google.protobuf.Timestamp
+	49, // 7: loft.WorkspaceClosed.date_destroyed:type_name -> google.protobuf.Timestamp
 	49, // 8: loft.WorkspaceConfigured.date_keep_effective:type_name -> google.protobuf.Timestamp
 	49, // 9: loft.WorkspaceConfigured.date_access_keep_effective:type_name -> google.protobuf.Timestamp
 	49, // 10: loft.WorkspaceImported.date_exported:type_name -> google.protobuf.Timestamp

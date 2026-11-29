@@ -25,7 +25,7 @@ type Mutation struct {
 	date_closed                *time.Time
 	closed_by                  *string
 	close_reason               *string
-	date_destroy               *time.Time
+	date_destroyed             *time.Time
 	timezone                   *string
 	currency                   *string
 	no_show_minutes            *int32
@@ -294,40 +294,40 @@ func (m *Mutation) ResetCloseReason() {
 	delete(m.exprs, FieldCloseReason)
 }
 
-// SetDateDestroy sets the "date_destroy" field.
-func (m *Mutation) SetDateDestroy(t time.Time) {
-	m.date_destroy = &t
-	delete(m.clearedFields, FieldDateDestroy)
-	delete(m.exprs, FieldDateDestroy)
+// SetDateDestroyed sets the "date_destroyed" field.
+func (m *Mutation) SetDateDestroyed(t time.Time) {
+	m.date_destroyed = &t
+	delete(m.clearedFields, FieldDateDestroyed)
+	delete(m.exprs, FieldDateDestroyed)
 }
 
-// DateDestroy returns the value of the "date_destroy" field in the mutation.
-func (m *Mutation) DateDestroy() (r time.Time, exists bool) {
-	v := m.date_destroy
+// DateDestroyed returns the value of the "date_destroyed" field in the mutation.
+func (m *Mutation) DateDestroyed() (r time.Time, exists bool) {
+	v := m.date_destroyed
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearDateDestroy clears the value of the "date_destroy" field.
-func (m *Mutation) ClearDateDestroy() {
-	m.date_destroy = nil
-	delete(m.exprs, FieldDateDestroy)
-	m.clearedFields[FieldDateDestroy] = struct{}{}
+// ClearDateDestroyed clears the value of the "date_destroyed" field.
+func (m *Mutation) ClearDateDestroyed() {
+	m.date_destroyed = nil
+	delete(m.exprs, FieldDateDestroyed)
+	m.clearedFields[FieldDateDestroyed] = struct{}{}
 }
 
-// DateDestroyCleared returns if the "date_destroy" field was cleared in this mutation.
-func (m *Mutation) DateDestroyCleared() bool {
-	_, ok := m.clearedFields[FieldDateDestroy]
+// DateDestroyedCleared returns if the "date_destroyed" field was cleared in this mutation.
+func (m *Mutation) DateDestroyedCleared() bool {
+	_, ok := m.clearedFields[FieldDateDestroyed]
 	return ok
 }
 
-// ResetDateDestroy resets all changes to the "date_destroy" field.
-func (m *Mutation) ResetDateDestroy() {
-	m.date_destroy = nil
-	delete(m.clearedFields, FieldDateDestroy)
-	delete(m.exprs, FieldDateDestroy)
+// ResetDateDestroyed resets all changes to the "date_destroyed" field.
+func (m *Mutation) ResetDateDestroyed() {
+	m.date_destroyed = nil
+	delete(m.clearedFields, FieldDateDestroyed)
+	delete(m.exprs, FieldDateDestroyed)
 }
 
 // SetTimezone sets the "timezone" field.
@@ -935,8 +935,8 @@ func (m *Mutation) Fields() []string {
 	if m.close_reason != nil || m.exprs[FieldCloseReason] != nil {
 		fields = append(fields, FieldCloseReason)
 	}
-	if m.date_destroy != nil || m.exprs[FieldDateDestroy] != nil {
-		fields = append(fields, FieldDateDestroy)
+	if m.date_destroyed != nil || m.exprs[FieldDateDestroyed] != nil {
+		fields = append(fields, FieldDateDestroyed)
 	}
 	if m.timezone != nil || m.exprs[FieldTimezone] != nil {
 		fields = append(fields, FieldTimezone)
@@ -1003,8 +1003,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ClosedBy()
 	case FieldCloseReason:
 		return m.CloseReason()
-	case FieldDateDestroy:
-		return m.DateDestroy()
+	case FieldDateDestroyed:
+		return m.DateDestroyed()
 	case FieldTimezone:
 		return m.Timezone()
 	case FieldCurrency:
@@ -1136,7 +1136,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCloseReason(v)
 		return nil
-	case FieldDateDestroy:
+	case FieldDateDestroyed:
 		v, ok := value.(time.Time)
 		if !ok {
 			if e, ok := value.(sql.Querier); ok {
@@ -1144,7 +1144,7 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			}
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetDateDestroy(v)
+		m.SetDateDestroyed(v)
 		return nil
 	case FieldTimezone:
 		v, ok := value.(string)
@@ -1296,8 +1296,8 @@ func (m *Mutation) SetFieldExpr(name string, expr sql.Querier) error {
 		m.ResetClosedBy()
 	case FieldCloseReason:
 		m.ResetCloseReason()
-	case FieldDateDestroy:
-		m.ResetDateDestroy()
+	case FieldDateDestroyed:
+		m.ResetDateDestroyed()
 	case FieldTimezone:
 		m.ResetTimezone()
 	case FieldCurrency:
@@ -1365,8 +1365,8 @@ func (m *Mutation) ExprFields() []string {
 	if _, ok := m.exprs[FieldCloseReason]; ok {
 		fields = append(fields, FieldCloseReason)
 	}
-	if _, ok := m.exprs[FieldDateDestroy]; ok {
-		fields = append(fields, FieldDateDestroy)
+	if _, ok := m.exprs[FieldDateDestroyed]; ok {
+		fields = append(fields, FieldDateDestroyed)
 	}
 	if _, ok := m.exprs[FieldTimezone]; ok {
 		fields = append(fields, FieldTimezone)
@@ -1526,8 +1526,8 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldDateClosed) {
 		fields = append(fields, FieldDateClosed)
 	}
-	if m.FieldCleared(FieldDateDestroy) {
-		fields = append(fields, FieldDateDestroy)
+	if m.FieldCleared(FieldDateDestroyed) {
+		fields = append(fields, FieldDateDestroyed)
 	}
 	if m.FieldCleared(FieldTimezone) {
 		fields = append(fields, FieldTimezone)
@@ -1585,8 +1585,8 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldDateClosed:
 		m.ClearDateClosed()
 		return nil
-	case FieldDateDestroy:
-		m.ClearDateDestroy()
+	case FieldDateDestroyed:
+		m.ClearDateDestroyed()
 		return nil
 	case FieldTimezone:
 		m.ClearTimezone()
@@ -1656,8 +1656,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldCloseReason:
 		m.ResetCloseReason()
 		return nil
-	case FieldDateDestroy:
-		m.ResetDateDestroy()
+	case FieldDateDestroyed:
+		m.ResetDateDestroyed()
 		return nil
 	case FieldTimezone:
 		m.ResetTimezone()

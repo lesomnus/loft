@@ -97,7 +97,7 @@ func (a Who) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		v.Allow = s.Grant.Actions()
 	}
 	if t.DateClosed != nil {
-		v.Workspace.Closed, v.Workspace.Destroy = t.DateClosed, t.DateDestroy
+		v.Workspace.Closed, v.Workspace.Destroy = t.DateClosed, t.DateDestroyed
 	}
 	answer(w, http.StatusOK, v)
 }

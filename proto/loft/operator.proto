@@ -91,13 +91,13 @@ message OperatorTenantWindow {
   uint32 keep_days = 1;
   // A window made shorter waits out the grace: until when the longer one
   // holds, and the days it then becomes. Unset when nothing waits.
-  google.protobuf.Timestamp date_keep_until = 2;
+  google.protobuf.Timestamp date_kept_until = 2;
   uint32 keep_then_days = 3;
 
   // Days the trail keeps its access record -- the floor raising a shorter
   // one -- and the same for a shorter one waiting; 0 is forever.
   uint32 access_days = 4;
-  google.protobuf.Timestamp date_access_until = 5;
+  google.protobuf.Timestamp date_access_kept_until = 5;
   uint32 access_then_days = 6;
 
   // Days it may be restored once closed: its own, or the deployment's.

@@ -266,7 +266,7 @@ function useMembers(): Map<string, Member> {
 				holder: h.id,
 				name,
 				called: (party !== undefined && c.called(party.id)) || name,
-				leaving: h.dateLeaving !== undefined,
+				leaving: h.dateLeft !== undefined,
 			})
 		}
 		return out

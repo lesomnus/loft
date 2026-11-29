@@ -197,7 +197,7 @@ func (s Service) Offer(ctx context.Context, req *app.PaymentOfferRequest) (*app.
 	if t, err := pdid.From(h.GetTenant().GetId()); err != nil || t != ws {
 		return nil, status.Error(codes.InvalidArgument, "holder: 이 워크스페이스의 구성원이 아닙니다")
 	}
-	if h.HasDateLeaving() {
+	if h.HasDateLeft() {
 		return nil, status.Error(codes.FailedPrecondition, "떠나는 중인 구성원에게는 결제 담당을 제안할 수 없습니다")
 	}
 

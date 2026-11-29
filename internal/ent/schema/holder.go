@@ -33,7 +33,7 @@ func (Holder) Fields() []ent.Field {
 		field.Time("date_created").
 			Immutable().
 			Optional(),
-		field.Time("date_leaving").
+		field.Time("date_left").
 			Nillable().
 			Optional(),
 		field.Bool("mail_off"),

@@ -37,8 +37,8 @@ type Tenant struct {
 	ClosedBy string `json:"closed_by,omitempty"`
 	// CloseReason holds the value of the "close_reason" field.
 	CloseReason string `json:"close_reason,omitempty"`
-	// DateDestroy holds the value of the "date_destroy" field.
-	DateDestroy *time.Time `json:"date_destroy,omitempty"`
+	// DateDestroyed holds the value of the "date_destroyed" field.
+	DateDestroyed *time.Time `json:"date_destroyed,omitempty"`
 	// Timezone holds the value of the "timezone" field.
 	Timezone string `json:"timezone,omitempty"`
 	// Currency holds the value of the "currency" field.
@@ -75,7 +75,7 @@ func (*Tenant) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case tenant.FieldAlias, tenant.FieldName, tenant.FieldDesc, tenant.FieldClosedBy, tenant.FieldCloseReason, tenant.FieldTimezone, tenant.FieldCurrency:
 			values[i] = new(sql.NullString)
-		case tenant.FieldDateUpdated, tenant.FieldDateCreated, tenant.FieldDateClosed, tenant.FieldDateDestroy, tenant.FieldDateKeepShortened, tenant.FieldDateAccessKeepShortened:
+		case tenant.FieldDateUpdated, tenant.FieldDateCreated, tenant.FieldDateClosed, tenant.FieldDateDestroyed, tenant.FieldDateKeepShortened, tenant.FieldDateAccessKeepShortened:
 			values[i] = new(sql.NullTime)
 		case tenant.FieldId:
 			values[i] = new(uuid.UUID)
@@ -157,12 +157,12 @@ func (_m *Tenant) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.CloseReason = value.String
 			}
-		case tenant.FieldDateDestroy:
+		case tenant.FieldDateDestroyed:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field date_destroy", values[i])
+				return fmt.Errorf("unexpected type %T for field date_destroyed", values[i])
 			} else if value.Valid {
-				_m.DateDestroy = new(time.Time)
-				*_m.DateDestroy = value.Time
+				_m.DateDestroyed = new(time.Time)
+				*_m.DateDestroyed = value.Time
 			}
 		case tenant.FieldTimezone:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -297,8 +297,8 @@ func (_m *Tenant) String() string {
 	builder.WriteString("close_reason=")
 	builder.WriteString(_m.CloseReason)
 	builder.WriteString(", ")
-	if v := _m.DateDestroy; v != nil {
-		builder.WriteString("date_destroy=")
+	if v := _m.DateDestroyed; v != nil {
+		builder.WriteString("date_destroyed=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

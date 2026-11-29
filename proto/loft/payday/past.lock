@@ -905,7 +905,7 @@
         "kind": "string"
       },
       "2": {
-        "json": "dateDestroy",
+        "json": "dateDestroyed",
         "kind": "message",
         "type": "google.protobuf.Timestamp"
       }

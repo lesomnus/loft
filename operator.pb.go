@@ -407,18 +407,18 @@ func (b0 OperatorTenantShowResponse_builder) Build() *OperatorTenantShowResponse
 // stands now: its own settings (D36), the deployment's where it says none,
 // and the floors and holds over both.
 type OperatorTenantWindow struct {
-	state                      protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_KeepDays        uint32                 `protobuf:"varint,1,opt,name=keep_days,json=keepDays"`
-	xxx_hidden_DateKeepUntil   *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=date_keep_until,json=dateKeepUntil"`
-	xxx_hidden_KeepThenDays    uint32                 `protobuf:"varint,3,opt,name=keep_then_days,json=keepThenDays"`
-	xxx_hidden_AccessDays      uint32                 `protobuf:"varint,4,opt,name=access_days,json=accessDays"`
-	xxx_hidden_DateAccessUntil *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=date_access_until,json=dateAccessUntil"`
-	xxx_hidden_AccessThenDays  uint32                 `protobuf:"varint,6,opt,name=access_then_days,json=accessThenDays"`
-	xxx_hidden_RestoreDays     uint32                 `protobuf:"varint,7,opt,name=restore_days,json=restoreDays"`
-	xxx_hidden_Purge           bool                   `protobuf:"varint,8,opt,name=purge"`
-	xxx_hidden_Apply           bool                   `protobuf:"varint,9,opt,name=apply"`
-	unknownFields              protoimpl.UnknownFields
-	sizeCache                  protoimpl.SizeCache
+	state                          protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_KeepDays            uint32                 `protobuf:"varint,1,opt,name=keep_days,json=keepDays"`
+	xxx_hidden_DateKeptUntil       *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=date_kept_until,json=dateKeptUntil"`
+	xxx_hidden_KeepThenDays        uint32                 `protobuf:"varint,3,opt,name=keep_then_days,json=keepThenDays"`
+	xxx_hidden_AccessDays          uint32                 `protobuf:"varint,4,opt,name=access_days,json=accessDays"`
+	xxx_hidden_DateAccessKeptUntil *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=date_access_kept_until,json=dateAccessKeptUntil"`
+	xxx_hidden_AccessThenDays      uint32                 `protobuf:"varint,6,opt,name=access_then_days,json=accessThenDays"`
+	xxx_hidden_RestoreDays         uint32                 `protobuf:"varint,7,opt,name=restore_days,json=restoreDays"`
+	xxx_hidden_Purge               bool                   `protobuf:"varint,8,opt,name=purge"`
+	xxx_hidden_Apply               bool                   `protobuf:"varint,9,opt,name=apply"`
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
 }
 
 func (x *OperatorTenantWindow) Reset() {
@@ -453,9 +453,9 @@ func (x *OperatorTenantWindow) GetKeepDays() uint32 {
 	return 0
 }
 
-func (x *OperatorTenantWindow) GetDateKeepUntil() *timestamppb.Timestamp {
+func (x *OperatorTenantWindow) GetDateKeptUntil() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateKeepUntil
+		return x.xxx_hidden_DateKeptUntil
 	}
 	return nil
 }
@@ -474,9 +474,9 @@ func (x *OperatorTenantWindow) GetAccessDays() uint32 {
 	return 0
 }
 
-func (x *OperatorTenantWindow) GetDateAccessUntil() *timestamppb.Timestamp {
+func (x *OperatorTenantWindow) GetDateAccessKeptUntil() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateAccessUntil
+		return x.xxx_hidden_DateAccessKeptUntil
 	}
 	return nil
 }
@@ -513,8 +513,8 @@ func (x *OperatorTenantWindow) SetKeepDays(v uint32) {
 	x.xxx_hidden_KeepDays = v
 }
 
-func (x *OperatorTenantWindow) SetDateKeepUntil(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateKeepUntil = v
+func (x *OperatorTenantWindow) SetDateKeptUntil(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateKeptUntil = v
 }
 
 func (x *OperatorTenantWindow) SetKeepThenDays(v uint32) {
@@ -525,8 +525,8 @@ func (x *OperatorTenantWindow) SetAccessDays(v uint32) {
 	x.xxx_hidden_AccessDays = v
 }
 
-func (x *OperatorTenantWindow) SetDateAccessUntil(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateAccessUntil = v
+func (x *OperatorTenantWindow) SetDateAccessKeptUntil(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateAccessKeptUntil = v
 }
 
 func (x *OperatorTenantWindow) SetAccessThenDays(v uint32) {
@@ -545,26 +545,26 @@ func (x *OperatorTenantWindow) SetApply(v bool) {
 	x.xxx_hidden_Apply = v
 }
 
-func (x *OperatorTenantWindow) HasDateKeepUntil() bool {
+func (x *OperatorTenantWindow) HasDateKeptUntil() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateKeepUntil != nil
+	return x.xxx_hidden_DateKeptUntil != nil
 }
 
-func (x *OperatorTenantWindow) HasDateAccessUntil() bool {
+func (x *OperatorTenantWindow) HasDateAccessKeptUntil() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateAccessUntil != nil
+	return x.xxx_hidden_DateAccessKeptUntil != nil
 }
 
-func (x *OperatorTenantWindow) ClearDateKeepUntil() {
-	x.xxx_hidden_DateKeepUntil = nil
+func (x *OperatorTenantWindow) ClearDateKeptUntil() {
+	x.xxx_hidden_DateKeptUntil = nil
 }
 
-func (x *OperatorTenantWindow) ClearDateAccessUntil() {
-	x.xxx_hidden_DateAccessUntil = nil
+func (x *OperatorTenantWindow) ClearDateAccessKeptUntil() {
+	x.xxx_hidden_DateAccessKeptUntil = nil
 }
 
 type OperatorTenantWindow_builder struct {
@@ -574,13 +574,13 @@ type OperatorTenantWindow_builder struct {
 	KeepDays uint32
 	// A window made shorter waits out the grace: until when the longer one
 	// holds, and the days it then becomes. Unset when nothing waits.
-	DateKeepUntil *timestamppb.Timestamp
+	DateKeptUntil *timestamppb.Timestamp
 	KeepThenDays  uint32
 	// Days the trail keeps its access record -- the floor raising a shorter
 	// one -- and the same for a shorter one waiting; 0 is forever.
-	AccessDays      uint32
-	DateAccessUntil *timestamppb.Timestamp
-	AccessThenDays  uint32
+	AccessDays          uint32
+	DateAccessKeptUntil *timestamppb.Timestamp
+	AccessThenDays      uint32
 	// Days it may be restored once closed: its own, or the deployment's.
 	RestoreDays uint32
 	// Whether destroying it takes its whole trail, what the deployment's
@@ -596,10 +596,10 @@ func (b0 OperatorTenantWindow_builder) Build() *OperatorTenantWindow {
 	b, x := &b0, m0
 	_, _ = b, x
 	x.xxx_hidden_KeepDays = b.KeepDays
-	x.xxx_hidden_DateKeepUntil = b.DateKeepUntil
+	x.xxx_hidden_DateKeptUntil = b.DateKeptUntil
 	x.xxx_hidden_KeepThenDays = b.KeepThenDays
 	x.xxx_hidden_AccessDays = b.AccessDays
-	x.xxx_hidden_DateAccessUntil = b.DateAccessUntil
+	x.xxx_hidden_DateAccessKeptUntil = b.DateAccessKeptUntil
 	x.xxx_hidden_AccessThenDays = b.AccessThenDays
 	x.xxx_hidden_RestoreDays = b.RestoreDays
 	x.xxx_hidden_Purge = b.Purge
@@ -7785,14 +7785,14 @@ const file_loft_operator_proto_rawDesc = "" +
 	"\amembers\x18\x02 \x03(\v2\f.loft.HolderR\amembers\x122\n" +
 	"\tcontracts\x18\x03 \x03(\v2\x14.loft.TenantContractR\tcontracts\x12%\n" +
 	"\x05holds\x18\x04 \x03(\v2\x0f.loft.LegalHoldR\x05holds\x122\n" +
-	"\x06window\x18\x05 \x01(\v2\x1a.loft.OperatorTenantWindowR\x06window\"\xff\x02\n" +
+	"\x06window\x18\x05 \x01(\v2\x1a.loft.OperatorTenantWindowR\x06window\"\x88\x03\n" +
 	"\x14OperatorTenantWindow\x12\x1b\n" +
 	"\tkeep_days\x18\x01 \x01(\rR\bkeepDays\x12B\n" +
-	"\x0fdate_keep_until\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\rdateKeepUntil\x12$\n" +
+	"\x0fdate_kept_until\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\rdateKeptUntil\x12$\n" +
 	"\x0ekeep_then_days\x18\x03 \x01(\rR\fkeepThenDays\x12\x1f\n" +
 	"\vaccess_days\x18\x04 \x01(\rR\n" +
-	"accessDays\x12F\n" +
-	"\x11date_access_until\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x0fdateAccessUntil\x12(\n" +
+	"accessDays\x12O\n" +
+	"\x16date_access_kept_until\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x13dateAccessKeptUntil\x12(\n" +
 	"\x10access_then_days\x18\x06 \x01(\rR\x0eaccessThenDays\x12!\n" +
 	"\frestore_days\x18\a \x01(\rR\vrestoreDays\x12\x14\n" +
 	"\x05purge\x18\b \x01(\bR\x05purge\x12\x14\n" +
@@ -8288,8 +8288,8 @@ var file_loft_operator_proto_depIdxs = []int32{
 	83, // 3: loft.OperatorTenantShowResponse.contracts:type_name -> loft.TenantContract
 	84, // 4: loft.OperatorTenantShowResponse.holds:type_name -> loft.LegalHold
 	3,  // 5: loft.OperatorTenantShowResponse.window:type_name -> loft.OperatorTenantWindow
-	85, // 6: loft.OperatorTenantWindow.date_keep_until:type_name -> google.protobuf.Timestamp
-	85, // 7: loft.OperatorTenantWindow.date_access_until:type_name -> google.protobuf.Timestamp
+	85, // 6: loft.OperatorTenantWindow.date_kept_until:type_name -> google.protobuf.Timestamp
+	85, // 7: loft.OperatorTenantWindow.date_access_kept_until:type_name -> google.protobuf.Timestamp
 	6,  // 8: loft.OperatorTenantRetiredResponse.items:type_name -> loft.OperatorTenantRetirement
 	85, // 9: loft.OperatorTenantRetirement.date_retired:type_name -> google.protobuf.Timestamp
 	85, // 10: loft.OperatorTenantRetirement.date_kept_until:type_name -> google.protobuf.Timestamp

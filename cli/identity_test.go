@@ -552,7 +552,7 @@ func TestReconcilingFindsWhatTheStreamMissed(t *testing.T) {
 	kim, lee, owner := memberIdOf(t, d.s, "kim"), memberIdOf(t, d.s, "lee"), memberIdOf(t, d.s, "owner")
 	x.NoError(d.s.Identity.ForgetPerson(ctx, kim))
 	x.NoError(d.s.Lifecycle.Apply(ctx, identity.Standing{Holder: lee, Erased: time.Now()}))
-	leaving := func(member pdid.Id) bool { return row(t, d.s, member).DateLeaving != nil }
+	leaving := func(member pdid.Id) bool { return row(t, d.s, member).DateLeft != nil }
 
 	was := tablesOf(t, d.c.Db.Driver, d.c.Db.Dsn)
 	out, err := d.loft(t, "identity", "reconcile")
@@ -571,7 +571,7 @@ func TestReconcilingFindsWhatTheStreamMissed(t *testing.T) {
 	x.Contains(out, "marked 1 as leaving, and 1 as not")
 	x.True(leaving(kim))
 	x.False(leaving(lee))
-	x.False(row(t, d.s, kim).DateLeaving.Before(since.Add(-time.Second)), "from now, to wait the whole grace")
+	x.False(row(t, d.s, kim).DateLeft.Before(since.Add(-time.Second)), "from now, to wait the whole grace")
 	out, err = d.loft(t, "identity", "reconcile")
 	x.NoError(err)
 	x.Contains(out, "nothing to do")

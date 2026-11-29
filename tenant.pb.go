@@ -47,7 +47,7 @@ type Tenant struct {
 	xxx_hidden_DateClosed              *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=date_closed,json=dateClosed"`
 	xxx_hidden_ClosedBy                string                 `protobuf:"bytes,9,opt,name=closed_by,json=closedBy"`
 	xxx_hidden_CloseReason             string                 `protobuf:"bytes,10,opt,name=close_reason,json=closeReason"`
-	xxx_hidden_DateDestroy             *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=date_destroy,json=dateDestroy"`
+	xxx_hidden_DateDestroyed           *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=date_destroyed,json=dateDestroyed"`
 	xxx_hidden_Timezone                string                 `protobuf:"bytes,12,opt,name=timezone"`
 	xxx_hidden_Currency                string                 `protobuf:"bytes,16,opt,name=currency"`
 	xxx_hidden_NoShowMinutes           int32                  `protobuf:"varint,17,opt,name=no_show_minutes,json=noShowMinutes"`
@@ -158,9 +158,9 @@ func (x *Tenant) GetCloseReason() string {
 	return ""
 }
 
-func (x *Tenant) GetDateDestroy() *timestamppb.Timestamp {
+func (x *Tenant) GetDateDestroyed() *timestamppb.Timestamp {
 	if x != nil {
-		return x.xxx_hidden_DateDestroy
+		return x.xxx_hidden_DateDestroyed
 	}
 	return nil
 }
@@ -285,8 +285,8 @@ func (x *Tenant) SetCloseReason(v string) {
 	x.xxx_hidden_CloseReason = v
 }
 
-func (x *Tenant) SetDateDestroy(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateDestroy = v
+func (x *Tenant) SetDateDestroyed(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateDestroyed = v
 }
 
 func (x *Tenant) SetTimezone(v string) {
@@ -354,11 +354,11 @@ func (x *Tenant) HasDateClosed() bool {
 	return x.xxx_hidden_DateClosed != nil
 }
 
-func (x *Tenant) HasDateDestroy() bool {
+func (x *Tenant) HasDateDestroyed() bool {
 	if x == nil {
 		return false
 	}
-	return x.xxx_hidden_DateDestroy != nil
+	return x.xxx_hidden_DateDestroyed != nil
 }
 
 func (x *Tenant) HasDateKeepShortened() bool {
@@ -387,8 +387,8 @@ func (x *Tenant) ClearDateClosed() {
 	x.xxx_hidden_DateClosed = nil
 }
 
-func (x *Tenant) ClearDateDestroy() {
-	x.xxx_hidden_DateDestroy = nil
+func (x *Tenant) ClearDateDestroyed() {
+	x.xxx_hidden_DateDestroyed = nil
 }
 
 func (x *Tenant) ClearDateKeepShortened() {
@@ -444,7 +444,7 @@ type Tenant_builder struct {
 	// When a workspace still closed and held by nothing is destroyed: when it
 	// was closed and the restore window (`app.workspaces.restore_within`), or
 	// whatever an operator made it since.
-	DateDestroy *timestamppb.Timestamp
+	DateDestroyed *timestamppb.Timestamp
 	// The workspace's own settings (#144): what differs from one organization to
 	// the next where it operates, and is its owner's to say. Empty is the
 	// deployment's `app.locale`, or `app.no_show_after`: what a workspace says
@@ -514,7 +514,7 @@ func (b0 Tenant_builder) Build() *Tenant {
 	x.xxx_hidden_DateClosed = b.DateClosed
 	x.xxx_hidden_ClosedBy = b.ClosedBy
 	x.xxx_hidden_CloseReason = b.CloseReason
-	x.xxx_hidden_DateDestroy = b.DateDestroy
+	x.xxx_hidden_DateDestroyed = b.DateDestroyed
 	x.xxx_hidden_Timezone = b.Timezone
 	x.xxx_hidden_Currency = b.Currency
 	x.xxx_hidden_NoShowMinutes = b.NoShowMinutes
@@ -533,7 +533,7 @@ var File_loft_payday_tenant_proto protoreflect.FileDescriptor
 
 const file_loft_payday_tenant_proto_rawDesc = "" +
 	"\n" +
-	"\x18loft/payday/tenant.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xb1\n" +
+	"\x18loft/payday/tenant.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xb5\n" +
 	"\n" +
 	"\x06Tenant\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12\"\n" +
@@ -547,8 +547,8 @@ const file_loft_payday_tenant_proto_rawDesc = "" +
 	"dateClosed\x12#\n" +
 	"\tclosed_by\x18\t \x01(\tB\x06\xaa\xc1\x16\x02\x18\x00R\bclosedBy\x12)\n" +
 	"\fclose_reason\x18\n" +
-	" \x01(\tB\x06\xaa\xc1\x16\x02\x18\x01R\vcloseReason\x12E\n" +
-	"\fdate_destroy\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\vdateDestroy\x12)\n" +
+	" \x01(\tB\x06\xaa\xc1\x16\x02\x18\x01R\vcloseReason\x12I\n" +
+	"\x0edate_destroyed\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\rdateDestroyed\x12)\n" +
 	"\btimezone\x18\f \x01(\tB\r\xea\x82\x16\x03\x82\x01\x00\xaa\xc1\x16\x02\x18\x00R\btimezone\x12)\n" +
 	"\bcurrency\x18\x10 \x01(\tB\r\xea\x82\x16\x03\x82\x01\x00\xaa\xc1\x16\x02\x18\x00R\bcurrency\x12/\n" +
 	"\x0fno_show_minutes\x18\x11 \x01(\x05B\a\xea\x82\x16\x03\x82\x01\x00R\rnoShowMinutes\x12$\n" +
@@ -585,7 +585,7 @@ var file_loft_payday_tenant_proto_depIdxs = []int32{
 	2, // 1: loft.Tenant.date_updated:type_name -> google.protobuf.Timestamp
 	2, // 2: loft.Tenant.date_created:type_name -> google.protobuf.Timestamp
 	2, // 3: loft.Tenant.date_closed:type_name -> google.protobuf.Timestamp
-	2, // 4: loft.Tenant.date_destroy:type_name -> google.protobuf.Timestamp
+	2, // 4: loft.Tenant.date_destroyed:type_name -> google.protobuf.Timestamp
 	2, // 5: loft.Tenant.date_keep_shortened:type_name -> google.protobuf.Timestamp
 	2, // 6: loft.Tenant.date_access_keep_shortened:type_name -> google.protobuf.Timestamp
 	7, // [7:7] is the sub-list for method output_type

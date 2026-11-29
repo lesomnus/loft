@@ -95,9 +95,9 @@ func CloseReason(v string) predicate.Tenant {
 	return predicate.Tenant(sql.FieldEQ(FieldCloseReason, v))
 }
 
-// DateDestroy applies equality check predicate on the "date_destroy" field. It's identical to DateDestroyEQ.
-func DateDestroy(v time.Time) predicate.Tenant {
-	return predicate.Tenant(sql.FieldEQ(FieldDateDestroy, v))
+// DateDestroyed applies equality check predicate on the "date_destroyed" field. It's identical to DateDestroyedEQ.
+func DateDestroyed(v time.Time) predicate.Tenant {
+	return predicate.Tenant(sql.FieldEQ(FieldDateDestroyed, v))
 }
 
 // Timezone applies equality check predicate on the "timezone" field. It's identical to TimezoneEQ.
@@ -630,54 +630,54 @@ func CloseReasonContainsFold(v string) predicate.Tenant {
 	return predicate.Tenant(sql.FieldContainsFold(FieldCloseReason, v))
 }
 
-// DateDestroyEQ applies the EQ predicate on the "date_destroy" field.
-func DateDestroyEQ(v time.Time) predicate.Tenant {
-	return predicate.Tenant(sql.FieldEQ(FieldDateDestroy, v))
+// DateDestroyedEQ applies the EQ predicate on the "date_destroyed" field.
+func DateDestroyedEQ(v time.Time) predicate.Tenant {
+	return predicate.Tenant(sql.FieldEQ(FieldDateDestroyed, v))
 }
 
-// DateDestroyNEQ applies the NEQ predicate on the "date_destroy" field.
-func DateDestroyNEQ(v time.Time) predicate.Tenant {
-	return predicate.Tenant(sql.FieldNEQ(FieldDateDestroy, v))
+// DateDestroyedNEQ applies the NEQ predicate on the "date_destroyed" field.
+func DateDestroyedNEQ(v time.Time) predicate.Tenant {
+	return predicate.Tenant(sql.FieldNEQ(FieldDateDestroyed, v))
 }
 
-// DateDestroyIn applies the In predicate on the "date_destroy" field.
-func DateDestroyIn(vs ...time.Time) predicate.Tenant {
-	return predicate.Tenant(sql.FieldIn(FieldDateDestroy, vs...))
+// DateDestroyedIn applies the In predicate on the "date_destroyed" field.
+func DateDestroyedIn(vs ...time.Time) predicate.Tenant {
+	return predicate.Tenant(sql.FieldIn(FieldDateDestroyed, vs...))
 }
 
-// DateDestroyNotIn applies the NotIn predicate on the "date_destroy" field.
-func DateDestroyNotIn(vs ...time.Time) predicate.Tenant {
-	return predicate.Tenant(sql.FieldNotIn(FieldDateDestroy, vs...))
+// DateDestroyedNotIn applies the NotIn predicate on the "date_destroyed" field.
+func DateDestroyedNotIn(vs ...time.Time) predicate.Tenant {
+	return predicate.Tenant(sql.FieldNotIn(FieldDateDestroyed, vs...))
 }
 
-// DateDestroyGT applies the GT predicate on the "date_destroy" field.
-func DateDestroyGT(v time.Time) predicate.Tenant {
-	return predicate.Tenant(sql.FieldGT(FieldDateDestroy, v))
+// DateDestroyedGT applies the GT predicate on the "date_destroyed" field.
+func DateDestroyedGT(v time.Time) predicate.Tenant {
+	return predicate.Tenant(sql.FieldGT(FieldDateDestroyed, v))
 }
 
-// DateDestroyGTE applies the GTE predicate on the "date_destroy" field.
-func DateDestroyGTE(v time.Time) predicate.Tenant {
-	return predicate.Tenant(sql.FieldGTE(FieldDateDestroy, v))
+// DateDestroyedGTE applies the GTE predicate on the "date_destroyed" field.
+func DateDestroyedGTE(v time.Time) predicate.Tenant {
+	return predicate.Tenant(sql.FieldGTE(FieldDateDestroyed, v))
 }
 
-// DateDestroyLT applies the LT predicate on the "date_destroy" field.
-func DateDestroyLT(v time.Time) predicate.Tenant {
-	return predicate.Tenant(sql.FieldLT(FieldDateDestroy, v))
+// DateDestroyedLT applies the LT predicate on the "date_destroyed" field.
+func DateDestroyedLT(v time.Time) predicate.Tenant {
+	return predicate.Tenant(sql.FieldLT(FieldDateDestroyed, v))
 }
 
-// DateDestroyLTE applies the LTE predicate on the "date_destroy" field.
-func DateDestroyLTE(v time.Time) predicate.Tenant {
-	return predicate.Tenant(sql.FieldLTE(FieldDateDestroy, v))
+// DateDestroyedLTE applies the LTE predicate on the "date_destroyed" field.
+func DateDestroyedLTE(v time.Time) predicate.Tenant {
+	return predicate.Tenant(sql.FieldLTE(FieldDateDestroyed, v))
 }
 
-// DateDestroyIsNil applies the IsNil predicate on the "date_destroy" field.
-func DateDestroyIsNil() predicate.Tenant {
-	return predicate.Tenant(sql.FieldIsNull(FieldDateDestroy))
+// DateDestroyedIsNil applies the IsNil predicate on the "date_destroyed" field.
+func DateDestroyedIsNil() predicate.Tenant {
+	return predicate.Tenant(sql.FieldIsNull(FieldDateDestroyed))
 }
 
-// DateDestroyNotNil applies the NotNil predicate on the "date_destroy" field.
-func DateDestroyNotNil() predicate.Tenant {
-	return predicate.Tenant(sql.FieldNotNull(FieldDateDestroy))
+// DateDestroyedNotNil applies the NotNil predicate on the "date_destroyed" field.
+func DateDestroyedNotNil() predicate.Tenant {
+	return predicate.Tenant(sql.FieldNotNull(FieldDateDestroyed))
 }
 
 // TimezoneEQ applies the EQ predicate on the "timezone" field.

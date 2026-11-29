@@ -367,7 +367,7 @@ func TestARefusedReadingDoesNotHoldADestructionUp(t *testing.T) {
 func (w *world) closed() {
 	ctx := context.Background()
 	w.closeIt("")
-	w.x.NoError(w.s.Ent.Tenant.UpdateOneId(tenantId(w.x, w.tenant).Uuid()).SetDateDestroy(time.Now().Add(-time.Minute)).Exec(ctx))
+	w.x.NoError(w.s.Ent.Tenant.UpdateOneId(tenantId(w.x, w.tenant).Uuid()).SetDateDestroyed(time.Now().Add(-time.Minute)).Exec(ctx))
 }
 
 // kept is levyan keeping every reading of a call.

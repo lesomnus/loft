@@ -29,8 +29,8 @@ const (
 	FieldClosedBy = "closed_by"
 	// FieldCloseReason holds the string denoting the close_reason field in the database.
 	FieldCloseReason = "close_reason"
-	// FieldDateDestroy holds the string denoting the date_destroy field in the database.
-	FieldDateDestroy = "date_destroy"
+	// FieldDateDestroyed holds the string denoting the date_destroyed field in the database.
+	FieldDateDestroyed = "date_destroyed"
 	// FieldTimezone holds the string denoting the timezone field in the database.
 	FieldTimezone = "timezone"
 	// FieldCurrency holds the string denoting the currency field in the database.
@@ -69,7 +69,7 @@ var Columns = []string{
 	FieldDateClosed,
 	FieldClosedBy,
 	FieldCloseReason,
-	FieldDateDestroy,
+	FieldDateDestroyed,
 	FieldTimezone,
 	FieldCurrency,
 	FieldNoShowMinutes,
@@ -162,9 +162,9 @@ func ByCloseReason(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCloseReason, opts...).ToFunc()
 }
 
-// ByDateDestroy orders the results by the date_destroy field.
-func ByDateDestroy(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDateDestroy, opts...).ToFunc()
+// ByDateDestroyed orders the results by the date_destroyed field.
+func ByDateDestroyed(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDateDestroyed, opts...).ToFunc()
 }
 
 // ByTimezone orders the results by the timezone field.

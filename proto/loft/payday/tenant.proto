@@ -152,7 +152,7 @@ message Tenant {
   // When a workspace still closed and held by nothing is destroyed: when it
   // was closed and the restore window (`app.workspaces.restore_within`), or
   // whatever an operator made it since.
-  google.protobuf.Timestamp date_destroy = 11 [(orm.field) = {nullable: true}];
+  google.protobuf.Timestamp date_destroyed = 11 [(orm.field) = {nullable: true}];
   // The workspace's own settings (#144): what differs from one organization to
   // the next where it operates, and is its owner's to say. Empty is the
   // deployment's `app.locale`, or `app.no_show_after`: what a workspace says

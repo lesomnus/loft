@@ -86,9 +86,9 @@ func DateCreated(v time.Time) predicate.Holder {
 	return predicate.Holder(sql.FieldEQ(FieldDateCreated, v))
 }
 
-// DateLeaving applies equality check predicate on the "date_leaving" field. It's identical to DateLeavingEQ.
-func DateLeaving(v time.Time) predicate.Holder {
-	return predicate.Holder(sql.FieldEQ(FieldDateLeaving, v))
+// DateLeft applies equality check predicate on the "date_left" field. It's identical to DateLeftEQ.
+func DateLeft(v time.Time) predicate.Holder {
+	return predicate.Holder(sql.FieldEQ(FieldDateLeft, v))
 }
 
 // MailOff applies equality check predicate on the "mail_off" field. It's identical to MailOffEQ.
@@ -446,54 +446,54 @@ func DateCreatedNotNil() predicate.Holder {
 	return predicate.Holder(sql.FieldNotNull(FieldDateCreated))
 }
 
-// DateLeavingEQ applies the EQ predicate on the "date_leaving" field.
-func DateLeavingEQ(v time.Time) predicate.Holder {
-	return predicate.Holder(sql.FieldEQ(FieldDateLeaving, v))
+// DateLeftEQ applies the EQ predicate on the "date_left" field.
+func DateLeftEQ(v time.Time) predicate.Holder {
+	return predicate.Holder(sql.FieldEQ(FieldDateLeft, v))
 }
 
-// DateLeavingNEQ applies the NEQ predicate on the "date_leaving" field.
-func DateLeavingNEQ(v time.Time) predicate.Holder {
-	return predicate.Holder(sql.FieldNEQ(FieldDateLeaving, v))
+// DateLeftNEQ applies the NEQ predicate on the "date_left" field.
+func DateLeftNEQ(v time.Time) predicate.Holder {
+	return predicate.Holder(sql.FieldNEQ(FieldDateLeft, v))
 }
 
-// DateLeavingIn applies the In predicate on the "date_leaving" field.
-func DateLeavingIn(vs ...time.Time) predicate.Holder {
-	return predicate.Holder(sql.FieldIn(FieldDateLeaving, vs...))
+// DateLeftIn applies the In predicate on the "date_left" field.
+func DateLeftIn(vs ...time.Time) predicate.Holder {
+	return predicate.Holder(sql.FieldIn(FieldDateLeft, vs...))
 }
 
-// DateLeavingNotIn applies the NotIn predicate on the "date_leaving" field.
-func DateLeavingNotIn(vs ...time.Time) predicate.Holder {
-	return predicate.Holder(sql.FieldNotIn(FieldDateLeaving, vs...))
+// DateLeftNotIn applies the NotIn predicate on the "date_left" field.
+func DateLeftNotIn(vs ...time.Time) predicate.Holder {
+	return predicate.Holder(sql.FieldNotIn(FieldDateLeft, vs...))
 }
 
-// DateLeavingGT applies the GT predicate on the "date_leaving" field.
-func DateLeavingGT(v time.Time) predicate.Holder {
-	return predicate.Holder(sql.FieldGT(FieldDateLeaving, v))
+// DateLeftGT applies the GT predicate on the "date_left" field.
+func DateLeftGT(v time.Time) predicate.Holder {
+	return predicate.Holder(sql.FieldGT(FieldDateLeft, v))
 }
 
-// DateLeavingGTE applies the GTE predicate on the "date_leaving" field.
-func DateLeavingGTE(v time.Time) predicate.Holder {
-	return predicate.Holder(sql.FieldGTE(FieldDateLeaving, v))
+// DateLeftGTE applies the GTE predicate on the "date_left" field.
+func DateLeftGTE(v time.Time) predicate.Holder {
+	return predicate.Holder(sql.FieldGTE(FieldDateLeft, v))
 }
 
-// DateLeavingLT applies the LT predicate on the "date_leaving" field.
-func DateLeavingLT(v time.Time) predicate.Holder {
-	return predicate.Holder(sql.FieldLT(FieldDateLeaving, v))
+// DateLeftLT applies the LT predicate on the "date_left" field.
+func DateLeftLT(v time.Time) predicate.Holder {
+	return predicate.Holder(sql.FieldLT(FieldDateLeft, v))
 }
 
-// DateLeavingLTE applies the LTE predicate on the "date_leaving" field.
-func DateLeavingLTE(v time.Time) predicate.Holder {
-	return predicate.Holder(sql.FieldLTE(FieldDateLeaving, v))
+// DateLeftLTE applies the LTE predicate on the "date_left" field.
+func DateLeftLTE(v time.Time) predicate.Holder {
+	return predicate.Holder(sql.FieldLTE(FieldDateLeft, v))
 }
 
-// DateLeavingIsNil applies the IsNil predicate on the "date_leaving" field.
-func DateLeavingIsNil() predicate.Holder {
-	return predicate.Holder(sql.FieldIsNull(FieldDateLeaving))
+// DateLeftIsNil applies the IsNil predicate on the "date_left" field.
+func DateLeftIsNil() predicate.Holder {
+	return predicate.Holder(sql.FieldIsNull(FieldDateLeft))
 }
 
-// DateLeavingNotNil applies the NotNil predicate on the "date_leaving" field.
-func DateLeavingNotNil() predicate.Holder {
-	return predicate.Holder(sql.FieldNotNull(FieldDateLeaving))
+// DateLeftNotNil applies the NotNil predicate on the "date_left" field.
+func DateLeftNotNil() predicate.Holder {
+	return predicate.Holder(sql.FieldNotNull(FieldDateLeft))
 }
 
 // MailOffEQ applies the EQ predicate on the "mail_off" field.

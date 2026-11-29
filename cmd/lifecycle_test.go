@@ -85,7 +85,7 @@ func TestRostersWordEndsTheSessionsHere(t *testing.T) {
 	x.NoError(err)
 	h, err := w.s.Ent.Holder.Get(ctx, kid.Uuid())
 	x.NoError(err)
-	x.Nil(h.DateLeaving, "a tenant closed is nobody leaving")
+	x.Nil(h.DateLeft, "a tenant closed is nobody leaving")
 
 	_, err = me.Me(w.owner, &app.PartyMeRequest{})
 	x.NoError(err, "nobody else's")
@@ -106,7 +106,7 @@ func TestAnErasedMemberBeginsToLeave(t *testing.T) {
 	leaving := func(h *app.Holder) *time.Time {
 		v, err := w.s.Ent.Holder.Get(ctx, idUuid(h.GetId()))
 		x.NoError(err)
-		return v.DateLeaving
+		return v.DateLeft
 	}
 
 	session := w.signIn(here)
@@ -139,7 +139,7 @@ func TestAnErasedMemberBeginsToLeave(t *testing.T) {
 		Ref: app.HolderRef_builder{Id: here.GetId()}.Build(),
 	}.Build())
 	x.NoError(err)
-	x.False(v.HasDateLeaving())
+	x.False(v.HasDateLeft())
 }
 
 // TestAMemberStillGoneAfterTheGraceLeaves: once the grace is over, roster is
@@ -177,14 +177,14 @@ func TestAMemberStillGoneAfterTheGraceLeaves(t *testing.T) {
 	// roster has kim: restored, whatever the mark says.
 	erased(past)
 	x.NoError(w.s.Lifecycle.Sweep(ctx))
-	x.Nil(row(here).DateLeaving, "restored at roster, and heard by asking")
+	x.Nil(row(here).DateLeft, "restored at roster, and heard by asking")
 
 	// Gone at roster, and the grace not over.
 	x.NoError(w.s.Identity.ForgetPerson(ctx, kim.Id))
 	erased(time.Now().Add(-time.Hour))
 	x.NoError(w.s.Lifecycle.Sweep(ctx))
 	x.Nil(row(here).DateErased, "waits out the grace")
-	x.NotNil(row(here).DateLeaving)
+	x.NotNil(row(here).DateLeft)
 
 	// Gone, and the grace over -- but a roster that cannot be asked decides
 	// nothing, and that is no failure of the pass: kim is asked next pass.
@@ -248,7 +248,7 @@ func TestTheDeploymentReconcilesByItself(t *testing.T) {
 	leaving := func(h *app.Holder) *time.Time {
 		v, err := w.s.Ent.Holder.Get(ctx, idUuid(h.GetId()))
 		x.NoError(err)
-		return v.DateLeaving
+		return v.DateLeft
 	}
 	var said bytes.Buffer
 	lctx := log.Into(ctx, slog.New(slog.NewTextHandler(&said, nil)))

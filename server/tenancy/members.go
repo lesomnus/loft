@@ -343,7 +343,7 @@ func (m Members) readmit(ctx context.Context, db *ent.Client, base app.Server, m
 		Ref:              app.HolderRef_builder{Id: member.Bytes()}.Build(),
 		Alias:            z.Ptr(alias),
 		Name:             z.Ptr(name),
-		DateLeavingNull:  z.Ptr(true),
+		DateLeftNull:     z.Ptr(true),
 		MailOff:          z.Ptr(false),
 		DateUpdatedForce: z.Ptr(true),
 	}.Build())

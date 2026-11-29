@@ -64,7 +64,7 @@ func (s domainTenant) Patch(ctx context.Context, req *app.TenantPatchRequest) (*
 	if req.HasAlias() {
 		return nil, invalid("alias", "워크스페이스 주소는 바꿀 수 없습니다. 바꿔야 한다면 운영자에게 요청하세요")
 	}
-	if req.HasDateClosed() || req.GetDateClosedNull() || req.HasClosedBy() || req.HasCloseReason() || req.HasDateDestroy() || req.GetDateDestroyNull() {
+	if req.HasDateClosed() || req.GetDateClosedNull() || req.HasClosedBy() || req.HasCloseReason() || req.HasDateDestroyed() || req.GetDateDestroyedNull() {
 		return nil, invalid("date_closed", "워크스페이스를 닫고 복구하는 것은 운영자에게 요청하세요")
 	}
 	return s.TenantServiceServer.Patch(ctx, req)
@@ -268,7 +268,7 @@ func (t *Tx) closeWorkspace(by, reason string) (*app.Tenant, error) {
 	if by == ClosedByDeployment {
 		why = ""
 	}
-	if err := t.begin(nil, "workspace.close", pdid.Nil, t.now, why, app.WorkspaceClosed_builder{By: by, DateDestroy: ts(destroy)}.Build()); err != nil {
+	if err := t.begin(nil, "workspace.close", pdid.Nil, t.now, why, app.WorkspaceClosed_builder{By: by, DateDestroyed: ts(destroy)}.Build()); err != nil {
 		return nil, err
 	}
 	v, err := t.next.Tenant().Patch(t.ctx, app.TenantPatchRequest_builder{
@@ -276,7 +276,7 @@ func (t *Tx) closeWorkspace(by, reason string) (*app.Tenant, error) {
 		DateClosed:       ts(t.now),
 		ClosedBy:         z.Ptr(by),
 		CloseReason:      z.Ptr(reason),
-		DateDestroy:      ts(destroy),
+		DateDestroyed:    ts(destroy),
 		DateUpdatedForce: z.Ptr(true),
 	}.Build())
 	if err != nil {
@@ -307,7 +307,7 @@ func (t *Tx) restoreWorkspace(by string) (*app.Tenant, error) {
 	if !cur.HasDateClosed() {
 		return nil, failed("닫힌 워크스페이스가 아닙니다")
 	}
-	if cur.HasDateDestroy() && !t.now.Before(cur.GetDateDestroy().AsTime()) {
+	if cur.HasDateDestroyed() && !t.now.Before(cur.GetDateDestroyed().AsTime()) {
 		return nil, failed("복구 기간이 지났습니다")
 	}
 	// Held before the moment is taken, as an operation holds what it
@@ -322,12 +322,12 @@ func (t *Tx) restoreWorkspace(by string) (*app.Tenant, error) {
 		return nil, err
 	}
 	v, err := t.next.Tenant().Patch(t.ctx, app.TenantPatchRequest_builder{
-		Ref:              t.tenantRef(),
-		DateClosedNull:   z.Ptr(true),
-		ClosedBy:         z.Ptr(""),
-		CloseReason:      z.Ptr(""),
-		DateDestroyNull:  z.Ptr(true),
-		DateUpdatedForce: z.Ptr(true),
+		Ref:               t.tenantRef(),
+		DateClosedNull:    z.Ptr(true),
+		ClosedBy:          z.Ptr(""),
+		CloseReason:       z.Ptr(""),
+		DateDestroyedNull: z.Ptr(true),
+		DateUpdatedForce:  z.Ptr(true),
 	}.Build())
 	if err != nil {
 		return nil, err

@@ -26,8 +26,8 @@ const (
 	FieldDateErased = "date_erased"
 	// FieldDateCreated holds the string denoting the date_created field in the database.
 	FieldDateCreated = "date_created"
-	// FieldDateLeaving holds the string denoting the date_leaving field in the database.
-	FieldDateLeaving = "date_leaving"
+	// FieldDateLeft holds the string denoting the date_left field in the database.
+	FieldDateLeft = "date_left"
 	// FieldMailOff holds the string denoting the mail_off field in the database.
 	FieldMailOff = "mail_off"
 	// FieldTenantId holds the string denoting the tenant_id field in the database.
@@ -55,7 +55,7 @@ var Columns = []string{
 	FieldDateUpdated,
 	FieldDateErased,
 	FieldDateCreated,
-	FieldDateLeaving,
+	FieldDateLeft,
 	FieldMailOff,
 	FieldTenantId,
 }
@@ -108,9 +108,9 @@ func ByDateCreated(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDateCreated, opts...).ToFunc()
 }
 
-// ByDateLeaving orders the results by the date_leaving field.
-func ByDateLeaving(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDateLeaving, opts...).ToFunc()
+// ByDateLeft orders the results by the date_left field.
+func ByDateLeft(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDateLeft, opts...).ToFunc()
 }
 
 // ByMailOff orders the results by the mail_off field.

@@ -157,7 +157,7 @@ roster 쪽에 필요한 것:
 
 ## 사람이 떠날 때
 
-- roster에서 삭제된 사람은 그때부터 **떠나는 중**이 됩니다(`Holder.date_leaving`, 삭제된 시각).
+- roster에서 삭제된 사람은 그때부터 **떠나는 중**이 됩니다(`Holder.date_left`, 삭제된 시각).
 - roster의 삭제에는 되살릴 수 있는 유예가 있고(`holder.forget_after`, 기본 30일), Loft도 그만큼 기다립니다(`app.members.forget_after`, roster와 같게 둡니다).
 - 유예가 지나도 roster가 되살리지 않았으면 그 사람은 **떠납니다**. 개인정보 삭제와 같은 일이 일어납니다. 소유자는 roster가 `loft-owner` 를 묶은 사람이라, 마지막 소유자가 떠나도 Loft는 넘기지 않습니다(D89). 남은 사람 누구도 구성원이 바꿀 수 있는 것을 하지 못하면 서버 로그에 남깁니다.
 - 되살린 사람은 다음 확인(1시간마다, `app.members.every`) 때 원래대로 돌아옵니다.

@@ -71,7 +71,7 @@ func (t *Tx) whoMay(method string) ([]pdid.Id, error) {
 	hs, err := t.db.Holder.Query().Where(
 		holder.TenantId(t.tenant.Uuid()),
 		holder.DateErasedIsNil(),
-		holder.DateLeavingIsNil(),
+		holder.DateLeftIsNil(),
 	).Order(holder.ByDateCreated(), holder.ById()).Ids(t.ctx)
 	if err != nil {
 		return nil, err

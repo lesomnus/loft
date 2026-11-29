@@ -157,8 +157,8 @@ func (st HolderServiceServer) create(ctx context.Context, req *loft.HolderAddReq
 	} else {
 		q.SetDateCreated(st.now())
 	}
-	if req.HasDateLeaving() {
-		q.SetDateLeaving(written(req.GetDateLeaving().AsTime()))
+	if req.HasDateLeft() {
+		q.SetDateLeft(written(req.GetDateLeft().AsTime()))
 	}
 	q.SetMailOff(req.GetMailOff())
 	return q, ds, nil
@@ -315,8 +315,8 @@ func HolderSelectedFields(m *loft.HolderSelect) []string {
 	if m.GetDateCreated() {
 		vs = append(vs, holder.FieldDateCreated)
 	}
-	if m.GetDateLeaving() {
-		vs = append(vs, holder.FieldDateLeaving)
+	if m.GetDateLeft() {
+		vs = append(vs, holder.FieldDateLeft)
 	}
 	if m.GetMailOff() {
 		vs = append(vs, holder.FieldMailOff)
@@ -411,7 +411,7 @@ func HolderGetKey(ctx context.Context, db *ent.Client, ref *loft.HolderRef) (uui
 var holderOrmEntity = ormpatch.MustEntityOf(loft.File_loft_payday_holder_proto, "Holder")
 
 var holderPatchColumns = entpatch.Columns{
-	1: holder.FieldId, 2: holder.TenantColumn, 4: holder.FieldAlias, 5: holder.FieldName, 6: holder.FieldDesc, 7: holder.FieldLabels, 13: holder.FieldDateUpdated, 14: holder.FieldDateErased, 15: holder.FieldDateCreated, 10: holder.FieldDateLeaving, 11: holder.FieldMailOff}
+	1: holder.FieldId, 2: holder.TenantColumn, 4: holder.FieldAlias, 5: holder.FieldName, 6: holder.FieldDesc, 7: holder.FieldLabels, 13: holder.FieldDateUpdated, 14: holder.FieldDateErased, 15: holder.FieldDateCreated, 10: holder.FieldDateLeft, 11: holder.FieldMailOff}
 
 func (s HolderServiceServer) apply(ctx context.Context, ref *loft.HolderRef, doc *patchpb.Patch, by string) (*loft.Holder, error) {
 	plan := &ormpatch.Plan{Entity: holderOrmEntity}

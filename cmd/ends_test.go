@@ -177,7 +177,7 @@ func TestEveryWayAWorkspaceEndsIsToldToLevyan(t *testing.T) {
 	x.NoError(err)
 	x.Equal([]string{levyan.Closed}, kindsOf(w.ends(alone)))
 	x.Len(w.notices(), 5, "and nothing of the membership that ended")
-	x.NoError(w.s.Ent.Tenant.UpdateOneId(alone.Uuid()).SetDateDestroy(time.Now().Add(-time.Minute)).Exec(ctx))
+	x.NoError(w.s.Ent.Tenant.UpdateOneId(alone.Uuid()).SetDateDestroyed(time.Now().Add(-time.Minute)).Exec(ctx))
 	x.NoError(w.s.Closing.Sweep(ctx))
 
 	// And an operator's hand, on a workspace that is open: said first, and

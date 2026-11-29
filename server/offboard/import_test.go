@@ -453,7 +453,7 @@ func TestAClosedWorkspaceIsRestoredOpen(t *testing.T) {
 	x.True(got.Reopened)
 	v := e.tenantRow(acme.id)
 	x.False(v.HasDateClosed())
-	x.False(v.HasDateDestroy())
+	x.False(v.HasDateDestroyed())
 	x.Empty(v.GetClosedBy())
 
 	ev, err := e.s.Ent.Event.Query().Where(event.TenantId(acme.id.Uuid()), event.Kind("workspace.import")).Only(ctx)

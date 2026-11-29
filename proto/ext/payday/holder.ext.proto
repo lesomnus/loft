@@ -15,7 +15,7 @@ message Holder {
   // then, and roster may still restore it within its grace. Null is a member
   // in good standing, or one roster restored. Written by the deployment from
   // what roster says (`server/lifecycle`), and by nobody else.
-  google.protobuf.Timestamp date_leaving = 10 [(orm.field) = {nullable: true}];
+  google.protobuf.Timestamp date_left = 10 [(orm.field) = {nullable: true}];
 
   // The person's own choice not to be mailed what they are told of here: the
   // notifications still come, in the app. Theirs to set and nobody else's

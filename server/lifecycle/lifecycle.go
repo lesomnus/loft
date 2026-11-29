@@ -12,7 +12,7 @@
 //   - signed out everywhere: the sessions that began before it end;
 //   - suspended or erased, or the tenant closed: every session of the member
 //     ends;
-//   - erased: their membership begins to leave (`Holder.date_leaving`), from
+//   - erased: their membership begins to leave (`Holder.date_left`), from
 //     when roster erased them, and once roster's grace is over they leave
 //     the workspace ([Lifecycle.Sweep], [Lifecycle.Depart]): their person
 //     record pseudonymized, their membership ended, the workspace handed on
@@ -115,17 +115,17 @@ func (l Lifecycle) Apply(ctx context.Context, v identity.Standing) error {
 	}
 	var req *app.HolderPatchRequest
 	switch {
-	case !v.Erased.IsZero() && h.DateLeaving == nil:
+	case !v.Erased.IsZero() && h.DateLeft == nil:
 		req = app.HolderPatchRequest_builder{
 			Ref:              app.HolderRef_builder{Id: pdid.Id(h.Id).Bytes()}.Build(),
-			DateLeaving:      timestamppb.New(v.Erased),
+			DateLeft:         timestamppb.New(v.Erased),
 			DateUpdatedForce: z.Ptr(true),
 		}.Build()
-	case v.Erased.IsZero() && h.DateLeaving != nil:
+	case v.Erased.IsZero() && h.DateLeft != nil:
 		// Restored at roster, which is what the grace was for.
 		req = app.HolderPatchRequest_builder{
 			Ref:              app.HolderRef_builder{Id: pdid.Id(h.Id).Bytes()}.Build(),
-			DateLeavingNull:  z.Ptr(true),
+			DateLeftNull:     z.Ptr(true),
 			DateUpdatedForce: z.Ptr(true),
 		}.Build()
 	default:
@@ -149,7 +149,7 @@ func (l Lifecycle) Apply(ctx context.Context, v identity.Standing) error {
 func (l Lifecycle) Sweep(ctx context.Context) error {
 	cut := l.now().Add(-l.Grace)
 	marked, err := l.Db.Holder.Query().Where(
-		holder.DateLeavingLT(cut),
+		holder.DateLeftLT(cut),
 		holder.DateErasedIsNil(),
 	).Ids(ctx)
 	if err != nil {

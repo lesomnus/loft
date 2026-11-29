@@ -263,7 +263,7 @@ func (d Deployment) Import(ctx context.Context, r io.ReaderAt, size int64, o Imp
 		t.ClearDateClosed()
 		t.SetClosedBy("")
 		t.SetCloseReason("")
-		t.ClearDateDestroy()
+		t.ClearDateDestroyed()
 	}
 	if err := self.write(ctx, db, []protoreflect.Message{t.ProtoReflect()}); err != nil {
 		return out, fmt.Errorf("tenant: %w", err)
