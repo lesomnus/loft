@@ -9,13 +9,13 @@
 # image is taken out, since each one takes heap and threads that a node of a
 # few gigabytes does not have to spare. The security plugin stays -- it is what
 # makes a node ask who is calling and speak TLS (docs/dev/search.md).
-ARG OPENSEARCH_VERSION=3.9.0
+ARG OPENSEARCH_VERSION=3.10.1
 
 FROM opensearchproject/opensearch:${OPENSEARCH_VERSION}
 ARG OPENSEARCH_VERSION
 # The plugin's release, and what it has to hash to: a download can be
 # replaced, a digest cannot.
-ARG NORI_SHA256=18c132a9cd5dd6d090ca9187ed0a4f36f118b9dc55362d788076c4edf3f0e1b7
+ARG NORI_SHA256=752033d9318f6983add6d781388c759c969cef3d07032cf79866cba13c10fabc
 RUN curl -fsSL -o /tmp/analysis-nori.zip "https://artifacts.opensearch.org/releases/plugins/analysis-nori/${OPENSEARCH_VERSION}/analysis-nori-${OPENSEARCH_VERSION}.zip" \
 	&& echo "${NORI_SHA256}  /tmp/analysis-nori.zip" | sha256sum -c - \
 	&& /usr/share/opensearch/bin/opensearch-plugin install --batch file:///tmp/analysis-nori.zip \
