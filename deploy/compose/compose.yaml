@@ -52,7 +52,7 @@ x-loft: &loft
 
 services:
   postgres:
-    image: postgres:18
+    image: postgres:19
     environment:
       POSTGRES_USER: loft
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
