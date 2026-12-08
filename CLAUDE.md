@@ -146,13 +146,14 @@ with what it is, and fails on the rest. Fix what it says, or add it there.
 ```sh
 (cd ts && npm ci)                       # pd upgrade runs protoc-gen-es from ts/node_modules
 go get github.com/lesomnus/roster@<the roster generated with that payday>
-go tool pd upgrade --payday <version>   # go get, tidy, its floors, and its pd gen --ts
+go tool pd upgrade --payday <version>   # go get, buf.lock, tidy, its floors, and its pd gen --ts
 ```
 
 `npm ci` in `ts` first: without it `pd upgrade` stops at once, finding no
 `protoc-gen-es`. roster next: loft links the roster generated with the payday it links, and a
 generated stamp from another payday is refused when it runs. `pd upgrade`
-commits nothing. Renovate leaves payday, protobuf-orm and roster alone
+moves `buf.lock`'s pins to the commits the new payday is built against, and
+says each it moved; it commits nothing. Renovate leaves payday, protobuf-orm and roster alone
 (`renovate.json`, payday's `renovate/app` preset) -- only this moves them.
 
 ## Do not edit — regenerate
