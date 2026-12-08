@@ -8,10 +8,7 @@ import (
 	errors "errors"
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
-	link "github.com/lesomnus/loft/internal/ent/link"
-	placement "github.com/lesomnus/loft/internal/ent/placement"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
-	stewardship "github.com/lesomnus/loft/internal/ent/stewardship"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -24,6 +21,12 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entLink "github.com/lesomnus/loft/internal/ent/link"
+	entPlacement "github.com/lesomnus/loft/internal/ent/placement"
+	entStewardship "github.com/lesomnus/loft/internal/ent/stewardship"
 )
 
 type PlacementServiceServer struct {
@@ -75,7 +78,7 @@ func PlacementNarrow(ctx context.Context, scope Scope, p predicate.Placement) (p
 	case 1:
 		return ps[0], nil
 	default:
-		return placement.And(ps...), nil
+		return entPlacement.And(ps...), nil
 	}
 }
 
@@ -469,50 +472,50 @@ func (s PlacementServiceServer) Get(ctx context.Context, req *loft.PlacementGetR
 }
 
 func selectPlacementKey(q *ent.PlacementQuery) {
-	q.Select(placement.FieldId)
+	q.Select(entPlacement.FieldId)
 }
 
 func PlacementSelectedFields(m *loft.PlacementSelect) []string {
 	if m.GetAll() {
-		return placement.Columns
+		return entPlacement.Columns
 	}
 
-	vs := make([]string, 0, len(placement.Columns))
+	vs := make([]string, 0, len(entPlacement.Columns))
 	{
-		vs = append(vs, placement.FieldId)
+		vs = append(vs, entPlacement.FieldId)
 	}
 	if m.GetMode() {
-		vs = append(vs, placement.FieldMode)
+		vs = append(vs, entPlacement.FieldMode)
 	}
 	if m.GetSlot() {
-		vs = append(vs, placement.FieldSlot)
+		vs = append(vs, entPlacement.FieldSlot)
 	}
 	if m.GetUFrom() {
-		vs = append(vs, placement.FieldUFrom)
+		vs = append(vs, entPlacement.FieldUFrom)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, placement.FieldDateUpdated)
+		vs = append(vs, entPlacement.FieldDateUpdated)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, placement.FieldDateCreated)
+		vs = append(vs, entPlacement.FieldDateCreated)
 	}
 	if m.GetUTo() {
-		vs = append(vs, placement.FieldUTo)
+		vs = append(vs, entPlacement.FieldUTo)
 	}
 	if m.GetDateStart() {
-		vs = append(vs, placement.FieldDateStart)
+		vs = append(vs, entPlacement.FieldDateStart)
 	}
 	if m.GetDateEnd() {
-		vs = append(vs, placement.FieldDateEnd)
+		vs = append(vs, entPlacement.FieldDateEnd)
 	}
 	if m.GetEventId() {
-		vs = append(vs, placement.FieldEventId)
+		vs = append(vs, entPlacement.FieldEventId)
 	}
 	if m.GetDateSuperseded() {
-		vs = append(vs, placement.FieldDateSuperseded)
+		vs = append(vs, entPlacement.FieldDateSuperseded)
 	}
 	if m.GetSupersededBy() {
-		vs = append(vs, placement.FieldSupersededBy)
+		vs = append(vs, entPlacement.FieldSupersededBy)
 	}
 
 	return vs
@@ -634,7 +637,7 @@ func PlacementGetKey(ctx context.Context, db *ent.Client, ref *loft.PlacementRef
 var placementOrmEntity = ormpatch.MustEntityOf(loft.File_loft_history_proto, "Placement")
 
 var placementPatchColumns = entpatch.Columns{
-	1: placement.FieldId, 2: placement.TenantColumn, 8: placement.ChildColumn, 9: placement.ParentColumn, 10: placement.FieldMode, 11: placement.FieldSlot, 12: placement.FieldUFrom, 13: placement.FieldDateUpdated, 15: placement.FieldDateCreated, 16: placement.FieldUTo, 17: placement.FieldDateStart, 18: placement.FieldDateEnd, 19: placement.FieldEventId, 20: placement.FieldDateSuperseded, 21: placement.FieldSupersededBy}
+	1: entPlacement.FieldId, 2: entPlacement.TenantColumn, 8: entPlacement.ChildColumn, 9: entPlacement.ParentColumn, 10: entPlacement.FieldMode, 11: entPlacement.FieldSlot, 12: entPlacement.FieldUFrom, 13: entPlacement.FieldDateUpdated, 15: entPlacement.FieldDateCreated, 16: entPlacement.FieldUTo, 17: entPlacement.FieldDateStart, 18: entPlacement.FieldDateEnd, 19: entPlacement.FieldEventId, 20: entPlacement.FieldDateSuperseded, 21: entPlacement.FieldSupersededBy}
 
 func (s PlacementServiceServer) apply(ctx context.Context, ref *loft.PlacementRef, doc *patchpb.Patch, by string) (*loft.Placement, error) {
 	plan := &ormpatch.Plan{Entity: placementOrmEntity}
@@ -680,7 +683,7 @@ func (s PlacementServiceServer) apply(ctx context.Context, ref *loft.PlacementRe
 	}
 	at := &loft.PlacementRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, placement.IdEQ(k))
+	p, err := s.narrow(ctx, entPlacement.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -803,7 +806,7 @@ func (s PlacementServiceServer) Erase(ctx context.Context, req *loft.PlacementRe
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Placement.Query().Where(p).Select(placement.FieldId).Only(ctx)
+			v, err = st.Db.Placement.Query().Where(p).Select(entPlacement.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -816,7 +819,7 @@ func (s PlacementServiceServer) Erase(ctx context.Context, req *loft.PlacementRe
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = placement.And(p, placement.IdEQ(v.Id))
+		p = entPlacement.And(p, entPlacement.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -852,7 +855,7 @@ func PlacementPick(req *loft.PlacementRef) (predicate.Placement, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return placement.IdEQ(v), nil
+			return entPlacement.IdEQ(v), nil
 		}
 	case loft.PlacementRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Placement")
@@ -910,7 +913,7 @@ func LinkNarrow(ctx context.Context, scope Scope, p predicate.Link) (predicate.L
 	case 1:
 		return ps[0], nil
 	default:
-		return link.And(ps...), nil
+		return entLink.And(ps...), nil
 	}
 }
 
@@ -1177,47 +1180,47 @@ func (s LinkServiceServer) Get(ctx context.Context, req *loft.LinkGetRequest) (*
 }
 
 func selectLinkKey(q *ent.LinkQuery) {
-	q.Select(link.FieldId)
+	q.Select(entLink.FieldId)
 }
 
 func LinkSelectedFields(m *loft.LinkSelect) []string {
 	if m.GetAll() {
-		return link.Columns
+		return entLink.Columns
 	}
 
-	vs := make([]string, 0, len(link.Columns))
+	vs := make([]string, 0, len(entLink.Columns))
 	{
-		vs = append(vs, link.FieldId)
+		vs = append(vs, entLink.FieldId)
 	}
 	if m.GetLabels() {
-		vs = append(vs, link.FieldLabels)
+		vs = append(vs, entLink.FieldLabels)
 	}
 	if m.GetKind() {
-		vs = append(vs, link.FieldKind)
+		vs = append(vs, entLink.FieldKind)
 	}
 	if m.GetRequired() {
-		vs = append(vs, link.FieldRequired)
+		vs = append(vs, entLink.FieldRequired)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, link.FieldDateUpdated)
+		vs = append(vs, entLink.FieldDateUpdated)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, link.FieldDateCreated)
+		vs = append(vs, entLink.FieldDateCreated)
 	}
 	if m.GetDateStart() {
-		vs = append(vs, link.FieldDateStart)
+		vs = append(vs, entLink.FieldDateStart)
 	}
 	if m.GetDateEnd() {
-		vs = append(vs, link.FieldDateEnd)
+		vs = append(vs, entLink.FieldDateEnd)
 	}
 	if m.GetEventId() {
-		vs = append(vs, link.FieldEventId)
+		vs = append(vs, entLink.FieldEventId)
 	}
 	if m.GetDateSuperseded() {
-		vs = append(vs, link.FieldDateSuperseded)
+		vs = append(vs, entLink.FieldDateSuperseded)
 	}
 	if m.GetSupersededBy() {
-		vs = append(vs, link.FieldSupersededBy)
+		vs = append(vs, entLink.FieldSupersededBy)
 	}
 
 	return vs
@@ -1339,7 +1342,7 @@ func LinkGetKey(ctx context.Context, db *ent.Client, ref *loft.LinkRef) (uuid.UU
 var linkOrmEntity = ormpatch.MustEntityOf(loft.File_loft_history_proto, "Link")
 
 var linkPatchColumns = entpatch.Columns{
-	1: link.FieldId, 2: link.TenantColumn, 7: link.FieldLabels, 8: link.SourceColumn, 9: link.TargetColumn, 10: link.FieldKind, 11: link.FieldRequired, 13: link.FieldDateUpdated, 15: link.FieldDateCreated, 17: link.FieldDateStart, 18: link.FieldDateEnd, 19: link.FieldEventId, 20: link.FieldDateSuperseded, 21: link.FieldSupersededBy}
+	1: entLink.FieldId, 2: entLink.TenantColumn, 7: entLink.FieldLabels, 8: entLink.SourceColumn, 9: entLink.TargetColumn, 10: entLink.FieldKind, 11: entLink.FieldRequired, 13: entLink.FieldDateUpdated, 15: entLink.FieldDateCreated, 17: entLink.FieldDateStart, 18: entLink.FieldDateEnd, 19: entLink.FieldEventId, 20: entLink.FieldDateSuperseded, 21: entLink.FieldSupersededBy}
 
 func (s LinkServiceServer) apply(ctx context.Context, ref *loft.LinkRef, doc *patchpb.Patch, by string) (*loft.Link, error) {
 	plan := &ormpatch.Plan{Entity: linkOrmEntity}
@@ -1385,7 +1388,7 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *loft.LinkRef, doc *pa
 	}
 	at := &loft.LinkRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, link.IdEQ(k))
+	p, err := s.narrow(ctx, entLink.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -1508,7 +1511,7 @@ func (s LinkServiceServer) Erase(ctx context.Context, req *loft.LinkRef) (*loft.
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Link.Query().Where(p).Select(link.FieldId).Only(ctx)
+			v, err = st.Db.Link.Query().Where(p).Select(entLink.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -1521,7 +1524,7 @@ func (s LinkServiceServer) Erase(ctx context.Context, req *loft.LinkRef) (*loft.
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = link.And(p, link.IdEQ(v.Id))
+		p = entLink.And(p, entLink.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -1557,7 +1560,7 @@ func LinkPick(req *loft.LinkRef) (predicate.Link, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return link.IdEQ(v), nil
+			return entLink.IdEQ(v), nil
 		}
 	case loft.LinkRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Link")
@@ -1615,7 +1618,7 @@ func StewardshipNarrow(ctx context.Context, scope Scope, p predicate.Stewardship
 	case 1:
 		return ps[0], nil
 	default:
-		return stewardship.And(ps...), nil
+		return entStewardship.And(ps...), nil
 	}
 }
 
@@ -1878,41 +1881,41 @@ func (s StewardshipServiceServer) Get(ctx context.Context, req *loft.Stewardship
 }
 
 func selectStewardshipKey(q *ent.StewardshipQuery) {
-	q.Select(stewardship.FieldId)
+	q.Select(entStewardship.FieldId)
 }
 
 func StewardshipSelectedFields(m *loft.StewardshipSelect) []string {
 	if m.GetAll() {
-		return stewardship.Columns
+		return entStewardship.Columns
 	}
 
-	vs := make([]string, 0, len(stewardship.Columns))
+	vs := make([]string, 0, len(entStewardship.Columns))
 	{
-		vs = append(vs, stewardship.FieldId)
+		vs = append(vs, entStewardship.FieldId)
 	}
 	if m.GetRole() {
-		vs = append(vs, stewardship.FieldRole)
+		vs = append(vs, entStewardship.FieldRole)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, stewardship.FieldDateUpdated)
+		vs = append(vs, entStewardship.FieldDateUpdated)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, stewardship.FieldDateCreated)
+		vs = append(vs, entStewardship.FieldDateCreated)
 	}
 	if m.GetDateStart() {
-		vs = append(vs, stewardship.FieldDateStart)
+		vs = append(vs, entStewardship.FieldDateStart)
 	}
 	if m.GetDateEnd() {
-		vs = append(vs, stewardship.FieldDateEnd)
+		vs = append(vs, entStewardship.FieldDateEnd)
 	}
 	if m.GetEventId() {
-		vs = append(vs, stewardship.FieldEventId)
+		vs = append(vs, entStewardship.FieldEventId)
 	}
 	if m.GetDateSuperseded() {
-		vs = append(vs, stewardship.FieldDateSuperseded)
+		vs = append(vs, entStewardship.FieldDateSuperseded)
 	}
 	if m.GetSupersededBy() {
-		vs = append(vs, stewardship.FieldSupersededBy)
+		vs = append(vs, entStewardship.FieldSupersededBy)
 	}
 
 	return vs
@@ -2034,7 +2037,7 @@ func StewardshipGetKey(ctx context.Context, db *ent.Client, ref *loft.Stewardshi
 var stewardshipOrmEntity = ormpatch.MustEntityOf(loft.File_loft_history_proto, "Stewardship")
 
 var stewardshipPatchColumns = entpatch.Columns{
-	1: stewardship.FieldId, 2: stewardship.TenantColumn, 8: stewardship.AssetColumn, 9: stewardship.PartyColumn, 10: stewardship.FieldRole, 13: stewardship.FieldDateUpdated, 15: stewardship.FieldDateCreated, 17: stewardship.FieldDateStart, 18: stewardship.FieldDateEnd, 19: stewardship.FieldEventId, 20: stewardship.FieldDateSuperseded, 21: stewardship.FieldSupersededBy}
+	1: entStewardship.FieldId, 2: entStewardship.TenantColumn, 8: entStewardship.AssetColumn, 9: entStewardship.PartyColumn, 10: entStewardship.FieldRole, 13: entStewardship.FieldDateUpdated, 15: entStewardship.FieldDateCreated, 17: entStewardship.FieldDateStart, 18: entStewardship.FieldDateEnd, 19: entStewardship.FieldEventId, 20: entStewardship.FieldDateSuperseded, 21: entStewardship.FieldSupersededBy}
 
 func (s StewardshipServiceServer) apply(ctx context.Context, ref *loft.StewardshipRef, doc *patchpb.Patch, by string) (*loft.Stewardship, error) {
 	plan := &ormpatch.Plan{Entity: stewardshipOrmEntity}
@@ -2080,7 +2083,7 @@ func (s StewardshipServiceServer) apply(ctx context.Context, ref *loft.Stewardsh
 	}
 	at := &loft.StewardshipRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, stewardship.IdEQ(k))
+	p, err := s.narrow(ctx, entStewardship.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -2203,7 +2206,7 @@ func (s StewardshipServiceServer) Erase(ctx context.Context, req *loft.Stewardsh
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Stewardship.Query().Where(p).Select(stewardship.FieldId).Only(ctx)
+			v, err = st.Db.Stewardship.Query().Where(p).Select(entStewardship.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -2216,7 +2219,7 @@ func (s StewardshipServiceServer) Erase(ctx context.Context, req *loft.Stewardsh
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = stewardship.And(p, stewardship.IdEQ(v.Id))
+		p = entStewardship.And(p, entStewardship.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -2252,7 +2255,7 @@ func StewardshipPick(req *loft.StewardshipRef) (predicate.Stewardship, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return stewardship.IdEQ(v), nil
+			return entStewardship.IdEQ(v), nil
 		}
 	case loft.StewardshipRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Stewardship")

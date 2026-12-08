@@ -8,9 +8,9 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/label"
+	entlabel "github.com/lesomnus/loft/internal/ent/label"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -21,7 +21,7 @@ import (
 type LabelQuery struct {
 	config
 	ctx        *QueryContext
-	order      []label.OrderOption
+	order      []entlabel.OrderOption
 	inters     []Interceptor
 	predicates []predicate.Label
 	withTenant *TenantQuery
@@ -57,7 +57,7 @@ func (_q *LabelQuery) Unique(unique bool) *LabelQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *LabelQuery) Order(o ...label.OrderOption) *LabelQuery {
+func (_q *LabelQuery) Order(o ...entlabel.OrderOption) *LabelQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -74,9 +74,9 @@ func (_q *LabelQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(label.Table, label.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, label.TenantTable, label.TenantColumn),
+			sqlgraph.From(entlabel.Table, entlabel.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entlabel.TenantTable, entlabel.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -92,7 +92,7 @@ func (_q *LabelQuery) First(ctx context.Context) (*Label, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{label.Label}
+		return nil, &NotFoundError{entlabel.Label}
 	}
 	return nodes[0], nil
 }
@@ -114,7 +114,7 @@ func (_q *LabelQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{label.Label}
+		err = &NotFoundError{entlabel.Label}
 		return
 	}
 	return ids[0], nil
@@ -141,9 +141,9 @@ func (_q *LabelQuery) Only(ctx context.Context) (*Label, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{label.Label}
+		return nil, &NotFoundError{entlabel.Label}
 	default:
-		return nil, &NotSingularError{label.Label}
+		return nil, &NotSingularError{entlabel.Label}
 	}
 }
 
@@ -168,9 +168,9 @@ func (_q *LabelQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{label.Label}
+		err = &NotFoundError{entlabel.Label}
 	default:
-		err = &NotSingularError{label.Label}
+		err = &NotSingularError{entlabel.Label}
 	}
 	return
 }
@@ -209,7 +209,7 @@ func (_q *LabelQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(label.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entlabel.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -273,7 +273,7 @@ func (_q *LabelQuery) Clone() *LabelQuery {
 	return &LabelQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]label.OrderOption{}, _q.order...),
+		order:      append([]entlabel.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Label{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -306,14 +306,14 @@ func (_q *LabelQuery) WithTenant(opts ...func(*TenantQuery)) *LabelQuery {
 //	}
 //
 //	client.Label.Query().
-//		GroupBy(label.FieldSubjectId).
+//		GroupBy(entlabel.FieldSubjectId).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *LabelQuery) GroupBy(field string, fields ...string) *LabelGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &LabelGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = label.Label
+	grbuild.label = entlabel.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -328,12 +328,12 @@ func (_q *LabelQuery) GroupBy(field string, fields ...string) *LabelGroupBy {
 //	}
 //
 //	client.Label.Query().
-//		Select(label.FieldSubjectId).
+//		Select(entlabel.FieldSubjectId).
 //		Scan(ctx, &v)
 func (_q *LabelQuery) Select(fields ...string) *LabelSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &LabelSelect{LabelQuery: _q}
-	sbuild.label = label.Label
+	sbuild.label = entlabel.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -355,7 +355,7 @@ func (_q *LabelQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !label.ValidColumn(f) {
+		if !entlabel.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -420,7 +420,7 @@ func (_q *LabelQuery) loadTenant(ctx context.Context, query *TenantQuery, nodes 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -450,7 +450,7 @@ func (_q *LabelQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *LabelQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(label.Table, label.Columns, sqlgraph.NewFieldSpec(label.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entlabel.Table, entlabel.Columns, sqlgraph.NewFieldSpec(entlabel.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -459,14 +459,14 @@ func (_q *LabelQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, label.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entlabel.FieldId)
 		for i := range fields {
-			if fields[i] != label.FieldId {
+			if fields[i] != entlabel.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(label.FieldTenantId)
+			_spec.Node.AddColumnOnce(entlabel.FieldTenantId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -494,10 +494,10 @@ func (_q *LabelQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *LabelQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(label.Table)
+	t1 := builder.Table(entlabel.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = label.Columns
+		columns = entlabel.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

@@ -8,10 +8,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/reservation"
-	"github.com/lesomnus/loft/internal/ent/reservationitem"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entreservation "github.com/lesomnus/loft/internal/ent/reservation"
+	entreservationitem "github.com/lesomnus/loft/internal/ent/reservationitem"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -58,7 +58,7 @@ func (e ReservationItemEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -69,7 +69,7 @@ func (e ReservationItemEdges) ReservationOrErr() (*Reservation, error) {
 	if e.Reservation != nil {
 		return e.Reservation, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: reservation.Label}
+		return nil, &NotFoundError{label: entreservation.Label}
 	}
 	return nil, &NotLoadedError{edge: "reservation"}
 }
@@ -80,7 +80,7 @@ func (e ReservationItemEdges) ResourceOrErr() (*Asset, error) {
 	if e.Resource != nil {
 		return e.Resource, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: asset.Label}
+		return nil, &NotFoundError{label: entasset.Label}
 	}
 	return nil, &NotLoadedError{edge: "resource"}
 }
@@ -90,11 +90,11 @@ func (*ReservationItem) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case reservationitem.FieldUnits:
+		case entreservationitem.FieldUnits:
 			values[i] = new(sql.NullInt64)
-		case reservationitem.FieldDateUpdated, reservationitem.FieldDateCreated:
+		case entreservationitem.FieldDateUpdated, entreservationitem.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case reservationitem.FieldId, reservationitem.FieldTenantId, reservationitem.FieldReservationId, reservationitem.FieldResourceId:
+		case entreservationitem.FieldId, entreservationitem.FieldTenantId, entreservationitem.FieldReservationId, entreservationitem.FieldResourceId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -111,43 +111,43 @@ func (_m *ReservationItem) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case reservationitem.FieldId:
+		case entreservationitem.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case reservationitem.FieldUnits:
+		case entreservationitem.FieldUnits:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field units", values[i])
 			} else if value.Valid {
 				_m.Units = uint32(value.Int64)
 			}
-		case reservationitem.FieldDateUpdated:
+		case entreservationitem.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case reservationitem.FieldDateCreated:
+		case entreservationitem.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case reservationitem.FieldTenantId:
+		case entreservationitem.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case reservationitem.FieldReservationId:
+		case entreservationitem.FieldReservationId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field reservation_id", values[i])
 			} else if value != nil {
 				_m.ReservationId = *value
 			}
-		case reservationitem.FieldResourceId:
+		case entreservationitem.FieldResourceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field resource_id", values[i])
 			} else if value != nil {

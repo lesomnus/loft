@@ -8,10 +8,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/countfinding"
-	"github.com/lesomnus/loft/internal/ent/inventorycount"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entcountfinding "github.com/lesomnus/loft/internal/ent/countfinding"
+	entinventorycount "github.com/lesomnus/loft/internal/ent/inventorycount"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -74,7 +74,7 @@ func (e CountFindingEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -85,7 +85,7 @@ func (e CountFindingEdges) CountOrErr() (*InventoryCount, error) {
 	if e.Count != nil {
 		return e.Count, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: inventorycount.Label}
+		return nil, &NotFoundError{label: entinventorycount.Label}
 	}
 	return nil, &NotLoadedError{edge: "count"}
 }
@@ -96,7 +96,7 @@ func (e CountFindingEdges) AssetOrErr() (*Asset, error) {
 	if e.Asset != nil {
 		return e.Asset, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: asset.Label}
+		return nil, &NotFoundError{label: entasset.Label}
 	}
 	return nil, &NotLoadedError{edge: "asset"}
 }
@@ -106,13 +106,13 @@ func (*CountFinding) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case countfinding.FieldDesc, countfinding.FieldKind, countfinding.FieldResolution:
+		case entcountfinding.FieldDesc, entcountfinding.FieldKind, entcountfinding.FieldResolution:
 			values[i] = new(sql.NullString)
-		case countfinding.FieldDateUpdated, countfinding.FieldDateCreated, countfinding.FieldDateSeen, countfinding.FieldDateResolved:
+		case entcountfinding.FieldDateUpdated, entcountfinding.FieldDateCreated, entcountfinding.FieldDateSeen, entcountfinding.FieldDateResolved:
 			values[i] = new(sql.NullTime)
-		case countfinding.FieldLabelId, countfinding.FieldObservedParentId, countfinding.FieldExpectedParentId, countfinding.FieldRecordedBy, countfinding.FieldAssetId:
+		case entcountfinding.FieldLabelId, entcountfinding.FieldObservedParentId, entcountfinding.FieldExpectedParentId, entcountfinding.FieldRecordedBy, entcountfinding.FieldAssetId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case countfinding.FieldId, countfinding.FieldTenantId, countfinding.FieldCountId:
+		case entcountfinding.FieldId, entcountfinding.FieldTenantId, entcountfinding.FieldCountId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -129,96 +129,96 @@ func (_m *CountFinding) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case countfinding.FieldId:
+		case entcountfinding.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case countfinding.FieldDesc:
+		case entcountfinding.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case countfinding.FieldLabelId:
+		case entcountfinding.FieldLabelId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field label_id", values[i])
 			} else if value.Valid {
 				_m.LabelId = new(uuid.UUID)
 				*_m.LabelId = value.V
 			}
-		case countfinding.FieldKind:
+		case entcountfinding.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = value.String
 			}
-		case countfinding.FieldObservedParentId:
+		case entcountfinding.FieldObservedParentId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field observed_parent_id", values[i])
 			} else if value.Valid {
 				_m.ObservedParentId = new(uuid.UUID)
 				*_m.ObservedParentId = value.V
 			}
-		case countfinding.FieldDateUpdated:
+		case entcountfinding.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case countfinding.FieldDateCreated:
+		case entcountfinding.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case countfinding.FieldExpectedParentId:
+		case entcountfinding.FieldExpectedParentId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field expected_parent_id", values[i])
 			} else if value.Valid {
 				_m.ExpectedParentId = new(uuid.UUID)
 				*_m.ExpectedParentId = value.V
 			}
-		case countfinding.FieldDateSeen:
+		case entcountfinding.FieldDateSeen:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_seen", values[i])
 			} else if value.Valid {
 				_m.DateSeen = value.Time
 			}
-		case countfinding.FieldRecordedBy:
+		case entcountfinding.FieldRecordedBy:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field recorded_by", values[i])
 			} else if value.Valid {
 				_m.RecordedBy = new(uuid.UUID)
 				*_m.RecordedBy = value.V
 			}
-		case countfinding.FieldResolution:
+		case entcountfinding.FieldResolution:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field resolution", values[i])
 			} else if value.Valid {
 				_m.Resolution = value.String
 			}
-		case countfinding.FieldDateResolved:
+		case entcountfinding.FieldDateResolved:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_resolved", values[i])
 			} else if value.Valid {
 				_m.DateResolved = new(time.Time)
 				*_m.DateResolved = value.Time
 			}
-		case countfinding.FieldTenantId:
+		case entcountfinding.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case countfinding.FieldCountId:
+		case entcountfinding.FieldCountId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field count_id", values[i])
 			} else if value != nil {
 				_m.CountId = *value
 			}
-		case countfinding.FieldAssetId:
+		case entcountfinding.FieldAssetId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field asset_id", values[i])
 			} else if value.Valid {

@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/loft/internal/ent/levyannotice"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entlevyannotice "github.com/lesomnus/loft/internal/ent/levyannotice"
 )
 
 // LevyanNoticeDelete is the builder for deleting a LevyanNotice entity.
@@ -40,7 +41,7 @@ func (_d *LevyanNoticeDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *LevyanNoticeDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(levyannotice.Table, sqlgraph.NewFieldSpec(levyannotice.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entlevyannotice.Table, sqlgraph.NewFieldSpec(entlevyannotice.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *LevyanNoticeDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{levyannotice.Label}
+		return &NotFoundError{entlevyannotice.Label}
 	default:
 		return nil
 	}

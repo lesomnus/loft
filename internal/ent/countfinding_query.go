@@ -8,11 +8,11 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/countfinding"
-	"github.com/lesomnus/loft/internal/ent/inventorycount"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entcountfinding "github.com/lesomnus/loft/internal/ent/countfinding"
+	entinventorycount "github.com/lesomnus/loft/internal/ent/inventorycount"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -23,7 +23,7 @@ import (
 type CountFindingQuery struct {
 	config
 	ctx        *QueryContext
-	order      []countfinding.OrderOption
+	order      []entcountfinding.OrderOption
 	inters     []Interceptor
 	predicates []predicate.CountFinding
 	withTenant *TenantQuery
@@ -61,7 +61,7 @@ func (_q *CountFindingQuery) Unique(unique bool) *CountFindingQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *CountFindingQuery) Order(o ...countfinding.OrderOption) *CountFindingQuery {
+func (_q *CountFindingQuery) Order(o ...entcountfinding.OrderOption) *CountFindingQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -78,9 +78,9 @@ func (_q *CountFindingQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(countfinding.Table, countfinding.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, countfinding.TenantTable, countfinding.TenantColumn),
+			sqlgraph.From(entcountfinding.Table, entcountfinding.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcountfinding.TenantTable, entcountfinding.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -100,9 +100,9 @@ func (_q *CountFindingQuery) QueryCount() *InventoryCountQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(countfinding.Table, countfinding.FieldId, selector),
-			sqlgraph.To(inventorycount.Table, inventorycount.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, countfinding.CountTable, countfinding.CountColumn),
+			sqlgraph.From(entcountfinding.Table, entcountfinding.FieldId, selector),
+			sqlgraph.To(entinventorycount.Table, entinventorycount.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcountfinding.CountTable, entcountfinding.CountColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -122,9 +122,9 @@ func (_q *CountFindingQuery) QueryAsset() *AssetQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(countfinding.Table, countfinding.FieldId, selector),
-			sqlgraph.To(asset.Table, asset.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, countfinding.AssetTable, countfinding.AssetColumn),
+			sqlgraph.From(entcountfinding.Table, entcountfinding.FieldId, selector),
+			sqlgraph.To(entasset.Table, entasset.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcountfinding.AssetTable, entcountfinding.AssetColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -140,7 +140,7 @@ func (_q *CountFindingQuery) First(ctx context.Context) (*CountFinding, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{countfinding.Label}
+		return nil, &NotFoundError{entcountfinding.Label}
 	}
 	return nodes[0], nil
 }
@@ -162,7 +162,7 @@ func (_q *CountFindingQuery) FirstId(ctx context.Context) (id uuid.UUID, err err
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{countfinding.Label}
+		err = &NotFoundError{entcountfinding.Label}
 		return
 	}
 	return ids[0], nil
@@ -189,9 +189,9 @@ func (_q *CountFindingQuery) Only(ctx context.Context) (*CountFinding, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{countfinding.Label}
+		return nil, &NotFoundError{entcountfinding.Label}
 	default:
-		return nil, &NotSingularError{countfinding.Label}
+		return nil, &NotSingularError{entcountfinding.Label}
 	}
 }
 
@@ -216,9 +216,9 @@ func (_q *CountFindingQuery) OnlyId(ctx context.Context) (id uuid.UUID, err erro
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{countfinding.Label}
+		err = &NotFoundError{entcountfinding.Label}
 	default:
-		err = &NotSingularError{countfinding.Label}
+		err = &NotSingularError{entcountfinding.Label}
 	}
 	return
 }
@@ -257,7 +257,7 @@ func (_q *CountFindingQuery) Ids(ctx context.Context) (ids []uuid.UUID, err erro
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(countfinding.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entcountfinding.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -321,7 +321,7 @@ func (_q *CountFindingQuery) Clone() *CountFindingQuery {
 	return &CountFindingQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]countfinding.OrderOption{}, _q.order...),
+		order:      append([]entcountfinding.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.CountFinding{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -378,14 +378,14 @@ func (_q *CountFindingQuery) WithAsset(opts ...func(*AssetQuery)) *CountFindingQ
 //	}
 //
 //	client.CountFinding.Query().
-//		GroupBy(countfinding.FieldDesc).
+//		GroupBy(entcountfinding.FieldDesc).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *CountFindingQuery) GroupBy(field string, fields ...string) *CountFindingGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &CountFindingGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = countfinding.Label
+	grbuild.label = entcountfinding.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -400,12 +400,12 @@ func (_q *CountFindingQuery) GroupBy(field string, fields ...string) *CountFindi
 //	}
 //
 //	client.CountFinding.Query().
-//		Select(countfinding.FieldDesc).
+//		Select(entcountfinding.FieldDesc).
 //		Scan(ctx, &v)
 func (_q *CountFindingQuery) Select(fields ...string) *CountFindingSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &CountFindingSelect{CountFindingQuery: _q}
-	sbuild.label = countfinding.Label
+	sbuild.label = entcountfinding.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -427,7 +427,7 @@ func (_q *CountFindingQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !countfinding.ValidColumn(f) {
+		if !entcountfinding.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -506,7 +506,7 @@ func (_q *CountFindingQuery) loadTenant(ctx context.Context, query *TenantQuery,
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -535,7 +535,7 @@ func (_q *CountFindingQuery) loadCount(ctx context.Context, query *InventoryCoun
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(inventorycount.IdIn(ids...))
+	query.Where(entinventorycount.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -564,7 +564,7 @@ func (_q *CountFindingQuery) loadAsset(ctx context.Context, query *AssetQuery, n
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(asset.IdIn(ids...))
+	query.Where(entasset.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -594,7 +594,7 @@ func (_q *CountFindingQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *CountFindingQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(countfinding.Table, countfinding.Columns, sqlgraph.NewFieldSpec(countfinding.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entcountfinding.Table, entcountfinding.Columns, sqlgraph.NewFieldSpec(entcountfinding.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -603,20 +603,20 @@ func (_q *CountFindingQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, countfinding.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entcountfinding.FieldId)
 		for i := range fields {
-			if fields[i] != countfinding.FieldId {
+			if fields[i] != entcountfinding.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(countfinding.FieldTenantId)
+			_spec.Node.AddColumnOnce(entcountfinding.FieldTenantId)
 		}
 		if _q.withCount != nil {
-			_spec.Node.AddColumnOnce(countfinding.FieldCountId)
+			_spec.Node.AddColumnOnce(entcountfinding.FieldCountId)
 		}
 		if _q.withAsset != nil {
-			_spec.Node.AddColumnOnce(countfinding.FieldAssetId)
+			_spec.Node.AddColumnOnce(entcountfinding.FieldAssetId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -644,10 +644,10 @@ func (_q *CountFindingQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *CountFindingQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(countfinding.Table)
+	t1 := builder.Table(entcountfinding.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = countfinding.Columns
+		columns = entcountfinding.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

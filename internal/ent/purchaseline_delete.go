@@ -6,10 +6,11 @@ import (
 	"context"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/purchaseline"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entpurchaseline "github.com/lesomnus/loft/internal/ent/purchaseline"
 )
 
 // PurchaseLineDelete is the builder for deleting a PurchaseLine entity.
@@ -40,7 +41,7 @@ func (_d *PurchaseLineDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *PurchaseLineDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(purchaseline.Table, sqlgraph.NewFieldSpec(purchaseline.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entpurchaseline.Table, sqlgraph.NewFieldSpec(entpurchaseline.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *PurchaseLineDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{purchaseline.Label}
+		return &NotFoundError{entpurchaseline.Label}
 	default:
 		return nil
 	}

@@ -8,9 +8,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/reservation"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+	entreservation "github.com/lesomnus/loft/internal/ent/reservation"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -75,7 +75,7 @@ func (e ReservationEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -86,7 +86,7 @@ func (e ReservationEdges) PartyOrErr() (*Party, error) {
 	if e.Party != nil {
 		return e.Party, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: party.Label}
+		return nil, &NotFoundError{label: entparty.Label}
 	}
 	return nil, &NotLoadedError{edge: "party"}
 }
@@ -96,13 +96,13 @@ func (*Reservation) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case reservation.FieldName, reservation.FieldDesc, reservation.FieldStatus, reservation.FieldRrule:
+		case entreservation.FieldName, entreservation.FieldDesc, entreservation.FieldStatus, entreservation.FieldRrule:
 			values[i] = new(sql.NullString)
-		case reservation.FieldDateStart, reservation.FieldDateEnd, reservation.FieldDateUpdated, reservation.FieldDateErased, reservation.FieldDateCreated, reservation.FieldDateExpired, reservation.FieldDateCheckedIn:
+		case entreservation.FieldDateStart, entreservation.FieldDateEnd, entreservation.FieldDateUpdated, entreservation.FieldDateErased, entreservation.FieldDateCreated, entreservation.FieldDateExpired, entreservation.FieldDateCheckedIn:
 			values[i] = new(sql.NullTime)
-		case reservation.FieldRequestedBy, reservation.FieldSeriesId, reservation.FieldDecidedBy:
+		case entreservation.FieldRequestedBy, entreservation.FieldSeriesId, entreservation.FieldDecidedBy:
 			values[i] = new(sql.Null[uuid.UUID])
-		case reservation.FieldId, reservation.FieldTenantId, reservation.FieldPartyId:
+		case entreservation.FieldId, entreservation.FieldTenantId, entreservation.FieldPartyId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -119,109 +119,109 @@ func (_m *Reservation) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case reservation.FieldId:
+		case entreservation.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case reservation.FieldName:
+		case entreservation.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case reservation.FieldDesc:
+		case entreservation.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case reservation.FieldRequestedBy:
+		case entreservation.FieldRequestedBy:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field requested_by", values[i])
 			} else if value.Valid {
 				_m.RequestedBy = new(uuid.UUID)
 				*_m.RequestedBy = value.V
 			}
-		case reservation.FieldStatus:
+		case entreservation.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = value.String
 			}
-		case reservation.FieldDateStart:
+		case entreservation.FieldDateStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_start", values[i])
 			} else if value.Valid {
 				_m.DateStart = value.Time
 			}
-		case reservation.FieldDateEnd:
+		case entreservation.FieldDateEnd:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_end", values[i])
 			} else if value.Valid {
 				_m.DateEnd = value.Time
 			}
-		case reservation.FieldDateUpdated:
+		case entreservation.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case reservation.FieldDateErased:
+		case entreservation.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case reservation.FieldDateCreated:
+		case entreservation.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case reservation.FieldDateExpired:
+		case entreservation.FieldDateExpired:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_expired", values[i])
 			} else if value.Valid {
 				_m.DateExpired = new(time.Time)
 				*_m.DateExpired = value.Time
 			}
-		case reservation.FieldRrule:
+		case entreservation.FieldRrule:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field rrule", values[i])
 			} else if value.Valid {
 				_m.Rrule = value.String
 			}
-		case reservation.FieldSeriesId:
+		case entreservation.FieldSeriesId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field series_id", values[i])
 			} else if value.Valid {
 				_m.SeriesId = new(uuid.UUID)
 				*_m.SeriesId = value.V
 			}
-		case reservation.FieldDecidedBy:
+		case entreservation.FieldDecidedBy:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field decided_by", values[i])
 			} else if value.Valid {
 				_m.DecidedBy = new(uuid.UUID)
 				*_m.DecidedBy = value.V
 			}
-		case reservation.FieldDateCheckedIn:
+		case entreservation.FieldDateCheckedIn:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_checked_in", values[i])
 			} else if value.Valid {
 				_m.DateCheckedIn = new(time.Time)
 				*_m.DateCheckedIn = value.Time
 			}
-		case reservation.FieldTenantId:
+		case entreservation.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case reservation.FieldPartyId:
+		case entreservation.FieldPartyId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field party_id", values[i])
 			} else if value != nil {

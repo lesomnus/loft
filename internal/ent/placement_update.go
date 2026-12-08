@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/placement"
+	entplacement "github.com/lesomnus/loft/internal/ent/placement"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -264,7 +264,7 @@ func (_u *PlacementUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(placement.Table, placement.Columns, sqlgraph.NewFieldSpec(placement.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entplacement.Table, entplacement.Columns, sqlgraph.NewFieldSpec(entplacement.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -273,90 +273,90 @@ func (_u *PlacementUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Mode(); ok {
-		_spec.SetField(placement.FieldMode, field.TypeString, value)
+		_spec.SetField(entplacement.FieldMode, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldMode); ok {
-		_spec.SetField(placement.FieldMode, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldMode); ok {
+		_spec.SetField(entplacement.FieldMode, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Slot(); ok {
-		_spec.SetField(placement.FieldSlot, field.TypeString, value)
+		_spec.SetField(entplacement.FieldSlot, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldSlot); ok {
-		_spec.SetField(placement.FieldSlot, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldSlot); ok {
+		_spec.SetField(entplacement.FieldSlot, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.UFrom(); ok {
-		_spec.SetField(placement.FieldUFrom, field.TypeInt32, value)
+		_spec.SetField(entplacement.FieldUFrom, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldUFrom); ok {
-		_spec.SetField(placement.FieldUFrom, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldUFrom); ok {
+		_spec.SetField(entplacement.FieldUFrom, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedUFrom(); ok {
-		_spec.AddField(placement.FieldUFrom, field.TypeInt32, value)
+		_spec.AddField(entplacement.FieldUFrom, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(placement.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entplacement.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldDateUpdated); ok {
-		_spec.SetField(placement.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldDateUpdated); ok {
+		_spec.SetField(entplacement.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(placement.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entplacement.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.UTo(); ok {
-		_spec.SetField(placement.FieldUTo, field.TypeInt32, value)
+		_spec.SetField(entplacement.FieldUTo, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldUTo); ok {
-		_spec.SetField(placement.FieldUTo, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldUTo); ok {
+		_spec.SetField(entplacement.FieldUTo, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedUTo(); ok {
-		_spec.AddField(placement.FieldUTo, field.TypeInt32, value)
+		_spec.AddField(entplacement.FieldUTo, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.DateStart(); ok {
-		_spec.SetField(placement.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entplacement.FieldDateStart, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldDateStart); ok {
-		_spec.SetField(placement.FieldDateStart, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldDateStart); ok {
+		_spec.SetField(entplacement.FieldDateStart, field.TypeTime, e)
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(placement.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entplacement.FieldDateStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateEnd(); ok {
-		_spec.SetField(placement.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entplacement.FieldDateEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldDateEnd); ok {
-		_spec.SetField(placement.FieldDateEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldDateEnd); ok {
+		_spec.SetField(entplacement.FieldDateEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(placement.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entplacement.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.EventId(); ok {
-		_spec.SetField(placement.FieldEventId, field.TypeUuid, value)
+		_spec.SetField(entplacement.FieldEventId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldEventId); ok {
-		_spec.SetField(placement.FieldEventId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldEventId); ok {
+		_spec.SetField(entplacement.FieldEventId, field.TypeUuid, e)
 	}
 	if value, ok := _u.mutation.DateSuperseded(); ok {
-		_spec.SetField(placement.FieldDateSuperseded, field.TypeTime, value)
+		_spec.SetField(entplacement.FieldDateSuperseded, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldDateSuperseded); ok {
-		_spec.SetField(placement.FieldDateSuperseded, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldDateSuperseded); ok {
+		_spec.SetField(entplacement.FieldDateSuperseded, field.TypeTime, e)
 	}
 	if _u.mutation.DateSupersededCleared() {
-		_spec.ClearField(placement.FieldDateSuperseded, field.TypeTime)
+		_spec.ClearField(entplacement.FieldDateSuperseded, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SupersededBy(); ok {
-		_spec.SetField(placement.FieldSupersededBy, field.TypeUuid, value)
+		_spec.SetField(entplacement.FieldSupersededBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldSupersededBy); ok {
-		_spec.SetField(placement.FieldSupersededBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldSupersededBy); ok {
+		_spec.SetField(entplacement.FieldSupersededBy, field.TypeUuid, e)
 	}
 	if _u.mutation.SupersededByCleared() {
-		_spec.ClearField(placement.FieldSupersededBy, field.TypeUuid)
+		_spec.ClearField(entplacement.FieldSupersededBy, field.TypeUuid)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{placement.Label}
+			err = &NotFoundError{entplacement.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -622,7 +622,7 @@ func (_u *PlacementUpdateOne) sqlSave(ctx context.Context) (_node *Placement, er
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(placement.Table, placement.Columns, sqlgraph.NewFieldSpec(placement.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entplacement.Table, entplacement.Columns, sqlgraph.NewFieldSpec(entplacement.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Placement.id" for update`)}
@@ -630,12 +630,12 @@ func (_u *PlacementUpdateOne) sqlSave(ctx context.Context) (_node *Placement, er
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, placement.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entplacement.FieldId)
 		for _, f := range fields {
-			if !placement.ValidColumn(f) {
+			if !entplacement.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != placement.FieldId {
+			if f != entplacement.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -648,85 +648,85 @@ func (_u *PlacementUpdateOne) sqlSave(ctx context.Context) (_node *Placement, er
 		}
 	}
 	if value, ok := _u.mutation.Mode(); ok {
-		_spec.SetField(placement.FieldMode, field.TypeString, value)
+		_spec.SetField(entplacement.FieldMode, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldMode); ok {
-		_spec.SetField(placement.FieldMode, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldMode); ok {
+		_spec.SetField(entplacement.FieldMode, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Slot(); ok {
-		_spec.SetField(placement.FieldSlot, field.TypeString, value)
+		_spec.SetField(entplacement.FieldSlot, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldSlot); ok {
-		_spec.SetField(placement.FieldSlot, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldSlot); ok {
+		_spec.SetField(entplacement.FieldSlot, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.UFrom(); ok {
-		_spec.SetField(placement.FieldUFrom, field.TypeInt32, value)
+		_spec.SetField(entplacement.FieldUFrom, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldUFrom); ok {
-		_spec.SetField(placement.FieldUFrom, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldUFrom); ok {
+		_spec.SetField(entplacement.FieldUFrom, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedUFrom(); ok {
-		_spec.AddField(placement.FieldUFrom, field.TypeInt32, value)
+		_spec.AddField(entplacement.FieldUFrom, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(placement.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entplacement.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldDateUpdated); ok {
-		_spec.SetField(placement.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldDateUpdated); ok {
+		_spec.SetField(entplacement.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(placement.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entplacement.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.UTo(); ok {
-		_spec.SetField(placement.FieldUTo, field.TypeInt32, value)
+		_spec.SetField(entplacement.FieldUTo, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldUTo); ok {
-		_spec.SetField(placement.FieldUTo, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldUTo); ok {
+		_spec.SetField(entplacement.FieldUTo, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedUTo(); ok {
-		_spec.AddField(placement.FieldUTo, field.TypeInt32, value)
+		_spec.AddField(entplacement.FieldUTo, field.TypeInt32, value)
 	}
 	if value, ok := _u.mutation.DateStart(); ok {
-		_spec.SetField(placement.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entplacement.FieldDateStart, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldDateStart); ok {
-		_spec.SetField(placement.FieldDateStart, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldDateStart); ok {
+		_spec.SetField(entplacement.FieldDateStart, field.TypeTime, e)
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(placement.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entplacement.FieldDateStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateEnd(); ok {
-		_spec.SetField(placement.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entplacement.FieldDateEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldDateEnd); ok {
-		_spec.SetField(placement.FieldDateEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldDateEnd); ok {
+		_spec.SetField(entplacement.FieldDateEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(placement.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entplacement.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.EventId(); ok {
-		_spec.SetField(placement.FieldEventId, field.TypeUuid, value)
+		_spec.SetField(entplacement.FieldEventId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldEventId); ok {
-		_spec.SetField(placement.FieldEventId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldEventId); ok {
+		_spec.SetField(entplacement.FieldEventId, field.TypeUuid, e)
 	}
 	if value, ok := _u.mutation.DateSuperseded(); ok {
-		_spec.SetField(placement.FieldDateSuperseded, field.TypeTime, value)
+		_spec.SetField(entplacement.FieldDateSuperseded, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldDateSuperseded); ok {
-		_spec.SetField(placement.FieldDateSuperseded, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldDateSuperseded); ok {
+		_spec.SetField(entplacement.FieldDateSuperseded, field.TypeTime, e)
 	}
 	if _u.mutation.DateSupersededCleared() {
-		_spec.ClearField(placement.FieldDateSuperseded, field.TypeTime)
+		_spec.ClearField(entplacement.FieldDateSuperseded, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SupersededBy(); ok {
-		_spec.SetField(placement.FieldSupersededBy, field.TypeUuid, value)
+		_spec.SetField(entplacement.FieldSupersededBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(placement.FieldSupersededBy); ok {
-		_spec.SetField(placement.FieldSupersededBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entplacement.FieldSupersededBy); ok {
+		_spec.SetField(entplacement.FieldSupersededBy, field.TypeUuid, e)
 	}
 	if _u.mutation.SupersededByCleared() {
-		_spec.ClearField(placement.FieldSupersededBy, field.TypeUuid)
+		_spec.ClearField(entplacement.FieldSupersededBy, field.TypeUuid)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Placement{config: _u.config}
@@ -734,7 +734,7 @@ func (_u *PlacementUpdateOne) sqlSave(ctx context.Context) (_node *Placement, er
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{placement.Label}
+			err = &NotFoundError{entplacement.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

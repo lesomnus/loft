@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/holder"
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entholder "github.com/lesomnus/loft/internal/ent/holder"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -248,11 +248,11 @@ func (_c *PartyCreate) sqlSave(ctx context.Context) (*Party, error) {
 func (_c *PartyCreate) createSpec() (*Party, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Party{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(party.Table, sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entparty.Table, sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Party{config: _c.config}
-		_spec.Returning = party.Columns
+		_spec.Returning = entparty.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -267,58 +267,58 @@ func (_c *PartyCreate) createSpec() (*Party, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(party.FieldName, field.TypeString, value)
+		_spec.SetField(entparty.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(party.FieldDesc, field.TypeString, value)
+		_spec.SetField(entparty.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.Labels(); ok {
-		_spec.SetField(party.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entparty.FieldLabels, field.TypeJson, value)
 		_node.Labels = value
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(party.FieldKind, field.TypeString, value)
+		_spec.SetField(entparty.FieldKind, field.TypeString, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.ParentId(); ok {
-		_spec.SetField(party.FieldParentId, field.TypeUuid, value)
+		_spec.SetField(entparty.FieldParentId, field.TypeUuid, value)
 		_node.ParentId = &value
 	}
 	if value, ok := _c.mutation.Email(); ok {
-		_spec.SetField(party.FieldEmail, field.TypeString, value)
+		_spec.SetField(entparty.FieldEmail, field.TypeString, value)
 		_node.Email = value
 	}
 	if value, ok := _c.mutation.Phone(); ok {
-		_spec.SetField(party.FieldPhone, field.TypeString, value)
+		_spec.SetField(entparty.FieldPhone, field.TypeString, value)
 		_node.Phone = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(party.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entparty.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(party.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entparty.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(party.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entparty.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Code(); ok {
-		_spec.SetField(party.FieldCode, field.TypeString, value)
+		_spec.SetField(entparty.FieldCode, field.TypeString, value)
 		_node.Code = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   party.TenantTable,
-			Columns: []string{party.TenantColumn},
+			Table:   entparty.TenantTable,
+			Columns: []string{entparty.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -331,11 +331,11 @@ func (_c *PartyCreate) createSpec() (*Party, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   party.HolderTable,
-			Columns: []string{party.HolderColumn},
+			Table:   entparty.HolderTable,
+			Columns: []string{entparty.HolderColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(holder.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entholder.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

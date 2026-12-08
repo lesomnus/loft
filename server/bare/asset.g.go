@@ -8,12 +8,7 @@ import (
 	errors "errors"
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
-	asset "github.com/lesomnus/loft/internal/ent/asset"
-	attachment "github.com/lesomnus/loft/internal/ent/attachment"
-	label "github.com/lesomnus/loft/internal/ent/label"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
-	tagcounter "github.com/lesomnus/loft/internal/ent/tagcounter"
-	treelock "github.com/lesomnus/loft/internal/ent/treelock"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -27,6 +22,14 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entAsset "github.com/lesomnus/loft/internal/ent/asset"
+	entAttachment "github.com/lesomnus/loft/internal/ent/attachment"
+	entLabel "github.com/lesomnus/loft/internal/ent/label"
+	entTagCounter "github.com/lesomnus/loft/internal/ent/tagcounter"
+	entTreeLock "github.com/lesomnus/loft/internal/ent/treelock"
 )
 
 type AssetServiceServer struct {
@@ -62,7 +65,7 @@ func AssetNarrow(ctx context.Context, scope Scope, p predicate.Asset) (predicate
 	ps := make([]predicate.Asset, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, asset.DateErasedIsNil())
+	ps = append(ps, entAsset.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -82,7 +85,7 @@ func AssetNarrow(ctx context.Context, scope Scope, p predicate.Asset) (predicate
 	case 1:
 		return ps[0], nil
 	default:
-		return asset.And(ps...), nil
+		return entAsset.And(ps...), nil
 	}
 }
 
@@ -506,71 +509,71 @@ func (s AssetServiceServer) Get(ctx context.Context, req *loft.AssetGetRequest) 
 }
 
 func selectAssetKey(q *ent.AssetQuery) {
-	q.Select(asset.FieldId)
+	q.Select(entAsset.FieldId)
 }
 
 func AssetSelectedFields(m *loft.AssetSelect) []string {
 	if m.GetAll() {
-		return asset.Columns
+		return entAsset.Columns
 	}
 
-	vs := make([]string, 0, len(asset.Columns))
+	vs := make([]string, 0, len(entAsset.Columns))
 	{
-		vs = append(vs, asset.FieldId)
+		vs = append(vs, entAsset.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, asset.FieldName)
+		vs = append(vs, entAsset.FieldName)
 	}
 	if m.GetDesc() {
-		vs = append(vs, asset.FieldDesc)
+		vs = append(vs, entAsset.FieldDesc)
 	}
 	if m.GetLabels() {
-		vs = append(vs, asset.FieldLabels)
+		vs = append(vs, entAsset.FieldLabels)
 	}
 	if m.GetKind() {
-		vs = append(vs, asset.FieldKind)
+		vs = append(vs, entAsset.FieldKind)
 	}
 	if m.GetTag() {
-		vs = append(vs, asset.FieldTag)
+		vs = append(vs, entAsset.FieldTag)
 	}
 	if m.GetSerial() {
-		vs = append(vs, asset.FieldSerial)
+		vs = append(vs, entAsset.FieldSerial)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, asset.FieldDateUpdated)
+		vs = append(vs, entAsset.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, asset.FieldDateErased)
+		vs = append(vs, entAsset.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, asset.FieldDateCreated)
+		vs = append(vs, entAsset.FieldDateCreated)
 	}
 	if m.GetStatus() {
-		vs = append(vs, asset.FieldStatus)
+		vs = append(vs, entAsset.FieldStatus)
 	}
 	if m.GetCondition() {
-		vs = append(vs, asset.FieldCondition)
+		vs = append(vs, entAsset.FieldCondition)
 	}
 	if m.GetParentId() {
-		vs = append(vs, asset.FieldParentId)
+		vs = append(vs, entAsset.FieldParentId)
 	}
 	if m.GetPlacementMode() {
-		vs = append(vs, asset.FieldPlacementMode)
+		vs = append(vs, entAsset.FieldPlacementMode)
 	}
 	if m.GetSlot() {
-		vs = append(vs, asset.FieldSlot)
+		vs = append(vs, entAsset.FieldSlot)
 	}
 	if m.GetAttributes() {
-		vs = append(vs, asset.FieldAttributes)
+		vs = append(vs, entAsset.FieldAttributes)
 	}
 	if m.GetDateAcquired() {
-		vs = append(vs, asset.FieldDateAcquired)
+		vs = append(vs, entAsset.FieldDateAcquired)
 	}
 	if m.GetDateDisposed() {
-		vs = append(vs, asset.FieldDateDisposed)
+		vs = append(vs, entAsset.FieldDateDisposed)
 	}
 	if m.GetContentVersion() {
-		vs = append(vs, asset.FieldContentVersion)
+		vs = append(vs, entAsset.FieldContentVersion)
 	}
 
 	return vs
@@ -729,7 +732,7 @@ func AssetGetKey(ctx context.Context, db *ent.Client, ref *loft.AssetRef) (uuid.
 var assetOrmEntity = ormpatch.MustEntityOf(loft.File_loft_asset_proto, "Asset")
 
 var assetPatchColumns = entpatch.Columns{
-	1: asset.FieldId, 2: asset.TenantColumn, 5: asset.FieldName, 6: asset.FieldDesc, 7: asset.FieldLabels, 8: asset.FieldKind, 9: asset.TypeColumn, 10: asset.ModelColumn, 11: asset.FieldTag, 12: asset.FieldSerial, 13: asset.FieldDateUpdated, 14: asset.FieldDateErased, 15: asset.FieldDateCreated, 16: asset.FieldStatus, 17: asset.FieldCondition, 18: asset.FieldParentId, 19: asset.FieldPlacementMode, 20: asset.FieldSlot, 21: asset.CustodianColumn, 22: asset.FieldAttributes, 23: asset.FieldDateAcquired, 24: asset.FieldDateDisposed, 25: asset.FieldContentVersion}
+	1: entAsset.FieldId, 2: entAsset.TenantColumn, 5: entAsset.FieldName, 6: entAsset.FieldDesc, 7: entAsset.FieldLabels, 8: entAsset.FieldKind, 9: entAsset.TypeColumn, 10: entAsset.ModelColumn, 11: entAsset.FieldTag, 12: entAsset.FieldSerial, 13: entAsset.FieldDateUpdated, 14: entAsset.FieldDateErased, 15: entAsset.FieldDateCreated, 16: entAsset.FieldStatus, 17: entAsset.FieldCondition, 18: entAsset.FieldParentId, 19: entAsset.FieldPlacementMode, 20: entAsset.FieldSlot, 21: entAsset.CustodianColumn, 22: entAsset.FieldAttributes, 23: entAsset.FieldDateAcquired, 24: entAsset.FieldDateDisposed, 25: entAsset.FieldContentVersion}
 
 func (s AssetServiceServer) apply(ctx context.Context, ref *loft.AssetRef, doc *patchpb.Patch, by string) (*loft.Asset, error) {
 	plan := &ormpatch.Plan{Entity: assetOrmEntity}
@@ -775,7 +778,7 @@ func (s AssetServiceServer) apply(ctx context.Context, ref *loft.AssetRef, doc *
 	}
 	at := &loft.AssetRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, asset.IdEQ(k))
+	p, err := s.narrow(ctx, entAsset.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -898,7 +901,7 @@ func (s AssetServiceServer) Erase(ctx context.Context, req *loft.AssetRef) (*lof
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Asset.Query().Where(p).Select(asset.FieldId).Only(ctx)
+			v, err = st.Db.Asset.Query().Where(p).Select(entAsset.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -911,7 +914,7 @@ func (s AssetServiceServer) Erase(ctx context.Context, req *loft.AssetRef) (*lof
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = asset.And(p, asset.IdEQ(v.Id))
+		p = entAsset.And(p, entAsset.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -956,7 +959,7 @@ func AssetPick(req *loft.AssetRef) (predicate.Asset, error) {
 		return nil, err
 	}
 
-	return asset.And(asset.DateErasedIsNil(), p), nil
+	return entAsset.And(entAsset.DateErasedIsNil(), p), nil
 }
 
 func pickAsset(req *loft.AssetRef) (predicate.Asset, error) {
@@ -965,18 +968,18 @@ func pickAsset(req *loft.AssetRef) (predicate.Asset, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return asset.IdEQ(v), nil
+			return entAsset.IdEQ(v), nil
 		}
 	case loft.AssetRef_Tag_case:
 		k := req.GetTag()
 		ps := make([]predicate.Asset, 0, 2)
-		ps = append(ps, asset.TagEQ(k.GetTag()))
+		ps = append(ps, entAsset.TagEQ(k.GetTag()))
 		if p, err := TenantPick(k.GetTenant()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "tag.tenant: %s", err)
 		} else {
-			ps = append(ps, asset.HasTenantWith(p))
+			ps = append(ps, entAsset.HasTenantWith(p))
 		}
-		return asset.And(ps...), nil
+		return entAsset.And(ps...), nil
 	case loft.AssetRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Asset")
 	default:
@@ -1033,7 +1036,7 @@ func TreeLockNarrow(ctx context.Context, scope Scope, p predicate.TreeLock) (pre
 	case 1:
 		return ps[0], nil
 	default:
-		return treelock.And(ps...), nil
+		return entTreeLock.And(ps...), nil
 	}
 }
 
@@ -1091,7 +1094,7 @@ func TagCounterNarrow(ctx context.Context, scope Scope, p predicate.TagCounter) 
 	case 1:
 		return ps[0], nil
 	default:
-		return tagcounter.And(ps...), nil
+		return entTagCounter.And(ps...), nil
 	}
 }
 
@@ -1133,7 +1136,7 @@ func LabelNarrow(ctx context.Context, scope Scope, p predicate.Label) (predicate
 	ps := make([]predicate.Label, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, label.DateErasedIsNil())
+	ps = append(ps, entLabel.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -1153,7 +1156,7 @@ func LabelNarrow(ctx context.Context, scope Scope, p predicate.Label) (predicate
 	case 1:
 		return ps[0], nil
 	default:
-		return label.And(ps...), nil
+		return entLabel.And(ps...), nil
 	}
 }
 
@@ -1366,44 +1369,44 @@ func (s LabelServiceServer) Get(ctx context.Context, req *loft.LabelGetRequest) 
 }
 
 func selectLabelKey(q *ent.LabelQuery) {
-	q.Select(label.FieldId)
+	q.Select(entLabel.FieldId)
 }
 
 func LabelSelectedFields(m *loft.LabelSelect) []string {
 	if m.GetAll() {
-		return label.Columns
+		return entLabel.Columns
 	}
 
-	vs := make([]string, 0, len(label.Columns))
+	vs := make([]string, 0, len(entLabel.Columns))
 	{
-		vs = append(vs, label.FieldId)
+		vs = append(vs, entLabel.FieldId)
 	}
 	if m.GetSubjectId() {
-		vs = append(vs, label.FieldSubjectId)
+		vs = append(vs, entLabel.FieldSubjectId)
 	}
 	if m.GetState() {
-		vs = append(vs, label.FieldState)
+		vs = append(vs, entLabel.FieldState)
 	}
 	if m.GetDateBound() {
-		vs = append(vs, label.FieldDateBound)
+		vs = append(vs, entLabel.FieldDateBound)
 	}
 	if m.GetDatePrinted() {
-		vs = append(vs, label.FieldDatePrinted)
+		vs = append(vs, entLabel.FieldDatePrinted)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, label.FieldDateUpdated)
+		vs = append(vs, entLabel.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, label.FieldDateErased)
+		vs = append(vs, entLabel.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, label.FieldDateCreated)
+		vs = append(vs, entLabel.FieldDateCreated)
 	}
 	if m.GetBatch() {
-		vs = append(vs, label.FieldBatch)
+		vs = append(vs, entLabel.FieldBatch)
 	}
 	if m.GetCode() {
-		vs = append(vs, label.FieldCode)
+		vs = append(vs, entLabel.FieldCode)
 	}
 
 	return vs
@@ -1495,7 +1498,7 @@ func LabelGetKey(ctx context.Context, db *ent.Client, ref *loft.LabelRef) (uuid.
 var labelOrmEntity = ormpatch.MustEntityOf(loft.File_loft_asset_proto, "Label")
 
 var labelPatchColumns = entpatch.Columns{
-	1: label.FieldId, 2: label.TenantColumn, 9: label.FieldSubjectId, 10: label.FieldState, 11: label.FieldDateBound, 12: label.FieldDatePrinted, 13: label.FieldDateUpdated, 14: label.FieldDateErased, 15: label.FieldDateCreated, 16: label.FieldBatch, 17: label.FieldCode}
+	1: entLabel.FieldId, 2: entLabel.TenantColumn, 9: entLabel.FieldSubjectId, 10: entLabel.FieldState, 11: entLabel.FieldDateBound, 12: entLabel.FieldDatePrinted, 13: entLabel.FieldDateUpdated, 14: entLabel.FieldDateErased, 15: entLabel.FieldDateCreated, 16: entLabel.FieldBatch, 17: entLabel.FieldCode}
 
 func (s LabelServiceServer) apply(ctx context.Context, ref *loft.LabelRef, doc *patchpb.Patch, by string) (*loft.Label, error) {
 	plan := &ormpatch.Plan{Entity: labelOrmEntity}
@@ -1541,7 +1544,7 @@ func (s LabelServiceServer) apply(ctx context.Context, ref *loft.LabelRef, doc *
 	}
 	at := &loft.LabelRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, label.IdEQ(k))
+	p, err := s.narrow(ctx, entLabel.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -1664,7 +1667,7 @@ func (s LabelServiceServer) Erase(ctx context.Context, req *loft.LabelRef) (*lof
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Label.Query().Where(p).Select(label.FieldId).Only(ctx)
+			v, err = st.Db.Label.Query().Where(p).Select(entLabel.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -1677,7 +1680,7 @@ func (s LabelServiceServer) Erase(ctx context.Context, req *loft.LabelRef) (*lof
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = label.And(p, label.IdEQ(v.Id))
+		p = entLabel.And(p, entLabel.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -1722,7 +1725,7 @@ func LabelPick(req *loft.LabelRef) (predicate.Label, error) {
 		return nil, err
 	}
 
-	return label.And(label.DateErasedIsNil(), p), nil
+	return entLabel.And(entLabel.DateErasedIsNil(), p), nil
 }
 
 func pickLabel(req *loft.LabelRef) (predicate.Label, error) {
@@ -1731,10 +1734,10 @@ func pickLabel(req *loft.LabelRef) (predicate.Label, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return label.IdEQ(v), nil
+			return entLabel.IdEQ(v), nil
 		}
 	case loft.LabelRef_Code_case:
-		return label.CodeEQ(req.GetCode()), nil
+		return entLabel.CodeEQ(req.GetCode()), nil
 	case loft.LabelRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Label")
 	default:
@@ -1775,7 +1778,7 @@ func AttachmentNarrow(ctx context.Context, scope Scope, p predicate.Attachment) 
 	ps := make([]predicate.Attachment, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, attachment.DateErasedIsNil())
+	ps = append(ps, entAttachment.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -1795,7 +1798,7 @@ func AttachmentNarrow(ctx context.Context, scope Scope, p predicate.Attachment) 
 	case 1:
 		return ps[0], nil
 	default:
-		return attachment.And(ps...), nil
+		return entAttachment.And(ps...), nil
 	}
 }
 
@@ -2000,44 +2003,44 @@ func (s AttachmentServiceServer) Get(ctx context.Context, req *loft.AttachmentGe
 }
 
 func selectAttachmentKey(q *ent.AttachmentQuery) {
-	q.Select(attachment.FieldId)
+	q.Select(entAttachment.FieldId)
 }
 
 func AttachmentSelectedFields(m *loft.AttachmentSelect) []string {
 	if m.GetAll() {
-		return attachment.Columns
+		return entAttachment.Columns
 	}
 
-	vs := make([]string, 0, len(attachment.Columns))
+	vs := make([]string, 0, len(entAttachment.Columns))
 	{
-		vs = append(vs, attachment.FieldId)
+		vs = append(vs, entAttachment.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, attachment.FieldName)
+		vs = append(vs, entAttachment.FieldName)
 	}
 	if m.GetSubjectId() {
-		vs = append(vs, attachment.FieldSubjectId)
+		vs = append(vs, entAttachment.FieldSubjectId)
 	}
 	if m.GetObjectKey() {
-		vs = append(vs, attachment.FieldObjectKey)
+		vs = append(vs, entAttachment.FieldObjectKey)
 	}
 	if m.GetSizeBytes() {
-		vs = append(vs, attachment.FieldSizeBytes)
+		vs = append(vs, entAttachment.FieldSizeBytes)
 	}
 	if m.GetContentType() {
-		vs = append(vs, attachment.FieldContentType)
+		vs = append(vs, entAttachment.FieldContentType)
 	}
 	if m.GetSha256() {
-		vs = append(vs, attachment.FieldSha256)
+		vs = append(vs, entAttachment.FieldSha256)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, attachment.FieldDateUpdated)
+		vs = append(vs, entAttachment.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, attachment.FieldDateErased)
+		vs = append(vs, entAttachment.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, attachment.FieldDateCreated)
+		vs = append(vs, entAttachment.FieldDateCreated)
 	}
 
 	return vs
@@ -2129,7 +2132,7 @@ func AttachmentGetKey(ctx context.Context, db *ent.Client, ref *loft.AttachmentR
 var attachmentOrmEntity = ormpatch.MustEntityOf(loft.File_loft_asset_proto, "Attachment")
 
 var attachmentPatchColumns = entpatch.Columns{
-	1: attachment.FieldId, 2: attachment.TenantColumn, 5: attachment.FieldName, 8: attachment.FieldSubjectId, 9: attachment.FieldObjectKey, 10: attachment.FieldSizeBytes, 11: attachment.FieldContentType, 12: attachment.FieldSha256, 13: attachment.FieldDateUpdated, 14: attachment.FieldDateErased, 15: attachment.FieldDateCreated}
+	1: entAttachment.FieldId, 2: entAttachment.TenantColumn, 5: entAttachment.FieldName, 8: entAttachment.FieldSubjectId, 9: entAttachment.FieldObjectKey, 10: entAttachment.FieldSizeBytes, 11: entAttachment.FieldContentType, 12: entAttachment.FieldSha256, 13: entAttachment.FieldDateUpdated, 14: entAttachment.FieldDateErased, 15: entAttachment.FieldDateCreated}
 
 func (s AttachmentServiceServer) apply(ctx context.Context, ref *loft.AttachmentRef, doc *patchpb.Patch, by string) (*loft.Attachment, error) {
 	plan := &ormpatch.Plan{Entity: attachmentOrmEntity}
@@ -2175,7 +2178,7 @@ func (s AttachmentServiceServer) apply(ctx context.Context, ref *loft.Attachment
 	}
 	at := &loft.AttachmentRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, attachment.IdEQ(k))
+	p, err := s.narrow(ctx, entAttachment.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -2298,7 +2301,7 @@ func (s AttachmentServiceServer) Erase(ctx context.Context, req *loft.Attachment
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Attachment.Query().Where(p).Select(attachment.FieldId).Only(ctx)
+			v, err = st.Db.Attachment.Query().Where(p).Select(entAttachment.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -2311,7 +2314,7 @@ func (s AttachmentServiceServer) Erase(ctx context.Context, req *loft.Attachment
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = attachment.And(p, attachment.IdEQ(v.Id))
+		p = entAttachment.And(p, entAttachment.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -2356,7 +2359,7 @@ func AttachmentPick(req *loft.AttachmentRef) (predicate.Attachment, error) {
 		return nil, err
 	}
 
-	return attachment.And(attachment.DateErasedIsNil(), p), nil
+	return entAttachment.And(entAttachment.DateErasedIsNil(), p), nil
 }
 
 func pickAttachment(req *loft.AttachmentRef) (predicate.Attachment, error) {
@@ -2365,7 +2368,7 @@ func pickAttachment(req *loft.AttachmentRef) (predicate.Attachment, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return attachment.IdEQ(v), nil
+			return entAttachment.IdEQ(v), nil
 		}
 	case loft.AttachmentRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Attachment")

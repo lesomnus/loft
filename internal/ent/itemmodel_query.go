@@ -8,10 +8,10 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/assettype"
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
+	entassettype "github.com/lesomnus/loft/internal/ent/assettype"
+	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -22,7 +22,7 @@ import (
 type ItemModelQuery struct {
 	config
 	ctx        *QueryContext
-	order      []itemmodel.OrderOption
+	order      []entitemmodel.OrderOption
 	inters     []Interceptor
 	predicates []predicate.ItemModel
 	withTenant *TenantQuery
@@ -59,7 +59,7 @@ func (_q *ItemModelQuery) Unique(unique bool) *ItemModelQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *ItemModelQuery) Order(o ...itemmodel.OrderOption) *ItemModelQuery {
+func (_q *ItemModelQuery) Order(o ...entitemmodel.OrderOption) *ItemModelQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -76,9 +76,9 @@ func (_q *ItemModelQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(itemmodel.Table, itemmodel.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, itemmodel.TenantTable, itemmodel.TenantColumn),
+			sqlgraph.From(entitemmodel.Table, entitemmodel.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entitemmodel.TenantTable, entitemmodel.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -98,9 +98,9 @@ func (_q *ItemModelQuery) QueryType() *AssetTypeQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(itemmodel.Table, itemmodel.FieldId, selector),
-			sqlgraph.To(assettype.Table, assettype.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, itemmodel.TypeTable, itemmodel.TypeColumn),
+			sqlgraph.From(entitemmodel.Table, entitemmodel.FieldId, selector),
+			sqlgraph.To(entassettype.Table, entassettype.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entitemmodel.TypeTable, entitemmodel.TypeColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -116,7 +116,7 @@ func (_q *ItemModelQuery) First(ctx context.Context) (*ItemModel, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{itemmodel.Label}
+		return nil, &NotFoundError{entitemmodel.Label}
 	}
 	return nodes[0], nil
 }
@@ -138,7 +138,7 @@ func (_q *ItemModelQuery) FirstId(ctx context.Context) (id uuid.UUID, err error)
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{itemmodel.Label}
+		err = &NotFoundError{entitemmodel.Label}
 		return
 	}
 	return ids[0], nil
@@ -165,9 +165,9 @@ func (_q *ItemModelQuery) Only(ctx context.Context) (*ItemModel, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{itemmodel.Label}
+		return nil, &NotFoundError{entitemmodel.Label}
 	default:
-		return nil, &NotSingularError{itemmodel.Label}
+		return nil, &NotSingularError{entitemmodel.Label}
 	}
 }
 
@@ -192,9 +192,9 @@ func (_q *ItemModelQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) 
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{itemmodel.Label}
+		err = &NotFoundError{entitemmodel.Label}
 	default:
-		err = &NotSingularError{itemmodel.Label}
+		err = &NotSingularError{entitemmodel.Label}
 	}
 	return
 }
@@ -233,7 +233,7 @@ func (_q *ItemModelQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) 
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(itemmodel.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entitemmodel.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -297,7 +297,7 @@ func (_q *ItemModelQuery) Clone() *ItemModelQuery {
 	return &ItemModelQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]itemmodel.OrderOption{}, _q.order...),
+		order:      append([]entitemmodel.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.ItemModel{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -342,14 +342,14 @@ func (_q *ItemModelQuery) WithType(opts ...func(*AssetTypeQuery)) *ItemModelQuer
 //	}
 //
 //	client.ItemModel.Query().
-//		GroupBy(itemmodel.FieldName).
+//		GroupBy(entitemmodel.FieldName).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *ItemModelQuery) GroupBy(field string, fields ...string) *ItemModelGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &ItemModelGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = itemmodel.Label
+	grbuild.label = entitemmodel.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -364,12 +364,12 @@ func (_q *ItemModelQuery) GroupBy(field string, fields ...string) *ItemModelGrou
 //	}
 //
 //	client.ItemModel.Query().
-//		Select(itemmodel.FieldName).
+//		Select(entitemmodel.FieldName).
 //		Scan(ctx, &v)
 func (_q *ItemModelQuery) Select(fields ...string) *ItemModelSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &ItemModelSelect{ItemModelQuery: _q}
-	sbuild.label = itemmodel.Label
+	sbuild.label = entitemmodel.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -391,7 +391,7 @@ func (_q *ItemModelQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !itemmodel.ValidColumn(f) {
+		if !entitemmodel.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -463,7 +463,7 @@ func (_q *ItemModelQuery) loadTenant(ctx context.Context, query *TenantQuery, no
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -492,7 +492,7 @@ func (_q *ItemModelQuery) loadType(ctx context.Context, query *AssetTypeQuery, n
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(assettype.IdIn(ids...))
+	query.Where(entassettype.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -522,7 +522,7 @@ func (_q *ItemModelQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *ItemModelQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(itemmodel.Table, itemmodel.Columns, sqlgraph.NewFieldSpec(itemmodel.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entitemmodel.Table, entitemmodel.Columns, sqlgraph.NewFieldSpec(entitemmodel.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -531,17 +531,17 @@ func (_q *ItemModelQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, itemmodel.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entitemmodel.FieldId)
 		for i := range fields {
-			if fields[i] != itemmodel.FieldId {
+			if fields[i] != entitemmodel.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(itemmodel.FieldTenantId)
+			_spec.Node.AddColumnOnce(entitemmodel.FieldTenantId)
 		}
 		if _q.withType != nil {
-			_spec.Node.AddColumnOnce(itemmodel.FieldTypeId)
+			_spec.Node.AddColumnOnce(entitemmodel.FieldTypeId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -569,10 +569,10 @@ func (_q *ItemModelQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *ItemModelQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(itemmodel.Table)
+	t1 := builder.Table(entitemmodel.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = itemmodel.Columns
+		columns = entitemmodel.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

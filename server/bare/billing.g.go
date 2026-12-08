@@ -7,8 +7,11 @@ import (
 	context "context"
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
-	levyannotice "github.com/lesomnus/loft/internal/ent/levyannotice"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
+)
+
+import (
+	entLevyanNotice "github.com/lesomnus/loft/internal/ent/levyannotice"
 )
 
 type LevyanNoticeServiceServer struct {
@@ -60,7 +63,7 @@ func LevyanNoticeNarrow(ctx context.Context, scope Scope, p predicate.LevyanNoti
 	case 1:
 		return ps[0], nil
 	default:
-		return levyannotice.And(ps...), nil
+		return entLevyanNotice.And(ps...), nil
 	}
 }
 

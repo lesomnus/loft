@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/countfinding"
+	entcountfinding "github.com/lesomnus/loft/internal/ent/countfinding"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -259,7 +259,7 @@ func (_u *CountFindingUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(countfinding.Table, countfinding.Columns, sqlgraph.NewFieldSpec(countfinding.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entcountfinding.Table, entcountfinding.Columns, sqlgraph.NewFieldSpec(entcountfinding.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -268,90 +268,90 @@ func (_u *CountFindingUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(countfinding.FieldDesc, field.TypeString, value)
+		_spec.SetField(entcountfinding.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldDesc); ok {
-		_spec.SetField(countfinding.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldDesc); ok {
+		_spec.SetField(entcountfinding.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.LabelId(); ok {
-		_spec.SetField(countfinding.FieldLabelId, field.TypeUuid, value)
+		_spec.SetField(entcountfinding.FieldLabelId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldLabelId); ok {
-		_spec.SetField(countfinding.FieldLabelId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldLabelId); ok {
+		_spec.SetField(entcountfinding.FieldLabelId, field.TypeUuid, e)
 	}
 	if _u.mutation.LabelIdCleared() {
-		_spec.ClearField(countfinding.FieldLabelId, field.TypeUuid)
+		_spec.ClearField(entcountfinding.FieldLabelId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(countfinding.FieldKind, field.TypeString, value)
+		_spec.SetField(entcountfinding.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldKind); ok {
-		_spec.SetField(countfinding.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldKind); ok {
+		_spec.SetField(entcountfinding.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.ObservedParentId(); ok {
-		_spec.SetField(countfinding.FieldObservedParentId, field.TypeUuid, value)
+		_spec.SetField(entcountfinding.FieldObservedParentId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldObservedParentId); ok {
-		_spec.SetField(countfinding.FieldObservedParentId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldObservedParentId); ok {
+		_spec.SetField(entcountfinding.FieldObservedParentId, field.TypeUuid, e)
 	}
 	if _u.mutation.ObservedParentIdCleared() {
-		_spec.ClearField(countfinding.FieldObservedParentId, field.TypeUuid)
+		_spec.ClearField(entcountfinding.FieldObservedParentId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(countfinding.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcountfinding.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldDateUpdated); ok {
-		_spec.SetField(countfinding.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldDateUpdated); ok {
+		_spec.SetField(entcountfinding.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(countfinding.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entcountfinding.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ExpectedParentId(); ok {
-		_spec.SetField(countfinding.FieldExpectedParentId, field.TypeUuid, value)
+		_spec.SetField(entcountfinding.FieldExpectedParentId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldExpectedParentId); ok {
-		_spec.SetField(countfinding.FieldExpectedParentId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldExpectedParentId); ok {
+		_spec.SetField(entcountfinding.FieldExpectedParentId, field.TypeUuid, e)
 	}
 	if _u.mutation.ExpectedParentIdCleared() {
-		_spec.ClearField(countfinding.FieldExpectedParentId, field.TypeUuid)
+		_spec.ClearField(entcountfinding.FieldExpectedParentId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DateSeen(); ok {
-		_spec.SetField(countfinding.FieldDateSeen, field.TypeTime, value)
+		_spec.SetField(entcountfinding.FieldDateSeen, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldDateSeen); ok {
-		_spec.SetField(countfinding.FieldDateSeen, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldDateSeen); ok {
+		_spec.SetField(entcountfinding.FieldDateSeen, field.TypeTime, e)
 	}
 	if _u.mutation.DateSeenCleared() {
-		_spec.ClearField(countfinding.FieldDateSeen, field.TypeTime)
+		_spec.ClearField(entcountfinding.FieldDateSeen, field.TypeTime)
 	}
 	if value, ok := _u.mutation.RecordedBy(); ok {
-		_spec.SetField(countfinding.FieldRecordedBy, field.TypeUuid, value)
+		_spec.SetField(entcountfinding.FieldRecordedBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldRecordedBy); ok {
-		_spec.SetField(countfinding.FieldRecordedBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldRecordedBy); ok {
+		_spec.SetField(entcountfinding.FieldRecordedBy, field.TypeUuid, e)
 	}
 	if _u.mutation.RecordedByCleared() {
-		_spec.ClearField(countfinding.FieldRecordedBy, field.TypeUuid)
+		_spec.ClearField(entcountfinding.FieldRecordedBy, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.Resolution(); ok {
-		_spec.SetField(countfinding.FieldResolution, field.TypeString, value)
+		_spec.SetField(entcountfinding.FieldResolution, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldResolution); ok {
-		_spec.SetField(countfinding.FieldResolution, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldResolution); ok {
+		_spec.SetField(entcountfinding.FieldResolution, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateResolved(); ok {
-		_spec.SetField(countfinding.FieldDateResolved, field.TypeTime, value)
+		_spec.SetField(entcountfinding.FieldDateResolved, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldDateResolved); ok {
-		_spec.SetField(countfinding.FieldDateResolved, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldDateResolved); ok {
+		_spec.SetField(entcountfinding.FieldDateResolved, field.TypeTime, e)
 	}
 	if _u.mutation.DateResolvedCleared() {
-		_spec.ClearField(countfinding.FieldDateResolved, field.TypeTime)
+		_spec.ClearField(entcountfinding.FieldDateResolved, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{countfinding.Label}
+			err = &NotFoundError{entcountfinding.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -612,7 +612,7 @@ func (_u *CountFindingUpdateOne) sqlSave(ctx context.Context) (_node *CountFindi
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(countfinding.Table, countfinding.Columns, sqlgraph.NewFieldSpec(countfinding.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entcountfinding.Table, entcountfinding.Columns, sqlgraph.NewFieldSpec(entcountfinding.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "CountFinding.id" for update`)}
@@ -620,12 +620,12 @@ func (_u *CountFindingUpdateOne) sqlSave(ctx context.Context) (_node *CountFindi
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, countfinding.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entcountfinding.FieldId)
 		for _, f := range fields {
-			if !countfinding.ValidColumn(f) {
+			if !entcountfinding.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != countfinding.FieldId {
+			if f != entcountfinding.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -638,85 +638,85 @@ func (_u *CountFindingUpdateOne) sqlSave(ctx context.Context) (_node *CountFindi
 		}
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(countfinding.FieldDesc, field.TypeString, value)
+		_spec.SetField(entcountfinding.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldDesc); ok {
-		_spec.SetField(countfinding.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldDesc); ok {
+		_spec.SetField(entcountfinding.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.LabelId(); ok {
-		_spec.SetField(countfinding.FieldLabelId, field.TypeUuid, value)
+		_spec.SetField(entcountfinding.FieldLabelId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldLabelId); ok {
-		_spec.SetField(countfinding.FieldLabelId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldLabelId); ok {
+		_spec.SetField(entcountfinding.FieldLabelId, field.TypeUuid, e)
 	}
 	if _u.mutation.LabelIdCleared() {
-		_spec.ClearField(countfinding.FieldLabelId, field.TypeUuid)
+		_spec.ClearField(entcountfinding.FieldLabelId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(countfinding.FieldKind, field.TypeString, value)
+		_spec.SetField(entcountfinding.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldKind); ok {
-		_spec.SetField(countfinding.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldKind); ok {
+		_spec.SetField(entcountfinding.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.ObservedParentId(); ok {
-		_spec.SetField(countfinding.FieldObservedParentId, field.TypeUuid, value)
+		_spec.SetField(entcountfinding.FieldObservedParentId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldObservedParentId); ok {
-		_spec.SetField(countfinding.FieldObservedParentId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldObservedParentId); ok {
+		_spec.SetField(entcountfinding.FieldObservedParentId, field.TypeUuid, e)
 	}
 	if _u.mutation.ObservedParentIdCleared() {
-		_spec.ClearField(countfinding.FieldObservedParentId, field.TypeUuid)
+		_spec.ClearField(entcountfinding.FieldObservedParentId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(countfinding.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcountfinding.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldDateUpdated); ok {
-		_spec.SetField(countfinding.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldDateUpdated); ok {
+		_spec.SetField(entcountfinding.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(countfinding.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entcountfinding.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ExpectedParentId(); ok {
-		_spec.SetField(countfinding.FieldExpectedParentId, field.TypeUuid, value)
+		_spec.SetField(entcountfinding.FieldExpectedParentId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldExpectedParentId); ok {
-		_spec.SetField(countfinding.FieldExpectedParentId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldExpectedParentId); ok {
+		_spec.SetField(entcountfinding.FieldExpectedParentId, field.TypeUuid, e)
 	}
 	if _u.mutation.ExpectedParentIdCleared() {
-		_spec.ClearField(countfinding.FieldExpectedParentId, field.TypeUuid)
+		_spec.ClearField(entcountfinding.FieldExpectedParentId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DateSeen(); ok {
-		_spec.SetField(countfinding.FieldDateSeen, field.TypeTime, value)
+		_spec.SetField(entcountfinding.FieldDateSeen, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldDateSeen); ok {
-		_spec.SetField(countfinding.FieldDateSeen, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldDateSeen); ok {
+		_spec.SetField(entcountfinding.FieldDateSeen, field.TypeTime, e)
 	}
 	if _u.mutation.DateSeenCleared() {
-		_spec.ClearField(countfinding.FieldDateSeen, field.TypeTime)
+		_spec.ClearField(entcountfinding.FieldDateSeen, field.TypeTime)
 	}
 	if value, ok := _u.mutation.RecordedBy(); ok {
-		_spec.SetField(countfinding.FieldRecordedBy, field.TypeUuid, value)
+		_spec.SetField(entcountfinding.FieldRecordedBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldRecordedBy); ok {
-		_spec.SetField(countfinding.FieldRecordedBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldRecordedBy); ok {
+		_spec.SetField(entcountfinding.FieldRecordedBy, field.TypeUuid, e)
 	}
 	if _u.mutation.RecordedByCleared() {
-		_spec.ClearField(countfinding.FieldRecordedBy, field.TypeUuid)
+		_spec.ClearField(entcountfinding.FieldRecordedBy, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.Resolution(); ok {
-		_spec.SetField(countfinding.FieldResolution, field.TypeString, value)
+		_spec.SetField(entcountfinding.FieldResolution, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldResolution); ok {
-		_spec.SetField(countfinding.FieldResolution, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldResolution); ok {
+		_spec.SetField(entcountfinding.FieldResolution, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateResolved(); ok {
-		_spec.SetField(countfinding.FieldDateResolved, field.TypeTime, value)
+		_spec.SetField(entcountfinding.FieldDateResolved, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(countfinding.FieldDateResolved); ok {
-		_spec.SetField(countfinding.FieldDateResolved, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcountfinding.FieldDateResolved); ok {
+		_spec.SetField(entcountfinding.FieldDateResolved, field.TypeTime, e)
 	}
 	if _u.mutation.DateResolvedCleared() {
-		_spec.ClearField(countfinding.FieldDateResolved, field.TypeTime)
+		_spec.ClearField(entcountfinding.FieldDateResolved, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &CountFinding{config: _u.config}
@@ -724,7 +724,7 @@ func (_u *CountFindingUpdateOne) sqlSave(ctx context.Context) (_node *CountFindi
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{countfinding.Label}
+			err = &NotFoundError{entcountfinding.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

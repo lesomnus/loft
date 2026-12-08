@@ -8,10 +8,10 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/inventorycount"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entinventorycount "github.com/lesomnus/loft/internal/ent/inventorycount"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -22,7 +22,7 @@ import (
 type InventoryCountQuery struct {
 	config
 	ctx        *QueryContext
-	order      []inventorycount.OrderOption
+	order      []entinventorycount.OrderOption
 	inters     []Interceptor
 	predicates []predicate.InventoryCount
 	withTenant *TenantQuery
@@ -59,7 +59,7 @@ func (_q *InventoryCountQuery) Unique(unique bool) *InventoryCountQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *InventoryCountQuery) Order(o ...inventorycount.OrderOption) *InventoryCountQuery {
+func (_q *InventoryCountQuery) Order(o ...entinventorycount.OrderOption) *InventoryCountQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -76,9 +76,9 @@ func (_q *InventoryCountQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(inventorycount.Table, inventorycount.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, inventorycount.TenantTable, inventorycount.TenantColumn),
+			sqlgraph.From(entinventorycount.Table, entinventorycount.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entinventorycount.TenantTable, entinventorycount.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -98,9 +98,9 @@ func (_q *InventoryCountQuery) QueryScope() *AssetQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(inventorycount.Table, inventorycount.FieldId, selector),
-			sqlgraph.To(asset.Table, asset.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, inventorycount.ScopeTable, inventorycount.ScopeColumn),
+			sqlgraph.From(entinventorycount.Table, entinventorycount.FieldId, selector),
+			sqlgraph.To(entasset.Table, entasset.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entinventorycount.ScopeTable, entinventorycount.ScopeColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -116,7 +116,7 @@ func (_q *InventoryCountQuery) First(ctx context.Context) (*InventoryCount, erro
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{inventorycount.Label}
+		return nil, &NotFoundError{entinventorycount.Label}
 	}
 	return nodes[0], nil
 }
@@ -138,7 +138,7 @@ func (_q *InventoryCountQuery) FirstId(ctx context.Context) (id uuid.UUID, err e
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{inventorycount.Label}
+		err = &NotFoundError{entinventorycount.Label}
 		return
 	}
 	return ids[0], nil
@@ -165,9 +165,9 @@ func (_q *InventoryCountQuery) Only(ctx context.Context) (*InventoryCount, error
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{inventorycount.Label}
+		return nil, &NotFoundError{entinventorycount.Label}
 	default:
-		return nil, &NotSingularError{inventorycount.Label}
+		return nil, &NotSingularError{entinventorycount.Label}
 	}
 }
 
@@ -192,9 +192,9 @@ func (_q *InventoryCountQuery) OnlyId(ctx context.Context) (id uuid.UUID, err er
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{inventorycount.Label}
+		err = &NotFoundError{entinventorycount.Label}
 	default:
-		err = &NotSingularError{inventorycount.Label}
+		err = &NotSingularError{entinventorycount.Label}
 	}
 	return
 }
@@ -233,7 +233,7 @@ func (_q *InventoryCountQuery) Ids(ctx context.Context) (ids []uuid.UUID, err er
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(inventorycount.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entinventorycount.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -297,7 +297,7 @@ func (_q *InventoryCountQuery) Clone() *InventoryCountQuery {
 	return &InventoryCountQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]inventorycount.OrderOption{}, _q.order...),
+		order:      append([]entinventorycount.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.InventoryCount{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -342,14 +342,14 @@ func (_q *InventoryCountQuery) WithScope(opts ...func(*AssetQuery)) *InventoryCo
 //	}
 //
 //	client.InventoryCount.Query().
-//		GroupBy(inventorycount.FieldName).
+//		GroupBy(entinventorycount.FieldName).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *InventoryCountQuery) GroupBy(field string, fields ...string) *InventoryCountGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &InventoryCountGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = inventorycount.Label
+	grbuild.label = entinventorycount.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -364,12 +364,12 @@ func (_q *InventoryCountQuery) GroupBy(field string, fields ...string) *Inventor
 //	}
 //
 //	client.InventoryCount.Query().
-//		Select(inventorycount.FieldName).
+//		Select(entinventorycount.FieldName).
 //		Scan(ctx, &v)
 func (_q *InventoryCountQuery) Select(fields ...string) *InventoryCountSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &InventoryCountSelect{InventoryCountQuery: _q}
-	sbuild.label = inventorycount.Label
+	sbuild.label = entinventorycount.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -391,7 +391,7 @@ func (_q *InventoryCountQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !inventorycount.ValidColumn(f) {
+		if !entinventorycount.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -463,7 +463,7 @@ func (_q *InventoryCountQuery) loadTenant(ctx context.Context, query *TenantQuer
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -492,7 +492,7 @@ func (_q *InventoryCountQuery) loadScope(ctx context.Context, query *AssetQuery,
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(asset.IdIn(ids...))
+	query.Where(entasset.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -522,7 +522,7 @@ func (_q *InventoryCountQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *InventoryCountQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(inventorycount.Table, inventorycount.Columns, sqlgraph.NewFieldSpec(inventorycount.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entinventorycount.Table, entinventorycount.Columns, sqlgraph.NewFieldSpec(entinventorycount.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -531,17 +531,17 @@ func (_q *InventoryCountQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, inventorycount.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entinventorycount.FieldId)
 		for i := range fields {
-			if fields[i] != inventorycount.FieldId {
+			if fields[i] != entinventorycount.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(inventorycount.FieldTenantId)
+			_spec.Node.AddColumnOnce(entinventorycount.FieldTenantId)
 		}
 		if _q.withScope != nil {
-			_spec.Node.AddColumnOnce(inventorycount.FieldScopeId)
+			_spec.Node.AddColumnOnce(entinventorycount.FieldScopeId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -569,10 +569,10 @@ func (_q *InventoryCountQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *InventoryCountQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(inventorycount.Table)
+	t1 := builder.Table(entinventorycount.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = inventorycount.Columns
+		columns = entinventorycount.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

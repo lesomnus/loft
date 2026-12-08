@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/link"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entlink "github.com/lesomnus/loft/internal/ent/link"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -72,7 +72,7 @@ func (e LinkEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -83,7 +83,7 @@ func (e LinkEdges) SourceOrErr() (*Asset, error) {
 	if e.Source != nil {
 		return e.Source, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: asset.Label}
+		return nil, &NotFoundError{label: entasset.Label}
 	}
 	return nil, &NotLoadedError{edge: "source"}
 }
@@ -94,7 +94,7 @@ func (e LinkEdges) TargetOrErr() (*Asset, error) {
 	if e.Target != nil {
 		return e.Target, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: asset.Label}
+		return nil, &NotFoundError{label: entasset.Label}
 	}
 	return nil, &NotLoadedError{edge: "target"}
 }
@@ -104,17 +104,17 @@ func (*Link) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case link.FieldLabels:
+		case entlink.FieldLabels:
 			values[i] = new([]byte)
-		case link.FieldRequired:
+		case entlink.FieldRequired:
 			values[i] = new(sql.NullBool)
-		case link.FieldKind:
+		case entlink.FieldKind:
 			values[i] = new(sql.NullString)
-		case link.FieldDateUpdated, link.FieldDateCreated, link.FieldDateStart, link.FieldDateEnd, link.FieldDateSuperseded:
+		case entlink.FieldDateUpdated, entlink.FieldDateCreated, entlink.FieldDateStart, entlink.FieldDateEnd, entlink.FieldDateSuperseded:
 			values[i] = new(sql.NullTime)
-		case link.FieldSupersededBy:
+		case entlink.FieldSupersededBy:
 			values[i] = new(sql.Null[uuid.UUID])
-		case link.FieldId, link.FieldEventId, link.FieldTenantId, link.FieldSourceId, link.FieldTargetId:
+		case entlink.FieldId, entlink.FieldEventId, entlink.FieldTenantId, entlink.FieldSourceId, entlink.FieldTargetId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -131,13 +131,13 @@ func (_m *Link) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case link.FieldId:
+		case entlink.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case link.FieldLabels:
+		case entlink.FieldLabels:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field labels", values[i])
 			} else if value != nil && len(*value) > 0 {
@@ -145,76 +145,76 @@ func (_m *Link) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field labels: %w", err)
 				}
 			}
-		case link.FieldKind:
+		case entlink.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = value.String
 			}
-		case link.FieldRequired:
+		case entlink.FieldRequired:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field required", values[i])
 			} else if value.Valid {
 				_m.Required = value.Bool
 			}
-		case link.FieldDateUpdated:
+		case entlink.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case link.FieldDateCreated:
+		case entlink.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case link.FieldDateStart:
+		case entlink.FieldDateStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_start", values[i])
 			} else if value.Valid {
 				_m.DateStart = value.Time
 			}
-		case link.FieldDateEnd:
+		case entlink.FieldDateEnd:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_end", values[i])
 			} else if value.Valid {
 				_m.DateEnd = new(time.Time)
 				*_m.DateEnd = value.Time
 			}
-		case link.FieldEventId:
+		case entlink.FieldEventId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field event_id", values[i])
 			} else if value != nil {
 				_m.EventId = *value
 			}
-		case link.FieldDateSuperseded:
+		case entlink.FieldDateSuperseded:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_superseded", values[i])
 			} else if value.Valid {
 				_m.DateSuperseded = new(time.Time)
 				*_m.DateSuperseded = value.Time
 			}
-		case link.FieldSupersededBy:
+		case entlink.FieldSupersededBy:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field superseded_by", values[i])
 			} else if value.Valid {
 				_m.SupersededBy = new(uuid.UUID)
 				*_m.SupersededBy = value.V
 			}
-		case link.FieldTenantId:
+		case entlink.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case link.FieldSourceId:
+		case entlink.FieldSourceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field source_id", values[i])
 			} else if value != nil {
 				_m.SourceId = *value
 			}
-		case link.FieldTargetId:
+		case entlink.FieldTargetId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field target_id", values[i])
 			} else if value != nil {

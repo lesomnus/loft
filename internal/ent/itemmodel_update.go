@@ -10,8 +10,8 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/loft"
-	"github.com/lesomnus/loft/internal/ent/assettype"
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
+	entassettype "github.com/lesomnus/loft/internal/ent/assettype"
+	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -227,7 +227,7 @@ func (_u *ItemModelUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(itemmodel.Table, itemmodel.Columns, sqlgraph.NewFieldSpec(itemmodel.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entitemmodel.Table, entitemmodel.Columns, sqlgraph.NewFieldSpec(entitemmodel.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -236,81 +236,81 @@ func (_u *ItemModelUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(itemmodel.FieldName, field.TypeString, value)
+		_spec.SetField(entitemmodel.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldName); ok {
-		_spec.SetField(itemmodel.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldName); ok {
+		_spec.SetField(entitemmodel.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(itemmodel.FieldDesc, field.TypeString, value)
+		_spec.SetField(entitemmodel.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldDesc); ok {
-		_spec.SetField(itemmodel.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldDesc); ok {
+		_spec.SetField(entitemmodel.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Labels(); ok {
-		_spec.SetField(itemmodel.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entitemmodel.FieldLabels, field.TypeJson, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldLabels); ok {
-		_spec.SetField(itemmodel.FieldLabels, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldLabels); ok {
+		_spec.SetField(entitemmodel.FieldLabels, field.TypeJson, e)
 	}
 	if _u.mutation.LabelsCleared() {
-		_spec.ClearField(itemmodel.FieldLabels, field.TypeJson)
+		_spec.ClearField(entitemmodel.FieldLabels, field.TypeJson)
 	}
 	if value, ok := _u.mutation.Maker(); ok {
-		_spec.SetField(itemmodel.FieldMaker, field.TypeString, value)
+		_spec.SetField(entitemmodel.FieldMaker, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldMaker); ok {
-		_spec.SetField(itemmodel.FieldMaker, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldMaker); ok {
+		_spec.SetField(entitemmodel.FieldMaker, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Code(); ok {
-		_spec.SetField(itemmodel.FieldCode, field.TypeString, value)
+		_spec.SetField(entitemmodel.FieldCode, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldCode); ok {
-		_spec.SetField(itemmodel.FieldCode, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldCode); ok {
+		_spec.SetField(entitemmodel.FieldCode, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Spec(); ok {
-		vv, err := itemmodel.ValueScanner.Spec.Value(value)
+		vv, err := entitemmodel.ValueScanner.Spec.Value(value)
 		if err != nil {
 			return 0, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return 0, err
 		}
-		_spec.SetField(itemmodel.FieldSpec, field.TypeJson, vv)
+		_spec.SetField(entitemmodel.FieldSpec, field.TypeJson, vv)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldSpec); ok {
-		_spec.SetField(itemmodel.FieldSpec, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldSpec); ok {
+		_spec.SetField(entitemmodel.FieldSpec, field.TypeJson, e)
 	}
 	if _u.mutation.SpecCleared() {
-		_spec.ClearField(itemmodel.FieldSpec, field.TypeJson)
+		_spec.ClearField(entitemmodel.FieldSpec, field.TypeJson)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(itemmodel.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entitemmodel.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldDateUpdated); ok {
-		_spec.SetField(itemmodel.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldDateUpdated); ok {
+		_spec.SetField(entitemmodel.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(itemmodel.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entitemmodel.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldDateErased); ok {
-		_spec.SetField(itemmodel.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldDateErased); ok {
+		_spec.SetField(entitemmodel.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(itemmodel.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entitemmodel.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(itemmodel.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entitemmodel.FieldDateCreated, field.TypeTime)
 	}
 	if _u.mutation.TypeCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   itemmodel.TypeTable,
-			Columns: []string{itemmodel.TypeColumn},
+			Table:   entitemmodel.TypeTable,
+			Columns: []string{entitemmodel.TypeColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(assettype.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entassettype.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -319,11 +319,11 @@ func (_u *ItemModelUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   itemmodel.TypeTable,
-			Columns: []string{itemmodel.TypeColumn},
+			Table:   entitemmodel.TypeTable,
+			Columns: []string{entitemmodel.TypeColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(assettype.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entassettype.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -334,7 +334,7 @@ func (_u *ItemModelUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{itemmodel.Label}
+			err = &NotFoundError{entitemmodel.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -561,7 +561,7 @@ func (_u *ItemModelUpdateOne) sqlSave(ctx context.Context) (_node *ItemModel, er
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(itemmodel.Table, itemmodel.Columns, sqlgraph.NewFieldSpec(itemmodel.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entitemmodel.Table, entitemmodel.Columns, sqlgraph.NewFieldSpec(entitemmodel.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "ItemModel.id" for update`)}
@@ -569,12 +569,12 @@ func (_u *ItemModelUpdateOne) sqlSave(ctx context.Context) (_node *ItemModel, er
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, itemmodel.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entitemmodel.FieldId)
 		for _, f := range fields {
-			if !itemmodel.ValidColumn(f) {
+			if !entitemmodel.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != itemmodel.FieldId {
+			if f != entitemmodel.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -587,81 +587,81 @@ func (_u *ItemModelUpdateOne) sqlSave(ctx context.Context) (_node *ItemModel, er
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(itemmodel.FieldName, field.TypeString, value)
+		_spec.SetField(entitemmodel.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldName); ok {
-		_spec.SetField(itemmodel.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldName); ok {
+		_spec.SetField(entitemmodel.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(itemmodel.FieldDesc, field.TypeString, value)
+		_spec.SetField(entitemmodel.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldDesc); ok {
-		_spec.SetField(itemmodel.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldDesc); ok {
+		_spec.SetField(entitemmodel.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Labels(); ok {
-		_spec.SetField(itemmodel.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entitemmodel.FieldLabels, field.TypeJson, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldLabels); ok {
-		_spec.SetField(itemmodel.FieldLabels, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldLabels); ok {
+		_spec.SetField(entitemmodel.FieldLabels, field.TypeJson, e)
 	}
 	if _u.mutation.LabelsCleared() {
-		_spec.ClearField(itemmodel.FieldLabels, field.TypeJson)
+		_spec.ClearField(entitemmodel.FieldLabels, field.TypeJson)
 	}
 	if value, ok := _u.mutation.Maker(); ok {
-		_spec.SetField(itemmodel.FieldMaker, field.TypeString, value)
+		_spec.SetField(entitemmodel.FieldMaker, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldMaker); ok {
-		_spec.SetField(itemmodel.FieldMaker, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldMaker); ok {
+		_spec.SetField(entitemmodel.FieldMaker, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Code(); ok {
-		_spec.SetField(itemmodel.FieldCode, field.TypeString, value)
+		_spec.SetField(entitemmodel.FieldCode, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldCode); ok {
-		_spec.SetField(itemmodel.FieldCode, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldCode); ok {
+		_spec.SetField(entitemmodel.FieldCode, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Spec(); ok {
-		vv, err := itemmodel.ValueScanner.Spec.Value(value)
+		vv, err := entitemmodel.ValueScanner.Spec.Value(value)
 		if err != nil {
 			return nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, err
 		}
-		_spec.SetField(itemmodel.FieldSpec, field.TypeJson, vv)
+		_spec.SetField(entitemmodel.FieldSpec, field.TypeJson, vv)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldSpec); ok {
-		_spec.SetField(itemmodel.FieldSpec, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldSpec); ok {
+		_spec.SetField(entitemmodel.FieldSpec, field.TypeJson, e)
 	}
 	if _u.mutation.SpecCleared() {
-		_spec.ClearField(itemmodel.FieldSpec, field.TypeJson)
+		_spec.ClearField(entitemmodel.FieldSpec, field.TypeJson)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(itemmodel.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entitemmodel.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldDateUpdated); ok {
-		_spec.SetField(itemmodel.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldDateUpdated); ok {
+		_spec.SetField(entitemmodel.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(itemmodel.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entitemmodel.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(itemmodel.FieldDateErased); ok {
-		_spec.SetField(itemmodel.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entitemmodel.FieldDateErased); ok {
+		_spec.SetField(entitemmodel.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(itemmodel.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entitemmodel.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(itemmodel.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entitemmodel.FieldDateCreated, field.TypeTime)
 	}
 	if _u.mutation.TypeCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   itemmodel.TypeTable,
-			Columns: []string{itemmodel.TypeColumn},
+			Table:   entitemmodel.TypeTable,
+			Columns: []string{entitemmodel.TypeColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(assettype.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entassettype.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -670,11 +670,11 @@ func (_u *ItemModelUpdateOne) sqlSave(ctx context.Context) (_node *ItemModel, er
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   itemmodel.TypeTable,
-			Columns: []string{itemmodel.TypeColumn},
+			Table:   entitemmodel.TypeTable,
+			Columns: []string{entitemmodel.TypeColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(assettype.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entassettype.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -688,7 +688,7 @@ func (_u *ItemModelUpdateOne) sqlSave(ctx context.Context) (_node *ItemModel, er
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{itemmodel.Label}
+			err = &NotFoundError{entitemmodel.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

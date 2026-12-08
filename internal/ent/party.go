@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/holder"
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entholder "github.com/lesomnus/loft/internal/ent/holder"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -70,7 +70,7 @@ func (e PartyEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -81,7 +81,7 @@ func (e PartyEdges) HolderOrErr() (*Holder, error) {
 	if e.Holder != nil {
 		return e.Holder, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: holder.Label}
+		return nil, &NotFoundError{label: entholder.Label}
 	}
 	return nil, &NotLoadedError{edge: "holder"}
 }
@@ -91,15 +91,15 @@ func (*Party) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case party.FieldLabels:
+		case entparty.FieldLabels:
 			values[i] = new([]byte)
-		case party.FieldName, party.FieldDesc, party.FieldKind, party.FieldEmail, party.FieldPhone, party.FieldCode:
+		case entparty.FieldName, entparty.FieldDesc, entparty.FieldKind, entparty.FieldEmail, entparty.FieldPhone, entparty.FieldCode:
 			values[i] = new(sql.NullString)
-		case party.FieldDateUpdated, party.FieldDateErased, party.FieldDateCreated:
+		case entparty.FieldDateUpdated, entparty.FieldDateErased, entparty.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case party.FieldParentId, party.FieldHolderId:
+		case entparty.FieldParentId, entparty.FieldHolderId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case party.FieldId, party.FieldTenantId:
+		case entparty.FieldId, entparty.FieldTenantId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -116,25 +116,25 @@ func (_m *Party) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case party.FieldId:
+		case entparty.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case party.FieldName:
+		case entparty.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case party.FieldDesc:
+		case entparty.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case party.FieldLabels:
+		case entparty.FieldLabels:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field labels", values[i])
 			} else if value != nil && len(*value) > 0 {
@@ -142,63 +142,63 @@ func (_m *Party) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field labels: %w", err)
 				}
 			}
-		case party.FieldKind:
+		case entparty.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = value.String
 			}
-		case party.FieldParentId:
+		case entparty.FieldParentId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field parent_id", values[i])
 			} else if value.Valid {
 				_m.ParentId = new(uuid.UUID)
 				*_m.ParentId = value.V
 			}
-		case party.FieldEmail:
+		case entparty.FieldEmail:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field email", values[i])
 			} else if value.Valid {
 				_m.Email = value.String
 			}
-		case party.FieldPhone:
+		case entparty.FieldPhone:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field phone", values[i])
 			} else if value.Valid {
 				_m.Phone = value.String
 			}
-		case party.FieldDateUpdated:
+		case entparty.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case party.FieldDateErased:
+		case entparty.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case party.FieldDateCreated:
+		case entparty.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case party.FieldCode:
+		case entparty.FieldCode:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field code", values[i])
 			} else if value.Valid {
 				_m.Code = value.String
 			}
-		case party.FieldTenantId:
+		case entparty.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case party.FieldHolderId:
+		case entparty.FieldHolderId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field holder_id", values[i])
 			} else if value.Valid {

@@ -9,8 +9,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/tagcounter"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttagcounter "github.com/lesomnus/loft/internal/ent/tagcounter"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -158,11 +158,11 @@ func (_c *TagCounterCreate) sqlSave(ctx context.Context) (*TagCounter, error) {
 func (_c *TagCounterCreate) createSpec() (*TagCounter, *sqlgraph.CreateSpec) {
 	var (
 		_node = &TagCounter{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(tagcounter.Table, sqlgraph.NewFieldSpec(tagcounter.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(enttagcounter.Table, sqlgraph.NewFieldSpec(enttagcounter.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &TagCounter{config: _c.config}
-		_spec.Returning = tagcounter.Columns
+		_spec.Returning = enttagcounter.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -177,30 +177,30 @@ func (_c *TagCounterCreate) createSpec() (*TagCounter, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Prefix(); ok {
-		_spec.SetField(tagcounter.FieldPrefix, field.TypeString, value)
+		_spec.SetField(enttagcounter.FieldPrefix, field.TypeString, value)
 		_node.Prefix = value
 	}
 	if value, ok := _c.mutation.Last(); ok {
-		_spec.SetField(tagcounter.FieldLast, field.TypeUint64, value)
+		_spec.SetField(enttagcounter.FieldLast, field.TypeUint64, value)
 		_node.Last = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(tagcounter.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(enttagcounter.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(tagcounter.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(enttagcounter.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   tagcounter.TenantTable,
-			Columns: []string{tagcounter.TenantColumn},
+			Table:   enttagcounter.TenantTable,
+			Columns: []string{enttagcounter.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

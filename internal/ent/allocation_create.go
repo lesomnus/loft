@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/allocation"
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entallocation "github.com/lesomnus/loft/internal/ent/allocation"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -236,11 +236,11 @@ func (_c *AllocationCreate) sqlSave(ctx context.Context) (*Allocation, error) {
 func (_c *AllocationCreate) createSpec() (*Allocation, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Allocation{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(allocation.Table, sqlgraph.NewFieldSpec(allocation.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entallocation.Table, sqlgraph.NewFieldSpec(entallocation.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Allocation{config: _c.config}
-		_spec.Returning = allocation.Columns
+		_spec.Returning = entallocation.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -255,50 +255,50 @@ func (_c *AllocationCreate) createSpec() (*Allocation, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(allocation.FieldKind, field.TypeString, value)
+		_spec.SetField(entallocation.FieldKind, field.TypeString, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.RefId(); ok {
-		_spec.SetField(allocation.FieldRefId, field.TypeUuid, value)
+		_spec.SetField(entallocation.FieldRefId, field.TypeUuid, value)
 		_node.RefId = &value
 	}
 	if value, ok := _c.mutation.DateStart(); ok {
-		_spec.SetField(allocation.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entallocation.FieldDateStart, field.TypeTime, value)
 		_node.DateStart = value
 	}
 	if value, ok := _c.mutation.DateEnd(); ok {
-		_spec.SetField(allocation.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entallocation.FieldDateEnd, field.TypeTime, value)
 		_node.DateEnd = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(allocation.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entallocation.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(allocation.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entallocation.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Blocking(); ok {
-		_spec.SetField(allocation.FieldBlocking, field.TypeBool, value)
+		_spec.SetField(entallocation.FieldBlocking, field.TypeBool, value)
 		_node.Blocking = value
 	}
 	if value, ok := _c.mutation.Exclusive(); ok {
-		_spec.SetField(allocation.FieldExclusive, field.TypeBool, value)
+		_spec.SetField(entallocation.FieldExclusive, field.TypeBool, value)
 		_node.Exclusive = value
 	}
 	if value, ok := _c.mutation.Units(); ok {
-		_spec.SetField(allocation.FieldUnits, field.TypeUint32, value)
+		_spec.SetField(entallocation.FieldUnits, field.TypeUint32, value)
 		_node.Units = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   allocation.TenantTable,
-			Columns: []string{allocation.TenantColumn},
+			Table:   entallocation.TenantTable,
+			Columns: []string{entallocation.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -311,11 +311,11 @@ func (_c *AllocationCreate) createSpec() (*Allocation, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   allocation.ResourceTable,
-			Columns: []string{allocation.ResourceColumn},
+			Table:   entallocation.ResourceTable,
+			Columns: []string{entallocation.ResourceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

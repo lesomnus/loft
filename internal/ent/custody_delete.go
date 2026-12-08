@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/loft/internal/ent/custody"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entcustody "github.com/lesomnus/loft/internal/ent/custody"
 )
 
 // CustodyDelete is the builder for deleting a Custody entity.
@@ -40,7 +41,7 @@ func (_d *CustodyDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *CustodyDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(custody.Table, sqlgraph.NewFieldSpec(custody.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entcustody.Table, sqlgraph.NewFieldSpec(entcustody.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *CustodyDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{custody.Label}
+		return &NotFoundError{entcustody.Label}
 	default:
 		return nil
 	}

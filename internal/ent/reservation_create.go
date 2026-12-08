@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/reservation"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+	entreservation "github.com/lesomnus/loft/internal/ent/reservation"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -306,11 +306,11 @@ func (_c *ReservationCreate) sqlSave(ctx context.Context) (*Reservation, error) 
 func (_c *ReservationCreate) createSpec() (*Reservation, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Reservation{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(reservation.Table, sqlgraph.NewFieldSpec(reservation.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entreservation.Table, sqlgraph.NewFieldSpec(entreservation.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Reservation{config: _c.config}
-		_spec.Returning = reservation.Columns
+		_spec.Returning = entreservation.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -325,70 +325,70 @@ func (_c *ReservationCreate) createSpec() (*Reservation, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(reservation.FieldName, field.TypeString, value)
+		_spec.SetField(entreservation.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(reservation.FieldDesc, field.TypeString, value)
+		_spec.SetField(entreservation.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.RequestedBy(); ok {
-		_spec.SetField(reservation.FieldRequestedBy, field.TypeUuid, value)
+		_spec.SetField(entreservation.FieldRequestedBy, field.TypeUuid, value)
 		_node.RequestedBy = &value
 	}
 	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(reservation.FieldStatus, field.TypeString, value)
+		_spec.SetField(entreservation.FieldStatus, field.TypeString, value)
 		_node.Status = value
 	}
 	if value, ok := _c.mutation.DateStart(); ok {
-		_spec.SetField(reservation.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateStart, field.TypeTime, value)
 		_node.DateStart = value
 	}
 	if value, ok := _c.mutation.DateEnd(); ok {
-		_spec.SetField(reservation.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateEnd, field.TypeTime, value)
 		_node.DateEnd = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(reservation.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(reservation.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(reservation.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.DateExpired(); ok {
-		_spec.SetField(reservation.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateExpired, field.TypeTime, value)
 		_node.DateExpired = &value
 	}
 	if value, ok := _c.mutation.Rrule(); ok {
-		_spec.SetField(reservation.FieldRrule, field.TypeString, value)
+		_spec.SetField(entreservation.FieldRrule, field.TypeString, value)
 		_node.Rrule = value
 	}
 	if value, ok := _c.mutation.SeriesId(); ok {
-		_spec.SetField(reservation.FieldSeriesId, field.TypeUuid, value)
+		_spec.SetField(entreservation.FieldSeriesId, field.TypeUuid, value)
 		_node.SeriesId = &value
 	}
 	if value, ok := _c.mutation.DecidedBy(); ok {
-		_spec.SetField(reservation.FieldDecidedBy, field.TypeUuid, value)
+		_spec.SetField(entreservation.FieldDecidedBy, field.TypeUuid, value)
 		_node.DecidedBy = &value
 	}
 	if value, ok := _c.mutation.DateCheckedIn(); ok {
-		_spec.SetField(reservation.FieldDateCheckedIn, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateCheckedIn, field.TypeTime, value)
 		_node.DateCheckedIn = &value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   reservation.TenantTable,
-			Columns: []string{reservation.TenantColumn},
+			Table:   entreservation.TenantTable,
+			Columns: []string{entreservation.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -401,11 +401,11 @@ func (_c *ReservationCreate) createSpec() (*Reservation, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   reservation.PartyTable,
-			Columns: []string{reservation.PartyColumn},
+			Table:   entreservation.PartyTable,
+			Columns: []string{entreservation.PartyColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

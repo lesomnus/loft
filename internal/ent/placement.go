@@ -8,9 +8,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/placement"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entplacement "github.com/lesomnus/loft/internal/ent/placement"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -73,7 +73,7 @@ func (e PlacementEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -84,7 +84,7 @@ func (e PlacementEdges) ChildOrErr() (*Asset, error) {
 	if e.Child != nil {
 		return e.Child, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: asset.Label}
+		return nil, &NotFoundError{label: entasset.Label}
 	}
 	return nil, &NotLoadedError{edge: "child"}
 }
@@ -95,7 +95,7 @@ func (e PlacementEdges) ParentOrErr() (*Asset, error) {
 	if e.Parent != nil {
 		return e.Parent, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: asset.Label}
+		return nil, &NotFoundError{label: entasset.Label}
 	}
 	return nil, &NotLoadedError{edge: "parent"}
 }
@@ -105,15 +105,15 @@ func (*Placement) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case placement.FieldUFrom, placement.FieldUTo:
+		case entplacement.FieldUFrom, entplacement.FieldUTo:
 			values[i] = new(sql.NullInt64)
-		case placement.FieldMode, placement.FieldSlot:
+		case entplacement.FieldMode, entplacement.FieldSlot:
 			values[i] = new(sql.NullString)
-		case placement.FieldDateUpdated, placement.FieldDateCreated, placement.FieldDateStart, placement.FieldDateEnd, placement.FieldDateSuperseded:
+		case entplacement.FieldDateUpdated, entplacement.FieldDateCreated, entplacement.FieldDateStart, entplacement.FieldDateEnd, entplacement.FieldDateSuperseded:
 			values[i] = new(sql.NullTime)
-		case placement.FieldSupersededBy:
+		case entplacement.FieldSupersededBy:
 			values[i] = new(sql.Null[uuid.UUID])
-		case placement.FieldId, placement.FieldEventId, placement.FieldTenantId, placement.FieldChildId, placement.FieldParentId:
+		case entplacement.FieldId, entplacement.FieldEventId, entplacement.FieldTenantId, entplacement.FieldChildId, entplacement.FieldParentId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -130,94 +130,94 @@ func (_m *Placement) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case placement.FieldId:
+		case entplacement.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case placement.FieldMode:
+		case entplacement.FieldMode:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field mode", values[i])
 			} else if value.Valid {
 				_m.Mode = value.String
 			}
-		case placement.FieldSlot:
+		case entplacement.FieldSlot:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field slot", values[i])
 			} else if value.Valid {
 				_m.Slot = value.String
 			}
-		case placement.FieldUFrom:
+		case entplacement.FieldUFrom:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field u_from", values[i])
 			} else if value.Valid {
 				_m.UFrom = int32(value.Int64)
 			}
-		case placement.FieldDateUpdated:
+		case entplacement.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case placement.FieldDateCreated:
+		case entplacement.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case placement.FieldUTo:
+		case entplacement.FieldUTo:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field u_to", values[i])
 			} else if value.Valid {
 				_m.UTo = int32(value.Int64)
 			}
-		case placement.FieldDateStart:
+		case entplacement.FieldDateStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_start", values[i])
 			} else if value.Valid {
 				_m.DateStart = value.Time
 			}
-		case placement.FieldDateEnd:
+		case entplacement.FieldDateEnd:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_end", values[i])
 			} else if value.Valid {
 				_m.DateEnd = new(time.Time)
 				*_m.DateEnd = value.Time
 			}
-		case placement.FieldEventId:
+		case entplacement.FieldEventId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field event_id", values[i])
 			} else if value != nil {
 				_m.EventId = *value
 			}
-		case placement.FieldDateSuperseded:
+		case entplacement.FieldDateSuperseded:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_superseded", values[i])
 			} else if value.Valid {
 				_m.DateSuperseded = new(time.Time)
 				*_m.DateSuperseded = value.Time
 			}
-		case placement.FieldSupersededBy:
+		case entplacement.FieldSupersededBy:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field superseded_by", values[i])
 			} else if value.Valid {
 				_m.SupersededBy = new(uuid.UUID)
 				*_m.SupersededBy = value.V
 			}
-		case placement.FieldTenantId:
+		case entplacement.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case placement.FieldChildId:
+		case entplacement.FieldChildId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field child_id", values[i])
 			} else if value != nil {
 				_m.ChildId = *value
 			}
-		case placement.FieldParentId:
+		case entplacement.FieldParentId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field parent_id", values[i])
 			} else if value != nil {

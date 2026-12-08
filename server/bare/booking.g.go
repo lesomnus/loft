@@ -8,11 +8,7 @@ import (
 	errors "errors"
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
-	allocation "github.com/lesomnus/loft/internal/ent/allocation"
-	bookable "github.com/lesomnus/loft/internal/ent/bookable"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
-	reservation "github.com/lesomnus/loft/internal/ent/reservation"
-	reservationitem "github.com/lesomnus/loft/internal/ent/reservationitem"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -25,6 +21,13 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entAllocation "github.com/lesomnus/loft/internal/ent/allocation"
+	entBookable "github.com/lesomnus/loft/internal/ent/bookable"
+	entReservation "github.com/lesomnus/loft/internal/ent/reservation"
+	entReservationItem "github.com/lesomnus/loft/internal/ent/reservationitem"
 )
 
 type BookableServiceServer struct {
@@ -60,7 +63,7 @@ func BookableNarrow(ctx context.Context, scope Scope, p predicate.Bookable) (pre
 	ps := make([]predicate.Bookable, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, bookable.DateErasedIsNil())
+	ps = append(ps, entBookable.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -80,7 +83,7 @@ func BookableNarrow(ctx context.Context, scope Scope, p predicate.Bookable) (pre
 	case 1:
 		return ps[0], nil
 	default:
-		return bookable.And(ps...), nil
+		return entBookable.And(ps...), nil
 	}
 }
 
@@ -311,62 +314,62 @@ func (s BookableServiceServer) Get(ctx context.Context, req *loft.BookableGetReq
 }
 
 func selectBookableKey(q *ent.BookableQuery) {
-	q.Select(bookable.FieldId)
+	q.Select(entBookable.FieldId)
 }
 
 func BookableSelectedFields(m *loft.BookableSelect) []string {
 	if m.GetAll() {
-		return bookable.Columns
+		return entBookable.Columns
 	}
 
-	vs := make([]string, 0, len(bookable.Columns))
+	vs := make([]string, 0, len(entBookable.Columns))
 	{
-		vs = append(vs, bookable.FieldId)
+		vs = append(vs, entBookable.FieldId)
 	}
 	if m.GetTimezone() {
-		vs = append(vs, bookable.FieldTimezone)
+		vs = append(vs, entBookable.FieldTimezone)
 	}
 	if m.GetHours() {
-		vs = append(vs, bookable.FieldHours)
+		vs = append(vs, entBookable.FieldHours)
 	}
 	if m.GetBufferBefore() {
-		vs = append(vs, bookable.FieldBufferBefore)
+		vs = append(vs, entBookable.FieldBufferBefore)
 	}
 	if m.GetBufferAfter() {
-		vs = append(vs, bookable.FieldBufferAfter)
+		vs = append(vs, entBookable.FieldBufferAfter)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, bookable.FieldDateUpdated)
+		vs = append(vs, entBookable.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, bookable.FieldDateErased)
+		vs = append(vs, entBookable.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, bookable.FieldDateCreated)
+		vs = append(vs, entBookable.FieldDateCreated)
 	}
 	if m.GetApproval() {
-		vs = append(vs, bookable.FieldApproval)
+		vs = append(vs, entBookable.FieldApproval)
 	}
 	if m.GetMinMinutes() {
-		vs = append(vs, bookable.FieldMinMinutes)
+		vs = append(vs, entBookable.FieldMinMinutes)
 	}
 	if m.GetMaxMinutes() {
-		vs = append(vs, bookable.FieldMaxMinutes)
+		vs = append(vs, entBookable.FieldMaxMinutes)
 	}
 	if m.GetHorizonDays() {
-		vs = append(vs, bookable.FieldHorizonDays)
+		vs = append(vs, entBookable.FieldHorizonDays)
 	}
 	if m.GetUnits() {
-		vs = append(vs, bookable.FieldUnits)
+		vs = append(vs, entBookable.FieldUnits)
 	}
 	if m.GetExclusiveGroup() {
-		vs = append(vs, bookable.FieldExclusiveGroup)
+		vs = append(vs, entBookable.FieldExclusiveGroup)
 	}
 	if m.GetScheduleVersion() {
-		vs = append(vs, bookable.FieldScheduleVersion)
+		vs = append(vs, entBookable.FieldScheduleVersion)
 	}
 	if m.GetEnabled() {
-		vs = append(vs, bookable.FieldEnabled)
+		vs = append(vs, entBookable.FieldEnabled)
 	}
 
 	return vs
@@ -473,7 +476,7 @@ func BookableGetKey(ctx context.Context, db *ent.Client, ref *loft.BookableRef) 
 var bookableOrmEntity = ormpatch.MustEntityOf(loft.File_loft_booking_proto, "Bookable")
 
 var bookablePatchColumns = entpatch.Columns{
-	1: bookable.FieldId, 2: bookable.TenantColumn, 8: bookable.AssetColumn, 9: bookable.FieldTimezone, 10: bookable.FieldHours, 11: bookable.FieldBufferBefore, 12: bookable.FieldBufferAfter, 13: bookable.FieldDateUpdated, 14: bookable.FieldDateErased, 15: bookable.FieldDateCreated, 16: bookable.FieldApproval, 17: bookable.FieldMinMinutes, 18: bookable.FieldMaxMinutes, 19: bookable.FieldHorizonDays, 20: bookable.FieldUnits, 21: bookable.FieldExclusiveGroup, 22: bookable.FieldScheduleVersion, 23: bookable.FieldEnabled}
+	1: entBookable.FieldId, 2: entBookable.TenantColumn, 8: entBookable.AssetColumn, 9: entBookable.FieldTimezone, 10: entBookable.FieldHours, 11: entBookable.FieldBufferBefore, 12: entBookable.FieldBufferAfter, 13: entBookable.FieldDateUpdated, 14: entBookable.FieldDateErased, 15: entBookable.FieldDateCreated, 16: entBookable.FieldApproval, 17: entBookable.FieldMinMinutes, 18: entBookable.FieldMaxMinutes, 19: entBookable.FieldHorizonDays, 20: entBookable.FieldUnits, 21: entBookable.FieldExclusiveGroup, 22: entBookable.FieldScheduleVersion, 23: entBookable.FieldEnabled}
 
 func (s BookableServiceServer) apply(ctx context.Context, ref *loft.BookableRef, doc *patchpb.Patch, by string) (*loft.Bookable, error) {
 	plan := &ormpatch.Plan{Entity: bookableOrmEntity}
@@ -519,7 +522,7 @@ func (s BookableServiceServer) apply(ctx context.Context, ref *loft.BookableRef,
 	}
 	at := &loft.BookableRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, bookable.IdEQ(k))
+	p, err := s.narrow(ctx, entBookable.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -642,7 +645,7 @@ func (s BookableServiceServer) Erase(ctx context.Context, req *loft.BookableRef)
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Bookable.Query().Where(p).Select(bookable.FieldId).Only(ctx)
+			v, err = st.Db.Bookable.Query().Where(p).Select(entBookable.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -655,7 +658,7 @@ func (s BookableServiceServer) Erase(ctx context.Context, req *loft.BookableRef)
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = bookable.And(p, bookable.IdEQ(v.Id))
+		p = entBookable.And(p, entBookable.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -700,7 +703,7 @@ func BookablePick(req *loft.BookableRef) (predicate.Bookable, error) {
 		return nil, err
 	}
 
-	return bookable.And(bookable.DateErasedIsNil(), p), nil
+	return entBookable.And(entBookable.DateErasedIsNil(), p), nil
 }
 
 func pickBookable(req *loft.BookableRef) (predicate.Bookable, error) {
@@ -709,7 +712,7 @@ func pickBookable(req *loft.BookableRef) (predicate.Bookable, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return bookable.IdEQ(v), nil
+			return entBookable.IdEQ(v), nil
 		}
 	case loft.BookableRef_Asset_case:
 		k := req.GetAsset()
@@ -717,9 +720,9 @@ func pickBookable(req *loft.BookableRef) (predicate.Bookable, error) {
 		if p, err := AssetPick(k.GetAsset()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "asset.asset: %s", err)
 		} else {
-			ps = append(ps, bookable.HasAssetWith(p))
+			ps = append(ps, entBookable.HasAssetWith(p))
 		}
-		return bookable.And(ps...), nil
+		return entBookable.And(ps...), nil
 	case loft.BookableRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Bookable")
 	default:
@@ -760,7 +763,7 @@ func ReservationNarrow(ctx context.Context, scope Scope, p predicate.Reservation
 	ps := make([]predicate.Reservation, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, reservation.DateErasedIsNil())
+	ps = append(ps, entReservation.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -780,7 +783,7 @@ func ReservationNarrow(ctx context.Context, scope Scope, p predicate.Reservation
 	case 1:
 		return ps[0], nil
 	default:
-		return reservation.And(ps...), nil
+		return entReservation.And(ps...), nil
 	}
 }
 
@@ -1038,59 +1041,59 @@ func (s ReservationServiceServer) Get(ctx context.Context, req *loft.Reservation
 }
 
 func selectReservationKey(q *ent.ReservationQuery) {
-	q.Select(reservation.FieldId)
+	q.Select(entReservation.FieldId)
 }
 
 func ReservationSelectedFields(m *loft.ReservationSelect) []string {
 	if m.GetAll() {
-		return reservation.Columns
+		return entReservation.Columns
 	}
 
-	vs := make([]string, 0, len(reservation.Columns))
+	vs := make([]string, 0, len(entReservation.Columns))
 	{
-		vs = append(vs, reservation.FieldId)
+		vs = append(vs, entReservation.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, reservation.FieldName)
+		vs = append(vs, entReservation.FieldName)
 	}
 	if m.GetDesc() {
-		vs = append(vs, reservation.FieldDesc)
+		vs = append(vs, entReservation.FieldDesc)
 	}
 	if m.GetRequestedBy() {
-		vs = append(vs, reservation.FieldRequestedBy)
+		vs = append(vs, entReservation.FieldRequestedBy)
 	}
 	if m.GetStatus() {
-		vs = append(vs, reservation.FieldStatus)
+		vs = append(vs, entReservation.FieldStatus)
 	}
 	if m.GetDateStart() {
-		vs = append(vs, reservation.FieldDateStart)
+		vs = append(vs, entReservation.FieldDateStart)
 	}
 	if m.GetDateEnd() {
-		vs = append(vs, reservation.FieldDateEnd)
+		vs = append(vs, entReservation.FieldDateEnd)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, reservation.FieldDateUpdated)
+		vs = append(vs, entReservation.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, reservation.FieldDateErased)
+		vs = append(vs, entReservation.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, reservation.FieldDateCreated)
+		vs = append(vs, entReservation.FieldDateCreated)
 	}
 	if m.GetDateExpired() {
-		vs = append(vs, reservation.FieldDateExpired)
+		vs = append(vs, entReservation.FieldDateExpired)
 	}
 	if m.GetRrule() {
-		vs = append(vs, reservation.FieldRrule)
+		vs = append(vs, entReservation.FieldRrule)
 	}
 	if m.GetSeriesId() {
-		vs = append(vs, reservation.FieldSeriesId)
+		vs = append(vs, entReservation.FieldSeriesId)
 	}
 	if m.GetDecidedBy() {
-		vs = append(vs, reservation.FieldDecidedBy)
+		vs = append(vs, entReservation.FieldDecidedBy)
 	}
 	if m.GetDateCheckedIn() {
-		vs = append(vs, reservation.FieldDateCheckedIn)
+		vs = append(vs, entReservation.FieldDateCheckedIn)
 	}
 
 	return vs
@@ -1197,7 +1200,7 @@ func ReservationGetKey(ctx context.Context, db *ent.Client, ref *loft.Reservatio
 var reservationOrmEntity = ormpatch.MustEntityOf(loft.File_loft_booking_proto, "Reservation")
 
 var reservationPatchColumns = entpatch.Columns{
-	1: reservation.FieldId, 2: reservation.TenantColumn, 5: reservation.FieldName, 6: reservation.FieldDesc, 8: reservation.PartyColumn, 9: reservation.FieldRequestedBy, 10: reservation.FieldStatus, 11: reservation.FieldDateStart, 12: reservation.FieldDateEnd, 13: reservation.FieldDateUpdated, 14: reservation.FieldDateErased, 15: reservation.FieldDateCreated, 16: reservation.FieldDateExpired, 17: reservation.FieldRrule, 18: reservation.FieldSeriesId, 19: reservation.FieldDecidedBy, 20: reservation.FieldDateCheckedIn}
+	1: entReservation.FieldId, 2: entReservation.TenantColumn, 5: entReservation.FieldName, 6: entReservation.FieldDesc, 8: entReservation.PartyColumn, 9: entReservation.FieldRequestedBy, 10: entReservation.FieldStatus, 11: entReservation.FieldDateStart, 12: entReservation.FieldDateEnd, 13: entReservation.FieldDateUpdated, 14: entReservation.FieldDateErased, 15: entReservation.FieldDateCreated, 16: entReservation.FieldDateExpired, 17: entReservation.FieldRrule, 18: entReservation.FieldSeriesId, 19: entReservation.FieldDecidedBy, 20: entReservation.FieldDateCheckedIn}
 
 func (s ReservationServiceServer) apply(ctx context.Context, ref *loft.ReservationRef, doc *patchpb.Patch, by string) (*loft.Reservation, error) {
 	plan := &ormpatch.Plan{Entity: reservationOrmEntity}
@@ -1243,7 +1246,7 @@ func (s ReservationServiceServer) apply(ctx context.Context, ref *loft.Reservati
 	}
 	at := &loft.ReservationRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, reservation.IdEQ(k))
+	p, err := s.narrow(ctx, entReservation.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -1366,7 +1369,7 @@ func (s ReservationServiceServer) Erase(ctx context.Context, req *loft.Reservati
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Reservation.Query().Where(p).Select(reservation.FieldId).Only(ctx)
+			v, err = st.Db.Reservation.Query().Where(p).Select(entReservation.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -1379,7 +1382,7 @@ func (s ReservationServiceServer) Erase(ctx context.Context, req *loft.Reservati
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = reservation.And(p, reservation.IdEQ(v.Id))
+		p = entReservation.And(p, entReservation.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -1424,7 +1427,7 @@ func ReservationPick(req *loft.ReservationRef) (predicate.Reservation, error) {
 		return nil, err
 	}
 
-	return reservation.And(reservation.DateErasedIsNil(), p), nil
+	return entReservation.And(entReservation.DateErasedIsNil(), p), nil
 }
 
 func pickReservation(req *loft.ReservationRef) (predicate.Reservation, error) {
@@ -1433,7 +1436,7 @@ func pickReservation(req *loft.ReservationRef) (predicate.Reservation, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return reservation.IdEQ(v), nil
+			return entReservation.IdEQ(v), nil
 		}
 	case loft.ReservationRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Reservation")
@@ -1491,7 +1494,7 @@ func ReservationItemNarrow(ctx context.Context, scope Scope, p predicate.Reserva
 	case 1:
 		return ps[0], nil
 	default:
-		return reservationitem.And(ps...), nil
+		return entReservationItem.And(ps...), nil
 	}
 }
 
@@ -1731,26 +1734,26 @@ func (s ReservationItemServiceServer) Get(ctx context.Context, req *loft.Reserva
 }
 
 func selectReservationItemKey(q *ent.ReservationItemQuery) {
-	q.Select(reservationitem.FieldId)
+	q.Select(entReservationItem.FieldId)
 }
 
 func ReservationItemSelectedFields(m *loft.ReservationItemSelect) []string {
 	if m.GetAll() {
-		return reservationitem.Columns
+		return entReservationItem.Columns
 	}
 
-	vs := make([]string, 0, len(reservationitem.Columns))
+	vs := make([]string, 0, len(entReservationItem.Columns))
 	{
-		vs = append(vs, reservationitem.FieldId)
+		vs = append(vs, entReservationItem.FieldId)
 	}
 	if m.GetUnits() {
-		vs = append(vs, reservationitem.FieldUnits)
+		vs = append(vs, entReservationItem.FieldUnits)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, reservationitem.FieldDateUpdated)
+		vs = append(vs, entReservationItem.FieldDateUpdated)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, reservationitem.FieldDateCreated)
+		vs = append(vs, entReservationItem.FieldDateCreated)
 	}
 
 	return vs
@@ -1872,7 +1875,7 @@ func ReservationItemGetKey(ctx context.Context, db *ent.Client, ref *loft.Reserv
 var reservationItemOrmEntity = ormpatch.MustEntityOf(loft.File_loft_booking_proto, "ReservationItem")
 
 var reservationItemPatchColumns = entpatch.Columns{
-	1: reservationitem.FieldId, 2: reservationitem.TenantColumn, 8: reservationitem.ReservationColumn, 9: reservationitem.ResourceColumn, 10: reservationitem.FieldUnits, 13: reservationitem.FieldDateUpdated, 15: reservationitem.FieldDateCreated}
+	1: entReservationItem.FieldId, 2: entReservationItem.TenantColumn, 8: entReservationItem.ReservationColumn, 9: entReservationItem.ResourceColumn, 10: entReservationItem.FieldUnits, 13: entReservationItem.FieldDateUpdated, 15: entReservationItem.FieldDateCreated}
 
 func (s ReservationItemServiceServer) apply(ctx context.Context, ref *loft.ReservationItemRef, doc *patchpb.Patch, by string) (*loft.ReservationItem, error) {
 	plan := &ormpatch.Plan{Entity: reservationItemOrmEntity}
@@ -1918,7 +1921,7 @@ func (s ReservationItemServiceServer) apply(ctx context.Context, ref *loft.Reser
 	}
 	at := &loft.ReservationItemRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, reservationitem.IdEQ(k))
+	p, err := s.narrow(ctx, entReservationItem.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -2041,7 +2044,7 @@ func (s ReservationItemServiceServer) Erase(ctx context.Context, req *loft.Reser
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.ReservationItem.Query().Where(p).Select(reservationitem.FieldId).Only(ctx)
+			v, err = st.Db.ReservationItem.Query().Where(p).Select(entReservationItem.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -2054,7 +2057,7 @@ func (s ReservationItemServiceServer) Erase(ctx context.Context, req *loft.Reser
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = reservationitem.And(p, reservationitem.IdEQ(v.Id))
+		p = entReservationItem.And(p, entReservationItem.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -2090,7 +2093,7 @@ func ReservationItemPick(req *loft.ReservationItemRef) (predicate.ReservationIte
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return reservationitem.IdEQ(v), nil
+			return entReservationItem.IdEQ(v), nil
 		}
 	case loft.ReservationItemRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: ReservationItem")
@@ -2148,7 +2151,7 @@ func AllocationNarrow(ctx context.Context, scope Scope, p predicate.Allocation) 
 	case 1:
 		return ps[0], nil
 	default:
-		return allocation.And(ps...), nil
+		return entAllocation.And(ps...), nil
 	}
 }
 
@@ -2386,44 +2389,44 @@ func (s AllocationServiceServer) Get(ctx context.Context, req *loft.AllocationGe
 }
 
 func selectAllocationKey(q *ent.AllocationQuery) {
-	q.Select(allocation.FieldId)
+	q.Select(entAllocation.FieldId)
 }
 
 func AllocationSelectedFields(m *loft.AllocationSelect) []string {
 	if m.GetAll() {
-		return allocation.Columns
+		return entAllocation.Columns
 	}
 
-	vs := make([]string, 0, len(allocation.Columns))
+	vs := make([]string, 0, len(entAllocation.Columns))
 	{
-		vs = append(vs, allocation.FieldId)
+		vs = append(vs, entAllocation.FieldId)
 	}
 	if m.GetKind() {
-		vs = append(vs, allocation.FieldKind)
+		vs = append(vs, entAllocation.FieldKind)
 	}
 	if m.GetRefId() {
-		vs = append(vs, allocation.FieldRefId)
+		vs = append(vs, entAllocation.FieldRefId)
 	}
 	if m.GetDateStart() {
-		vs = append(vs, allocation.FieldDateStart)
+		vs = append(vs, entAllocation.FieldDateStart)
 	}
 	if m.GetDateEnd() {
-		vs = append(vs, allocation.FieldDateEnd)
+		vs = append(vs, entAllocation.FieldDateEnd)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, allocation.FieldDateUpdated)
+		vs = append(vs, entAllocation.FieldDateUpdated)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, allocation.FieldDateCreated)
+		vs = append(vs, entAllocation.FieldDateCreated)
 	}
 	if m.GetBlocking() {
-		vs = append(vs, allocation.FieldBlocking)
+		vs = append(vs, entAllocation.FieldBlocking)
 	}
 	if m.GetExclusive() {
-		vs = append(vs, allocation.FieldExclusive)
+		vs = append(vs, entAllocation.FieldExclusive)
 	}
 	if m.GetUnits() {
-		vs = append(vs, allocation.FieldUnits)
+		vs = append(vs, entAllocation.FieldUnits)
 	}
 
 	return vs
@@ -2530,7 +2533,7 @@ func AllocationGetKey(ctx context.Context, db *ent.Client, ref *loft.AllocationR
 var allocationOrmEntity = ormpatch.MustEntityOf(loft.File_loft_booking_proto, "Allocation")
 
 var allocationPatchColumns = entpatch.Columns{
-	1: allocation.FieldId, 2: allocation.TenantColumn, 8: allocation.ResourceColumn, 9: allocation.FieldKind, 10: allocation.FieldRefId, 11: allocation.FieldDateStart, 12: allocation.FieldDateEnd, 13: allocation.FieldDateUpdated, 15: allocation.FieldDateCreated, 16: allocation.FieldBlocking, 17: allocation.FieldExclusive, 18: allocation.FieldUnits}
+	1: entAllocation.FieldId, 2: entAllocation.TenantColumn, 8: entAllocation.ResourceColumn, 9: entAllocation.FieldKind, 10: entAllocation.FieldRefId, 11: entAllocation.FieldDateStart, 12: entAllocation.FieldDateEnd, 13: entAllocation.FieldDateUpdated, 15: entAllocation.FieldDateCreated, 16: entAllocation.FieldBlocking, 17: entAllocation.FieldExclusive, 18: entAllocation.FieldUnits}
 
 func (s AllocationServiceServer) apply(ctx context.Context, ref *loft.AllocationRef, doc *patchpb.Patch, by string) (*loft.Allocation, error) {
 	plan := &ormpatch.Plan{Entity: allocationOrmEntity}
@@ -2576,7 +2579,7 @@ func (s AllocationServiceServer) apply(ctx context.Context, ref *loft.Allocation
 	}
 	at := &loft.AllocationRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, allocation.IdEQ(k))
+	p, err := s.narrow(ctx, entAllocation.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -2699,7 +2702,7 @@ func (s AllocationServiceServer) Erase(ctx context.Context, req *loft.Allocation
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Allocation.Query().Where(p).Select(allocation.FieldId).Only(ctx)
+			v, err = st.Db.Allocation.Query().Where(p).Select(entAllocation.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -2712,7 +2715,7 @@ func (s AllocationServiceServer) Erase(ctx context.Context, req *loft.Allocation
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = allocation.And(p, allocation.IdEQ(v.Id))
+		p = entAllocation.And(p, entAllocation.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -2748,7 +2751,7 @@ func AllocationPick(req *loft.AllocationRef) (predicate.Allocation, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return allocation.IdEQ(v), nil
+			return entAllocation.IdEQ(v), nil
 		}
 	case loft.AllocationRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Allocation")

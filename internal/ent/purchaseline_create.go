@@ -9,10 +9,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
-	"github.com/lesomnus/loft/internal/ent/purchase"
-	"github.com/lesomnus/loft/internal/ent/purchaseline"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
+	entpurchase "github.com/lesomnus/loft/internal/ent/purchase"
+	entpurchaseline "github.com/lesomnus/loft/internal/ent/purchaseline"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -223,11 +223,11 @@ func (_c *PurchaseLineCreate) sqlSave(ctx context.Context) (*PurchaseLine, error
 func (_c *PurchaseLineCreate) createSpec() (*PurchaseLine, *sqlgraph.CreateSpec) {
 	var (
 		_node = &PurchaseLine{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(purchaseline.Table, sqlgraph.NewFieldSpec(purchaseline.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entpurchaseline.Table, sqlgraph.NewFieldSpec(entpurchaseline.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &PurchaseLine{config: _c.config}
-		_spec.Returning = purchaseline.Columns
+		_spec.Returning = entpurchaseline.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -242,42 +242,42 @@ func (_c *PurchaseLineCreate) createSpec() (*PurchaseLine, *sqlgraph.CreateSpec)
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(purchaseline.FieldDesc, field.TypeString, value)
+		_spec.SetField(entpurchaseline.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.Quantity(); ok {
-		_spec.SetField(purchaseline.FieldQuantity, field.TypeInt64, value)
+		_spec.SetField(entpurchaseline.FieldQuantity, field.TypeInt64, value)
 		_node.Quantity = value
 	}
 	if value, ok := _c.mutation.UnitCost(); ok {
-		_spec.SetField(purchaseline.FieldUnitCost, field.TypeInt64, value)
+		_spec.SetField(entpurchaseline.FieldUnitCost, field.TypeInt64, value)
 		_node.UnitCost = value
 	}
 	if value, ok := _c.mutation.ReceivedQuantity(); ok {
-		_spec.SetField(purchaseline.FieldReceivedQuantity, field.TypeInt64, value)
+		_spec.SetField(entpurchaseline.FieldReceivedQuantity, field.TypeInt64, value)
 		_node.ReceivedQuantity = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(purchaseline.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entpurchaseline.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(purchaseline.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entpurchaseline.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.ReceiveAs(); ok {
-		_spec.SetField(purchaseline.FieldReceiveAs, field.TypeString, value)
+		_spec.SetField(entpurchaseline.FieldReceiveAs, field.TypeString, value)
 		_node.ReceiveAs = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   purchaseline.TenantTable,
-			Columns: []string{purchaseline.TenantColumn},
+			Table:   entpurchaseline.TenantTable,
+			Columns: []string{entpurchaseline.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -290,11 +290,11 @@ func (_c *PurchaseLineCreate) createSpec() (*PurchaseLine, *sqlgraph.CreateSpec)
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   purchaseline.PurchaseTable,
-			Columns: []string{purchaseline.PurchaseColumn},
+			Table:   entpurchaseline.PurchaseTable,
+			Columns: []string{entpurchaseline.PurchaseColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(purchase.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entpurchase.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -307,11 +307,11 @@ func (_c *PurchaseLineCreate) createSpec() (*PurchaseLine, *sqlgraph.CreateSpec)
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   purchaseline.ModelTable,
-			Columns: []string{purchaseline.ModelColumn},
+			Table:   entpurchaseline.ModelTable,
+			Columns: []string{entpurchaseline.ModelColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(itemmodel.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entitemmodel.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

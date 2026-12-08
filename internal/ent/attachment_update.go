@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/attachment"
+	entattachment "github.com/lesomnus/loft/internal/ent/attachment"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -197,7 +197,7 @@ func (_u *AttachmentUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(attachment.Table, attachment.Columns, sqlgraph.NewFieldSpec(attachment.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entattachment.Table, entattachment.Columns, sqlgraph.NewFieldSpec(entattachment.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -206,66 +206,66 @@ func (_u *AttachmentUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(attachment.FieldName, field.TypeString, value)
+		_spec.SetField(entattachment.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldName); ok {
-		_spec.SetField(attachment.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldName); ok {
+		_spec.SetField(entattachment.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.SubjectId(); ok {
-		_spec.SetField(attachment.FieldSubjectId, field.TypeUuid, value)
+		_spec.SetField(entattachment.FieldSubjectId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldSubjectId); ok {
-		_spec.SetField(attachment.FieldSubjectId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldSubjectId); ok {
+		_spec.SetField(entattachment.FieldSubjectId, field.TypeUuid, e)
 	}
 	if value, ok := _u.mutation.ObjectKey(); ok {
-		_spec.SetField(attachment.FieldObjectKey, field.TypeString, value)
+		_spec.SetField(entattachment.FieldObjectKey, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldObjectKey); ok {
-		_spec.SetField(attachment.FieldObjectKey, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldObjectKey); ok {
+		_spec.SetField(entattachment.FieldObjectKey, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.SizeBytes(); ok {
-		_spec.SetField(attachment.FieldSizeBytes, field.TypeUint64, value)
+		_spec.SetField(entattachment.FieldSizeBytes, field.TypeUint64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldSizeBytes); ok {
-		_spec.SetField(attachment.FieldSizeBytes, field.TypeUint64, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldSizeBytes); ok {
+		_spec.SetField(entattachment.FieldSizeBytes, field.TypeUint64, e)
 	}
 	if value, ok := _u.mutation.AddedSizeBytes(); ok {
-		_spec.AddField(attachment.FieldSizeBytes, field.TypeUint64, value)
+		_spec.AddField(entattachment.FieldSizeBytes, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.ContentType(); ok {
-		_spec.SetField(attachment.FieldContentType, field.TypeString, value)
+		_spec.SetField(entattachment.FieldContentType, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldContentType); ok {
-		_spec.SetField(attachment.FieldContentType, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldContentType); ok {
+		_spec.SetField(entattachment.FieldContentType, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Sha256(); ok {
-		_spec.SetField(attachment.FieldSha256, field.TypeBytes, value)
+		_spec.SetField(entattachment.FieldSha256, field.TypeBytes, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldSha256); ok {
-		_spec.SetField(attachment.FieldSha256, field.TypeBytes, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldSha256); ok {
+		_spec.SetField(entattachment.FieldSha256, field.TypeBytes, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(attachment.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entattachment.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldDateUpdated); ok {
-		_spec.SetField(attachment.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldDateUpdated); ok {
+		_spec.SetField(entattachment.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(attachment.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entattachment.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldDateErased); ok {
-		_spec.SetField(attachment.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldDateErased); ok {
+		_spec.SetField(entattachment.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(attachment.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entattachment.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(attachment.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entattachment.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{attachment.Label}
+			err = &NotFoundError{entattachment.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -464,7 +464,7 @@ func (_u *AttachmentUpdateOne) sqlSave(ctx context.Context) (_node *Attachment, 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(attachment.Table, attachment.Columns, sqlgraph.NewFieldSpec(attachment.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entattachment.Table, entattachment.Columns, sqlgraph.NewFieldSpec(entattachment.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Attachment.id" for update`)}
@@ -472,12 +472,12 @@ func (_u *AttachmentUpdateOne) sqlSave(ctx context.Context) (_node *Attachment, 
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, attachment.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entattachment.FieldId)
 		for _, f := range fields {
-			if !attachment.ValidColumn(f) {
+			if !entattachment.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != attachment.FieldId {
+			if f != entattachment.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -490,61 +490,61 @@ func (_u *AttachmentUpdateOne) sqlSave(ctx context.Context) (_node *Attachment, 
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(attachment.FieldName, field.TypeString, value)
+		_spec.SetField(entattachment.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldName); ok {
-		_spec.SetField(attachment.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldName); ok {
+		_spec.SetField(entattachment.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.SubjectId(); ok {
-		_spec.SetField(attachment.FieldSubjectId, field.TypeUuid, value)
+		_spec.SetField(entattachment.FieldSubjectId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldSubjectId); ok {
-		_spec.SetField(attachment.FieldSubjectId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldSubjectId); ok {
+		_spec.SetField(entattachment.FieldSubjectId, field.TypeUuid, e)
 	}
 	if value, ok := _u.mutation.ObjectKey(); ok {
-		_spec.SetField(attachment.FieldObjectKey, field.TypeString, value)
+		_spec.SetField(entattachment.FieldObjectKey, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldObjectKey); ok {
-		_spec.SetField(attachment.FieldObjectKey, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldObjectKey); ok {
+		_spec.SetField(entattachment.FieldObjectKey, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.SizeBytes(); ok {
-		_spec.SetField(attachment.FieldSizeBytes, field.TypeUint64, value)
+		_spec.SetField(entattachment.FieldSizeBytes, field.TypeUint64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldSizeBytes); ok {
-		_spec.SetField(attachment.FieldSizeBytes, field.TypeUint64, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldSizeBytes); ok {
+		_spec.SetField(entattachment.FieldSizeBytes, field.TypeUint64, e)
 	}
 	if value, ok := _u.mutation.AddedSizeBytes(); ok {
-		_spec.AddField(attachment.FieldSizeBytes, field.TypeUint64, value)
+		_spec.AddField(entattachment.FieldSizeBytes, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.ContentType(); ok {
-		_spec.SetField(attachment.FieldContentType, field.TypeString, value)
+		_spec.SetField(entattachment.FieldContentType, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldContentType); ok {
-		_spec.SetField(attachment.FieldContentType, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldContentType); ok {
+		_spec.SetField(entattachment.FieldContentType, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Sha256(); ok {
-		_spec.SetField(attachment.FieldSha256, field.TypeBytes, value)
+		_spec.SetField(entattachment.FieldSha256, field.TypeBytes, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldSha256); ok {
-		_spec.SetField(attachment.FieldSha256, field.TypeBytes, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldSha256); ok {
+		_spec.SetField(entattachment.FieldSha256, field.TypeBytes, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(attachment.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entattachment.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldDateUpdated); ok {
-		_spec.SetField(attachment.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldDateUpdated); ok {
+		_spec.SetField(entattachment.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(attachment.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entattachment.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(attachment.FieldDateErased); ok {
-		_spec.SetField(attachment.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entattachment.FieldDateErased); ok {
+		_spec.SetField(entattachment.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(attachment.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entattachment.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(attachment.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entattachment.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Attachment{config: _u.config}
@@ -552,7 +552,7 @@ func (_u *AttachmentUpdateOne) sqlSave(ctx context.Context) (_node *Attachment, 
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{attachment.Label}
+			err = &NotFoundError{entattachment.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

@@ -8,9 +8,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/purchase"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+	entpurchase "github.com/lesomnus/loft/internal/ent/purchase"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -69,7 +69,7 @@ func (e PurchaseEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -80,7 +80,7 @@ func (e PurchaseEdges) VendorOrErr() (*Party, error) {
 	if e.Vendor != nil {
 		return e.Vendor, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: party.Label}
+		return nil, &NotFoundError{label: entparty.Label}
 	}
 	return nil, &NotLoadedError{edge: "vendor"}
 }
@@ -90,15 +90,15 @@ func (*Purchase) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case purchase.FieldTotal:
+		case entpurchase.FieldTotal:
 			values[i] = new(sql.NullInt64)
-		case purchase.FieldName, purchase.FieldDesc, purchase.FieldReference, purchase.FieldStatus, purchase.FieldCurrency:
+		case entpurchase.FieldName, entpurchase.FieldDesc, entpurchase.FieldReference, entpurchase.FieldStatus, entpurchase.FieldCurrency:
 			values[i] = new(sql.NullString)
-		case purchase.FieldDateOrdered, purchase.FieldDateReceived, purchase.FieldDateUpdated, purchase.FieldDateErased, purchase.FieldDateCreated:
+		case entpurchase.FieldDateOrdered, entpurchase.FieldDateReceived, entpurchase.FieldDateUpdated, entpurchase.FieldDateErased, entpurchase.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case purchase.FieldVendorId:
+		case entpurchase.FieldVendorId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case purchase.FieldId, purchase.FieldTenantId:
+		case entpurchase.FieldId, entpurchase.FieldTenantId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -115,87 +115,87 @@ func (_m *Purchase) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case purchase.FieldId:
+		case entpurchase.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case purchase.FieldName:
+		case entpurchase.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case purchase.FieldDesc:
+		case entpurchase.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case purchase.FieldReference:
+		case entpurchase.FieldReference:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field reference", values[i])
 			} else if value.Valid {
 				_m.Reference = value.String
 			}
-		case purchase.FieldStatus:
+		case entpurchase.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = value.String
 			}
-		case purchase.FieldDateOrdered:
+		case entpurchase.FieldDateOrdered:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_ordered", values[i])
 			} else if value.Valid {
 				_m.DateOrdered = value.Time
 			}
-		case purchase.FieldDateReceived:
+		case entpurchase.FieldDateReceived:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_received", values[i])
 			} else if value.Valid {
 				_m.DateReceived = new(time.Time)
 				*_m.DateReceived = value.Time
 			}
-		case purchase.FieldDateUpdated:
+		case entpurchase.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case purchase.FieldDateErased:
+		case entpurchase.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case purchase.FieldDateCreated:
+		case entpurchase.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case purchase.FieldCurrency:
+		case entpurchase.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field currency", values[i])
 			} else if value.Valid {
 				_m.Currency = value.String
 			}
-		case purchase.FieldTotal:
+		case entpurchase.FieldTotal:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total", values[i])
 			} else if value.Valid {
 				_m.Total = value.Int64
 			}
-		case purchase.FieldTenantId:
+		case entpurchase.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case purchase.FieldVendorId:
+		case entpurchase.FieldVendorId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field vendor_id", values[i])
 			} else if value.Valid {

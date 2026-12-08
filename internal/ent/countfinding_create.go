@@ -9,10 +9,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/countfinding"
-	"github.com/lesomnus/loft/internal/ent/inventorycount"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entcountfinding "github.com/lesomnus/loft/internal/ent/countfinding"
+	entinventorycount "github.com/lesomnus/loft/internal/ent/inventorycount"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -289,11 +289,11 @@ func (_c *CountFindingCreate) sqlSave(ctx context.Context) (*CountFinding, error
 func (_c *CountFindingCreate) createSpec() (*CountFinding, *sqlgraph.CreateSpec) {
 	var (
 		_node = &CountFinding{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(countfinding.Table, sqlgraph.NewFieldSpec(countfinding.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entcountfinding.Table, sqlgraph.NewFieldSpec(entcountfinding.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &CountFinding{config: _c.config}
-		_spec.Returning = countfinding.Columns
+		_spec.Returning = entcountfinding.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -308,58 +308,58 @@ func (_c *CountFindingCreate) createSpec() (*CountFinding, *sqlgraph.CreateSpec)
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(countfinding.FieldDesc, field.TypeString, value)
+		_spec.SetField(entcountfinding.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.LabelId(); ok {
-		_spec.SetField(countfinding.FieldLabelId, field.TypeUuid, value)
+		_spec.SetField(entcountfinding.FieldLabelId, field.TypeUuid, value)
 		_node.LabelId = &value
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(countfinding.FieldKind, field.TypeString, value)
+		_spec.SetField(entcountfinding.FieldKind, field.TypeString, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.ObservedParentId(); ok {
-		_spec.SetField(countfinding.FieldObservedParentId, field.TypeUuid, value)
+		_spec.SetField(entcountfinding.FieldObservedParentId, field.TypeUuid, value)
 		_node.ObservedParentId = &value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(countfinding.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcountfinding.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(countfinding.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entcountfinding.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.ExpectedParentId(); ok {
-		_spec.SetField(countfinding.FieldExpectedParentId, field.TypeUuid, value)
+		_spec.SetField(entcountfinding.FieldExpectedParentId, field.TypeUuid, value)
 		_node.ExpectedParentId = &value
 	}
 	if value, ok := _c.mutation.DateSeen(); ok {
-		_spec.SetField(countfinding.FieldDateSeen, field.TypeTime, value)
+		_spec.SetField(entcountfinding.FieldDateSeen, field.TypeTime, value)
 		_node.DateSeen = value
 	}
 	if value, ok := _c.mutation.RecordedBy(); ok {
-		_spec.SetField(countfinding.FieldRecordedBy, field.TypeUuid, value)
+		_spec.SetField(entcountfinding.FieldRecordedBy, field.TypeUuid, value)
 		_node.RecordedBy = &value
 	}
 	if value, ok := _c.mutation.Resolution(); ok {
-		_spec.SetField(countfinding.FieldResolution, field.TypeString, value)
+		_spec.SetField(entcountfinding.FieldResolution, field.TypeString, value)
 		_node.Resolution = value
 	}
 	if value, ok := _c.mutation.DateResolved(); ok {
-		_spec.SetField(countfinding.FieldDateResolved, field.TypeTime, value)
+		_spec.SetField(entcountfinding.FieldDateResolved, field.TypeTime, value)
 		_node.DateResolved = &value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   countfinding.TenantTable,
-			Columns: []string{countfinding.TenantColumn},
+			Table:   entcountfinding.TenantTable,
+			Columns: []string{entcountfinding.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -372,11 +372,11 @@ func (_c *CountFindingCreate) createSpec() (*CountFinding, *sqlgraph.CreateSpec)
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   countfinding.CountTable,
-			Columns: []string{countfinding.CountColumn},
+			Table:   entcountfinding.CountTable,
+			Columns: []string{entcountfinding.CountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(inventorycount.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entinventorycount.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -389,11 +389,11 @@ func (_c *CountFindingCreate) createSpec() (*CountFinding, *sqlgraph.CreateSpec)
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   countfinding.AssetTable,
-			Columns: []string{countfinding.AssetColumn},
+			Table:   entcountfinding.AssetTable,
+			Columns: []string{entcountfinding.AssetColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

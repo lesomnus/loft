@@ -8,11 +8,11 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/stock"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entstock "github.com/lesomnus/loft/internal/ent/stock"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -23,7 +23,7 @@ import (
 type StockQuery struct {
 	config
 	ctx        *QueryContext
-	order      []stock.OrderOption
+	order      []entstock.OrderOption
 	inters     []Interceptor
 	predicates []predicate.Stock
 	withTenant *TenantQuery
@@ -61,7 +61,7 @@ func (_q *StockQuery) Unique(unique bool) *StockQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *StockQuery) Order(o ...stock.OrderOption) *StockQuery {
+func (_q *StockQuery) Order(o ...entstock.OrderOption) *StockQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -78,9 +78,9 @@ func (_q *StockQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(stock.Table, stock.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, stock.TenantTable, stock.TenantColumn),
+			sqlgraph.From(entstock.Table, entstock.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entstock.TenantTable, entstock.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -100,9 +100,9 @@ func (_q *StockQuery) QueryModel() *ItemModelQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(stock.Table, stock.FieldId, selector),
-			sqlgraph.To(itemmodel.Table, itemmodel.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, stock.ModelTable, stock.ModelColumn),
+			sqlgraph.From(entstock.Table, entstock.FieldId, selector),
+			sqlgraph.To(entitemmodel.Table, entitemmodel.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entstock.ModelTable, entstock.ModelColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -122,9 +122,9 @@ func (_q *StockQuery) QuerySpace() *AssetQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(stock.Table, stock.FieldId, selector),
-			sqlgraph.To(asset.Table, asset.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, stock.SpaceTable, stock.SpaceColumn),
+			sqlgraph.From(entstock.Table, entstock.FieldId, selector),
+			sqlgraph.To(entasset.Table, entasset.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entstock.SpaceTable, entstock.SpaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -140,7 +140,7 @@ func (_q *StockQuery) First(ctx context.Context) (*Stock, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{stock.Label}
+		return nil, &NotFoundError{entstock.Label}
 	}
 	return nodes[0], nil
 }
@@ -162,7 +162,7 @@ func (_q *StockQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{stock.Label}
+		err = &NotFoundError{entstock.Label}
 		return
 	}
 	return ids[0], nil
@@ -189,9 +189,9 @@ func (_q *StockQuery) Only(ctx context.Context) (*Stock, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{stock.Label}
+		return nil, &NotFoundError{entstock.Label}
 	default:
-		return nil, &NotSingularError{stock.Label}
+		return nil, &NotSingularError{entstock.Label}
 	}
 }
 
@@ -216,9 +216,9 @@ func (_q *StockQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{stock.Label}
+		err = &NotFoundError{entstock.Label}
 	default:
-		err = &NotSingularError{stock.Label}
+		err = &NotSingularError{entstock.Label}
 	}
 	return
 }
@@ -257,7 +257,7 @@ func (_q *StockQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(stock.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entstock.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -321,7 +321,7 @@ func (_q *StockQuery) Clone() *StockQuery {
 	return &StockQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]stock.OrderOption{}, _q.order...),
+		order:      append([]entstock.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Stock{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -378,14 +378,14 @@ func (_q *StockQuery) WithSpace(opts ...func(*AssetQuery)) *StockQuery {
 //	}
 //
 //	client.Stock.Query().
-//		GroupBy(stock.FieldName).
+//		GroupBy(entstock.FieldName).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *StockQuery) GroupBy(field string, fields ...string) *StockGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &StockGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = stock.Label
+	grbuild.label = entstock.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -400,12 +400,12 @@ func (_q *StockQuery) GroupBy(field string, fields ...string) *StockGroupBy {
 //	}
 //
 //	client.Stock.Query().
-//		Select(stock.FieldName).
+//		Select(entstock.FieldName).
 //		Scan(ctx, &v)
 func (_q *StockQuery) Select(fields ...string) *StockSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &StockSelect{StockQuery: _q}
-	sbuild.label = stock.Label
+	sbuild.label = entstock.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -427,7 +427,7 @@ func (_q *StockQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !stock.ValidColumn(f) {
+		if !entstock.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -506,7 +506,7 @@ func (_q *StockQuery) loadTenant(ctx context.Context, query *TenantQuery, nodes 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -535,7 +535,7 @@ func (_q *StockQuery) loadModel(ctx context.Context, query *ItemModelQuery, node
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(itemmodel.IdIn(ids...))
+	query.Where(entitemmodel.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -564,7 +564,7 @@ func (_q *StockQuery) loadSpace(ctx context.Context, query *AssetQuery, nodes []
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(asset.IdIn(ids...))
+	query.Where(entasset.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -594,7 +594,7 @@ func (_q *StockQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *StockQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(stock.Table, stock.Columns, sqlgraph.NewFieldSpec(stock.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entstock.Table, entstock.Columns, sqlgraph.NewFieldSpec(entstock.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -603,20 +603,20 @@ func (_q *StockQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, stock.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entstock.FieldId)
 		for i := range fields {
-			if fields[i] != stock.FieldId {
+			if fields[i] != entstock.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(stock.FieldTenantId)
+			_spec.Node.AddColumnOnce(entstock.FieldTenantId)
 		}
 		if _q.withModel != nil {
-			_spec.Node.AddColumnOnce(stock.FieldModelId)
+			_spec.Node.AddColumnOnce(entstock.FieldModelId)
 		}
 		if _q.withSpace != nil {
-			_spec.Node.AddColumnOnce(stock.FieldSpaceId)
+			_spec.Node.AddColumnOnce(entstock.FieldSpaceId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -644,10 +644,10 @@ func (_q *StockQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *StockQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(stock.Table)
+	t1 := builder.Table(entstock.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = stock.Columns
+		columns = entstock.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

@@ -9,8 +9,6 @@ import (
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
-	stock "github.com/lesomnus/loft/internal/ent/stock"
-	stockmovement "github.com/lesomnus/loft/internal/ent/stockmovement"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -23,6 +21,11 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entStock "github.com/lesomnus/loft/internal/ent/stock"
+	entStockMovement "github.com/lesomnus/loft/internal/ent/stockmovement"
 )
 
 type StockServiceServer struct {
@@ -58,7 +61,7 @@ func StockNarrow(ctx context.Context, scope Scope, p predicate.Stock) (predicate
 	ps := make([]predicate.Stock, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, stock.DateErasedIsNil())
+	ps = append(ps, entStock.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -78,7 +81,7 @@ func StockNarrow(ctx context.Context, scope Scope, p predicate.Stock) (predicate
 	case 1:
 		return ps[0], nil
 	default:
-		return stock.And(ps...), nil
+		return entStock.And(ps...), nil
 	}
 }
 
@@ -324,41 +327,41 @@ func (s StockServiceServer) Get(ctx context.Context, req *loft.StockGetRequest) 
 }
 
 func selectStockKey(q *ent.StockQuery) {
-	q.Select(stock.FieldId)
+	q.Select(entStock.FieldId)
 }
 
 func StockSelectedFields(m *loft.StockSelect) []string {
 	if m.GetAll() {
-		return stock.Columns
+		return entStock.Columns
 	}
 
-	vs := make([]string, 0, len(stock.Columns))
+	vs := make([]string, 0, len(entStock.Columns))
 	{
-		vs = append(vs, stock.FieldId)
+		vs = append(vs, entStock.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, stock.FieldName)
+		vs = append(vs, entStock.FieldName)
 	}
 	if m.GetLabels() {
-		vs = append(vs, stock.FieldLabels)
+		vs = append(vs, entStock.FieldLabels)
 	}
 	if m.GetQuantity() {
-		vs = append(vs, stock.FieldQuantity)
+		vs = append(vs, entStock.FieldQuantity)
 	}
 	if m.GetThreshold() {
-		vs = append(vs, stock.FieldThreshold)
+		vs = append(vs, entStock.FieldThreshold)
 	}
 	if m.GetUnit() {
-		vs = append(vs, stock.FieldUnit)
+		vs = append(vs, entStock.FieldUnit)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, stock.FieldDateUpdated)
+		vs = append(vs, entStock.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, stock.FieldDateErased)
+		vs = append(vs, entStock.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, stock.FieldDateCreated)
+		vs = append(vs, entStock.FieldDateCreated)
 	}
 
 	return vs
@@ -480,7 +483,7 @@ func StockGetKey(ctx context.Context, db *ent.Client, ref *loft.StockRef) (uuid.
 var stockOrmEntity = ormpatch.MustEntityOf(loft.File_loft_stock_proto, "Stock")
 
 var stockPatchColumns = entpatch.Columns{
-	1: stock.FieldId, 2: stock.TenantColumn, 5: stock.FieldName, 7: stock.FieldLabels, 8: stock.ModelColumn, 9: stock.SpaceColumn, 10: stock.FieldQuantity, 11: stock.FieldThreshold, 12: stock.FieldUnit, 13: stock.FieldDateUpdated, 14: stock.FieldDateErased, 15: stock.FieldDateCreated}
+	1: entStock.FieldId, 2: entStock.TenantColumn, 5: entStock.FieldName, 7: entStock.FieldLabels, 8: entStock.ModelColumn, 9: entStock.SpaceColumn, 10: entStock.FieldQuantity, 11: entStock.FieldThreshold, 12: entStock.FieldUnit, 13: entStock.FieldDateUpdated, 14: entStock.FieldDateErased, 15: entStock.FieldDateCreated}
 
 func (s StockServiceServer) apply(ctx context.Context, ref *loft.StockRef, doc *patchpb.Patch, by string) (*loft.Stock, error) {
 	plan := &ormpatch.Plan{Entity: stockOrmEntity}
@@ -526,7 +529,7 @@ func (s StockServiceServer) apply(ctx context.Context, ref *loft.StockRef, doc *
 	}
 	at := &loft.StockRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, stock.IdEQ(k))
+	p, err := s.narrow(ctx, entStock.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -649,7 +652,7 @@ func (s StockServiceServer) Erase(ctx context.Context, req *loft.StockRef) (*lof
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Stock.Query().Where(p).Select(stock.FieldId).Only(ctx)
+			v, err = st.Db.Stock.Query().Where(p).Select(entStock.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -662,7 +665,7 @@ func (s StockServiceServer) Erase(ctx context.Context, req *loft.StockRef) (*lof
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = stock.And(p, stock.IdEQ(v.Id))
+		p = entStock.And(p, entStock.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -707,7 +710,7 @@ func StockPick(req *loft.StockRef) (predicate.Stock, error) {
 		return nil, err
 	}
 
-	return stock.And(stock.DateErasedIsNil(), p), nil
+	return entStock.And(entStock.DateErasedIsNil(), p), nil
 }
 
 func pickStock(req *loft.StockRef) (predicate.Stock, error) {
@@ -716,7 +719,7 @@ func pickStock(req *loft.StockRef) (predicate.Stock, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return stock.IdEQ(v), nil
+			return entStock.IdEQ(v), nil
 		}
 	case loft.StockRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Stock")
@@ -774,7 +777,7 @@ func StockMovementNarrow(ctx context.Context, scope Scope, p predicate.StockMove
 	case 1:
 		return ps[0], nil
 	default:
-		return stockmovement.And(ps...), nil
+		return entStockMovement.And(ps...), nil
 	}
 }
 
@@ -1011,41 +1014,41 @@ func (s StockMovementServiceServer) Get(ctx context.Context, req *loft.StockMove
 }
 
 func selectStockMovementKey(q *ent.StockMovementQuery) {
-	q.Select(stockmovement.FieldId)
+	q.Select(entStockMovement.FieldId)
 }
 
 func StockMovementSelectedFields(m *loft.StockMovementSelect) []string {
 	if m.GetAll() {
-		return stockmovement.Columns
+		return entStockMovement.Columns
 	}
 
-	vs := make([]string, 0, len(stockmovement.Columns))
+	vs := make([]string, 0, len(entStockMovement.Columns))
 	{
-		vs = append(vs, stockmovement.FieldId)
+		vs = append(vs, entStockMovement.FieldId)
 	}
 	if m.GetDelta() {
-		vs = append(vs, stockmovement.FieldDelta)
+		vs = append(vs, entStockMovement.FieldDelta)
 	}
 	if m.GetReason() {
-		vs = append(vs, stockmovement.FieldReason)
+		vs = append(vs, entStockMovement.FieldReason)
 	}
 	if m.GetRefId() {
-		vs = append(vs, stockmovement.FieldRefId)
+		vs = append(vs, entStockMovement.FieldRefId)
 	}
 	if m.GetDateOccurred() {
-		vs = append(vs, stockmovement.FieldDateOccurred)
+		vs = append(vs, entStockMovement.FieldDateOccurred)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, stockmovement.FieldDateUpdated)
+		vs = append(vs, entStockMovement.FieldDateUpdated)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, stockmovement.FieldDateCreated)
+		vs = append(vs, entStockMovement.FieldDateCreated)
 	}
 	if m.GetEventId() {
-		vs = append(vs, stockmovement.FieldEventId)
+		vs = append(vs, entStockMovement.FieldEventId)
 	}
 	if m.GetBalance() {
-		vs = append(vs, stockmovement.FieldBalance)
+		vs = append(vs, entStockMovement.FieldBalance)
 	}
 
 	return vs
@@ -1152,7 +1155,7 @@ func StockMovementGetKey(ctx context.Context, db *ent.Client, ref *loft.StockMov
 var stockMovementOrmEntity = ormpatch.MustEntityOf(loft.File_loft_stock_proto, "StockMovement")
 
 var stockMovementPatchColumns = entpatch.Columns{
-	1: stockmovement.FieldId, 2: stockmovement.TenantColumn, 8: stockmovement.StockColumn, 9: stockmovement.FieldDelta, 10: stockmovement.FieldReason, 11: stockmovement.FieldRefId, 12: stockmovement.FieldDateOccurred, 13: stockmovement.FieldDateUpdated, 15: stockmovement.FieldDateCreated, 16: stockmovement.FieldEventId, 17: stockmovement.FieldBalance}
+	1: entStockMovement.FieldId, 2: entStockMovement.TenantColumn, 8: entStockMovement.StockColumn, 9: entStockMovement.FieldDelta, 10: entStockMovement.FieldReason, 11: entStockMovement.FieldRefId, 12: entStockMovement.FieldDateOccurred, 13: entStockMovement.FieldDateUpdated, 15: entStockMovement.FieldDateCreated, 16: entStockMovement.FieldEventId, 17: entStockMovement.FieldBalance}
 
 func (s StockMovementServiceServer) apply(ctx context.Context, ref *loft.StockMovementRef, doc *patchpb.Patch, by string) (*loft.StockMovement, error) {
 	plan := &ormpatch.Plan{Entity: stockMovementOrmEntity}
@@ -1198,7 +1201,7 @@ func (s StockMovementServiceServer) apply(ctx context.Context, ref *loft.StockMo
 	}
 	at := &loft.StockMovementRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, stockmovement.IdEQ(k))
+	p, err := s.narrow(ctx, entStockMovement.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -1321,7 +1324,7 @@ func (s StockMovementServiceServer) Erase(ctx context.Context, req *loft.StockMo
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.StockMovement.Query().Where(p).Select(stockmovement.FieldId).Only(ctx)
+			v, err = st.Db.StockMovement.Query().Where(p).Select(entStockMovement.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -1334,7 +1337,7 @@ func (s StockMovementServiceServer) Erase(ctx context.Context, req *loft.StockMo
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = stockmovement.And(p, stockmovement.IdEQ(v.Id))
+		p = entStockMovement.And(p, entStockMovement.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -1370,7 +1373,7 @@ func StockMovementPick(req *loft.StockMovementRef) (predicate.StockMovement, err
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return stockmovement.IdEQ(v), nil
+			return entStockMovement.IdEQ(v), nil
 		}
 	case loft.StockMovementRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: StockMovement")

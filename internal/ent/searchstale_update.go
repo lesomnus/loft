@@ -9,7 +9,7 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/searchstale"
+	entsearchstale "github.com/lesomnus/loft/internal/ent/searchstale"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -96,7 +96,7 @@ func (_u *SearchStaleUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Se
 }
 
 func (_u *SearchStaleUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(searchstale.Table, searchstale.Columns, sqlgraph.NewFieldSpec(searchstale.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entsearchstale.Table, entsearchstale.Columns, sqlgraph.NewFieldSpec(entsearchstale.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -105,24 +105,24 @@ func (_u *SearchStaleUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		}
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(searchstale.FieldKind, field.TypeString, value)
+		_spec.SetField(entsearchstale.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(searchstale.FieldKind); ok {
-		_spec.SetField(searchstale.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldKind); ok {
+		_spec.SetField(entsearchstale.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Key(); ok {
-		_spec.SetField(searchstale.FieldKey, field.TypeUuid, value)
+		_spec.SetField(entsearchstale.FieldKey, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(searchstale.FieldKey); ok {
-		_spec.SetField(searchstale.FieldKey, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldKey); ok {
+		_spec.SetField(entsearchstale.FieldKey, field.TypeUuid, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(searchstale.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entsearchstale.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{searchstale.Label}
+			err = &NotFoundError{entsearchstale.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -221,7 +221,7 @@ func (_u *SearchStaleUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) 
 }
 
 func (_u *SearchStaleUpdateOne) sqlSave(ctx context.Context) (_node *SearchStale, err error) {
-	_spec := sqlgraph.NewUpdateSpec(searchstale.Table, searchstale.Columns, sqlgraph.NewFieldSpec(searchstale.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entsearchstale.Table, entsearchstale.Columns, sqlgraph.NewFieldSpec(entsearchstale.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "SearchStale.id" for update`)}
@@ -229,12 +229,12 @@ func (_u *SearchStaleUpdateOne) sqlSave(ctx context.Context) (_node *SearchStale
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, searchstale.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entsearchstale.FieldId)
 		for _, f := range fields {
-			if !searchstale.ValidColumn(f) {
+			if !entsearchstale.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != searchstale.FieldId {
+			if f != entsearchstale.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -247,19 +247,19 @@ func (_u *SearchStaleUpdateOne) sqlSave(ctx context.Context) (_node *SearchStale
 		}
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(searchstale.FieldKind, field.TypeString, value)
+		_spec.SetField(entsearchstale.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(searchstale.FieldKind); ok {
-		_spec.SetField(searchstale.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldKind); ok {
+		_spec.SetField(entsearchstale.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Key(); ok {
-		_spec.SetField(searchstale.FieldKey, field.TypeUuid, value)
+		_spec.SetField(entsearchstale.FieldKey, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(searchstale.FieldKey); ok {
-		_spec.SetField(searchstale.FieldKey, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldKey); ok {
+		_spec.SetField(entsearchstale.FieldKey, field.TypeUuid, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(searchstale.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entsearchstale.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &SearchStale{config: _u.config}
@@ -267,7 +267,7 @@ func (_u *SearchStaleUpdateOne) sqlSave(ctx context.Context) (_node *SearchStale
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{searchstale.Label}
+			err = &NotFoundError{entsearchstale.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

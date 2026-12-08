@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/stock"
-	"github.com/lesomnus/loft/internal/ent/stockmovement"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entstock "github.com/lesomnus/loft/internal/ent/stock"
+	entstockmovement "github.com/lesomnus/loft/internal/ent/stockmovement"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -222,11 +222,11 @@ func (_c *StockMovementCreate) sqlSave(ctx context.Context) (*StockMovement, err
 func (_c *StockMovementCreate) createSpec() (*StockMovement, *sqlgraph.CreateSpec) {
 	var (
 		_node = &StockMovement{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(stockmovement.Table, sqlgraph.NewFieldSpec(stockmovement.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entstockmovement.Table, sqlgraph.NewFieldSpec(entstockmovement.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &StockMovement{config: _c.config}
-		_spec.Returning = stockmovement.Columns
+		_spec.Returning = entstockmovement.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -241,46 +241,46 @@ func (_c *StockMovementCreate) createSpec() (*StockMovement, *sqlgraph.CreateSpe
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Delta(); ok {
-		_spec.SetField(stockmovement.FieldDelta, field.TypeInt64, value)
+		_spec.SetField(entstockmovement.FieldDelta, field.TypeInt64, value)
 		_node.Delta = value
 	}
 	if value, ok := _c.mutation.Reason(); ok {
-		_spec.SetField(stockmovement.FieldReason, field.TypeString, value)
+		_spec.SetField(entstockmovement.FieldReason, field.TypeString, value)
 		_node.Reason = value
 	}
 	if value, ok := _c.mutation.RefId(); ok {
-		_spec.SetField(stockmovement.FieldRefId, field.TypeUuid, value)
+		_spec.SetField(entstockmovement.FieldRefId, field.TypeUuid, value)
 		_node.RefId = &value
 	}
 	if value, ok := _c.mutation.DateOccurred(); ok {
-		_spec.SetField(stockmovement.FieldDateOccurred, field.TypeTime, value)
+		_spec.SetField(entstockmovement.FieldDateOccurred, field.TypeTime, value)
 		_node.DateOccurred = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(stockmovement.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entstockmovement.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(stockmovement.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entstockmovement.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.EventId(); ok {
-		_spec.SetField(stockmovement.FieldEventId, field.TypeUuid, value)
+		_spec.SetField(entstockmovement.FieldEventId, field.TypeUuid, value)
 		_node.EventId = value
 	}
 	if value, ok := _c.mutation.Balance(); ok {
-		_spec.SetField(stockmovement.FieldBalance, field.TypeInt64, value)
+		_spec.SetField(entstockmovement.FieldBalance, field.TypeInt64, value)
 		_node.Balance = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   stockmovement.TenantTable,
-			Columns: []string{stockmovement.TenantColumn},
+			Table:   entstockmovement.TenantTable,
+			Columns: []string{entstockmovement.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -293,11 +293,11 @@ func (_c *StockMovementCreate) createSpec() (*StockMovement, *sqlgraph.CreateSpe
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   stockmovement.StockTable,
-			Columns: []string{stockmovement.StockColumn},
+			Table:   entstockmovement.StockTable,
+			Columns: []string{entstockmovement.StockColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(stock.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entstock.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

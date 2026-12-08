@@ -8,10 +8,10 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/placement"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entplacement "github.com/lesomnus/loft/internal/ent/placement"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -22,7 +22,7 @@ import (
 type PlacementQuery struct {
 	config
 	ctx        *QueryContext
-	order      []placement.OrderOption
+	order      []entplacement.OrderOption
 	inters     []Interceptor
 	predicates []predicate.Placement
 	withTenant *TenantQuery
@@ -60,7 +60,7 @@ func (_q *PlacementQuery) Unique(unique bool) *PlacementQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *PlacementQuery) Order(o ...placement.OrderOption) *PlacementQuery {
+func (_q *PlacementQuery) Order(o ...entplacement.OrderOption) *PlacementQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -77,9 +77,9 @@ func (_q *PlacementQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(placement.Table, placement.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, placement.TenantTable, placement.TenantColumn),
+			sqlgraph.From(entplacement.Table, entplacement.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entplacement.TenantTable, entplacement.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -99,9 +99,9 @@ func (_q *PlacementQuery) QueryChild() *AssetQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(placement.Table, placement.FieldId, selector),
-			sqlgraph.To(asset.Table, asset.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, placement.ChildTable, placement.ChildColumn),
+			sqlgraph.From(entplacement.Table, entplacement.FieldId, selector),
+			sqlgraph.To(entasset.Table, entasset.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entplacement.ChildTable, entplacement.ChildColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -121,9 +121,9 @@ func (_q *PlacementQuery) QueryParent() *AssetQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(placement.Table, placement.FieldId, selector),
-			sqlgraph.To(asset.Table, asset.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, placement.ParentTable, placement.ParentColumn),
+			sqlgraph.From(entplacement.Table, entplacement.FieldId, selector),
+			sqlgraph.To(entasset.Table, entasset.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entplacement.ParentTable, entplacement.ParentColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -139,7 +139,7 @@ func (_q *PlacementQuery) First(ctx context.Context) (*Placement, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{placement.Label}
+		return nil, &NotFoundError{entplacement.Label}
 	}
 	return nodes[0], nil
 }
@@ -161,7 +161,7 @@ func (_q *PlacementQuery) FirstId(ctx context.Context) (id uuid.UUID, err error)
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{placement.Label}
+		err = &NotFoundError{entplacement.Label}
 		return
 	}
 	return ids[0], nil
@@ -188,9 +188,9 @@ func (_q *PlacementQuery) Only(ctx context.Context) (*Placement, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{placement.Label}
+		return nil, &NotFoundError{entplacement.Label}
 	default:
-		return nil, &NotSingularError{placement.Label}
+		return nil, &NotSingularError{entplacement.Label}
 	}
 }
 
@@ -215,9 +215,9 @@ func (_q *PlacementQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) 
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{placement.Label}
+		err = &NotFoundError{entplacement.Label}
 	default:
-		err = &NotSingularError{placement.Label}
+		err = &NotSingularError{entplacement.Label}
 	}
 	return
 }
@@ -256,7 +256,7 @@ func (_q *PlacementQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) 
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(placement.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entplacement.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -320,7 +320,7 @@ func (_q *PlacementQuery) Clone() *PlacementQuery {
 	return &PlacementQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]placement.OrderOption{}, _q.order...),
+		order:      append([]entplacement.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Placement{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -377,14 +377,14 @@ func (_q *PlacementQuery) WithParent(opts ...func(*AssetQuery)) *PlacementQuery 
 //	}
 //
 //	client.Placement.Query().
-//		GroupBy(placement.FieldMode).
+//		GroupBy(entplacement.FieldMode).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *PlacementQuery) GroupBy(field string, fields ...string) *PlacementGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &PlacementGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = placement.Label
+	grbuild.label = entplacement.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -399,12 +399,12 @@ func (_q *PlacementQuery) GroupBy(field string, fields ...string) *PlacementGrou
 //	}
 //
 //	client.Placement.Query().
-//		Select(placement.FieldMode).
+//		Select(entplacement.FieldMode).
 //		Scan(ctx, &v)
 func (_q *PlacementQuery) Select(fields ...string) *PlacementSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &PlacementSelect{PlacementQuery: _q}
-	sbuild.label = placement.Label
+	sbuild.label = entplacement.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -426,7 +426,7 @@ func (_q *PlacementQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !placement.ValidColumn(f) {
+		if !entplacement.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -505,7 +505,7 @@ func (_q *PlacementQuery) loadTenant(ctx context.Context, query *TenantQuery, no
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -534,7 +534,7 @@ func (_q *PlacementQuery) loadChild(ctx context.Context, query *AssetQuery, node
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(asset.IdIn(ids...))
+	query.Where(entasset.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -563,7 +563,7 @@ func (_q *PlacementQuery) loadParent(ctx context.Context, query *AssetQuery, nod
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(asset.IdIn(ids...))
+	query.Where(entasset.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -593,7 +593,7 @@ func (_q *PlacementQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *PlacementQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(placement.Table, placement.Columns, sqlgraph.NewFieldSpec(placement.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entplacement.Table, entplacement.Columns, sqlgraph.NewFieldSpec(entplacement.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -602,20 +602,20 @@ func (_q *PlacementQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, placement.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entplacement.FieldId)
 		for i := range fields {
-			if fields[i] != placement.FieldId {
+			if fields[i] != entplacement.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(placement.FieldTenantId)
+			_spec.Node.AddColumnOnce(entplacement.FieldTenantId)
 		}
 		if _q.withChild != nil {
-			_spec.Node.AddColumnOnce(placement.FieldChildId)
+			_spec.Node.AddColumnOnce(entplacement.FieldChildId)
 		}
 		if _q.withParent != nil {
-			_spec.Node.AddColumnOnce(placement.FieldParentId)
+			_spec.Node.AddColumnOnce(entplacement.FieldParentId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -643,10 +643,10 @@ func (_q *PlacementQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *PlacementQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(placement.Table)
+	t1 := builder.Table(entplacement.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = placement.Columns
+		columns = entplacement.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

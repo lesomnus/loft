@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/allocation"
+	entallocation "github.com/lesomnus/loft/internal/ent/allocation"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -220,7 +220,7 @@ func (_u *AllocationUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(allocation.Table, allocation.Columns, sqlgraph.NewFieldSpec(allocation.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entallocation.Table, entallocation.Columns, sqlgraph.NewFieldSpec(entallocation.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -229,72 +229,72 @@ func (_u *AllocationUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(allocation.FieldKind, field.TypeString, value)
+		_spec.SetField(entallocation.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldKind); ok {
-		_spec.SetField(allocation.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldKind); ok {
+		_spec.SetField(entallocation.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.RefId(); ok {
-		_spec.SetField(allocation.FieldRefId, field.TypeUuid, value)
+		_spec.SetField(entallocation.FieldRefId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldRefId); ok {
-		_spec.SetField(allocation.FieldRefId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldRefId); ok {
+		_spec.SetField(entallocation.FieldRefId, field.TypeUuid, e)
 	}
 	if _u.mutation.RefIdCleared() {
-		_spec.ClearField(allocation.FieldRefId, field.TypeUuid)
+		_spec.ClearField(entallocation.FieldRefId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DateStart(); ok {
-		_spec.SetField(allocation.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entallocation.FieldDateStart, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldDateStart); ok {
-		_spec.SetField(allocation.FieldDateStart, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldDateStart); ok {
+		_spec.SetField(entallocation.FieldDateStart, field.TypeTime, e)
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(allocation.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entallocation.FieldDateStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateEnd(); ok {
-		_spec.SetField(allocation.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entallocation.FieldDateEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldDateEnd); ok {
-		_spec.SetField(allocation.FieldDateEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldDateEnd); ok {
+		_spec.SetField(entallocation.FieldDateEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(allocation.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entallocation.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(allocation.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entallocation.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldDateUpdated); ok {
-		_spec.SetField(allocation.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldDateUpdated); ok {
+		_spec.SetField(entallocation.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(allocation.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entallocation.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Blocking(); ok {
-		_spec.SetField(allocation.FieldBlocking, field.TypeBool, value)
+		_spec.SetField(entallocation.FieldBlocking, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldBlocking); ok {
-		_spec.SetField(allocation.FieldBlocking, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldBlocking); ok {
+		_spec.SetField(entallocation.FieldBlocking, field.TypeBool, e)
 	}
 	if value, ok := _u.mutation.Exclusive(); ok {
-		_spec.SetField(allocation.FieldExclusive, field.TypeBool, value)
+		_spec.SetField(entallocation.FieldExclusive, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldExclusive); ok {
-		_spec.SetField(allocation.FieldExclusive, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldExclusive); ok {
+		_spec.SetField(entallocation.FieldExclusive, field.TypeBool, e)
 	}
 	if value, ok := _u.mutation.Units(); ok {
-		_spec.SetField(allocation.FieldUnits, field.TypeUint32, value)
+		_spec.SetField(entallocation.FieldUnits, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldUnits); ok {
-		_spec.SetField(allocation.FieldUnits, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldUnits); ok {
+		_spec.SetField(entallocation.FieldUnits, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedUnits(); ok {
-		_spec.AddField(allocation.FieldUnits, field.TypeUint32, value)
+		_spec.AddField(entallocation.FieldUnits, field.TypeUint32, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{allocation.Label}
+			err = &NotFoundError{entallocation.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -516,7 +516,7 @@ func (_u *AllocationUpdateOne) sqlSave(ctx context.Context) (_node *Allocation, 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(allocation.Table, allocation.Columns, sqlgraph.NewFieldSpec(allocation.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entallocation.Table, entallocation.Columns, sqlgraph.NewFieldSpec(entallocation.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Allocation.id" for update`)}
@@ -524,12 +524,12 @@ func (_u *AllocationUpdateOne) sqlSave(ctx context.Context) (_node *Allocation, 
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, allocation.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entallocation.FieldId)
 		for _, f := range fields {
-			if !allocation.ValidColumn(f) {
+			if !entallocation.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != allocation.FieldId {
+			if f != entallocation.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -542,67 +542,67 @@ func (_u *AllocationUpdateOne) sqlSave(ctx context.Context) (_node *Allocation, 
 		}
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(allocation.FieldKind, field.TypeString, value)
+		_spec.SetField(entallocation.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldKind); ok {
-		_spec.SetField(allocation.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldKind); ok {
+		_spec.SetField(entallocation.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.RefId(); ok {
-		_spec.SetField(allocation.FieldRefId, field.TypeUuid, value)
+		_spec.SetField(entallocation.FieldRefId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldRefId); ok {
-		_spec.SetField(allocation.FieldRefId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldRefId); ok {
+		_spec.SetField(entallocation.FieldRefId, field.TypeUuid, e)
 	}
 	if _u.mutation.RefIdCleared() {
-		_spec.ClearField(allocation.FieldRefId, field.TypeUuid)
+		_spec.ClearField(entallocation.FieldRefId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DateStart(); ok {
-		_spec.SetField(allocation.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entallocation.FieldDateStart, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldDateStart); ok {
-		_spec.SetField(allocation.FieldDateStart, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldDateStart); ok {
+		_spec.SetField(entallocation.FieldDateStart, field.TypeTime, e)
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(allocation.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entallocation.FieldDateStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateEnd(); ok {
-		_spec.SetField(allocation.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entallocation.FieldDateEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldDateEnd); ok {
-		_spec.SetField(allocation.FieldDateEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldDateEnd); ok {
+		_spec.SetField(entallocation.FieldDateEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(allocation.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entallocation.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(allocation.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entallocation.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldDateUpdated); ok {
-		_spec.SetField(allocation.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldDateUpdated); ok {
+		_spec.SetField(entallocation.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(allocation.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entallocation.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Blocking(); ok {
-		_spec.SetField(allocation.FieldBlocking, field.TypeBool, value)
+		_spec.SetField(entallocation.FieldBlocking, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldBlocking); ok {
-		_spec.SetField(allocation.FieldBlocking, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldBlocking); ok {
+		_spec.SetField(entallocation.FieldBlocking, field.TypeBool, e)
 	}
 	if value, ok := _u.mutation.Exclusive(); ok {
-		_spec.SetField(allocation.FieldExclusive, field.TypeBool, value)
+		_spec.SetField(entallocation.FieldExclusive, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldExclusive); ok {
-		_spec.SetField(allocation.FieldExclusive, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldExclusive); ok {
+		_spec.SetField(entallocation.FieldExclusive, field.TypeBool, e)
 	}
 	if value, ok := _u.mutation.Units(); ok {
-		_spec.SetField(allocation.FieldUnits, field.TypeUint32, value)
+		_spec.SetField(entallocation.FieldUnits, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(allocation.FieldUnits); ok {
-		_spec.SetField(allocation.FieldUnits, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(entallocation.FieldUnits); ok {
+		_spec.SetField(entallocation.FieldUnits, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedUnits(); ok {
-		_spec.AddField(allocation.FieldUnits, field.TypeUint32, value)
+		_spec.AddField(entallocation.FieldUnits, field.TypeUint32, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Allocation{config: _u.config}
@@ -610,7 +610,7 @@ func (_u *AllocationUpdateOne) sqlSave(ctx context.Context) (_node *Allocation, 
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{allocation.Label}
+			err = &NotFoundError{entallocation.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

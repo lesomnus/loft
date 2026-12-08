@@ -8,11 +8,11 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/party"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/stewardship"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entstewardship "github.com/lesomnus/loft/internal/ent/stewardship"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -23,7 +23,7 @@ import (
 type StewardshipQuery struct {
 	config
 	ctx        *QueryContext
-	order      []stewardship.OrderOption
+	order      []entstewardship.OrderOption
 	inters     []Interceptor
 	predicates []predicate.Stewardship
 	withTenant *TenantQuery
@@ -61,7 +61,7 @@ func (_q *StewardshipQuery) Unique(unique bool) *StewardshipQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *StewardshipQuery) Order(o ...stewardship.OrderOption) *StewardshipQuery {
+func (_q *StewardshipQuery) Order(o ...entstewardship.OrderOption) *StewardshipQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -78,9 +78,9 @@ func (_q *StewardshipQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(stewardship.Table, stewardship.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, stewardship.TenantTable, stewardship.TenantColumn),
+			sqlgraph.From(entstewardship.Table, entstewardship.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entstewardship.TenantTable, entstewardship.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -100,9 +100,9 @@ func (_q *StewardshipQuery) QueryAsset() *AssetQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(stewardship.Table, stewardship.FieldId, selector),
-			sqlgraph.To(asset.Table, asset.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, stewardship.AssetTable, stewardship.AssetColumn),
+			sqlgraph.From(entstewardship.Table, entstewardship.FieldId, selector),
+			sqlgraph.To(entasset.Table, entasset.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entstewardship.AssetTable, entstewardship.AssetColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -122,9 +122,9 @@ func (_q *StewardshipQuery) QueryParty() *PartyQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(stewardship.Table, stewardship.FieldId, selector),
-			sqlgraph.To(party.Table, party.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, stewardship.PartyTable, stewardship.PartyColumn),
+			sqlgraph.From(entstewardship.Table, entstewardship.FieldId, selector),
+			sqlgraph.To(entparty.Table, entparty.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entstewardship.PartyTable, entstewardship.PartyColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -140,7 +140,7 @@ func (_q *StewardshipQuery) First(ctx context.Context) (*Stewardship, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{stewardship.Label}
+		return nil, &NotFoundError{entstewardship.Label}
 	}
 	return nodes[0], nil
 }
@@ -162,7 +162,7 @@ func (_q *StewardshipQuery) FirstId(ctx context.Context) (id uuid.UUID, err erro
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{stewardship.Label}
+		err = &NotFoundError{entstewardship.Label}
 		return
 	}
 	return ids[0], nil
@@ -189,9 +189,9 @@ func (_q *StewardshipQuery) Only(ctx context.Context) (*Stewardship, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{stewardship.Label}
+		return nil, &NotFoundError{entstewardship.Label}
 	default:
-		return nil, &NotSingularError{stewardship.Label}
+		return nil, &NotSingularError{entstewardship.Label}
 	}
 }
 
@@ -216,9 +216,9 @@ func (_q *StewardshipQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{stewardship.Label}
+		err = &NotFoundError{entstewardship.Label}
 	default:
-		err = &NotSingularError{stewardship.Label}
+		err = &NotSingularError{entstewardship.Label}
 	}
 	return
 }
@@ -257,7 +257,7 @@ func (_q *StewardshipQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(stewardship.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entstewardship.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -321,7 +321,7 @@ func (_q *StewardshipQuery) Clone() *StewardshipQuery {
 	return &StewardshipQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]stewardship.OrderOption{}, _q.order...),
+		order:      append([]entstewardship.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Stewardship{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -378,14 +378,14 @@ func (_q *StewardshipQuery) WithParty(opts ...func(*PartyQuery)) *StewardshipQue
 //	}
 //
 //	client.Stewardship.Query().
-//		GroupBy(stewardship.FieldRole).
+//		GroupBy(entstewardship.FieldRole).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *StewardshipQuery) GroupBy(field string, fields ...string) *StewardshipGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &StewardshipGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = stewardship.Label
+	grbuild.label = entstewardship.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -400,12 +400,12 @@ func (_q *StewardshipQuery) GroupBy(field string, fields ...string) *Stewardship
 //	}
 //
 //	client.Stewardship.Query().
-//		Select(stewardship.FieldRole).
+//		Select(entstewardship.FieldRole).
 //		Scan(ctx, &v)
 func (_q *StewardshipQuery) Select(fields ...string) *StewardshipSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &StewardshipSelect{StewardshipQuery: _q}
-	sbuild.label = stewardship.Label
+	sbuild.label = entstewardship.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -427,7 +427,7 @@ func (_q *StewardshipQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !stewardship.ValidColumn(f) {
+		if !entstewardship.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -506,7 +506,7 @@ func (_q *StewardshipQuery) loadTenant(ctx context.Context, query *TenantQuery, 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -535,7 +535,7 @@ func (_q *StewardshipQuery) loadAsset(ctx context.Context, query *AssetQuery, no
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(asset.IdIn(ids...))
+	query.Where(entasset.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -564,7 +564,7 @@ func (_q *StewardshipQuery) loadParty(ctx context.Context, query *PartyQuery, no
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(party.IdIn(ids...))
+	query.Where(entparty.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -594,7 +594,7 @@ func (_q *StewardshipQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *StewardshipQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(stewardship.Table, stewardship.Columns, sqlgraph.NewFieldSpec(stewardship.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entstewardship.Table, entstewardship.Columns, sqlgraph.NewFieldSpec(entstewardship.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -603,20 +603,20 @@ func (_q *StewardshipQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, stewardship.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entstewardship.FieldId)
 		for i := range fields {
-			if fields[i] != stewardship.FieldId {
+			if fields[i] != entstewardship.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(stewardship.FieldTenantId)
+			_spec.Node.AddColumnOnce(entstewardship.FieldTenantId)
 		}
 		if _q.withAsset != nil {
-			_spec.Node.AddColumnOnce(stewardship.FieldAssetId)
+			_spec.Node.AddColumnOnce(entstewardship.FieldAssetId)
 		}
 		if _q.withParty != nil {
-			_spec.Node.AddColumnOnce(stewardship.FieldPartyId)
+			_spec.Node.AddColumnOnce(entstewardship.FieldPartyId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -644,10 +644,10 @@ func (_q *StewardshipQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *StewardshipQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(stewardship.Table)
+	t1 := builder.Table(entstewardship.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = stewardship.Columns
+		columns = entstewardship.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

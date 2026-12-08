@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
 )
 
 // AssetDelete is the builder for deleting a Asset entity.
@@ -40,7 +41,7 @@ func (_d *AssetDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *AssetDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(asset.Table, sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entasset.Table, sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *AssetDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{asset.Label}
+		return &NotFoundError{entasset.Label}
 	default:
 		return nil
 	}

@@ -8,8 +8,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/tenant"
-	"github.com/lesomnus/loft/internal/ent/tenantcontract"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
+	enttenantcontract "github.com/lesomnus/loft/internal/ent/tenantcontract"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -54,7 +54,7 @@ func (e TenantContractEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -64,13 +64,13 @@ func (*TenantContract) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case tenantcontract.FieldPurgeFloors:
+		case enttenantcontract.FieldPurgeFloors:
 			values[i] = new(sql.NullBool)
-		case tenantcontract.FieldName, tenantcontract.FieldDesc:
+		case enttenantcontract.FieldName, enttenantcontract.FieldDesc:
 			values[i] = new(sql.NullString)
-		case tenantcontract.FieldDateEffective, tenantcontract.FieldDateErased, tenantcontract.FieldDateCreated:
+		case enttenantcontract.FieldDateEffective, enttenantcontract.FieldDateErased, enttenantcontract.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case tenantcontract.FieldId, tenantcontract.FieldTenantId:
+		case enttenantcontract.FieldId, enttenantcontract.FieldTenantId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -87,50 +87,50 @@ func (_m *TenantContract) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case tenantcontract.FieldId:
+		case enttenantcontract.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case tenantcontract.FieldName:
+		case enttenantcontract.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case tenantcontract.FieldDesc:
+		case enttenantcontract.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case tenantcontract.FieldDateEffective:
+		case enttenantcontract.FieldDateEffective:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_effective", values[i])
 			} else if value.Valid {
 				_m.DateEffective = value.Time
 			}
-		case tenantcontract.FieldPurgeFloors:
+		case enttenantcontract.FieldPurgeFloors:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field purge_floors", values[i])
 			} else if value.Valid {
 				_m.PurgeFloors = value.Bool
 			}
-		case tenantcontract.FieldDateErased:
+		case enttenantcontract.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case tenantcontract.FieldDateCreated:
+		case enttenantcontract.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case tenantcontract.FieldTenantId:
+		case enttenantcontract.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {

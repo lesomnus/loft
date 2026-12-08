@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/accessreview"
-	"github.com/lesomnus/loft/internal/ent/holder"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entaccessreview "github.com/lesomnus/loft/internal/ent/accessreview"
+	entholder "github.com/lesomnus/loft/internal/ent/holder"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -213,11 +213,11 @@ func (_c *AccessReviewCreate) sqlSave(ctx context.Context) (*AccessReview, error
 func (_c *AccessReviewCreate) createSpec() (*AccessReview, *sqlgraph.CreateSpec) {
 	var (
 		_node = &AccessReview{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(accessreview.Table, sqlgraph.NewFieldSpec(accessreview.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entaccessreview.Table, sqlgraph.NewFieldSpec(entaccessreview.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &AccessReview{config: _c.config}
-		_spec.Returning = accessreview.Columns
+		_spec.Returning = entaccessreview.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -232,42 +232,42 @@ func (_c *AccessReviewCreate) createSpec() (*AccessReview, *sqlgraph.CreateSpec)
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(accessreview.FieldDesc, field.TypeString, value)
+		_spec.SetField(entaccessreview.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.DateStart(); ok {
-		_spec.SetField(accessreview.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entaccessreview.FieldDateStart, field.TypeTime, value)
 		_node.DateStart = value
 	}
 	if value, ok := _c.mutation.DateEnd(); ok {
-		_spec.SetField(accessreview.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entaccessreview.FieldDateEnd, field.TypeTime, value)
 		_node.DateEnd = value
 	}
 	if value, ok := _c.mutation.Calls(); ok {
-		_spec.SetField(accessreview.FieldCalls, field.TypeUint32, value)
+		_spec.SetField(entaccessreview.FieldCalls, field.TypeUint32, value)
 		_node.Calls = value
 	}
 	if value, ok := _c.mutation.Downloads(); ok {
-		_spec.SetField(accessreview.FieldDownloads, field.TypeUint32, value)
+		_spec.SetField(entaccessreview.FieldDownloads, field.TypeUint32, value)
 		_node.Downloads = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(accessreview.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entaccessreview.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Refused(); ok {
-		_spec.SetField(accessreview.FieldRefused, field.TypeUint32, value)
+		_spec.SetField(entaccessreview.FieldRefused, field.TypeUint32, value)
 		_node.Refused = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   accessreview.TenantTable,
-			Columns: []string{accessreview.TenantColumn},
+			Table:   entaccessreview.TenantTable,
+			Columns: []string{entaccessreview.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -280,11 +280,11 @@ func (_c *AccessReviewCreate) createSpec() (*AccessReview, *sqlgraph.CreateSpec)
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   accessreview.ReviewerTable,
-			Columns: []string{accessreview.ReviewerColumn},
+			Table:   entaccessreview.ReviewerTable,
+			Columns: []string{entaccessreview.ReviewerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(holder.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entholder.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

@@ -6,10 +6,11 @@ import (
 	"context"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/searchstale"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entsearchstale "github.com/lesomnus/loft/internal/ent/searchstale"
 )
 
 // SearchStaleDelete is the builder for deleting a SearchStale entity.
@@ -40,7 +41,7 @@ func (_d *SearchStaleDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *SearchStaleDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(searchstale.Table, sqlgraph.NewFieldSpec(searchstale.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entsearchstale.Table, sqlgraph.NewFieldSpec(entsearchstale.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *SearchStaleDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{searchstale.Label}
+		return &NotFoundError{entsearchstale.Label}
 	default:
 		return nil
 	}

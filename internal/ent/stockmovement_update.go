@@ -10,7 +10,7 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/stockmovement"
+	entstockmovement "github.com/lesomnus/loft/internal/ent/stockmovement"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -207,7 +207,7 @@ func (_u *StockMovementUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(stockmovement.Table, stockmovement.Columns, sqlgraph.NewFieldSpec(stockmovement.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entstockmovement.Table, entstockmovement.Columns, sqlgraph.NewFieldSpec(entstockmovement.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -216,66 +216,66 @@ func (_u *StockMovementUpdate) sqlSave(ctx context.Context) (_node int, err erro
 		}
 	}
 	if value, ok := _u.mutation.Delta(); ok {
-		_spec.SetField(stockmovement.FieldDelta, field.TypeInt64, value)
+		_spec.SetField(entstockmovement.FieldDelta, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stockmovement.FieldDelta); ok {
-		_spec.SetField(stockmovement.FieldDelta, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entstockmovement.FieldDelta); ok {
+		_spec.SetField(entstockmovement.FieldDelta, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedDelta(); ok {
-		_spec.AddField(stockmovement.FieldDelta, field.TypeInt64, value)
+		_spec.AddField(entstockmovement.FieldDelta, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Reason(); ok {
-		_spec.SetField(stockmovement.FieldReason, field.TypeString, value)
+		_spec.SetField(entstockmovement.FieldReason, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stockmovement.FieldReason); ok {
-		_spec.SetField(stockmovement.FieldReason, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entstockmovement.FieldReason); ok {
+		_spec.SetField(entstockmovement.FieldReason, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.RefId(); ok {
-		_spec.SetField(stockmovement.FieldRefId, field.TypeUuid, value)
+		_spec.SetField(entstockmovement.FieldRefId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stockmovement.FieldRefId); ok {
-		_spec.SetField(stockmovement.FieldRefId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entstockmovement.FieldRefId); ok {
+		_spec.SetField(entstockmovement.FieldRefId, field.TypeUuid, e)
 	}
 	if _u.mutation.RefIdCleared() {
-		_spec.ClearField(stockmovement.FieldRefId, field.TypeUuid)
+		_spec.ClearField(entstockmovement.FieldRefId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DateOccurred(); ok {
-		_spec.SetField(stockmovement.FieldDateOccurred, field.TypeTime, value)
+		_spec.SetField(entstockmovement.FieldDateOccurred, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stockmovement.FieldDateOccurred); ok {
-		_spec.SetField(stockmovement.FieldDateOccurred, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstockmovement.FieldDateOccurred); ok {
+		_spec.SetField(entstockmovement.FieldDateOccurred, field.TypeTime, e)
 	}
 	if _u.mutation.DateOccurredCleared() {
-		_spec.ClearField(stockmovement.FieldDateOccurred, field.TypeTime)
+		_spec.ClearField(entstockmovement.FieldDateOccurred, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(stockmovement.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entstockmovement.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stockmovement.FieldDateUpdated); ok {
-		_spec.SetField(stockmovement.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstockmovement.FieldDateUpdated); ok {
+		_spec.SetField(entstockmovement.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(stockmovement.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entstockmovement.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.EventId(); ok {
-		_spec.SetField(stockmovement.FieldEventId, field.TypeUuid, value)
+		_spec.SetField(entstockmovement.FieldEventId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stockmovement.FieldEventId); ok {
-		_spec.SetField(stockmovement.FieldEventId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entstockmovement.FieldEventId); ok {
+		_spec.SetField(entstockmovement.FieldEventId, field.TypeUuid, e)
 	}
 	if value, ok := _u.mutation.Balance(); ok {
-		_spec.SetField(stockmovement.FieldBalance, field.TypeInt64, value)
+		_spec.SetField(entstockmovement.FieldBalance, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stockmovement.FieldBalance); ok {
-		_spec.SetField(stockmovement.FieldBalance, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entstockmovement.FieldBalance); ok {
+		_spec.SetField(entstockmovement.FieldBalance, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedBalance(); ok {
-		_spec.AddField(stockmovement.FieldBalance, field.TypeInt64, value)
+		_spec.AddField(entstockmovement.FieldBalance, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{stockmovement.Label}
+			err = &NotFoundError{entstockmovement.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -484,7 +484,7 @@ func (_u *StockMovementUpdateOne) sqlSave(ctx context.Context) (_node *StockMove
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(stockmovement.Table, stockmovement.Columns, sqlgraph.NewFieldSpec(stockmovement.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entstockmovement.Table, entstockmovement.Columns, sqlgraph.NewFieldSpec(entstockmovement.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "StockMovement.id" for update`)}
@@ -492,12 +492,12 @@ func (_u *StockMovementUpdateOne) sqlSave(ctx context.Context) (_node *StockMove
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, stockmovement.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entstockmovement.FieldId)
 		for _, f := range fields {
-			if !stockmovement.ValidColumn(f) {
+			if !entstockmovement.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != stockmovement.FieldId {
+			if f != entstockmovement.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -510,61 +510,61 @@ func (_u *StockMovementUpdateOne) sqlSave(ctx context.Context) (_node *StockMove
 		}
 	}
 	if value, ok := _u.mutation.Delta(); ok {
-		_spec.SetField(stockmovement.FieldDelta, field.TypeInt64, value)
+		_spec.SetField(entstockmovement.FieldDelta, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stockmovement.FieldDelta); ok {
-		_spec.SetField(stockmovement.FieldDelta, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entstockmovement.FieldDelta); ok {
+		_spec.SetField(entstockmovement.FieldDelta, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedDelta(); ok {
-		_spec.AddField(stockmovement.FieldDelta, field.TypeInt64, value)
+		_spec.AddField(entstockmovement.FieldDelta, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Reason(); ok {
-		_spec.SetField(stockmovement.FieldReason, field.TypeString, value)
+		_spec.SetField(entstockmovement.FieldReason, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stockmovement.FieldReason); ok {
-		_spec.SetField(stockmovement.FieldReason, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entstockmovement.FieldReason); ok {
+		_spec.SetField(entstockmovement.FieldReason, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.RefId(); ok {
-		_spec.SetField(stockmovement.FieldRefId, field.TypeUuid, value)
+		_spec.SetField(entstockmovement.FieldRefId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stockmovement.FieldRefId); ok {
-		_spec.SetField(stockmovement.FieldRefId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entstockmovement.FieldRefId); ok {
+		_spec.SetField(entstockmovement.FieldRefId, field.TypeUuid, e)
 	}
 	if _u.mutation.RefIdCleared() {
-		_spec.ClearField(stockmovement.FieldRefId, field.TypeUuid)
+		_spec.ClearField(entstockmovement.FieldRefId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DateOccurred(); ok {
-		_spec.SetField(stockmovement.FieldDateOccurred, field.TypeTime, value)
+		_spec.SetField(entstockmovement.FieldDateOccurred, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stockmovement.FieldDateOccurred); ok {
-		_spec.SetField(stockmovement.FieldDateOccurred, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstockmovement.FieldDateOccurred); ok {
+		_spec.SetField(entstockmovement.FieldDateOccurred, field.TypeTime, e)
 	}
 	if _u.mutation.DateOccurredCleared() {
-		_spec.ClearField(stockmovement.FieldDateOccurred, field.TypeTime)
+		_spec.ClearField(entstockmovement.FieldDateOccurred, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(stockmovement.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entstockmovement.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stockmovement.FieldDateUpdated); ok {
-		_spec.SetField(stockmovement.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstockmovement.FieldDateUpdated); ok {
+		_spec.SetField(entstockmovement.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(stockmovement.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entstockmovement.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.EventId(); ok {
-		_spec.SetField(stockmovement.FieldEventId, field.TypeUuid, value)
+		_spec.SetField(entstockmovement.FieldEventId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stockmovement.FieldEventId); ok {
-		_spec.SetField(stockmovement.FieldEventId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entstockmovement.FieldEventId); ok {
+		_spec.SetField(entstockmovement.FieldEventId, field.TypeUuid, e)
 	}
 	if value, ok := _u.mutation.Balance(); ok {
-		_spec.SetField(stockmovement.FieldBalance, field.TypeInt64, value)
+		_spec.SetField(entstockmovement.FieldBalance, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stockmovement.FieldBalance); ok {
-		_spec.SetField(stockmovement.FieldBalance, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entstockmovement.FieldBalance); ok {
+		_spec.SetField(entstockmovement.FieldBalance, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedBalance(); ok {
-		_spec.AddField(stockmovement.FieldBalance, field.TypeInt64, value)
+		_spec.AddField(entstockmovement.FieldBalance, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &StockMovement{config: _u.config}
@@ -572,7 +572,7 @@ func (_u *StockMovementUpdateOne) sqlSave(ctx context.Context) (_node *StockMove
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{stockmovement.Label}
+			err = &NotFoundError{entstockmovement.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

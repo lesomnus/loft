@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -69,15 +69,15 @@ func (*Tenant) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case tenant.FieldLabels:
+		case enttenant.FieldLabels:
 			values[i] = new([]byte)
-		case tenant.FieldNoShowMinutes, tenant.FieldKeepDays, tenant.FieldAccessKeepDays, tenant.FieldRestoreDays, tenant.FieldKeepDaysBefore, tenant.FieldAccessKeepDaysBefore, tenant.FieldRolesRelease:
+		case enttenant.FieldNoShowMinutes, enttenant.FieldKeepDays, enttenant.FieldAccessKeepDays, enttenant.FieldRestoreDays, enttenant.FieldKeepDaysBefore, enttenant.FieldAccessKeepDaysBefore, enttenant.FieldRolesRelease:
 			values[i] = new(sql.NullInt64)
-		case tenant.FieldAlias, tenant.FieldName, tenant.FieldDesc, tenant.FieldClosedBy, tenant.FieldCloseReason, tenant.FieldTimezone, tenant.FieldCurrency:
+		case enttenant.FieldAlias, enttenant.FieldName, enttenant.FieldDesc, enttenant.FieldClosedBy, enttenant.FieldCloseReason, enttenant.FieldTimezone, enttenant.FieldCurrency:
 			values[i] = new(sql.NullString)
-		case tenant.FieldDateUpdated, tenant.FieldDateCreated, tenant.FieldDateClosed, tenant.FieldDateDestroyed, tenant.FieldDateKeepShortened, tenant.FieldDateAccessKeepShortened:
+		case enttenant.FieldDateUpdated, enttenant.FieldDateCreated, enttenant.FieldDateClosed, enttenant.FieldDateDestroyed, enttenant.FieldDateKeepShortened, enttenant.FieldDateAccessKeepShortened:
 			values[i] = new(sql.NullTime)
-		case tenant.FieldId:
+		case enttenant.FieldId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -94,31 +94,31 @@ func (_m *Tenant) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case tenant.FieldId:
+		case enttenant.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case tenant.FieldAlias:
+		case enttenant.FieldAlias:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field alias", values[i])
 			} else if value.Valid {
 				_m.Alias = value.String
 			}
-		case tenant.FieldName:
+		case enttenant.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case tenant.FieldDesc:
+		case enttenant.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case tenant.FieldLabels:
+		case enttenant.FieldLabels:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field labels", values[i])
 			} else if value != nil && len(*value) > 0 {
@@ -126,107 +126,107 @@ func (_m *Tenant) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field labels: %w", err)
 				}
 			}
-		case tenant.FieldDateUpdated:
+		case enttenant.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case tenant.FieldDateCreated:
+		case enttenant.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case tenant.FieldDateClosed:
+		case enttenant.FieldDateClosed:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_closed", values[i])
 			} else if value.Valid {
 				_m.DateClosed = new(time.Time)
 				*_m.DateClosed = value.Time
 			}
-		case tenant.FieldClosedBy:
+		case enttenant.FieldClosedBy:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field closed_by", values[i])
 			} else if value.Valid {
 				_m.ClosedBy = value.String
 			}
-		case tenant.FieldCloseReason:
+		case enttenant.FieldCloseReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field close_reason", values[i])
 			} else if value.Valid {
 				_m.CloseReason = value.String
 			}
-		case tenant.FieldDateDestroyed:
+		case enttenant.FieldDateDestroyed:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_destroyed", values[i])
 			} else if value.Valid {
 				_m.DateDestroyed = new(time.Time)
 				*_m.DateDestroyed = value.Time
 			}
-		case tenant.FieldTimezone:
+		case enttenant.FieldTimezone:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field timezone", values[i])
 			} else if value.Valid {
 				_m.Timezone = value.String
 			}
-		case tenant.FieldCurrency:
+		case enttenant.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field currency", values[i])
 			} else if value.Valid {
 				_m.Currency = value.String
 			}
-		case tenant.FieldNoShowMinutes:
+		case enttenant.FieldNoShowMinutes:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field no_show_minutes", values[i])
 			} else if value.Valid {
 				_m.NoShowMinutes = int32(value.Int64)
 			}
-		case tenant.FieldKeepDays:
+		case enttenant.FieldKeepDays:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field keep_days", values[i])
 			} else if value.Valid {
 				_m.KeepDays = uint32(value.Int64)
 			}
-		case tenant.FieldAccessKeepDays:
+		case enttenant.FieldAccessKeepDays:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field access_keep_days", values[i])
 			} else if value.Valid {
 				_m.AccessKeepDays = uint32(value.Int64)
 			}
-		case tenant.FieldRestoreDays:
+		case enttenant.FieldRestoreDays:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field restore_days", values[i])
 			} else if value.Valid {
 				_m.RestoreDays = uint32(value.Int64)
 			}
-		case tenant.FieldKeepDaysBefore:
+		case enttenant.FieldKeepDaysBefore:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field keep_days_before", values[i])
 			} else if value.Valid {
 				_m.KeepDaysBefore = uint32(value.Int64)
 			}
-		case tenant.FieldDateKeepShortened:
+		case enttenant.FieldDateKeepShortened:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_keep_shortened", values[i])
 			} else if value.Valid {
 				_m.DateKeepShortened = new(time.Time)
 				*_m.DateKeepShortened = value.Time
 			}
-		case tenant.FieldAccessKeepDaysBefore:
+		case enttenant.FieldAccessKeepDaysBefore:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field access_keep_days_before", values[i])
 			} else if value.Valid {
 				_m.AccessKeepDaysBefore = uint32(value.Int64)
 			}
-		case tenant.FieldDateAccessKeepShortened:
+		case enttenant.FieldDateAccessKeepShortened:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_access_keep_shortened", values[i])
 			} else if value.Valid {
 				_m.DateAccessKeepShortened = new(time.Time)
 				*_m.DateAccessKeepShortened = value.Time
 			}
-		case tenant.FieldRolesRelease:
+		case enttenant.FieldRolesRelease:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field roles_release", values[i])
 			} else if value.Valid {

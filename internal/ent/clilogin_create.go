@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/clilogin"
+	entclilogin "github.com/lesomnus/loft/internal/ent/clilogin"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -227,11 +227,11 @@ func (_c *CliLoginCreate) sqlSave(ctx context.Context) (*CliLogin, error) {
 func (_c *CliLoginCreate) createSpec() (*CliLogin, *sqlgraph.CreateSpec) {
 	var (
 		_node = &CliLogin{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(clilogin.Table, sqlgraph.NewFieldSpec(clilogin.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entclilogin.Table, sqlgraph.NewFieldSpec(entclilogin.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &CliLogin{config: _c.config}
-		_spec.Returning = clilogin.Columns
+		_spec.Returning = entclilogin.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -246,51 +246,51 @@ func (_c *CliLoginCreate) createSpec() (*CliLogin, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Secret(); ok {
-		_spec.SetField(clilogin.FieldSecret, field.TypeBytes, value)
+		_spec.SetField(entclilogin.FieldSecret, field.TypeBytes, value)
 		_node.Secret = value
 	}
 	if value, ok := _c.mutation.Code(); ok {
-		_spec.SetField(clilogin.FieldCode, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldCode, field.TypeString, value)
 		_node.Code = value
 	}
 	if value, ok := _c.mutation.GetClient(); ok {
-		_spec.SetField(clilogin.FieldClient, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldClient, field.TypeString, value)
 		_node.Client = value
 	}
 	if value, ok := _c.mutation.Origin(); ok {
-		_spec.SetField(clilogin.FieldOrigin, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldOrigin, field.TypeString, value)
 		_node.Origin = value
 	}
 	if value, ok := _c.mutation.Address(); ok {
-		_spec.SetField(clilogin.FieldAddress, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldAddress, field.TypeString, value)
 		_node.Address = value
 	}
 	if value, ok := _c.mutation.Holder(); ok {
-		_spec.SetField(clilogin.FieldHolder, field.TypeUuid, value)
+		_spec.SetField(entclilogin.FieldHolder, field.TypeUuid, value)
 		_node.Holder = &value
 	}
 	if value, ok := _c.mutation.Grant(); ok {
-		_spec.SetField(clilogin.FieldGrant, field.TypeBytes, value)
+		_spec.SetField(entclilogin.FieldGrant, field.TypeBytes, value)
 		_node.Grant = value
 	}
 	if value, ok := _c.mutation.State(); ok {
-		_spec.SetField(clilogin.FieldState, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldState, field.TypeString, value)
 		_node.State = value
 	}
 	if value, ok := _c.mutation.DateExpired(); ok {
-		_spec.SetField(clilogin.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entclilogin.FieldDateExpired, field.TypeTime, value)
 		_node.DateExpired = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(clilogin.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entclilogin.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(clilogin.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entclilogin.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(clilogin.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entclilogin.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	return _node, _spec

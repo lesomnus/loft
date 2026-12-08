@@ -8,7 +8,7 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/levyannotice"
+	entlevyannotice "github.com/lesomnus/loft/internal/ent/levyannotice"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
@@ -20,7 +20,7 @@ import (
 type LevyanNoticeQuery struct {
 	config
 	ctx        *QueryContext
-	order      []levyannotice.OrderOption
+	order      []entlevyannotice.OrderOption
 	inters     []Interceptor
 	predicates []predicate.LevyanNotice
 	modifiers  []func(*sql.Selector)
@@ -55,7 +55,7 @@ func (_q *LevyanNoticeQuery) Unique(unique bool) *LevyanNoticeQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *LevyanNoticeQuery) Order(o ...levyannotice.OrderOption) *LevyanNoticeQuery {
+func (_q *LevyanNoticeQuery) Order(o ...entlevyannotice.OrderOption) *LevyanNoticeQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -68,7 +68,7 @@ func (_q *LevyanNoticeQuery) First(ctx context.Context) (*LevyanNotice, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{levyannotice.Label}
+		return nil, &NotFoundError{entlevyannotice.Label}
 	}
 	return nodes[0], nil
 }
@@ -90,7 +90,7 @@ func (_q *LevyanNoticeQuery) FirstId(ctx context.Context) (id uuid.UUID, err err
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{levyannotice.Label}
+		err = &NotFoundError{entlevyannotice.Label}
 		return
 	}
 	return ids[0], nil
@@ -117,9 +117,9 @@ func (_q *LevyanNoticeQuery) Only(ctx context.Context) (*LevyanNotice, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{levyannotice.Label}
+		return nil, &NotFoundError{entlevyannotice.Label}
 	default:
-		return nil, &NotSingularError{levyannotice.Label}
+		return nil, &NotSingularError{entlevyannotice.Label}
 	}
 }
 
@@ -144,9 +144,9 @@ func (_q *LevyanNoticeQuery) OnlyId(ctx context.Context) (id uuid.UUID, err erro
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{levyannotice.Label}
+		err = &NotFoundError{entlevyannotice.Label}
 	default:
-		err = &NotSingularError{levyannotice.Label}
+		err = &NotSingularError{entlevyannotice.Label}
 	}
 	return
 }
@@ -185,7 +185,7 @@ func (_q *LevyanNoticeQuery) Ids(ctx context.Context) (ids []uuid.UUID, err erro
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(levyannotice.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entlevyannotice.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -249,7 +249,7 @@ func (_q *LevyanNoticeQuery) Clone() *LevyanNoticeQuery {
 	return &LevyanNoticeQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]levyannotice.OrderOption{}, _q.order...),
+		order:      append([]entlevyannotice.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.LevyanNotice{}, _q.predicates...),
 		// clone intermediate query.
@@ -270,14 +270,14 @@ func (_q *LevyanNoticeQuery) Clone() *LevyanNoticeQuery {
 //	}
 //
 //	client.LevyanNotice.Query().
-//		GroupBy(levyannotice.FieldKind).
+//		GroupBy(entlevyannotice.FieldKind).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *LevyanNoticeQuery) GroupBy(field string, fields ...string) *LevyanNoticeGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &LevyanNoticeGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = levyannotice.Label
+	grbuild.label = entlevyannotice.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -292,12 +292,12 @@ func (_q *LevyanNoticeQuery) GroupBy(field string, fields ...string) *LevyanNoti
 //	}
 //
 //	client.LevyanNotice.Query().
-//		Select(levyannotice.FieldKind).
+//		Select(entlevyannotice.FieldKind).
 //		Scan(ctx, &v)
 func (_q *LevyanNoticeQuery) Select(fields ...string) *LevyanNoticeSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &LevyanNoticeSelect{LevyanNoticeQuery: _q}
-	sbuild.label = levyannotice.Label
+	sbuild.label = entlevyannotice.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -319,7 +319,7 @@ func (_q *LevyanNoticeQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !levyannotice.ValidColumn(f) {
+		if !entlevyannotice.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -374,7 +374,7 @@ func (_q *LevyanNoticeQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *LevyanNoticeQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(levyannotice.Table, levyannotice.Columns, sqlgraph.NewFieldSpec(levyannotice.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entlevyannotice.Table, entlevyannotice.Columns, sqlgraph.NewFieldSpec(entlevyannotice.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -383,9 +383,9 @@ func (_q *LevyanNoticeQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, levyannotice.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entlevyannotice.FieldId)
 		for i := range fields {
-			if fields[i] != levyannotice.FieldId {
+			if fields[i] != entlevyannotice.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
@@ -415,10 +415,10 @@ func (_q *LevyanNoticeQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *LevyanNoticeQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(levyannotice.Table)
+	t1 := builder.Table(entlevyannotice.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = levyannotice.Columns
+		columns = entlevyannotice.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

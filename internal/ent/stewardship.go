@@ -8,10 +8,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/stewardship"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+	entstewardship "github.com/lesomnus/loft/internal/ent/stewardship"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -68,7 +68,7 @@ func (e StewardshipEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -79,7 +79,7 @@ func (e StewardshipEdges) AssetOrErr() (*Asset, error) {
 	if e.Asset != nil {
 		return e.Asset, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: asset.Label}
+		return nil, &NotFoundError{label: entasset.Label}
 	}
 	return nil, &NotLoadedError{edge: "asset"}
 }
@@ -90,7 +90,7 @@ func (e StewardshipEdges) PartyOrErr() (*Party, error) {
 	if e.Party != nil {
 		return e.Party, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: party.Label}
+		return nil, &NotFoundError{label: entparty.Label}
 	}
 	return nil, &NotLoadedError{edge: "party"}
 }
@@ -100,13 +100,13 @@ func (*Stewardship) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case stewardship.FieldRole:
+		case entstewardship.FieldRole:
 			values[i] = new(sql.NullString)
-		case stewardship.FieldDateUpdated, stewardship.FieldDateCreated, stewardship.FieldDateStart, stewardship.FieldDateEnd, stewardship.FieldDateSuperseded:
+		case entstewardship.FieldDateUpdated, entstewardship.FieldDateCreated, entstewardship.FieldDateStart, entstewardship.FieldDateEnd, entstewardship.FieldDateSuperseded:
 			values[i] = new(sql.NullTime)
-		case stewardship.FieldSupersededBy:
+		case entstewardship.FieldSupersededBy:
 			values[i] = new(sql.Null[uuid.UUID])
-		case stewardship.FieldId, stewardship.FieldEventId, stewardship.FieldTenantId, stewardship.FieldAssetId, stewardship.FieldPartyId:
+		case entstewardship.FieldId, entstewardship.FieldEventId, entstewardship.FieldTenantId, entstewardship.FieldAssetId, entstewardship.FieldPartyId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -123,76 +123,76 @@ func (_m *Stewardship) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case stewardship.FieldId:
+		case entstewardship.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case stewardship.FieldRole:
+		case entstewardship.FieldRole:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field role", values[i])
 			} else if value.Valid {
 				_m.Role = value.String
 			}
-		case stewardship.FieldDateUpdated:
+		case entstewardship.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case stewardship.FieldDateCreated:
+		case entstewardship.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case stewardship.FieldDateStart:
+		case entstewardship.FieldDateStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_start", values[i])
 			} else if value.Valid {
 				_m.DateStart = value.Time
 			}
-		case stewardship.FieldDateEnd:
+		case entstewardship.FieldDateEnd:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_end", values[i])
 			} else if value.Valid {
 				_m.DateEnd = new(time.Time)
 				*_m.DateEnd = value.Time
 			}
-		case stewardship.FieldEventId:
+		case entstewardship.FieldEventId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field event_id", values[i])
 			} else if value != nil {
 				_m.EventId = *value
 			}
-		case stewardship.FieldDateSuperseded:
+		case entstewardship.FieldDateSuperseded:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_superseded", values[i])
 			} else if value.Valid {
 				_m.DateSuperseded = new(time.Time)
 				*_m.DateSuperseded = value.Time
 			}
-		case stewardship.FieldSupersededBy:
+		case entstewardship.FieldSupersededBy:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field superseded_by", values[i])
 			} else if value.Valid {
 				_m.SupersededBy = new(uuid.UUID)
 				*_m.SupersededBy = value.V
 			}
-		case stewardship.FieldTenantId:
+		case entstewardship.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case stewardship.FieldAssetId:
+		case entstewardship.FieldAssetId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field asset_id", values[i])
 			} else if value != nil {
 				_m.AssetId = *value
 			}
-		case stewardship.FieldPartyId:
+		case entstewardship.FieldPartyId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field party_id", values[i])
 			} else if value != nil {

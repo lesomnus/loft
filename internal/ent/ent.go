@@ -9,53 +9,97 @@ import (
 	"reflect"
 	"sync"
 
-	"github.com/lesomnus/loft/internal/ent/access"
-	"github.com/lesomnus/loft/internal/ent/accessreview"
-	"github.com/lesomnus/loft/internal/ent/allocation"
-	"github.com/lesomnus/loft/internal/ent/archived"
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/assettype"
-	"github.com/lesomnus/loft/internal/ent/attachment"
-	"github.com/lesomnus/loft/internal/ent/audit"
-	"github.com/lesomnus/loft/internal/ent/bookable"
-	"github.com/lesomnus/loft/internal/ent/clilogin"
-	"github.com/lesomnus/loft/internal/ent/countfinding"
-	"github.com/lesomnus/loft/internal/ent/custody"
-	"github.com/lesomnus/loft/internal/ent/custodyline"
-	"github.com/lesomnus/loft/internal/ent/entitlement"
-	"github.com/lesomnus/loft/internal/ent/event"
-	"github.com/lesomnus/loft/internal/ent/fact"
-	"github.com/lesomnus/loft/internal/ent/holder"
-	"github.com/lesomnus/loft/internal/ent/inventorycount"
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
-	"github.com/lesomnus/loft/internal/ent/label"
-	"github.com/lesomnus/loft/internal/ent/legalhold"
-	"github.com/lesomnus/loft/internal/ent/levyannotice"
-	"github.com/lesomnus/loft/internal/ent/link"
-	"github.com/lesomnus/loft/internal/ent/notification"
-	"github.com/lesomnus/loft/internal/ent/outbox"
-	"github.com/lesomnus/loft/internal/ent/owed"
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/placement"
-	"github.com/lesomnus/loft/internal/ent/purchase"
-	"github.com/lesomnus/loft/internal/ent/purchaseline"
-	"github.com/lesomnus/loft/internal/ent/reservation"
-	"github.com/lesomnus/loft/internal/ent/reservationitem"
-	"github.com/lesomnus/loft/internal/ent/rowseal"
-	"github.com/lesomnus/loft/internal/ent/searchstale"
-	"github.com/lesomnus/loft/internal/ent/session"
-	"github.com/lesomnus/loft/internal/ent/signinfailure"
-	"github.com/lesomnus/loft/internal/ent/stewardship"
-	"github.com/lesomnus/loft/internal/ent/stock"
-	"github.com/lesomnus/loft/internal/ent/stockmovement"
-	"github.com/lesomnus/loft/internal/ent/tagcounter"
-	"github.com/lesomnus/loft/internal/ent/tenant"
-	"github.com/lesomnus/loft/internal/ent/tenantcontract"
-	"github.com/lesomnus/loft/internal/ent/treelock"
-	"github.com/lesomnus/loft/internal/ent/workorder"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
+
+	entaccess "github.com/lesomnus/loft/internal/ent/access"
+
+	entaccessreview "github.com/lesomnus/loft/internal/ent/accessreview"
+
+	entallocation "github.com/lesomnus/loft/internal/ent/allocation"
+
+	entarchived "github.com/lesomnus/loft/internal/ent/archived"
+
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+
+	entassettype "github.com/lesomnus/loft/internal/ent/assettype"
+
+	entattachment "github.com/lesomnus/loft/internal/ent/attachment"
+
+	entaudit "github.com/lesomnus/loft/internal/ent/audit"
+
+	entbookable "github.com/lesomnus/loft/internal/ent/bookable"
+
+	entclilogin "github.com/lesomnus/loft/internal/ent/clilogin"
+
+	entcountfinding "github.com/lesomnus/loft/internal/ent/countfinding"
+
+	entcustody "github.com/lesomnus/loft/internal/ent/custody"
+
+	entcustodyline "github.com/lesomnus/loft/internal/ent/custodyline"
+
+	ententitlement "github.com/lesomnus/loft/internal/ent/entitlement"
+
+	entevent "github.com/lesomnus/loft/internal/ent/event"
+
+	entfact "github.com/lesomnus/loft/internal/ent/fact"
+
+	entholder "github.com/lesomnus/loft/internal/ent/holder"
+
+	entinventorycount "github.com/lesomnus/loft/internal/ent/inventorycount"
+
+	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
+
+	entlabel "github.com/lesomnus/loft/internal/ent/label"
+
+	entlegalhold "github.com/lesomnus/loft/internal/ent/legalhold"
+
+	entlevyannotice "github.com/lesomnus/loft/internal/ent/levyannotice"
+
+	entlink "github.com/lesomnus/loft/internal/ent/link"
+
+	entnotification "github.com/lesomnus/loft/internal/ent/notification"
+
+	entoutbox "github.com/lesomnus/loft/internal/ent/outbox"
+
+	entowed "github.com/lesomnus/loft/internal/ent/owed"
+
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+
+	entplacement "github.com/lesomnus/loft/internal/ent/placement"
+
+	entpurchase "github.com/lesomnus/loft/internal/ent/purchase"
+
+	entpurchaseline "github.com/lesomnus/loft/internal/ent/purchaseline"
+
+	entreservation "github.com/lesomnus/loft/internal/ent/reservation"
+
+	entreservationitem "github.com/lesomnus/loft/internal/ent/reservationitem"
+
+	entrowseal "github.com/lesomnus/loft/internal/ent/rowseal"
+
+	entsearchstale "github.com/lesomnus/loft/internal/ent/searchstale"
+
+	entsession "github.com/lesomnus/loft/internal/ent/session"
+
+	entsigninfailure "github.com/lesomnus/loft/internal/ent/signinfailure"
+
+	entstewardship "github.com/lesomnus/loft/internal/ent/stewardship"
+
+	entstock "github.com/lesomnus/loft/internal/ent/stock"
+
+	entstockmovement "github.com/lesomnus/loft/internal/ent/stockmovement"
+
+	enttagcounter "github.com/lesomnus/loft/internal/ent/tagcounter"
+
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
+
+	enttenantcontract "github.com/lesomnus/loft/internal/ent/tenantcontract"
+
+	enttreelock "github.com/lesomnus/loft/internal/ent/treelock"
+
+	entworkorder "github.com/lesomnus/loft/internal/ent/workorder"
 )
 
 // ent aliases to avoid import conflicts in user's code.
@@ -116,50 +160,50 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			access.Table:          access.ValidColumn,
-			accessreview.Table:    accessreview.ValidColumn,
-			allocation.Table:      allocation.ValidColumn,
-			archived.Table:        archived.ValidColumn,
-			asset.Table:           asset.ValidColumn,
-			assettype.Table:       assettype.ValidColumn,
-			attachment.Table:      attachment.ValidColumn,
-			audit.Table:           audit.ValidColumn,
-			bookable.Table:        bookable.ValidColumn,
-			clilogin.Table:        clilogin.ValidColumn,
-			countfinding.Table:    countfinding.ValidColumn,
-			custody.Table:         custody.ValidColumn,
-			custodyline.Table:     custodyline.ValidColumn,
-			entitlement.Table:     entitlement.ValidColumn,
-			event.Table:           event.ValidColumn,
-			fact.Table:            fact.ValidColumn,
-			holder.Table:          holder.ValidColumn,
-			inventorycount.Table:  inventorycount.ValidColumn,
-			itemmodel.Table:       itemmodel.ValidColumn,
-			label.Table:           label.ValidColumn,
-			legalhold.Table:       legalhold.ValidColumn,
-			levyannotice.Table:    levyannotice.ValidColumn,
-			link.Table:            link.ValidColumn,
-			notification.Table:    notification.ValidColumn,
-			outbox.Table:          outbox.ValidColumn,
-			owed.Table:            owed.ValidColumn,
-			party.Table:           party.ValidColumn,
-			placement.Table:       placement.ValidColumn,
-			purchase.Table:        purchase.ValidColumn,
-			purchaseline.Table:    purchaseline.ValidColumn,
-			reservation.Table:     reservation.ValidColumn,
-			reservationitem.Table: reservationitem.ValidColumn,
-			rowseal.Table:         rowseal.ValidColumn,
-			searchstale.Table:     searchstale.ValidColumn,
-			session.Table:         session.ValidColumn,
-			signinfailure.Table:   signinfailure.ValidColumn,
-			stewardship.Table:     stewardship.ValidColumn,
-			stock.Table:           stock.ValidColumn,
-			stockmovement.Table:   stockmovement.ValidColumn,
-			tagcounter.Table:      tagcounter.ValidColumn,
-			tenant.Table:          tenant.ValidColumn,
-			tenantcontract.Table:  tenantcontract.ValidColumn,
-			treelock.Table:        treelock.ValidColumn,
-			workorder.Table:       workorder.ValidColumn,
+			entaccess.Table:          entaccess.ValidColumn,
+			entaccessreview.Table:    entaccessreview.ValidColumn,
+			entallocation.Table:      entallocation.ValidColumn,
+			entarchived.Table:        entarchived.ValidColumn,
+			entasset.Table:           entasset.ValidColumn,
+			entassettype.Table:       entassettype.ValidColumn,
+			entattachment.Table:      entattachment.ValidColumn,
+			entaudit.Table:           entaudit.ValidColumn,
+			entbookable.Table:        entbookable.ValidColumn,
+			entclilogin.Table:        entclilogin.ValidColumn,
+			entcountfinding.Table:    entcountfinding.ValidColumn,
+			entcustody.Table:         entcustody.ValidColumn,
+			entcustodyline.Table:     entcustodyline.ValidColumn,
+			ententitlement.Table:     ententitlement.ValidColumn,
+			entevent.Table:           entevent.ValidColumn,
+			entfact.Table:            entfact.ValidColumn,
+			entholder.Table:          entholder.ValidColumn,
+			entinventorycount.Table:  entinventorycount.ValidColumn,
+			entitemmodel.Table:       entitemmodel.ValidColumn,
+			entlabel.Table:           entlabel.ValidColumn,
+			entlegalhold.Table:       entlegalhold.ValidColumn,
+			entlevyannotice.Table:    entlevyannotice.ValidColumn,
+			entlink.Table:            entlink.ValidColumn,
+			entnotification.Table:    entnotification.ValidColumn,
+			entoutbox.Table:          entoutbox.ValidColumn,
+			entowed.Table:            entowed.ValidColumn,
+			entparty.Table:           entparty.ValidColumn,
+			entplacement.Table:       entplacement.ValidColumn,
+			entpurchase.Table:        entpurchase.ValidColumn,
+			entpurchaseline.Table:    entpurchaseline.ValidColumn,
+			entreservation.Table:     entreservation.ValidColumn,
+			entreservationitem.Table: entreservationitem.ValidColumn,
+			entrowseal.Table:         entrowseal.ValidColumn,
+			entsearchstale.Table:     entsearchstale.ValidColumn,
+			entsession.Table:         entsession.ValidColumn,
+			entsigninfailure.Table:   entsigninfailure.ValidColumn,
+			entstewardship.Table:     entstewardship.ValidColumn,
+			entstock.Table:           entstock.ValidColumn,
+			entstockmovement.Table:   entstockmovement.ValidColumn,
+			enttagcounter.Table:      enttagcounter.ValidColumn,
+			enttenant.Table:          enttenant.ValidColumn,
+			enttenantcontract.Table:  enttenantcontract.ValidColumn,
+			enttreelock.Table:        enttreelock.ValidColumn,
+			entworkorder.Table:       entworkorder.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

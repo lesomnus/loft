@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/loft/internal/ent/legalhold"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entlegalhold "github.com/lesomnus/loft/internal/ent/legalhold"
 )
 
 // LegalHoldDelete is the builder for deleting a LegalHold entity.
@@ -40,7 +41,7 @@ func (_d *LegalHoldDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *LegalHoldDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(legalhold.Table, sqlgraph.NewFieldSpec(legalhold.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entlegalhold.Table, sqlgraph.NewFieldSpec(entlegalhold.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *LegalHoldDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{legalhold.Label}
+		return &NotFoundError{entlegalhold.Label}
 	default:
 		return nil
 	}

@@ -6,10 +6,11 @@ import (
 	"context"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/reservationitem"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entreservationitem "github.com/lesomnus/loft/internal/ent/reservationitem"
 )
 
 // ReservationItemDelete is the builder for deleting a ReservationItem entity.
@@ -40,7 +41,7 @@ func (_d *ReservationItemDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *ReservationItemDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(reservationitem.Table, sqlgraph.NewFieldSpec(reservationitem.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entreservationitem.Table, sqlgraph.NewFieldSpec(entreservationitem.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *ReservationItemDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{reservationitem.Label}
+		return &NotFoundError{entreservationitem.Label}
 	default:
 		return nil
 	}

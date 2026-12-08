@@ -9,8 +9,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/attachment"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entattachment "github.com/lesomnus/loft/internal/ent/attachment"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -208,11 +208,11 @@ func (_c *AttachmentCreate) sqlSave(ctx context.Context) (*Attachment, error) {
 func (_c *AttachmentCreate) createSpec() (*Attachment, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Attachment{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(attachment.Table, sqlgraph.NewFieldSpec(attachment.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entattachment.Table, sqlgraph.NewFieldSpec(entattachment.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Attachment{config: _c.config}
-		_spec.Returning = attachment.Columns
+		_spec.Returning = entattachment.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -227,50 +227,50 @@ func (_c *AttachmentCreate) createSpec() (*Attachment, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(attachment.FieldName, field.TypeString, value)
+		_spec.SetField(entattachment.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.SubjectId(); ok {
-		_spec.SetField(attachment.FieldSubjectId, field.TypeUuid, value)
+		_spec.SetField(entattachment.FieldSubjectId, field.TypeUuid, value)
 		_node.SubjectId = value
 	}
 	if value, ok := _c.mutation.ObjectKey(); ok {
-		_spec.SetField(attachment.FieldObjectKey, field.TypeString, value)
+		_spec.SetField(entattachment.FieldObjectKey, field.TypeString, value)
 		_node.ObjectKey = value
 	}
 	if value, ok := _c.mutation.SizeBytes(); ok {
-		_spec.SetField(attachment.FieldSizeBytes, field.TypeUint64, value)
+		_spec.SetField(entattachment.FieldSizeBytes, field.TypeUint64, value)
 		_node.SizeBytes = value
 	}
 	if value, ok := _c.mutation.ContentType(); ok {
-		_spec.SetField(attachment.FieldContentType, field.TypeString, value)
+		_spec.SetField(entattachment.FieldContentType, field.TypeString, value)
 		_node.ContentType = value
 	}
 	if value, ok := _c.mutation.Sha256(); ok {
-		_spec.SetField(attachment.FieldSha256, field.TypeBytes, value)
+		_spec.SetField(entattachment.FieldSha256, field.TypeBytes, value)
 		_node.Sha256 = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(attachment.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entattachment.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(attachment.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entattachment.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(attachment.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entattachment.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   attachment.TenantTable,
-			Columns: []string{attachment.TenantColumn},
+			Table:   entattachment.TenantTable,
+			Columns: []string{entattachment.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

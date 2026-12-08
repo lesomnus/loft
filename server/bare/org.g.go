@@ -8,11 +8,7 @@ import (
 	errors "errors"
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
-	clilogin "github.com/lesomnus/loft/internal/ent/clilogin"
-	party "github.com/lesomnus/loft/internal/ent/party"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
-	session "github.com/lesomnus/loft/internal/ent/session"
-	signinfailure "github.com/lesomnus/loft/internal/ent/signinfailure"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -26,6 +22,13 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entCliLogin "github.com/lesomnus/loft/internal/ent/clilogin"
+	entParty "github.com/lesomnus/loft/internal/ent/party"
+	entSession "github.com/lesomnus/loft/internal/ent/session"
+	entSignInFailure "github.com/lesomnus/loft/internal/ent/signinfailure"
 )
 
 type PartyServiceServer struct {
@@ -61,7 +64,7 @@ func PartyNarrow(ctx context.Context, scope Scope, p predicate.Party) (predicate
 	ps := make([]predicate.Party, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, party.DateErasedIsNil())
+	ps = append(ps, entParty.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -81,7 +84,7 @@ func PartyNarrow(ctx context.Context, scope Scope, p predicate.Party) (predicate
 	case 1:
 		return ps[0], nil
 	default:
-		return party.And(ps...), nil
+		return entParty.And(ps...), nil
 	}
 }
 
@@ -316,50 +319,50 @@ func (s PartyServiceServer) Get(ctx context.Context, req *loft.PartyGetRequest) 
 }
 
 func selectPartyKey(q *ent.PartyQuery) {
-	q.Select(party.FieldId)
+	q.Select(entParty.FieldId)
 }
 
 func PartySelectedFields(m *loft.PartySelect) []string {
 	if m.GetAll() {
-		return party.Columns
+		return entParty.Columns
 	}
 
-	vs := make([]string, 0, len(party.Columns))
+	vs := make([]string, 0, len(entParty.Columns))
 	{
-		vs = append(vs, party.FieldId)
+		vs = append(vs, entParty.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, party.FieldName)
+		vs = append(vs, entParty.FieldName)
 	}
 	if m.GetDesc() {
-		vs = append(vs, party.FieldDesc)
+		vs = append(vs, entParty.FieldDesc)
 	}
 	if m.GetLabels() {
-		vs = append(vs, party.FieldLabels)
+		vs = append(vs, entParty.FieldLabels)
 	}
 	if m.GetKind() {
-		vs = append(vs, party.FieldKind)
+		vs = append(vs, entParty.FieldKind)
 	}
 	if m.GetParentId() {
-		vs = append(vs, party.FieldParentId)
+		vs = append(vs, entParty.FieldParentId)
 	}
 	if m.GetEmail() {
-		vs = append(vs, party.FieldEmail)
+		vs = append(vs, entParty.FieldEmail)
 	}
 	if m.GetPhone() {
-		vs = append(vs, party.FieldPhone)
+		vs = append(vs, entParty.FieldPhone)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, party.FieldDateUpdated)
+		vs = append(vs, entParty.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, party.FieldDateErased)
+		vs = append(vs, entParty.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, party.FieldDateCreated)
+		vs = append(vs, entParty.FieldDateCreated)
 	}
 	if m.GetCode() {
-		vs = append(vs, party.FieldCode)
+		vs = append(vs, entParty.FieldCode)
 	}
 
 	return vs
@@ -476,7 +479,7 @@ func PartyGetKey(ctx context.Context, db *ent.Client, ref *loft.PartyRef) (uuid.
 var partyOrmEntity = ormpatch.MustEntityOf(loft.File_loft_org_proto, "Party")
 
 var partyPatchColumns = entpatch.Columns{
-	1: party.FieldId, 2: party.TenantColumn, 5: party.FieldName, 6: party.FieldDesc, 7: party.FieldLabels, 8: party.FieldKind, 9: party.FieldParentId, 10: party.HolderColumn, 11: party.FieldEmail, 12: party.FieldPhone, 13: party.FieldDateUpdated, 14: party.FieldDateErased, 15: party.FieldDateCreated, 16: party.FieldCode}
+	1: entParty.FieldId, 2: entParty.TenantColumn, 5: entParty.FieldName, 6: entParty.FieldDesc, 7: entParty.FieldLabels, 8: entParty.FieldKind, 9: entParty.FieldParentId, 10: entParty.HolderColumn, 11: entParty.FieldEmail, 12: entParty.FieldPhone, 13: entParty.FieldDateUpdated, 14: entParty.FieldDateErased, 15: entParty.FieldDateCreated, 16: entParty.FieldCode}
 
 func (s PartyServiceServer) apply(ctx context.Context, ref *loft.PartyRef, doc *patchpb.Patch, by string) (*loft.Party, error) {
 	plan := &ormpatch.Plan{Entity: partyOrmEntity}
@@ -522,7 +525,7 @@ func (s PartyServiceServer) apply(ctx context.Context, ref *loft.PartyRef, doc *
 	}
 	at := &loft.PartyRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, party.IdEQ(k))
+	p, err := s.narrow(ctx, entParty.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -645,7 +648,7 @@ func (s PartyServiceServer) Erase(ctx context.Context, req *loft.PartyRef) (*lof
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Party.Query().Where(p).Select(party.FieldId).Only(ctx)
+			v, err = st.Db.Party.Query().Where(p).Select(entParty.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -658,7 +661,7 @@ func (s PartyServiceServer) Erase(ctx context.Context, req *loft.PartyRef) (*lof
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = party.And(p, party.IdEQ(v.Id))
+		p = entParty.And(p, entParty.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -703,7 +706,7 @@ func PartyPick(req *loft.PartyRef) (predicate.Party, error) {
 		return nil, err
 	}
 
-	return party.And(party.DateErasedIsNil(), p), nil
+	return entParty.And(entParty.DateErasedIsNil(), p), nil
 }
 
 func pickParty(req *loft.PartyRef) (predicate.Party, error) {
@@ -712,7 +715,7 @@ func pickParty(req *loft.PartyRef) (predicate.Party, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return party.IdEQ(v), nil
+			return entParty.IdEQ(v), nil
 		}
 	case loft.PartyRef_Holder_case:
 		k := req.GetHolder()
@@ -720,9 +723,9 @@ func pickParty(req *loft.PartyRef) (predicate.Party, error) {
 		if p, err := HolderPick(k.GetHolder()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "holder.holder: %s", err)
 		} else {
-			ps = append(ps, party.HasHolderWith(p))
+			ps = append(ps, entParty.HasHolderWith(p))
 		}
-		return party.And(ps...), nil
+		return entParty.And(ps...), nil
 	case loft.PartyRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Party")
 	default:
@@ -763,7 +766,7 @@ func SessionNarrow(ctx context.Context, scope Scope, p predicate.Session) (predi
 	ps := make([]predicate.Session, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, session.DateErasedIsNil())
+	ps = append(ps, entSession.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -783,7 +786,7 @@ func SessionNarrow(ctx context.Context, scope Scope, p predicate.Session) (predi
 	case 1:
 		return ps[0], nil
 	default:
-		return session.And(ps...), nil
+		return entSession.And(ps...), nil
 	}
 }
 
@@ -825,7 +828,7 @@ func CliLoginNarrow(ctx context.Context, scope Scope, p predicate.CliLogin) (pre
 	ps := make([]predicate.CliLogin, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, clilogin.DateErasedIsNil())
+	ps = append(ps, entCliLogin.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -845,7 +848,7 @@ func CliLoginNarrow(ctx context.Context, scope Scope, p predicate.CliLogin) (pre
 	case 1:
 		return ps[0], nil
 	default:
-		return clilogin.And(ps...), nil
+		return entCliLogin.And(ps...), nil
 	}
 }
 
@@ -903,7 +906,7 @@ func SignInFailureNarrow(ctx context.Context, scope Scope, p predicate.SignInFai
 	case 1:
 		return ps[0], nil
 	default:
-		return signinfailure.And(ps...), nil
+		return entSignInFailure.And(ps...), nil
 	}
 }
 

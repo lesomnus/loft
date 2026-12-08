@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/link"
+	entlink "github.com/lesomnus/loft/internal/ent/link"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -234,7 +234,7 @@ func (_u *LinkUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(link.Table, link.Columns, sqlgraph.NewFieldSpec(link.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entlink.Table, entlink.Columns, sqlgraph.NewFieldSpec(entlink.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -243,81 +243,81 @@ func (_u *LinkUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Labels(); ok {
-		_spec.SetField(link.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entlink.FieldLabels, field.TypeJson, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldLabels); ok {
-		_spec.SetField(link.FieldLabels, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldLabels); ok {
+		_spec.SetField(entlink.FieldLabels, field.TypeJson, e)
 	}
 	if _u.mutation.LabelsCleared() {
-		_spec.ClearField(link.FieldLabels, field.TypeJson)
+		_spec.ClearField(entlink.FieldLabels, field.TypeJson)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(link.FieldKind, field.TypeString, value)
+		_spec.SetField(entlink.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldKind); ok {
-		_spec.SetField(link.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldKind); ok {
+		_spec.SetField(entlink.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Required(); ok {
-		_spec.SetField(link.FieldRequired, field.TypeBool, value)
+		_spec.SetField(entlink.FieldRequired, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldRequired); ok {
-		_spec.SetField(link.FieldRequired, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldRequired); ok {
+		_spec.SetField(entlink.FieldRequired, field.TypeBool, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(link.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entlink.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldDateUpdated); ok {
-		_spec.SetField(link.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldDateUpdated); ok {
+		_spec.SetField(entlink.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(link.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entlink.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateStart(); ok {
-		_spec.SetField(link.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entlink.FieldDateStart, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldDateStart); ok {
-		_spec.SetField(link.FieldDateStart, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldDateStart); ok {
+		_spec.SetField(entlink.FieldDateStart, field.TypeTime, e)
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(link.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entlink.FieldDateStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateEnd(); ok {
-		_spec.SetField(link.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entlink.FieldDateEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldDateEnd); ok {
-		_spec.SetField(link.FieldDateEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldDateEnd); ok {
+		_spec.SetField(entlink.FieldDateEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(link.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entlink.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.EventId(); ok {
-		_spec.SetField(link.FieldEventId, field.TypeUuid, value)
+		_spec.SetField(entlink.FieldEventId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldEventId); ok {
-		_spec.SetField(link.FieldEventId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldEventId); ok {
+		_spec.SetField(entlink.FieldEventId, field.TypeUuid, e)
 	}
 	if value, ok := _u.mutation.DateSuperseded(); ok {
-		_spec.SetField(link.FieldDateSuperseded, field.TypeTime, value)
+		_spec.SetField(entlink.FieldDateSuperseded, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldDateSuperseded); ok {
-		_spec.SetField(link.FieldDateSuperseded, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldDateSuperseded); ok {
+		_spec.SetField(entlink.FieldDateSuperseded, field.TypeTime, e)
 	}
 	if _u.mutation.DateSupersededCleared() {
-		_spec.ClearField(link.FieldDateSuperseded, field.TypeTime)
+		_spec.ClearField(entlink.FieldDateSuperseded, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SupersededBy(); ok {
-		_spec.SetField(link.FieldSupersededBy, field.TypeUuid, value)
+		_spec.SetField(entlink.FieldSupersededBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldSupersededBy); ok {
-		_spec.SetField(link.FieldSupersededBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldSupersededBy); ok {
+		_spec.SetField(entlink.FieldSupersededBy, field.TypeUuid, e)
 	}
 	if _u.mutation.SupersededByCleared() {
-		_spec.ClearField(link.FieldSupersededBy, field.TypeUuid)
+		_spec.ClearField(entlink.FieldSupersededBy, field.TypeUuid)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{link.Label}
+			err = &NotFoundError{entlink.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -553,7 +553,7 @@ func (_u *LinkUpdateOne) sqlSave(ctx context.Context) (_node *Link, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(link.Table, link.Columns, sqlgraph.NewFieldSpec(link.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entlink.Table, entlink.Columns, sqlgraph.NewFieldSpec(entlink.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Link.id" for update`)}
@@ -561,12 +561,12 @@ func (_u *LinkUpdateOne) sqlSave(ctx context.Context) (_node *Link, err error) {
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, link.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entlink.FieldId)
 		for _, f := range fields {
-			if !link.ValidColumn(f) {
+			if !entlink.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != link.FieldId {
+			if f != entlink.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -579,76 +579,76 @@ func (_u *LinkUpdateOne) sqlSave(ctx context.Context) (_node *Link, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Labels(); ok {
-		_spec.SetField(link.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entlink.FieldLabels, field.TypeJson, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldLabels); ok {
-		_spec.SetField(link.FieldLabels, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldLabels); ok {
+		_spec.SetField(entlink.FieldLabels, field.TypeJson, e)
 	}
 	if _u.mutation.LabelsCleared() {
-		_spec.ClearField(link.FieldLabels, field.TypeJson)
+		_spec.ClearField(entlink.FieldLabels, field.TypeJson)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(link.FieldKind, field.TypeString, value)
+		_spec.SetField(entlink.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldKind); ok {
-		_spec.SetField(link.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldKind); ok {
+		_spec.SetField(entlink.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Required(); ok {
-		_spec.SetField(link.FieldRequired, field.TypeBool, value)
+		_spec.SetField(entlink.FieldRequired, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldRequired); ok {
-		_spec.SetField(link.FieldRequired, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldRequired); ok {
+		_spec.SetField(entlink.FieldRequired, field.TypeBool, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(link.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entlink.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldDateUpdated); ok {
-		_spec.SetField(link.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldDateUpdated); ok {
+		_spec.SetField(entlink.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(link.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entlink.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateStart(); ok {
-		_spec.SetField(link.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entlink.FieldDateStart, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldDateStart); ok {
-		_spec.SetField(link.FieldDateStart, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldDateStart); ok {
+		_spec.SetField(entlink.FieldDateStart, field.TypeTime, e)
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(link.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entlink.FieldDateStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateEnd(); ok {
-		_spec.SetField(link.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entlink.FieldDateEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldDateEnd); ok {
-		_spec.SetField(link.FieldDateEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldDateEnd); ok {
+		_spec.SetField(entlink.FieldDateEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(link.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entlink.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.EventId(); ok {
-		_spec.SetField(link.FieldEventId, field.TypeUuid, value)
+		_spec.SetField(entlink.FieldEventId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldEventId); ok {
-		_spec.SetField(link.FieldEventId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldEventId); ok {
+		_spec.SetField(entlink.FieldEventId, field.TypeUuid, e)
 	}
 	if value, ok := _u.mutation.DateSuperseded(); ok {
-		_spec.SetField(link.FieldDateSuperseded, field.TypeTime, value)
+		_spec.SetField(entlink.FieldDateSuperseded, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldDateSuperseded); ok {
-		_spec.SetField(link.FieldDateSuperseded, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldDateSuperseded); ok {
+		_spec.SetField(entlink.FieldDateSuperseded, field.TypeTime, e)
 	}
 	if _u.mutation.DateSupersededCleared() {
-		_spec.ClearField(link.FieldDateSuperseded, field.TypeTime)
+		_spec.ClearField(entlink.FieldDateSuperseded, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SupersededBy(); ok {
-		_spec.SetField(link.FieldSupersededBy, field.TypeUuid, value)
+		_spec.SetField(entlink.FieldSupersededBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(link.FieldSupersededBy); ok {
-		_spec.SetField(link.FieldSupersededBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entlink.FieldSupersededBy); ok {
+		_spec.SetField(entlink.FieldSupersededBy, field.TypeUuid, e)
 	}
 	if _u.mutation.SupersededByCleared() {
-		_spec.ClearField(link.FieldSupersededBy, field.TypeUuid)
+		_spec.ClearField(entlink.FieldSupersededBy, field.TypeUuid)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Link{config: _u.config}
@@ -656,7 +656,7 @@ func (_u *LinkUpdateOne) sqlSave(ctx context.Context) (_node *Link, err error) {
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{link.Label}
+			err = &NotFoundError{entlink.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

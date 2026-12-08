@@ -4,15 +4,15 @@ package ent
 
 import (
 	"github.com/lesomnus/loft"
-	"github.com/lesomnus/loft/internal/ent/access"
-	"github.com/lesomnus/loft/internal/ent/assettype"
-	"github.com/lesomnus/loft/internal/ent/audit"
-	"github.com/lesomnus/loft/internal/ent/bookable"
-	"github.com/lesomnus/loft/internal/ent/event"
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
+	entaccess "github.com/lesomnus/loft/internal/ent/access"
+	entassettype "github.com/lesomnus/loft/internal/ent/assettype"
+	entaudit "github.com/lesomnus/loft/internal/ent/audit"
+	entbookable "github.com/lesomnus/loft/internal/ent/bookable"
+	entevent "github.com/lesomnus/loft/internal/ent/event"
+	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
 	"github.com/lesomnus/loft/internal/ent/schema"
-	"github.com/lesomnus/loft/internal/ent/tenant"
-	"github.com/lesomnus/loft/internal/ent/tenantcontract"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
+	enttenantcontract "github.com/lesomnus/loft/internal/ent/tenantcontract"
 	"google.golang.org/protobuf/types/known/anypb"
 
 	"github.com/protobuf-orm/ent/schema/field"
@@ -26,76 +26,76 @@ func init() {
 	_ = accessFields
 	// accessDescDomain is the schema descriptor for domain field.
 	accessDescDomain := accessFields[10].Descriptor()
-	// access.DefaultDomain holds the default value on creation for the domain field.
-	access.DefaultDomain = accessDescDomain.Default.(uint32)
+	// entaccess.DefaultDomain holds the default value on creation for the domain field.
+	entaccess.DefaultDomain = accessDescDomain.Default.(uint32)
 	assettypeFields := schema.AssetType{}.Fields()
 	_ = assettypeFields
 	// assettypeDescSpec is the schema descriptor for spec field.
 	assettypeDescSpec := assettypeFields[6].Descriptor()
-	assettype.ValueScanner.Spec = assettypeDescSpec.ValueScanner.(field.TypeValueScanner[*loft.TypeSpec])
+	entassettype.ValueScanner.Spec = assettypeDescSpec.ValueScanner.(field.TypeValueScanner[*loft.TypeSpec])
 	auditFields := schema.Audit{}.Fields()
 	_ = auditFields
 	// auditDescDomain is the schema descriptor for domain field.
 	auditDescDomain := auditFields[14].Descriptor()
-	// audit.DefaultDomain holds the default value on creation for the domain field.
-	audit.DefaultDomain = auditDescDomain.Default.(uint32)
+	// entaudit.DefaultDomain holds the default value on creation for the domain field.
+	entaudit.DefaultDomain = auditDescDomain.Default.(uint32)
 	bookableFields := schema.Bookable{}.Fields()
 	_ = bookableFields
 	// bookableDescHours is the schema descriptor for hours field.
 	bookableDescHours := bookableFields[2].Descriptor()
-	bookable.ValueScanner.Hours = bookableDescHours.ValueScanner.(field.TypeValueScanner[*loft.OpeningHours])
+	entbookable.ValueScanner.Hours = bookableDescHours.ValueScanner.(field.TypeValueScanner[*loft.OpeningHours])
 	eventFields := schema.Event{}.Fields()
 	_ = eventFields
 	// eventDescValue is the schema descriptor for value field.
 	eventDescValue := eventFields[10].Descriptor()
-	event.ValueScanner.Value = eventDescValue.ValueScanner.(field.TypeValueScanner[*anypb.Any])
+	entevent.ValueScanner.Value = eventDescValue.ValueScanner.(field.TypeValueScanner[*anypb.Any])
 	itemmodelFields := schema.ItemModel{}.Fields()
 	_ = itemmodelFields
 	// itemmodelDescSpec is the schema descriptor for spec field.
 	itemmodelDescSpec := itemmodelFields[6].Descriptor()
-	itemmodel.ValueScanner.Spec = itemmodelDescSpec.ValueScanner.(field.TypeValueScanner[*loft.ModelSpec])
+	entitemmodel.ValueScanner.Spec = itemmodelDescSpec.ValueScanner.(field.TypeValueScanner[*loft.ModelSpec])
 	tenantFields := schema.Tenant{}.Fields()
 	_ = tenantFields
 	// tenantDescTimezone is the schema descriptor for timezone field.
 	tenantDescTimezone := tenantFields[11].Descriptor()
-	// tenant.DefaultTimezone holds the default value on creation for the timezone field.
-	tenant.DefaultTimezone = tenantDescTimezone.Default.(string)
+	// enttenant.DefaultTimezone holds the default value on creation for the timezone field.
+	enttenant.DefaultTimezone = tenantDescTimezone.Default.(string)
 	// tenantDescCurrency is the schema descriptor for currency field.
 	tenantDescCurrency := tenantFields[12].Descriptor()
-	// tenant.DefaultCurrency holds the default value on creation for the currency field.
-	tenant.DefaultCurrency = tenantDescCurrency.Default.(string)
+	// enttenant.DefaultCurrency holds the default value on creation for the currency field.
+	enttenant.DefaultCurrency = tenantDescCurrency.Default.(string)
 	// tenantDescNoShowMinutes is the schema descriptor for no_show_minutes field.
 	tenantDescNoShowMinutes := tenantFields[13].Descriptor()
-	// tenant.DefaultNoShowMinutes holds the default value on creation for the no_show_minutes field.
-	tenant.DefaultNoShowMinutes = tenantDescNoShowMinutes.Default.(int32)
+	// enttenant.DefaultNoShowMinutes holds the default value on creation for the no_show_minutes field.
+	enttenant.DefaultNoShowMinutes = tenantDescNoShowMinutes.Default.(int32)
 	// tenantDescKeepDays is the schema descriptor for keep_days field.
 	tenantDescKeepDays := tenantFields[14].Descriptor()
-	// tenant.DefaultKeepDays holds the default value on creation for the keep_days field.
-	tenant.DefaultKeepDays = tenantDescKeepDays.Default.(uint32)
+	// enttenant.DefaultKeepDays holds the default value on creation for the keep_days field.
+	enttenant.DefaultKeepDays = tenantDescKeepDays.Default.(uint32)
 	// tenantDescAccessKeepDays is the schema descriptor for access_keep_days field.
 	tenantDescAccessKeepDays := tenantFields[15].Descriptor()
-	// tenant.DefaultAccessKeepDays holds the default value on creation for the access_keep_days field.
-	tenant.DefaultAccessKeepDays = tenantDescAccessKeepDays.Default.(uint32)
+	// enttenant.DefaultAccessKeepDays holds the default value on creation for the access_keep_days field.
+	enttenant.DefaultAccessKeepDays = tenantDescAccessKeepDays.Default.(uint32)
 	// tenantDescRestoreDays is the schema descriptor for restore_days field.
 	tenantDescRestoreDays := tenantFields[16].Descriptor()
-	// tenant.DefaultRestoreDays holds the default value on creation for the restore_days field.
-	tenant.DefaultRestoreDays = tenantDescRestoreDays.Default.(uint32)
+	// enttenant.DefaultRestoreDays holds the default value on creation for the restore_days field.
+	enttenant.DefaultRestoreDays = tenantDescRestoreDays.Default.(uint32)
 	// tenantDescKeepDaysBefore is the schema descriptor for keep_days_before field.
 	tenantDescKeepDaysBefore := tenantFields[17].Descriptor()
-	// tenant.DefaultKeepDaysBefore holds the default value on creation for the keep_days_before field.
-	tenant.DefaultKeepDaysBefore = tenantDescKeepDaysBefore.Default.(uint32)
+	// enttenant.DefaultKeepDaysBefore holds the default value on creation for the keep_days_before field.
+	enttenant.DefaultKeepDaysBefore = tenantDescKeepDaysBefore.Default.(uint32)
 	// tenantDescAccessKeepDaysBefore is the schema descriptor for access_keep_days_before field.
 	tenantDescAccessKeepDaysBefore := tenantFields[19].Descriptor()
-	// tenant.DefaultAccessKeepDaysBefore holds the default value on creation for the access_keep_days_before field.
-	tenant.DefaultAccessKeepDaysBefore = tenantDescAccessKeepDaysBefore.Default.(uint32)
+	// enttenant.DefaultAccessKeepDaysBefore holds the default value on creation for the access_keep_days_before field.
+	enttenant.DefaultAccessKeepDaysBefore = tenantDescAccessKeepDaysBefore.Default.(uint32)
 	// tenantDescRolesRelease is the schema descriptor for roles_release field.
 	tenantDescRolesRelease := tenantFields[21].Descriptor()
-	// tenant.DefaultRolesRelease holds the default value on creation for the roles_release field.
-	tenant.DefaultRolesRelease = tenantDescRolesRelease.Default.(uint32)
+	// enttenant.DefaultRolesRelease holds the default value on creation for the roles_release field.
+	enttenant.DefaultRolesRelease = tenantDescRolesRelease.Default.(uint32)
 	tenantcontractFields := schema.TenantContract{}.Fields()
 	_ = tenantcontractFields
 	// tenantcontractDescPurgeFloors is the schema descriptor for purge_floors field.
 	tenantcontractDescPurgeFloors := tenantcontractFields[4].Descriptor()
-	// tenantcontract.DefaultPurgeFloors holds the default value on creation for the purge_floors field.
-	tenantcontract.DefaultPurgeFloors = tenantcontractDescPurgeFloors.Default.(bool)
+	// enttenantcontract.DefaultPurgeFloors holds the default value on creation for the purge_floors field.
+	enttenantcontract.DefaultPurgeFloors = tenantcontractDescPurgeFloors.Default.(bool)
 }

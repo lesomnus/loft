@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/party"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/purchase"
+	entpurchase "github.com/lesomnus/loft/internal/ent/purchase"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -277,7 +277,7 @@ func (_u *PurchaseUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(purchase.Table, purchase.Columns, sqlgraph.NewFieldSpec(purchase.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entpurchase.Table, entpurchase.Columns, sqlgraph.NewFieldSpec(entpurchase.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -286,89 +286,89 @@ func (_u *PurchaseUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(purchase.FieldName, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldName); ok {
-		_spec.SetField(purchase.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldName); ok {
+		_spec.SetField(entpurchase.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(purchase.FieldDesc, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldDesc); ok {
-		_spec.SetField(purchase.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldDesc); ok {
+		_spec.SetField(entpurchase.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Reference(); ok {
-		_spec.SetField(purchase.FieldReference, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldReference, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldReference); ok {
-		_spec.SetField(purchase.FieldReference, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldReference); ok {
+		_spec.SetField(entpurchase.FieldReference, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(purchase.FieldStatus, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldStatus, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldStatus); ok {
-		_spec.SetField(purchase.FieldStatus, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldStatus); ok {
+		_spec.SetField(entpurchase.FieldStatus, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateOrdered(); ok {
-		_spec.SetField(purchase.FieldDateOrdered, field.TypeTime, value)
+		_spec.SetField(entpurchase.FieldDateOrdered, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldDateOrdered); ok {
-		_spec.SetField(purchase.FieldDateOrdered, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldDateOrdered); ok {
+		_spec.SetField(entpurchase.FieldDateOrdered, field.TypeTime, e)
 	}
 	if _u.mutation.DateOrderedCleared() {
-		_spec.ClearField(purchase.FieldDateOrdered, field.TypeTime)
+		_spec.ClearField(entpurchase.FieldDateOrdered, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateReceived(); ok {
-		_spec.SetField(purchase.FieldDateReceived, field.TypeTime, value)
+		_spec.SetField(entpurchase.FieldDateReceived, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldDateReceived); ok {
-		_spec.SetField(purchase.FieldDateReceived, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldDateReceived); ok {
+		_spec.SetField(entpurchase.FieldDateReceived, field.TypeTime, e)
 	}
 	if _u.mutation.DateReceivedCleared() {
-		_spec.ClearField(purchase.FieldDateReceived, field.TypeTime)
+		_spec.ClearField(entpurchase.FieldDateReceived, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(purchase.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entpurchase.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldDateUpdated); ok {
-		_spec.SetField(purchase.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldDateUpdated); ok {
+		_spec.SetField(entpurchase.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(purchase.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entpurchase.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldDateErased); ok {
-		_spec.SetField(purchase.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldDateErased); ok {
+		_spec.SetField(entpurchase.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(purchase.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entpurchase.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(purchase.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entpurchase.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Currency(); ok {
-		_spec.SetField(purchase.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldCurrency, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldCurrency); ok {
-		_spec.SetField(purchase.FieldCurrency, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldCurrency); ok {
+		_spec.SetField(entpurchase.FieldCurrency, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Total(); ok {
-		_spec.SetField(purchase.FieldTotal, field.TypeInt64, value)
+		_spec.SetField(entpurchase.FieldTotal, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldTotal); ok {
-		_spec.SetField(purchase.FieldTotal, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldTotal); ok {
+		_spec.SetField(entpurchase.FieldTotal, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedTotal(); ok {
-		_spec.AddField(purchase.FieldTotal, field.TypeInt64, value)
+		_spec.AddField(entpurchase.FieldTotal, field.TypeInt64, value)
 	}
 	if _u.mutation.VendorCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   purchase.VendorTable,
-			Columns: []string{purchase.VendorColumn},
+			Table:   entpurchase.VendorTable,
+			Columns: []string{entpurchase.VendorColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -377,11 +377,11 @@ func (_u *PurchaseUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   purchase.VendorTable,
-			Columns: []string{purchase.VendorColumn},
+			Table:   entpurchase.VendorTable,
+			Columns: []string{entpurchase.VendorColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -392,7 +392,7 @@ func (_u *PurchaseUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{purchase.Label}
+			err = &NotFoundError{entpurchase.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -670,7 +670,7 @@ func (_u *PurchaseUpdateOne) sqlSave(ctx context.Context) (_node *Purchase, err 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(purchase.Table, purchase.Columns, sqlgraph.NewFieldSpec(purchase.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entpurchase.Table, entpurchase.Columns, sqlgraph.NewFieldSpec(entpurchase.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Purchase.id" for update`)}
@@ -678,12 +678,12 @@ func (_u *PurchaseUpdateOne) sqlSave(ctx context.Context) (_node *Purchase, err 
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, purchase.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entpurchase.FieldId)
 		for _, f := range fields {
-			if !purchase.ValidColumn(f) {
+			if !entpurchase.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != purchase.FieldId {
+			if f != entpurchase.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -696,89 +696,89 @@ func (_u *PurchaseUpdateOne) sqlSave(ctx context.Context) (_node *Purchase, err 
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(purchase.FieldName, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldName); ok {
-		_spec.SetField(purchase.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldName); ok {
+		_spec.SetField(entpurchase.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(purchase.FieldDesc, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldDesc); ok {
-		_spec.SetField(purchase.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldDesc); ok {
+		_spec.SetField(entpurchase.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Reference(); ok {
-		_spec.SetField(purchase.FieldReference, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldReference, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldReference); ok {
-		_spec.SetField(purchase.FieldReference, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldReference); ok {
+		_spec.SetField(entpurchase.FieldReference, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(purchase.FieldStatus, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldStatus, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldStatus); ok {
-		_spec.SetField(purchase.FieldStatus, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldStatus); ok {
+		_spec.SetField(entpurchase.FieldStatus, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateOrdered(); ok {
-		_spec.SetField(purchase.FieldDateOrdered, field.TypeTime, value)
+		_spec.SetField(entpurchase.FieldDateOrdered, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldDateOrdered); ok {
-		_spec.SetField(purchase.FieldDateOrdered, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldDateOrdered); ok {
+		_spec.SetField(entpurchase.FieldDateOrdered, field.TypeTime, e)
 	}
 	if _u.mutation.DateOrderedCleared() {
-		_spec.ClearField(purchase.FieldDateOrdered, field.TypeTime)
+		_spec.ClearField(entpurchase.FieldDateOrdered, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateReceived(); ok {
-		_spec.SetField(purchase.FieldDateReceived, field.TypeTime, value)
+		_spec.SetField(entpurchase.FieldDateReceived, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldDateReceived); ok {
-		_spec.SetField(purchase.FieldDateReceived, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldDateReceived); ok {
+		_spec.SetField(entpurchase.FieldDateReceived, field.TypeTime, e)
 	}
 	if _u.mutation.DateReceivedCleared() {
-		_spec.ClearField(purchase.FieldDateReceived, field.TypeTime)
+		_spec.ClearField(entpurchase.FieldDateReceived, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(purchase.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entpurchase.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldDateUpdated); ok {
-		_spec.SetField(purchase.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldDateUpdated); ok {
+		_spec.SetField(entpurchase.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(purchase.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entpurchase.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldDateErased); ok {
-		_spec.SetField(purchase.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldDateErased); ok {
+		_spec.SetField(entpurchase.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(purchase.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entpurchase.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(purchase.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entpurchase.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Currency(); ok {
-		_spec.SetField(purchase.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldCurrency, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldCurrency); ok {
-		_spec.SetField(purchase.FieldCurrency, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldCurrency); ok {
+		_spec.SetField(entpurchase.FieldCurrency, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Total(); ok {
-		_spec.SetField(purchase.FieldTotal, field.TypeInt64, value)
+		_spec.SetField(entpurchase.FieldTotal, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(purchase.FieldTotal); ok {
-		_spec.SetField(purchase.FieldTotal, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entpurchase.FieldTotal); ok {
+		_spec.SetField(entpurchase.FieldTotal, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedTotal(); ok {
-		_spec.AddField(purchase.FieldTotal, field.TypeInt64, value)
+		_spec.AddField(entpurchase.FieldTotal, field.TypeInt64, value)
 	}
 	if _u.mutation.VendorCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   purchase.VendorTable,
-			Columns: []string{purchase.VendorColumn},
+			Table:   entpurchase.VendorTable,
+			Columns: []string{entpurchase.VendorColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -787,11 +787,11 @@ func (_u *PurchaseUpdateOne) sqlSave(ctx context.Context) (_node *Purchase, err 
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   purchase.VendorTable,
-			Columns: []string{purchase.VendorColumn},
+			Table:   entpurchase.VendorTable,
+			Columns: []string{entpurchase.VendorColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -805,7 +805,7 @@ func (_u *PurchaseUpdateOne) sqlSave(ctx context.Context) (_node *Purchase, err 
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{purchase.Label}
+			err = &NotFoundError{entpurchase.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

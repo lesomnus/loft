@@ -8,10 +8,10 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/holder"
-	"github.com/lesomnus/loft/internal/ent/party"
+	entholder "github.com/lesomnus/loft/internal/ent/holder"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -22,7 +22,7 @@ import (
 type PartyQuery struct {
 	config
 	ctx        *QueryContext
-	order      []party.OrderOption
+	order      []entparty.OrderOption
 	inters     []Interceptor
 	predicates []predicate.Party
 	withTenant *TenantQuery
@@ -59,7 +59,7 @@ func (_q *PartyQuery) Unique(unique bool) *PartyQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *PartyQuery) Order(o ...party.OrderOption) *PartyQuery {
+func (_q *PartyQuery) Order(o ...entparty.OrderOption) *PartyQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -76,9 +76,9 @@ func (_q *PartyQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(party.Table, party.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, party.TenantTable, party.TenantColumn),
+			sqlgraph.From(entparty.Table, entparty.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entparty.TenantTable, entparty.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -98,9 +98,9 @@ func (_q *PartyQuery) QueryHolder() *HolderQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(party.Table, party.FieldId, selector),
-			sqlgraph.To(holder.Table, holder.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, party.HolderTable, party.HolderColumn),
+			sqlgraph.From(entparty.Table, entparty.FieldId, selector),
+			sqlgraph.To(entholder.Table, entholder.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entparty.HolderTable, entparty.HolderColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -116,7 +116,7 @@ func (_q *PartyQuery) First(ctx context.Context) (*Party, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{party.Label}
+		return nil, &NotFoundError{entparty.Label}
 	}
 	return nodes[0], nil
 }
@@ -138,7 +138,7 @@ func (_q *PartyQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{party.Label}
+		err = &NotFoundError{entparty.Label}
 		return
 	}
 	return ids[0], nil
@@ -165,9 +165,9 @@ func (_q *PartyQuery) Only(ctx context.Context) (*Party, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{party.Label}
+		return nil, &NotFoundError{entparty.Label}
 	default:
-		return nil, &NotSingularError{party.Label}
+		return nil, &NotSingularError{entparty.Label}
 	}
 }
 
@@ -192,9 +192,9 @@ func (_q *PartyQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{party.Label}
+		err = &NotFoundError{entparty.Label}
 	default:
-		err = &NotSingularError{party.Label}
+		err = &NotSingularError{entparty.Label}
 	}
 	return
 }
@@ -233,7 +233,7 @@ func (_q *PartyQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(party.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entparty.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -297,7 +297,7 @@ func (_q *PartyQuery) Clone() *PartyQuery {
 	return &PartyQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]party.OrderOption{}, _q.order...),
+		order:      append([]entparty.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Party{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -342,14 +342,14 @@ func (_q *PartyQuery) WithHolder(opts ...func(*HolderQuery)) *PartyQuery {
 //	}
 //
 //	client.Party.Query().
-//		GroupBy(party.FieldName).
+//		GroupBy(entparty.FieldName).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *PartyQuery) GroupBy(field string, fields ...string) *PartyGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &PartyGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = party.Label
+	grbuild.label = entparty.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -364,12 +364,12 @@ func (_q *PartyQuery) GroupBy(field string, fields ...string) *PartyGroupBy {
 //	}
 //
 //	client.Party.Query().
-//		Select(party.FieldName).
+//		Select(entparty.FieldName).
 //		Scan(ctx, &v)
 func (_q *PartyQuery) Select(fields ...string) *PartySelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &PartySelect{PartyQuery: _q}
-	sbuild.label = party.Label
+	sbuild.label = entparty.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -391,7 +391,7 @@ func (_q *PartyQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !party.ValidColumn(f) {
+		if !entparty.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -463,7 +463,7 @@ func (_q *PartyQuery) loadTenant(ctx context.Context, query *TenantQuery, nodes 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -492,7 +492,7 @@ func (_q *PartyQuery) loadHolder(ctx context.Context, query *HolderQuery, nodes 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(holder.IdIn(ids...))
+	query.Where(entholder.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -522,7 +522,7 @@ func (_q *PartyQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *PartyQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(party.Table, party.Columns, sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entparty.Table, entparty.Columns, sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -531,17 +531,17 @@ func (_q *PartyQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, party.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entparty.FieldId)
 		for i := range fields {
-			if fields[i] != party.FieldId {
+			if fields[i] != entparty.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(party.FieldTenantId)
+			_spec.Node.AddColumnOnce(entparty.FieldTenantId)
 		}
 		if _q.withHolder != nil {
-			_spec.Node.AddColumnOnce(party.FieldHolderId)
+			_spec.Node.AddColumnOnce(entparty.FieldHolderId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -569,10 +569,10 @@ func (_q *PartyQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *PartyQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(party.Table)
+	t1 := builder.Table(entparty.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = party.Columns
+		columns = entparty.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

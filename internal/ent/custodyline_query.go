@@ -8,12 +8,12 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/custody"
-	"github.com/lesomnus/loft/internal/ent/custodyline"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entcustody "github.com/lesomnus/loft/internal/ent/custody"
+	entcustodyline "github.com/lesomnus/loft/internal/ent/custodyline"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/stock"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entstock "github.com/lesomnus/loft/internal/ent/stock"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -24,7 +24,7 @@ import (
 type CustodyLineQuery struct {
 	config
 	ctx         *QueryContext
-	order       []custodyline.OrderOption
+	order       []entcustodyline.OrderOption
 	inters      []Interceptor
 	predicates  []predicate.CustodyLine
 	withTenant  *TenantQuery
@@ -63,7 +63,7 @@ func (_q *CustodyLineQuery) Unique(unique bool) *CustodyLineQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *CustodyLineQuery) Order(o ...custodyline.OrderOption) *CustodyLineQuery {
+func (_q *CustodyLineQuery) Order(o ...entcustodyline.OrderOption) *CustodyLineQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -80,9 +80,9 @@ func (_q *CustodyLineQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(custodyline.Table, custodyline.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, custodyline.TenantTable, custodyline.TenantColumn),
+			sqlgraph.From(entcustodyline.Table, entcustodyline.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcustodyline.TenantTable, entcustodyline.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -102,9 +102,9 @@ func (_q *CustodyLineQuery) QueryCustody() *CustodyQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(custodyline.Table, custodyline.FieldId, selector),
-			sqlgraph.To(custody.Table, custody.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, custodyline.CustodyTable, custodyline.CustodyColumn),
+			sqlgraph.From(entcustodyline.Table, entcustodyline.FieldId, selector),
+			sqlgraph.To(entcustody.Table, entcustody.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcustodyline.CustodyTable, entcustodyline.CustodyColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -124,9 +124,9 @@ func (_q *CustodyLineQuery) QueryAsset() *AssetQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(custodyline.Table, custodyline.FieldId, selector),
-			sqlgraph.To(asset.Table, asset.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, custodyline.AssetTable, custodyline.AssetColumn),
+			sqlgraph.From(entcustodyline.Table, entcustodyline.FieldId, selector),
+			sqlgraph.To(entasset.Table, entasset.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcustodyline.AssetTable, entcustodyline.AssetColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -146,9 +146,9 @@ func (_q *CustodyLineQuery) QueryStock() *StockQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(custodyline.Table, custodyline.FieldId, selector),
-			sqlgraph.To(stock.Table, stock.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, custodyline.StockTable, custodyline.StockColumn),
+			sqlgraph.From(entcustodyline.Table, entcustodyline.FieldId, selector),
+			sqlgraph.To(entstock.Table, entstock.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcustodyline.StockTable, entcustodyline.StockColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -164,7 +164,7 @@ func (_q *CustodyLineQuery) First(ctx context.Context) (*CustodyLine, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{custodyline.Label}
+		return nil, &NotFoundError{entcustodyline.Label}
 	}
 	return nodes[0], nil
 }
@@ -186,7 +186,7 @@ func (_q *CustodyLineQuery) FirstId(ctx context.Context) (id uuid.UUID, err erro
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{custodyline.Label}
+		err = &NotFoundError{entcustodyline.Label}
 		return
 	}
 	return ids[0], nil
@@ -213,9 +213,9 @@ func (_q *CustodyLineQuery) Only(ctx context.Context) (*CustodyLine, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{custodyline.Label}
+		return nil, &NotFoundError{entcustodyline.Label}
 	default:
-		return nil, &NotSingularError{custodyline.Label}
+		return nil, &NotSingularError{entcustodyline.Label}
 	}
 }
 
@@ -240,9 +240,9 @@ func (_q *CustodyLineQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{custodyline.Label}
+		err = &NotFoundError{entcustodyline.Label}
 	default:
-		err = &NotSingularError{custodyline.Label}
+		err = &NotSingularError{entcustodyline.Label}
 	}
 	return
 }
@@ -281,7 +281,7 @@ func (_q *CustodyLineQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(custodyline.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entcustodyline.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -345,7 +345,7 @@ func (_q *CustodyLineQuery) Clone() *CustodyLineQuery {
 	return &CustodyLineQuery{
 		config:      _q.config,
 		ctx:         _q.ctx.Clone(),
-		order:       append([]custodyline.OrderOption{}, _q.order...),
+		order:       append([]entcustodyline.OrderOption{}, _q.order...),
 		inters:      append([]Interceptor{}, _q.inters...),
 		predicates:  append([]predicate.CustodyLine{}, _q.predicates...),
 		withTenant:  _q.withTenant.Clone(),
@@ -414,14 +414,14 @@ func (_q *CustodyLineQuery) WithStock(opts ...func(*StockQuery)) *CustodyLineQue
 //	}
 //
 //	client.CustodyLine.Query().
-//		GroupBy(custodyline.FieldQuantity).
+//		GroupBy(entcustodyline.FieldQuantity).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *CustodyLineQuery) GroupBy(field string, fields ...string) *CustodyLineGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &CustodyLineGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = custodyline.Label
+	grbuild.label = entcustodyline.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -436,12 +436,12 @@ func (_q *CustodyLineQuery) GroupBy(field string, fields ...string) *CustodyLine
 //	}
 //
 //	client.CustodyLine.Query().
-//		Select(custodyline.FieldQuantity).
+//		Select(entcustodyline.FieldQuantity).
 //		Scan(ctx, &v)
 func (_q *CustodyLineQuery) Select(fields ...string) *CustodyLineSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &CustodyLineSelect{CustodyLineQuery: _q}
-	sbuild.label = custodyline.Label
+	sbuild.label = entcustodyline.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -463,7 +463,7 @@ func (_q *CustodyLineQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !custodyline.ValidColumn(f) {
+		if !entcustodyline.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -549,7 +549,7 @@ func (_q *CustodyLineQuery) loadTenant(ctx context.Context, query *TenantQuery, 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -578,7 +578,7 @@ func (_q *CustodyLineQuery) loadCustody(ctx context.Context, query *CustodyQuery
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(custody.IdIn(ids...))
+	query.Where(entcustody.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -607,7 +607,7 @@ func (_q *CustodyLineQuery) loadAsset(ctx context.Context, query *AssetQuery, no
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(asset.IdIn(ids...))
+	query.Where(entasset.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -636,7 +636,7 @@ func (_q *CustodyLineQuery) loadStock(ctx context.Context, query *StockQuery, no
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(stock.IdIn(ids...))
+	query.Where(entstock.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -666,7 +666,7 @@ func (_q *CustodyLineQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *CustodyLineQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(custodyline.Table, custodyline.Columns, sqlgraph.NewFieldSpec(custodyline.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entcustodyline.Table, entcustodyline.Columns, sqlgraph.NewFieldSpec(entcustodyline.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -675,23 +675,23 @@ func (_q *CustodyLineQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, custodyline.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entcustodyline.FieldId)
 		for i := range fields {
-			if fields[i] != custodyline.FieldId {
+			if fields[i] != entcustodyline.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(custodyline.FieldTenantId)
+			_spec.Node.AddColumnOnce(entcustodyline.FieldTenantId)
 		}
 		if _q.withCustody != nil {
-			_spec.Node.AddColumnOnce(custodyline.FieldCustodyId)
+			_spec.Node.AddColumnOnce(entcustodyline.FieldCustodyId)
 		}
 		if _q.withAsset != nil {
-			_spec.Node.AddColumnOnce(custodyline.FieldAssetId)
+			_spec.Node.AddColumnOnce(entcustodyline.FieldAssetId)
 		}
 		if _q.withStock != nil {
-			_spec.Node.AddColumnOnce(custodyline.FieldStockId)
+			_spec.Node.AddColumnOnce(entcustodyline.FieldStockId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -719,10 +719,10 @@ func (_q *CustodyLineQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *CustodyLineQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(custodyline.Table)
+	t1 := builder.Table(entcustodyline.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = custodyline.Columns
+		columns = entcustodyline.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

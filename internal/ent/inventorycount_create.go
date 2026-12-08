@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/inventorycount"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entinventorycount "github.com/lesomnus/loft/internal/ent/inventorycount"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -259,11 +259,11 @@ func (_c *InventoryCountCreate) sqlSave(ctx context.Context) (*InventoryCount, e
 func (_c *InventoryCountCreate) createSpec() (*InventoryCount, *sqlgraph.CreateSpec) {
 	var (
 		_node = &InventoryCount{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(inventorycount.Table, sqlgraph.NewFieldSpec(inventorycount.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entinventorycount.Table, sqlgraph.NewFieldSpec(entinventorycount.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &InventoryCount{config: _c.config}
-		_spec.Returning = inventorycount.Columns
+		_spec.Returning = entinventorycount.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -278,58 +278,58 @@ func (_c *InventoryCountCreate) createSpec() (*InventoryCount, *sqlgraph.CreateS
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(inventorycount.FieldName, field.TypeString, value)
+		_spec.SetField(entinventorycount.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(inventorycount.FieldDesc, field.TypeString, value)
+		_spec.SetField(entinventorycount.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(inventorycount.FieldStatus, field.TypeString, value)
+		_spec.SetField(entinventorycount.FieldStatus, field.TypeString, value)
 		_node.Status = value
 	}
 	if value, ok := _c.mutation.DateStarted(); ok {
-		_spec.SetField(inventorycount.FieldDateStarted, field.TypeTime, value)
+		_spec.SetField(entinventorycount.FieldDateStarted, field.TypeTime, value)
 		_node.DateStarted = value
 	}
 	if value, ok := _c.mutation.DateClosed(); ok {
-		_spec.SetField(inventorycount.FieldDateClosed, field.TypeTime, value)
+		_spec.SetField(entinventorycount.FieldDateClosed, field.TypeTime, value)
 		_node.DateClosed = &value
 	}
 	if value, ok := _c.mutation.StartedBy(); ok {
-		_spec.SetField(inventorycount.FieldStartedBy, field.TypeUuid, value)
+		_spec.SetField(entinventorycount.FieldStartedBy, field.TypeUuid, value)
 		_node.StartedBy = &value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(inventorycount.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entinventorycount.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(inventorycount.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entinventorycount.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(inventorycount.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entinventorycount.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.SelfService(); ok {
-		_spec.SetField(inventorycount.FieldSelfService, field.TypeBool, value)
+		_spec.SetField(entinventorycount.FieldSelfService, field.TypeBool, value)
 		_node.SelfService = value
 	}
 	if value, ok := _c.mutation.FindingsVersion(); ok {
-		_spec.SetField(inventorycount.FieldFindingsVersion, field.TypeUint64, value)
+		_spec.SetField(entinventorycount.FieldFindingsVersion, field.TypeUint64, value)
 		_node.FindingsVersion = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   inventorycount.TenantTable,
-			Columns: []string{inventorycount.TenantColumn},
+			Table:   entinventorycount.TenantTable,
+			Columns: []string{entinventorycount.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -342,11 +342,11 @@ func (_c *InventoryCountCreate) createSpec() (*InventoryCount, *sqlgraph.CreateS
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   inventorycount.ScopeTable,
-			Columns: []string{inventorycount.ScopeColumn},
+			Table:   entinventorycount.ScopeTable,
+			Columns: []string{entinventorycount.ScopeColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

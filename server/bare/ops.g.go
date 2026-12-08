@@ -8,11 +8,7 @@ import (
 	errors "errors"
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
-	accessreview "github.com/lesomnus/loft/internal/ent/accessreview"
-	legalhold "github.com/lesomnus/loft/internal/ent/legalhold"
-	notification "github.com/lesomnus/loft/internal/ent/notification"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
-	tenantcontract "github.com/lesomnus/loft/internal/ent/tenantcontract"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -25,6 +21,13 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entAccessReview "github.com/lesomnus/loft/internal/ent/accessreview"
+	entLegalHold "github.com/lesomnus/loft/internal/ent/legalhold"
+	entNotification "github.com/lesomnus/loft/internal/ent/notification"
+	entTenantContract "github.com/lesomnus/loft/internal/ent/tenantcontract"
 )
 
 type NotificationServiceServer struct {
@@ -76,7 +79,7 @@ func NotificationNarrow(ctx context.Context, scope Scope, p predicate.Notificati
 	case 1:
 		return ps[0], nil
 	default:
-		return notification.And(ps...), nil
+		return entNotification.And(ps...), nil
 	}
 }
 
@@ -312,50 +315,50 @@ func (s NotificationServiceServer) Get(ctx context.Context, req *loft.Notificati
 }
 
 func selectNotificationKey(q *ent.NotificationQuery) {
-	q.Select(notification.FieldId)
+	q.Select(entNotification.FieldId)
 }
 
 func NotificationSelectedFields(m *loft.NotificationSelect) []string {
 	if m.GetAll() {
-		return notification.Columns
+		return entNotification.Columns
 	}
 
-	vs := make([]string, 0, len(notification.Columns))
+	vs := make([]string, 0, len(entNotification.Columns))
 	{
-		vs = append(vs, notification.FieldId)
+		vs = append(vs, entNotification.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, notification.FieldName)
+		vs = append(vs, entNotification.FieldName)
 	}
 	if m.GetDesc() {
-		vs = append(vs, notification.FieldDesc)
+		vs = append(vs, entNotification.FieldDesc)
 	}
 	if m.GetKind() {
-		vs = append(vs, notification.FieldKind)
+		vs = append(vs, entNotification.FieldKind)
 	}
 	if m.GetSubjectId() {
-		vs = append(vs, notification.FieldSubjectId)
+		vs = append(vs, entNotification.FieldSubjectId)
 	}
 	if m.GetDateRead() {
-		vs = append(vs, notification.FieldDateRead)
+		vs = append(vs, entNotification.FieldDateRead)
 	}
 	if m.GetLink() {
-		vs = append(vs, notification.FieldLink)
+		vs = append(vs, entNotification.FieldLink)
 	}
 	if m.GetMail() {
-		vs = append(vs, notification.FieldMail)
+		vs = append(vs, entNotification.FieldMail)
 	}
 	if m.GetDateMailed() {
-		vs = append(vs, notification.FieldDateMailed)
+		vs = append(vs, entNotification.FieldDateMailed)
 	}
 	if m.GetMailTries() {
-		vs = append(vs, notification.FieldMailTries)
+		vs = append(vs, entNotification.FieldMailTries)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, notification.FieldDateUpdated)
+		vs = append(vs, entNotification.FieldDateUpdated)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, notification.FieldDateCreated)
+		vs = append(vs, entNotification.FieldDateCreated)
 	}
 
 	return vs
@@ -462,7 +465,7 @@ func NotificationGetKey(ctx context.Context, db *ent.Client, ref *loft.Notificat
 var notificationOrmEntity = ormpatch.MustEntityOf(loft.File_loft_ops_proto, "Notification")
 
 var notificationPatchColumns = entpatch.Columns{
-	1: notification.FieldId, 2: notification.TenantColumn, 5: notification.FieldName, 6: notification.FieldDesc, 8: notification.HolderColumn, 9: notification.FieldKind, 10: notification.FieldSubjectId, 11: notification.FieldDateRead, 12: notification.FieldLink, 16: notification.FieldMail, 17: notification.FieldDateMailed, 18: notification.FieldMailTries, 13: notification.FieldDateUpdated, 15: notification.FieldDateCreated}
+	1: entNotification.FieldId, 2: entNotification.TenantColumn, 5: entNotification.FieldName, 6: entNotification.FieldDesc, 8: entNotification.HolderColumn, 9: entNotification.FieldKind, 10: entNotification.FieldSubjectId, 11: entNotification.FieldDateRead, 12: entNotification.FieldLink, 16: entNotification.FieldMail, 17: entNotification.FieldDateMailed, 18: entNotification.FieldMailTries, 13: entNotification.FieldDateUpdated, 15: entNotification.FieldDateCreated}
 
 func (s NotificationServiceServer) apply(ctx context.Context, ref *loft.NotificationRef, doc *patchpb.Patch, by string) (*loft.Notification, error) {
 	plan := &ormpatch.Plan{Entity: notificationOrmEntity}
@@ -508,7 +511,7 @@ func (s NotificationServiceServer) apply(ctx context.Context, ref *loft.Notifica
 	}
 	at := &loft.NotificationRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, notification.IdEQ(k))
+	p, err := s.narrow(ctx, entNotification.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -631,7 +634,7 @@ func (s NotificationServiceServer) Erase(ctx context.Context, req *loft.Notifica
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Notification.Query().Where(p).Select(notification.FieldId).Only(ctx)
+			v, err = st.Db.Notification.Query().Where(p).Select(entNotification.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -644,7 +647,7 @@ func (s NotificationServiceServer) Erase(ctx context.Context, req *loft.Notifica
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = notification.And(p, notification.IdEQ(v.Id))
+		p = entNotification.And(p, entNotification.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -680,7 +683,7 @@ func NotificationPick(req *loft.NotificationRef) (predicate.Notification, error)
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return notification.IdEQ(v), nil
+			return entNotification.IdEQ(v), nil
 		}
 	case loft.NotificationRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Notification")
@@ -722,7 +725,7 @@ func TenantContractNarrow(ctx context.Context, scope Scope, p predicate.TenantCo
 	ps := make([]predicate.TenantContract, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, tenantcontract.DateErasedIsNil())
+	ps = append(ps, entTenantContract.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -742,7 +745,7 @@ func TenantContractNarrow(ctx context.Context, scope Scope, p predicate.TenantCo
 	case 1:
 		return ps[0], nil
 	default:
-		return tenantcontract.And(ps...), nil
+		return entTenantContract.And(ps...), nil
 	}
 }
 
@@ -948,35 +951,35 @@ func (s TenantContractServiceServer) Get(ctx context.Context, req *loft.TenantCo
 }
 
 func selectTenantContractKey(q *ent.TenantContractQuery) {
-	q.Select(tenantcontract.FieldId)
+	q.Select(entTenantContract.FieldId)
 }
 
 func TenantContractSelectedFields(m *loft.TenantContractSelect) []string {
 	if m.GetAll() {
-		return tenantcontract.Columns
+		return entTenantContract.Columns
 	}
 
-	vs := make([]string, 0, len(tenantcontract.Columns))
+	vs := make([]string, 0, len(entTenantContract.Columns))
 	{
-		vs = append(vs, tenantcontract.FieldId)
+		vs = append(vs, entTenantContract.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, tenantcontract.FieldName)
+		vs = append(vs, entTenantContract.FieldName)
 	}
 	if m.GetDesc() {
-		vs = append(vs, tenantcontract.FieldDesc)
+		vs = append(vs, entTenantContract.FieldDesc)
 	}
 	if m.GetDateEffective() {
-		vs = append(vs, tenantcontract.FieldDateEffective)
+		vs = append(vs, entTenantContract.FieldDateEffective)
 	}
 	if m.GetPurgeFloors() {
-		vs = append(vs, tenantcontract.FieldPurgeFloors)
+		vs = append(vs, entTenantContract.FieldPurgeFloors)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, tenantcontract.FieldDateErased)
+		vs = append(vs, entTenantContract.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, tenantcontract.FieldDateCreated)
+		vs = append(vs, entTenantContract.FieldDateCreated)
 	}
 
 	return vs
@@ -1068,7 +1071,7 @@ func TenantContractGetKey(ctx context.Context, db *ent.Client, ref *loft.TenantC
 var tenantContractOrmEntity = ormpatch.MustEntityOf(loft.File_loft_ops_proto, "TenantContract")
 
 var tenantContractPatchColumns = entpatch.Columns{
-	1: tenantcontract.FieldId, 2: tenantcontract.TenantColumn, 5: tenantcontract.FieldName, 6: tenantcontract.FieldDesc, 11: tenantcontract.FieldDateEffective, 17: tenantcontract.FieldPurgeFloors, 14: tenantcontract.FieldDateErased, 15: tenantcontract.FieldDateCreated}
+	1: entTenantContract.FieldId, 2: entTenantContract.TenantColumn, 5: entTenantContract.FieldName, 6: entTenantContract.FieldDesc, 11: entTenantContract.FieldDateEffective, 17: entTenantContract.FieldPurgeFloors, 14: entTenantContract.FieldDateErased, 15: entTenantContract.FieldDateCreated}
 
 func (s TenantContractServiceServer) apply(ctx context.Context, ref *loft.TenantContractRef, doc *patchpb.Patch, by string) (*loft.TenantContract, error) {
 	plan := &ormpatch.Plan{Entity: tenantContractOrmEntity}
@@ -1114,7 +1117,7 @@ func (s TenantContractServiceServer) apply(ctx context.Context, ref *loft.Tenant
 	}
 	at := &loft.TenantContractRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, tenantcontract.IdEQ(k))
+	p, err := s.narrow(ctx, entTenantContract.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -1234,7 +1237,7 @@ func (s TenantContractServiceServer) Erase(ctx context.Context, req *loft.Tenant
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.TenantContract.Query().Where(p).Select(tenantcontract.FieldId).Only(ctx)
+			v, err = st.Db.TenantContract.Query().Where(p).Select(entTenantContract.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -1247,7 +1250,7 @@ func (s TenantContractServiceServer) Erase(ctx context.Context, req *loft.Tenant
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = tenantcontract.And(p, tenantcontract.IdEQ(v.Id))
+		p = entTenantContract.And(p, entTenantContract.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -1291,7 +1294,7 @@ func TenantContractPick(req *loft.TenantContractRef) (predicate.TenantContract, 
 		return nil, err
 	}
 
-	return tenantcontract.And(tenantcontract.DateErasedIsNil(), p), nil
+	return entTenantContract.And(entTenantContract.DateErasedIsNil(), p), nil
 }
 
 func pickTenantContract(req *loft.TenantContractRef) (predicate.TenantContract, error) {
@@ -1300,7 +1303,7 @@ func pickTenantContract(req *loft.TenantContractRef) (predicate.TenantContract, 
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return tenantcontract.IdEQ(v), nil
+			return entTenantContract.IdEQ(v), nil
 		}
 	case loft.TenantContractRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: TenantContract")
@@ -1358,7 +1361,7 @@ func LegalHoldNarrow(ctx context.Context, scope Scope, p predicate.LegalHold) (p
 	case 1:
 		return ps[0], nil
 	default:
-		return legalhold.And(ps...), nil
+		return entLegalHold.And(ps...), nil
 	}
 }
 
@@ -1557,29 +1560,29 @@ func (s LegalHoldServiceServer) Get(ctx context.Context, req *loft.LegalHoldGetR
 }
 
 func selectLegalHoldKey(q *ent.LegalHoldQuery) {
-	q.Select(legalhold.FieldId)
+	q.Select(entLegalHold.FieldId)
 }
 
 func LegalHoldSelectedFields(m *loft.LegalHoldSelect) []string {
 	if m.GetAll() {
-		return legalhold.Columns
+		return entLegalHold.Columns
 	}
 
-	vs := make([]string, 0, len(legalhold.Columns))
+	vs := make([]string, 0, len(entLegalHold.Columns))
 	{
-		vs = append(vs, legalhold.FieldId)
+		vs = append(vs, entLegalHold.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, legalhold.FieldName)
+		vs = append(vs, entLegalHold.FieldName)
 	}
 	if m.GetDesc() {
-		vs = append(vs, legalhold.FieldDesc)
+		vs = append(vs, entLegalHold.FieldDesc)
 	}
 	if m.GetDateLifted() {
-		vs = append(vs, legalhold.FieldDateLifted)
+		vs = append(vs, entLegalHold.FieldDateLifted)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, legalhold.FieldDateCreated)
+		vs = append(vs, entLegalHold.FieldDateCreated)
 	}
 
 	return vs
@@ -1671,7 +1674,7 @@ func LegalHoldGetKey(ctx context.Context, db *ent.Client, ref *loft.LegalHoldRef
 var legalHoldOrmEntity = ormpatch.MustEntityOf(loft.File_loft_ops_proto, "LegalHold")
 
 var legalHoldPatchColumns = entpatch.Columns{
-	1: legalhold.FieldId, 2: legalhold.TenantColumn, 5: legalhold.FieldName, 6: legalhold.FieldDesc, 8: legalhold.FieldDateLifted, 15: legalhold.FieldDateCreated}
+	1: entLegalHold.FieldId, 2: entLegalHold.TenantColumn, 5: entLegalHold.FieldName, 6: entLegalHold.FieldDesc, 8: entLegalHold.FieldDateLifted, 15: entLegalHold.FieldDateCreated}
 
 func (s LegalHoldServiceServer) apply(ctx context.Context, ref *loft.LegalHoldRef, doc *patchpb.Patch, by string) (*loft.LegalHold, error) {
 	plan := &ormpatch.Plan{Entity: legalHoldOrmEntity}
@@ -1717,7 +1720,7 @@ func (s LegalHoldServiceServer) apply(ctx context.Context, ref *loft.LegalHoldRe
 	}
 	at := &loft.LegalHoldRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, legalhold.IdEQ(k))
+	p, err := s.narrow(ctx, entLegalHold.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -1837,7 +1840,7 @@ func (s LegalHoldServiceServer) Erase(ctx context.Context, req *loft.LegalHoldRe
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.LegalHold.Query().Where(p).Select(legalhold.FieldId).Only(ctx)
+			v, err = st.Db.LegalHold.Query().Where(p).Select(entLegalHold.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -1850,7 +1853,7 @@ func (s LegalHoldServiceServer) Erase(ctx context.Context, req *loft.LegalHoldRe
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = legalhold.And(p, legalhold.IdEQ(v.Id))
+		p = entLegalHold.And(p, entLegalHold.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -1886,7 +1889,7 @@ func LegalHoldPick(req *loft.LegalHoldRef) (predicate.LegalHold, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return legalhold.IdEQ(v), nil
+			return entLegalHold.IdEQ(v), nil
 		}
 	case loft.LegalHoldRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: LegalHold")
@@ -1944,7 +1947,7 @@ func AccessReviewNarrow(ctx context.Context, scope Scope, p predicate.AccessRevi
 	case 1:
 		return ps[0], nil
 	default:
-		return accessreview.And(ps...), nil
+		return entAccessReview.And(ps...), nil
 	}
 }
 
@@ -2174,38 +2177,38 @@ func (s AccessReviewServiceServer) Get(ctx context.Context, req *loft.AccessRevi
 }
 
 func selectAccessReviewKey(q *ent.AccessReviewQuery) {
-	q.Select(accessreview.FieldId)
+	q.Select(entAccessReview.FieldId)
 }
 
 func AccessReviewSelectedFields(m *loft.AccessReviewSelect) []string {
 	if m.GetAll() {
-		return accessreview.Columns
+		return entAccessReview.Columns
 	}
 
-	vs := make([]string, 0, len(accessreview.Columns))
+	vs := make([]string, 0, len(entAccessReview.Columns))
 	{
-		vs = append(vs, accessreview.FieldId)
+		vs = append(vs, entAccessReview.FieldId)
 	}
 	if m.GetDesc() {
-		vs = append(vs, accessreview.FieldDesc)
+		vs = append(vs, entAccessReview.FieldDesc)
 	}
 	if m.GetDateStart() {
-		vs = append(vs, accessreview.FieldDateStart)
+		vs = append(vs, entAccessReview.FieldDateStart)
 	}
 	if m.GetDateEnd() {
-		vs = append(vs, accessreview.FieldDateEnd)
+		vs = append(vs, entAccessReview.FieldDateEnd)
 	}
 	if m.GetCalls() {
-		vs = append(vs, accessreview.FieldCalls)
+		vs = append(vs, entAccessReview.FieldCalls)
 	}
 	if m.GetDownloads() {
-		vs = append(vs, accessreview.FieldDownloads)
+		vs = append(vs, entAccessReview.FieldDownloads)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, accessreview.FieldDateCreated)
+		vs = append(vs, entAccessReview.FieldDateCreated)
 	}
 	if m.GetRefused() {
-		vs = append(vs, accessreview.FieldRefused)
+		vs = append(vs, entAccessReview.FieldRefused)
 	}
 
 	return vs
@@ -2312,7 +2315,7 @@ func AccessReviewGetKey(ctx context.Context, db *ent.Client, ref *loft.AccessRev
 var accessReviewOrmEntity = ormpatch.MustEntityOf(loft.File_loft_ops_proto, "AccessReview")
 
 var accessReviewPatchColumns = entpatch.Columns{
-	1: accessreview.FieldId, 2: accessreview.TenantColumn, 6: accessreview.FieldDesc, 8: accessreview.FieldDateStart, 9: accessreview.FieldDateEnd, 10: accessreview.ReviewerColumn, 11: accessreview.FieldCalls, 12: accessreview.FieldDownloads, 15: accessreview.FieldDateCreated, 16: accessreview.FieldRefused}
+	1: entAccessReview.FieldId, 2: entAccessReview.TenantColumn, 6: entAccessReview.FieldDesc, 8: entAccessReview.FieldDateStart, 9: entAccessReview.FieldDateEnd, 10: entAccessReview.ReviewerColumn, 11: entAccessReview.FieldCalls, 12: entAccessReview.FieldDownloads, 15: entAccessReview.FieldDateCreated, 16: entAccessReview.FieldRefused}
 
 func (s AccessReviewServiceServer) apply(ctx context.Context, ref *loft.AccessReviewRef, doc *patchpb.Patch, by string) (*loft.AccessReview, error) {
 	plan := &ormpatch.Plan{Entity: accessReviewOrmEntity}
@@ -2358,7 +2361,7 @@ func (s AccessReviewServiceServer) apply(ctx context.Context, ref *loft.AccessRe
 	}
 	at := &loft.AccessReviewRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, accessreview.IdEQ(k))
+	p, err := s.narrow(ctx, entAccessReview.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -2478,7 +2481,7 @@ func (s AccessReviewServiceServer) Erase(ctx context.Context, req *loft.AccessRe
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.AccessReview.Query().Where(p).Select(accessreview.FieldId).Only(ctx)
+			v, err = st.Db.AccessReview.Query().Where(p).Select(entAccessReview.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -2491,7 +2494,7 @@ func (s AccessReviewServiceServer) Erase(ctx context.Context, req *loft.AccessRe
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = accessreview.And(p, accessreview.IdEQ(v.Id))
+		p = entAccessReview.And(p, entAccessReview.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -2527,7 +2530,7 @@ func AccessReviewPick(req *loft.AccessReviewRef) (predicate.AccessReview, error)
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return accessreview.IdEQ(v), nil
+			return entAccessReview.IdEQ(v), nil
 		}
 	case loft.AccessReviewRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: AccessReview")
