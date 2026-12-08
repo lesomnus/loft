@@ -8,10 +8,10 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/allocation"
-	"github.com/lesomnus/loft/internal/ent/asset"
+	entallocation "github.com/lesomnus/loft/internal/ent/allocation"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -22,7 +22,7 @@ import (
 type AllocationQuery struct {
 	config
 	ctx          *QueryContext
-	order        []allocation.OrderOption
+	order        []entallocation.OrderOption
 	inters       []Interceptor
 	predicates   []predicate.Allocation
 	withTenant   *TenantQuery
@@ -59,7 +59,7 @@ func (_q *AllocationQuery) Unique(unique bool) *AllocationQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *AllocationQuery) Order(o ...allocation.OrderOption) *AllocationQuery {
+func (_q *AllocationQuery) Order(o ...entallocation.OrderOption) *AllocationQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -76,9 +76,9 @@ func (_q *AllocationQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(allocation.Table, allocation.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, allocation.TenantTable, allocation.TenantColumn),
+			sqlgraph.From(entallocation.Table, entallocation.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entallocation.TenantTable, entallocation.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -98,9 +98,9 @@ func (_q *AllocationQuery) QueryResource() *AssetQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(allocation.Table, allocation.FieldId, selector),
-			sqlgraph.To(asset.Table, asset.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, allocation.ResourceTable, allocation.ResourceColumn),
+			sqlgraph.From(entallocation.Table, entallocation.FieldId, selector),
+			sqlgraph.To(entasset.Table, entasset.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entallocation.ResourceTable, entallocation.ResourceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -116,7 +116,7 @@ func (_q *AllocationQuery) First(ctx context.Context) (*Allocation, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{allocation.Label}
+		return nil, &NotFoundError{entallocation.Label}
 	}
 	return nodes[0], nil
 }
@@ -138,7 +138,7 @@ func (_q *AllocationQuery) FirstId(ctx context.Context) (id uuid.UUID, err error
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{allocation.Label}
+		err = &NotFoundError{entallocation.Label}
 		return
 	}
 	return ids[0], nil
@@ -165,9 +165,9 @@ func (_q *AllocationQuery) Only(ctx context.Context) (*Allocation, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{allocation.Label}
+		return nil, &NotFoundError{entallocation.Label}
 	default:
-		return nil, &NotSingularError{allocation.Label}
+		return nil, &NotSingularError{entallocation.Label}
 	}
 }
 
@@ -192,9 +192,9 @@ func (_q *AllocationQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error)
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{allocation.Label}
+		err = &NotFoundError{entallocation.Label}
 	default:
-		err = &NotSingularError{allocation.Label}
+		err = &NotSingularError{entallocation.Label}
 	}
 	return
 }
@@ -233,7 +233,7 @@ func (_q *AllocationQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error)
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(allocation.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entallocation.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -297,7 +297,7 @@ func (_q *AllocationQuery) Clone() *AllocationQuery {
 	return &AllocationQuery{
 		config:       _q.config,
 		ctx:          _q.ctx.Clone(),
-		order:        append([]allocation.OrderOption{}, _q.order...),
+		order:        append([]entallocation.OrderOption{}, _q.order...),
 		inters:       append([]Interceptor{}, _q.inters...),
 		predicates:   append([]predicate.Allocation{}, _q.predicates...),
 		withTenant:   _q.withTenant.Clone(),
@@ -342,14 +342,14 @@ func (_q *AllocationQuery) WithResource(opts ...func(*AssetQuery)) *AllocationQu
 //	}
 //
 //	client.Allocation.Query().
-//		GroupBy(allocation.FieldKind).
+//		GroupBy(entallocation.FieldKind).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *AllocationQuery) GroupBy(field string, fields ...string) *AllocationGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &AllocationGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = allocation.Label
+	grbuild.label = entallocation.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -364,12 +364,12 @@ func (_q *AllocationQuery) GroupBy(field string, fields ...string) *AllocationGr
 //	}
 //
 //	client.Allocation.Query().
-//		Select(allocation.FieldKind).
+//		Select(entallocation.FieldKind).
 //		Scan(ctx, &v)
 func (_q *AllocationQuery) Select(fields ...string) *AllocationSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &AllocationSelect{AllocationQuery: _q}
-	sbuild.label = allocation.Label
+	sbuild.label = entallocation.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -391,7 +391,7 @@ func (_q *AllocationQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !allocation.ValidColumn(f) {
+		if !entallocation.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -463,7 +463,7 @@ func (_q *AllocationQuery) loadTenant(ctx context.Context, query *TenantQuery, n
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -492,7 +492,7 @@ func (_q *AllocationQuery) loadResource(ctx context.Context, query *AssetQuery, 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(asset.IdIn(ids...))
+	query.Where(entasset.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -522,7 +522,7 @@ func (_q *AllocationQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *AllocationQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(allocation.Table, allocation.Columns, sqlgraph.NewFieldSpec(allocation.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entallocation.Table, entallocation.Columns, sqlgraph.NewFieldSpec(entallocation.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -531,17 +531,17 @@ func (_q *AllocationQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, allocation.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entallocation.FieldId)
 		for i := range fields {
-			if fields[i] != allocation.FieldId {
+			if fields[i] != entallocation.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(allocation.FieldTenantId)
+			_spec.Node.AddColumnOnce(entallocation.FieldTenantId)
 		}
 		if _q.withResource != nil {
-			_spec.Node.AddColumnOnce(allocation.FieldResourceId)
+			_spec.Node.AddColumnOnce(entallocation.FieldResourceId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -569,10 +569,10 @@ func (_q *AllocationQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *AllocationQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(allocation.Table)
+	t1 := builder.Table(entallocation.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = allocation.Columns
+		columns = entallocation.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

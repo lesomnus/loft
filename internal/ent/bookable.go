@@ -9,9 +9,9 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/loft"
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/bookable"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entbookable "github.com/lesomnus/loft/internal/ent/bookable"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -78,7 +78,7 @@ func (e BookableEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -89,7 +89,7 @@ func (e BookableEdges) AssetOrErr() (*Asset, error) {
 	if e.Asset != nil {
 		return e.Asset, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: asset.Label}
+		return nil, &NotFoundError{label: entasset.Label}
 	}
 	return nil, &NotLoadedError{edge: "asset"}
 }
@@ -99,18 +99,18 @@ func (*Bookable) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case bookable.FieldApproval, bookable.FieldEnabled:
+		case entbookable.FieldApproval, entbookable.FieldEnabled:
 			values[i] = new(sql.NullBool)
-		case bookable.FieldBufferBefore, bookable.FieldBufferAfter, bookable.FieldMinMinutes, bookable.FieldMaxMinutes, bookable.FieldHorizonDays, bookable.FieldUnits, bookable.FieldScheduleVersion:
+		case entbookable.FieldBufferBefore, entbookable.FieldBufferAfter, entbookable.FieldMinMinutes, entbookable.FieldMaxMinutes, entbookable.FieldHorizonDays, entbookable.FieldUnits, entbookable.FieldScheduleVersion:
 			values[i] = new(sql.NullInt64)
-		case bookable.FieldTimezone, bookable.FieldExclusiveGroup:
+		case entbookable.FieldTimezone, entbookable.FieldExclusiveGroup:
 			values[i] = new(sql.NullString)
-		case bookable.FieldDateUpdated, bookable.FieldDateErased, bookable.FieldDateCreated:
+		case entbookable.FieldDateUpdated, entbookable.FieldDateErased, entbookable.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case bookable.FieldId, bookable.FieldTenantId, bookable.FieldAssetId:
+		case entbookable.FieldId, entbookable.FieldTenantId, entbookable.FieldAssetId:
 			values[i] = new(uuid.UUID)
-		case bookable.FieldHours:
-			values[i] = bookable.ValueScanner.Hours.ScanValue()
+		case entbookable.FieldHours:
+			values[i] = entbookable.ValueScanner.Hours.ScanValue()
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -126,110 +126,110 @@ func (_m *Bookable) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case bookable.FieldId:
+		case entbookable.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case bookable.FieldTimezone:
+		case entbookable.FieldTimezone:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field timezone", values[i])
 			} else if value.Valid {
 				_m.Timezone = value.String
 			}
-		case bookable.FieldHours:
-			if value, err := bookable.ValueScanner.Hours.FromValue(values[i]); err != nil {
+		case entbookable.FieldHours:
+			if value, err := entbookable.ValueScanner.Hours.FromValue(values[i]); err != nil {
 				return err
 			} else {
 				_m.Hours = value
 			}
-		case bookable.FieldBufferBefore:
+		case entbookable.FieldBufferBefore:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field buffer_before", values[i])
 			} else if value.Valid {
 				_m.BufferBefore = int32(value.Int64)
 			}
-		case bookable.FieldBufferAfter:
+		case entbookable.FieldBufferAfter:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field buffer_after", values[i])
 			} else if value.Valid {
 				_m.BufferAfter = int32(value.Int64)
 			}
-		case bookable.FieldDateUpdated:
+		case entbookable.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case bookable.FieldDateErased:
+		case entbookable.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case bookable.FieldDateCreated:
+		case entbookable.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case bookable.FieldApproval:
+		case entbookable.FieldApproval:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field approval", values[i])
 			} else if value.Valid {
 				_m.Approval = value.Bool
 			}
-		case bookable.FieldMinMinutes:
+		case entbookable.FieldMinMinutes:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field min_minutes", values[i])
 			} else if value.Valid {
 				_m.MinMinutes = int32(value.Int64)
 			}
-		case bookable.FieldMaxMinutes:
+		case entbookable.FieldMaxMinutes:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field max_minutes", values[i])
 			} else if value.Valid {
 				_m.MaxMinutes = int32(value.Int64)
 			}
-		case bookable.FieldHorizonDays:
+		case entbookable.FieldHorizonDays:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field horizon_days", values[i])
 			} else if value.Valid {
 				_m.HorizonDays = int32(value.Int64)
 			}
-		case bookable.FieldUnits:
+		case entbookable.FieldUnits:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field units", values[i])
 			} else if value.Valid {
 				_m.Units = uint32(value.Int64)
 			}
-		case bookable.FieldExclusiveGroup:
+		case entbookable.FieldExclusiveGroup:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field exclusive_group", values[i])
 			} else if value.Valid {
 				_m.ExclusiveGroup = value.String
 			}
-		case bookable.FieldScheduleVersion:
+		case entbookable.FieldScheduleVersion:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field schedule_version", values[i])
 			} else if value.Valid {
 				_m.ScheduleVersion = uint64(value.Int64)
 			}
-		case bookable.FieldEnabled:
+		case entbookable.FieldEnabled:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field enabled", values[i])
 			} else if value.Valid {
 				_m.Enabled = value.Bool
 			}
-		case bookable.FieldTenantId:
+		case entbookable.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case bookable.FieldAssetId:
+		case entbookable.FieldAssetId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field asset_id", values[i])
 			} else if value != nil {

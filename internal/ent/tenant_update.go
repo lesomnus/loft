@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -473,7 +473,7 @@ func (_u *TenantUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *TenantU
 }
 
 func (_u *TenantUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(tenant.Table, tenant.Columns, sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(enttenant.Table, enttenant.Columns, sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -482,195 +482,195 @@ func (_u *TenantUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Alias(); ok {
-		_spec.SetField(tenant.FieldAlias, field.TypeString, value)
+		_spec.SetField(enttenant.FieldAlias, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldAlias); ok {
-		_spec.SetField(tenant.FieldAlias, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldAlias); ok {
+		_spec.SetField(enttenant.FieldAlias, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(tenant.FieldName, field.TypeString, value)
+		_spec.SetField(enttenant.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldName); ok {
-		_spec.SetField(tenant.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldName); ok {
+		_spec.SetField(enttenant.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(tenant.FieldDesc, field.TypeString, value)
+		_spec.SetField(enttenant.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldDesc); ok {
-		_spec.SetField(tenant.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldDesc); ok {
+		_spec.SetField(enttenant.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Labels(); ok {
-		_spec.SetField(tenant.FieldLabels, field.TypeJson, value)
+		_spec.SetField(enttenant.FieldLabels, field.TypeJson, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldLabels); ok {
-		_spec.SetField(tenant.FieldLabels, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldLabels); ok {
+		_spec.SetField(enttenant.FieldLabels, field.TypeJson, e)
 	}
 	if _u.mutation.LabelsCleared() {
-		_spec.ClearField(tenant.FieldLabels, field.TypeJson)
+		_spec.ClearField(enttenant.FieldLabels, field.TypeJson)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(tenant.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldDateUpdated); ok {
-		_spec.SetField(tenant.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldDateUpdated); ok {
+		_spec.SetField(enttenant.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(tenant.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(enttenant.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateClosed(); ok {
-		_spec.SetField(tenant.FieldDateClosed, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateClosed, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldDateClosed); ok {
-		_spec.SetField(tenant.FieldDateClosed, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldDateClosed); ok {
+		_spec.SetField(enttenant.FieldDateClosed, field.TypeTime, e)
 	}
 	if _u.mutation.DateClosedCleared() {
-		_spec.ClearField(tenant.FieldDateClosed, field.TypeTime)
+		_spec.ClearField(enttenant.FieldDateClosed, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ClosedBy(); ok {
-		_spec.SetField(tenant.FieldClosedBy, field.TypeString, value)
+		_spec.SetField(enttenant.FieldClosedBy, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldClosedBy); ok {
-		_spec.SetField(tenant.FieldClosedBy, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldClosedBy); ok {
+		_spec.SetField(enttenant.FieldClosedBy, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.CloseReason(); ok {
-		_spec.SetField(tenant.FieldCloseReason, field.TypeString, value)
+		_spec.SetField(enttenant.FieldCloseReason, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldCloseReason); ok {
-		_spec.SetField(tenant.FieldCloseReason, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldCloseReason); ok {
+		_spec.SetField(enttenant.FieldCloseReason, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateDestroyed(); ok {
-		_spec.SetField(tenant.FieldDateDestroyed, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateDestroyed, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldDateDestroyed); ok {
-		_spec.SetField(tenant.FieldDateDestroyed, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldDateDestroyed); ok {
+		_spec.SetField(enttenant.FieldDateDestroyed, field.TypeTime, e)
 	}
 	if _u.mutation.DateDestroyedCleared() {
-		_spec.ClearField(tenant.FieldDateDestroyed, field.TypeTime)
+		_spec.ClearField(enttenant.FieldDateDestroyed, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Timezone(); ok {
-		_spec.SetField(tenant.FieldTimezone, field.TypeString, value)
+		_spec.SetField(enttenant.FieldTimezone, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldTimezone); ok {
-		_spec.SetField(tenant.FieldTimezone, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldTimezone); ok {
+		_spec.SetField(enttenant.FieldTimezone, field.TypeString, e)
 	}
 	if _u.mutation.TimezoneCleared() {
-		_spec.ClearField(tenant.FieldTimezone, field.TypeString)
+		_spec.ClearField(enttenant.FieldTimezone, field.TypeString)
 	}
 	if value, ok := _u.mutation.Currency(); ok {
-		_spec.SetField(tenant.FieldCurrency, field.TypeString, value)
+		_spec.SetField(enttenant.FieldCurrency, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldCurrency); ok {
-		_spec.SetField(tenant.FieldCurrency, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldCurrency); ok {
+		_spec.SetField(enttenant.FieldCurrency, field.TypeString, e)
 	}
 	if _u.mutation.CurrencyCleared() {
-		_spec.ClearField(tenant.FieldCurrency, field.TypeString)
+		_spec.ClearField(enttenant.FieldCurrency, field.TypeString)
 	}
 	if value, ok := _u.mutation.NoShowMinutes(); ok {
-		_spec.SetField(tenant.FieldNoShowMinutes, field.TypeInt32, value)
+		_spec.SetField(enttenant.FieldNoShowMinutes, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldNoShowMinutes); ok {
-		_spec.SetField(tenant.FieldNoShowMinutes, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldNoShowMinutes); ok {
+		_spec.SetField(enttenant.FieldNoShowMinutes, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedNoShowMinutes(); ok {
-		_spec.AddField(tenant.FieldNoShowMinutes, field.TypeInt32, value)
+		_spec.AddField(enttenant.FieldNoShowMinutes, field.TypeInt32, value)
 	}
 	if _u.mutation.NoShowMinutesCleared() {
-		_spec.ClearField(tenant.FieldNoShowMinutes, field.TypeInt32)
+		_spec.ClearField(enttenant.FieldNoShowMinutes, field.TypeInt32)
 	}
 	if value, ok := _u.mutation.KeepDays(); ok {
-		_spec.SetField(tenant.FieldKeepDays, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldKeepDays, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldKeepDays); ok {
-		_spec.SetField(tenant.FieldKeepDays, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldKeepDays); ok {
+		_spec.SetField(enttenant.FieldKeepDays, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedKeepDays(); ok {
-		_spec.AddField(tenant.FieldKeepDays, field.TypeUint32, value)
+		_spec.AddField(enttenant.FieldKeepDays, field.TypeUint32, value)
 	}
 	if _u.mutation.KeepDaysCleared() {
-		_spec.ClearField(tenant.FieldKeepDays, field.TypeUint32)
+		_spec.ClearField(enttenant.FieldKeepDays, field.TypeUint32)
 	}
 	if value, ok := _u.mutation.AccessKeepDays(); ok {
-		_spec.SetField(tenant.FieldAccessKeepDays, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldAccessKeepDays, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldAccessKeepDays); ok {
-		_spec.SetField(tenant.FieldAccessKeepDays, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldAccessKeepDays); ok {
+		_spec.SetField(enttenant.FieldAccessKeepDays, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedAccessKeepDays(); ok {
-		_spec.AddField(tenant.FieldAccessKeepDays, field.TypeUint32, value)
+		_spec.AddField(enttenant.FieldAccessKeepDays, field.TypeUint32, value)
 	}
 	if _u.mutation.AccessKeepDaysCleared() {
-		_spec.ClearField(tenant.FieldAccessKeepDays, field.TypeUint32)
+		_spec.ClearField(enttenant.FieldAccessKeepDays, field.TypeUint32)
 	}
 	if value, ok := _u.mutation.RestoreDays(); ok {
-		_spec.SetField(tenant.FieldRestoreDays, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldRestoreDays, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldRestoreDays); ok {
-		_spec.SetField(tenant.FieldRestoreDays, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldRestoreDays); ok {
+		_spec.SetField(enttenant.FieldRestoreDays, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedRestoreDays(); ok {
-		_spec.AddField(tenant.FieldRestoreDays, field.TypeUint32, value)
+		_spec.AddField(enttenant.FieldRestoreDays, field.TypeUint32, value)
 	}
 	if _u.mutation.RestoreDaysCleared() {
-		_spec.ClearField(tenant.FieldRestoreDays, field.TypeUint32)
+		_spec.ClearField(enttenant.FieldRestoreDays, field.TypeUint32)
 	}
 	if value, ok := _u.mutation.KeepDaysBefore(); ok {
-		_spec.SetField(tenant.FieldKeepDaysBefore, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldKeepDaysBefore, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldKeepDaysBefore); ok {
-		_spec.SetField(tenant.FieldKeepDaysBefore, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldKeepDaysBefore); ok {
+		_spec.SetField(enttenant.FieldKeepDaysBefore, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedKeepDaysBefore(); ok {
-		_spec.AddField(tenant.FieldKeepDaysBefore, field.TypeUint32, value)
+		_spec.AddField(enttenant.FieldKeepDaysBefore, field.TypeUint32, value)
 	}
 	if _u.mutation.KeepDaysBeforeCleared() {
-		_spec.ClearField(tenant.FieldKeepDaysBefore, field.TypeUint32)
+		_spec.ClearField(enttenant.FieldKeepDaysBefore, field.TypeUint32)
 	}
 	if value, ok := _u.mutation.DateKeepShortened(); ok {
-		_spec.SetField(tenant.FieldDateKeepShortened, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateKeepShortened, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldDateKeepShortened); ok {
-		_spec.SetField(tenant.FieldDateKeepShortened, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldDateKeepShortened); ok {
+		_spec.SetField(enttenant.FieldDateKeepShortened, field.TypeTime, e)
 	}
 	if _u.mutation.DateKeepShortenedCleared() {
-		_spec.ClearField(tenant.FieldDateKeepShortened, field.TypeTime)
+		_spec.ClearField(enttenant.FieldDateKeepShortened, field.TypeTime)
 	}
 	if value, ok := _u.mutation.AccessKeepDaysBefore(); ok {
-		_spec.SetField(tenant.FieldAccessKeepDaysBefore, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldAccessKeepDaysBefore, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldAccessKeepDaysBefore); ok {
-		_spec.SetField(tenant.FieldAccessKeepDaysBefore, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldAccessKeepDaysBefore); ok {
+		_spec.SetField(enttenant.FieldAccessKeepDaysBefore, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedAccessKeepDaysBefore(); ok {
-		_spec.AddField(tenant.FieldAccessKeepDaysBefore, field.TypeUint32, value)
+		_spec.AddField(enttenant.FieldAccessKeepDaysBefore, field.TypeUint32, value)
 	}
 	if _u.mutation.AccessKeepDaysBeforeCleared() {
-		_spec.ClearField(tenant.FieldAccessKeepDaysBefore, field.TypeUint32)
+		_spec.ClearField(enttenant.FieldAccessKeepDaysBefore, field.TypeUint32)
 	}
 	if value, ok := _u.mutation.DateAccessKeepShortened(); ok {
-		_spec.SetField(tenant.FieldDateAccessKeepShortened, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateAccessKeepShortened, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldDateAccessKeepShortened); ok {
-		_spec.SetField(tenant.FieldDateAccessKeepShortened, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldDateAccessKeepShortened); ok {
+		_spec.SetField(enttenant.FieldDateAccessKeepShortened, field.TypeTime, e)
 	}
 	if _u.mutation.DateAccessKeepShortenedCleared() {
-		_spec.ClearField(tenant.FieldDateAccessKeepShortened, field.TypeTime)
+		_spec.ClearField(enttenant.FieldDateAccessKeepShortened, field.TypeTime)
 	}
 	if value, ok := _u.mutation.RolesRelease(); ok {
-		_spec.SetField(tenant.FieldRolesRelease, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldRolesRelease, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldRolesRelease); ok {
-		_spec.SetField(tenant.FieldRolesRelease, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldRolesRelease); ok {
+		_spec.SetField(enttenant.FieldRolesRelease, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedRolesRelease(); ok {
-		_spec.AddField(tenant.FieldRolesRelease, field.TypeUint32, value)
+		_spec.AddField(enttenant.FieldRolesRelease, field.TypeUint32, value)
 	}
 	if _u.mutation.RolesReleaseCleared() {
-		_spec.ClearField(tenant.FieldRolesRelease, field.TypeUint32)
+		_spec.ClearField(enttenant.FieldRolesRelease, field.TypeUint32)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{tenant.Label}
+			err = &NotFoundError{enttenant.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -1146,7 +1146,7 @@ func (_u *TenantUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Tena
 }
 
 func (_u *TenantUpdateOne) sqlSave(ctx context.Context) (_node *Tenant, err error) {
-	_spec := sqlgraph.NewUpdateSpec(tenant.Table, tenant.Columns, sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(enttenant.Table, enttenant.Columns, sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Tenant.id" for update`)}
@@ -1154,12 +1154,12 @@ func (_u *TenantUpdateOne) sqlSave(ctx context.Context) (_node *Tenant, err erro
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, tenant.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, enttenant.FieldId)
 		for _, f := range fields {
-			if !tenant.ValidColumn(f) {
+			if !enttenant.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != tenant.FieldId {
+			if f != enttenant.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -1172,190 +1172,190 @@ func (_u *TenantUpdateOne) sqlSave(ctx context.Context) (_node *Tenant, err erro
 		}
 	}
 	if value, ok := _u.mutation.Alias(); ok {
-		_spec.SetField(tenant.FieldAlias, field.TypeString, value)
+		_spec.SetField(enttenant.FieldAlias, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldAlias); ok {
-		_spec.SetField(tenant.FieldAlias, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldAlias); ok {
+		_spec.SetField(enttenant.FieldAlias, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(tenant.FieldName, field.TypeString, value)
+		_spec.SetField(enttenant.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldName); ok {
-		_spec.SetField(tenant.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldName); ok {
+		_spec.SetField(enttenant.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(tenant.FieldDesc, field.TypeString, value)
+		_spec.SetField(enttenant.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldDesc); ok {
-		_spec.SetField(tenant.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldDesc); ok {
+		_spec.SetField(enttenant.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Labels(); ok {
-		_spec.SetField(tenant.FieldLabels, field.TypeJson, value)
+		_spec.SetField(enttenant.FieldLabels, field.TypeJson, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldLabels); ok {
-		_spec.SetField(tenant.FieldLabels, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldLabels); ok {
+		_spec.SetField(enttenant.FieldLabels, field.TypeJson, e)
 	}
 	if _u.mutation.LabelsCleared() {
-		_spec.ClearField(tenant.FieldLabels, field.TypeJson)
+		_spec.ClearField(enttenant.FieldLabels, field.TypeJson)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(tenant.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldDateUpdated); ok {
-		_spec.SetField(tenant.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldDateUpdated); ok {
+		_spec.SetField(enttenant.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(tenant.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(enttenant.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateClosed(); ok {
-		_spec.SetField(tenant.FieldDateClosed, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateClosed, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldDateClosed); ok {
-		_spec.SetField(tenant.FieldDateClosed, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldDateClosed); ok {
+		_spec.SetField(enttenant.FieldDateClosed, field.TypeTime, e)
 	}
 	if _u.mutation.DateClosedCleared() {
-		_spec.ClearField(tenant.FieldDateClosed, field.TypeTime)
+		_spec.ClearField(enttenant.FieldDateClosed, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ClosedBy(); ok {
-		_spec.SetField(tenant.FieldClosedBy, field.TypeString, value)
+		_spec.SetField(enttenant.FieldClosedBy, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldClosedBy); ok {
-		_spec.SetField(tenant.FieldClosedBy, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldClosedBy); ok {
+		_spec.SetField(enttenant.FieldClosedBy, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.CloseReason(); ok {
-		_spec.SetField(tenant.FieldCloseReason, field.TypeString, value)
+		_spec.SetField(enttenant.FieldCloseReason, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldCloseReason); ok {
-		_spec.SetField(tenant.FieldCloseReason, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldCloseReason); ok {
+		_spec.SetField(enttenant.FieldCloseReason, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateDestroyed(); ok {
-		_spec.SetField(tenant.FieldDateDestroyed, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateDestroyed, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldDateDestroyed); ok {
-		_spec.SetField(tenant.FieldDateDestroyed, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldDateDestroyed); ok {
+		_spec.SetField(enttenant.FieldDateDestroyed, field.TypeTime, e)
 	}
 	if _u.mutation.DateDestroyedCleared() {
-		_spec.ClearField(tenant.FieldDateDestroyed, field.TypeTime)
+		_spec.ClearField(enttenant.FieldDateDestroyed, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Timezone(); ok {
-		_spec.SetField(tenant.FieldTimezone, field.TypeString, value)
+		_spec.SetField(enttenant.FieldTimezone, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldTimezone); ok {
-		_spec.SetField(tenant.FieldTimezone, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldTimezone); ok {
+		_spec.SetField(enttenant.FieldTimezone, field.TypeString, e)
 	}
 	if _u.mutation.TimezoneCleared() {
-		_spec.ClearField(tenant.FieldTimezone, field.TypeString)
+		_spec.ClearField(enttenant.FieldTimezone, field.TypeString)
 	}
 	if value, ok := _u.mutation.Currency(); ok {
-		_spec.SetField(tenant.FieldCurrency, field.TypeString, value)
+		_spec.SetField(enttenant.FieldCurrency, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldCurrency); ok {
-		_spec.SetField(tenant.FieldCurrency, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldCurrency); ok {
+		_spec.SetField(enttenant.FieldCurrency, field.TypeString, e)
 	}
 	if _u.mutation.CurrencyCleared() {
-		_spec.ClearField(tenant.FieldCurrency, field.TypeString)
+		_spec.ClearField(enttenant.FieldCurrency, field.TypeString)
 	}
 	if value, ok := _u.mutation.NoShowMinutes(); ok {
-		_spec.SetField(tenant.FieldNoShowMinutes, field.TypeInt32, value)
+		_spec.SetField(enttenant.FieldNoShowMinutes, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldNoShowMinutes); ok {
-		_spec.SetField(tenant.FieldNoShowMinutes, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldNoShowMinutes); ok {
+		_spec.SetField(enttenant.FieldNoShowMinutes, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedNoShowMinutes(); ok {
-		_spec.AddField(tenant.FieldNoShowMinutes, field.TypeInt32, value)
+		_spec.AddField(enttenant.FieldNoShowMinutes, field.TypeInt32, value)
 	}
 	if _u.mutation.NoShowMinutesCleared() {
-		_spec.ClearField(tenant.FieldNoShowMinutes, field.TypeInt32)
+		_spec.ClearField(enttenant.FieldNoShowMinutes, field.TypeInt32)
 	}
 	if value, ok := _u.mutation.KeepDays(); ok {
-		_spec.SetField(tenant.FieldKeepDays, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldKeepDays, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldKeepDays); ok {
-		_spec.SetField(tenant.FieldKeepDays, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldKeepDays); ok {
+		_spec.SetField(enttenant.FieldKeepDays, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedKeepDays(); ok {
-		_spec.AddField(tenant.FieldKeepDays, field.TypeUint32, value)
+		_spec.AddField(enttenant.FieldKeepDays, field.TypeUint32, value)
 	}
 	if _u.mutation.KeepDaysCleared() {
-		_spec.ClearField(tenant.FieldKeepDays, field.TypeUint32)
+		_spec.ClearField(enttenant.FieldKeepDays, field.TypeUint32)
 	}
 	if value, ok := _u.mutation.AccessKeepDays(); ok {
-		_spec.SetField(tenant.FieldAccessKeepDays, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldAccessKeepDays, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldAccessKeepDays); ok {
-		_spec.SetField(tenant.FieldAccessKeepDays, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldAccessKeepDays); ok {
+		_spec.SetField(enttenant.FieldAccessKeepDays, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedAccessKeepDays(); ok {
-		_spec.AddField(tenant.FieldAccessKeepDays, field.TypeUint32, value)
+		_spec.AddField(enttenant.FieldAccessKeepDays, field.TypeUint32, value)
 	}
 	if _u.mutation.AccessKeepDaysCleared() {
-		_spec.ClearField(tenant.FieldAccessKeepDays, field.TypeUint32)
+		_spec.ClearField(enttenant.FieldAccessKeepDays, field.TypeUint32)
 	}
 	if value, ok := _u.mutation.RestoreDays(); ok {
-		_spec.SetField(tenant.FieldRestoreDays, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldRestoreDays, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldRestoreDays); ok {
-		_spec.SetField(tenant.FieldRestoreDays, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldRestoreDays); ok {
+		_spec.SetField(enttenant.FieldRestoreDays, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedRestoreDays(); ok {
-		_spec.AddField(tenant.FieldRestoreDays, field.TypeUint32, value)
+		_spec.AddField(enttenant.FieldRestoreDays, field.TypeUint32, value)
 	}
 	if _u.mutation.RestoreDaysCleared() {
-		_spec.ClearField(tenant.FieldRestoreDays, field.TypeUint32)
+		_spec.ClearField(enttenant.FieldRestoreDays, field.TypeUint32)
 	}
 	if value, ok := _u.mutation.KeepDaysBefore(); ok {
-		_spec.SetField(tenant.FieldKeepDaysBefore, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldKeepDaysBefore, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldKeepDaysBefore); ok {
-		_spec.SetField(tenant.FieldKeepDaysBefore, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldKeepDaysBefore); ok {
+		_spec.SetField(enttenant.FieldKeepDaysBefore, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedKeepDaysBefore(); ok {
-		_spec.AddField(tenant.FieldKeepDaysBefore, field.TypeUint32, value)
+		_spec.AddField(enttenant.FieldKeepDaysBefore, field.TypeUint32, value)
 	}
 	if _u.mutation.KeepDaysBeforeCleared() {
-		_spec.ClearField(tenant.FieldKeepDaysBefore, field.TypeUint32)
+		_spec.ClearField(enttenant.FieldKeepDaysBefore, field.TypeUint32)
 	}
 	if value, ok := _u.mutation.DateKeepShortened(); ok {
-		_spec.SetField(tenant.FieldDateKeepShortened, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateKeepShortened, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldDateKeepShortened); ok {
-		_spec.SetField(tenant.FieldDateKeepShortened, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldDateKeepShortened); ok {
+		_spec.SetField(enttenant.FieldDateKeepShortened, field.TypeTime, e)
 	}
 	if _u.mutation.DateKeepShortenedCleared() {
-		_spec.ClearField(tenant.FieldDateKeepShortened, field.TypeTime)
+		_spec.ClearField(enttenant.FieldDateKeepShortened, field.TypeTime)
 	}
 	if value, ok := _u.mutation.AccessKeepDaysBefore(); ok {
-		_spec.SetField(tenant.FieldAccessKeepDaysBefore, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldAccessKeepDaysBefore, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldAccessKeepDaysBefore); ok {
-		_spec.SetField(tenant.FieldAccessKeepDaysBefore, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldAccessKeepDaysBefore); ok {
+		_spec.SetField(enttenant.FieldAccessKeepDaysBefore, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedAccessKeepDaysBefore(); ok {
-		_spec.AddField(tenant.FieldAccessKeepDaysBefore, field.TypeUint32, value)
+		_spec.AddField(enttenant.FieldAccessKeepDaysBefore, field.TypeUint32, value)
 	}
 	if _u.mutation.AccessKeepDaysBeforeCleared() {
-		_spec.ClearField(tenant.FieldAccessKeepDaysBefore, field.TypeUint32)
+		_spec.ClearField(enttenant.FieldAccessKeepDaysBefore, field.TypeUint32)
 	}
 	if value, ok := _u.mutation.DateAccessKeepShortened(); ok {
-		_spec.SetField(tenant.FieldDateAccessKeepShortened, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateAccessKeepShortened, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldDateAccessKeepShortened); ok {
-		_spec.SetField(tenant.FieldDateAccessKeepShortened, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldDateAccessKeepShortened); ok {
+		_spec.SetField(enttenant.FieldDateAccessKeepShortened, field.TypeTime, e)
 	}
 	if _u.mutation.DateAccessKeepShortenedCleared() {
-		_spec.ClearField(tenant.FieldDateAccessKeepShortened, field.TypeTime)
+		_spec.ClearField(enttenant.FieldDateAccessKeepShortened, field.TypeTime)
 	}
 	if value, ok := _u.mutation.RolesRelease(); ok {
-		_spec.SetField(tenant.FieldRolesRelease, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldRolesRelease, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenant.FieldRolesRelease); ok {
-		_spec.SetField(tenant.FieldRolesRelease, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(enttenant.FieldRolesRelease); ok {
+		_spec.SetField(enttenant.FieldRolesRelease, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedRolesRelease(); ok {
-		_spec.AddField(tenant.FieldRolesRelease, field.TypeUint32, value)
+		_spec.AddField(enttenant.FieldRolesRelease, field.TypeUint32, value)
 	}
 	if _u.mutation.RolesReleaseCleared() {
-		_spec.ClearField(tenant.FieldRolesRelease, field.TypeUint32)
+		_spec.ClearField(enttenant.FieldRolesRelease, field.TypeUint32)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Tenant{config: _u.config}
@@ -1363,7 +1363,7 @@ func (_u *TenantUpdateOne) sqlSave(ctx context.Context) (_node *Tenant, err erro
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{tenant.Label}
+			err = &NotFoundError{enttenant.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

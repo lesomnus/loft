@@ -9,7 +9,7 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/searchstale"
+	entsearchstale "github.com/lesomnus/loft/internal/ent/searchstale"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -20,7 +20,7 @@ import (
 type SearchStaleQuery struct {
 	config
 	ctx        *QueryContext
-	order      []searchstale.OrderOption
+	order      []entsearchstale.OrderOption
 	inters     []Interceptor
 	predicates []predicate.SearchStale
 	modifiers  []func(*sql.Selector)
@@ -55,7 +55,7 @@ func (_q *SearchStaleQuery) Unique(unique bool) *SearchStaleQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *SearchStaleQuery) Order(o ...searchstale.OrderOption) *SearchStaleQuery {
+func (_q *SearchStaleQuery) Order(o ...entsearchstale.OrderOption) *SearchStaleQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -68,7 +68,7 @@ func (_q *SearchStaleQuery) First(ctx context.Context) (*SearchStale, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{searchstale.Label}
+		return nil, &NotFoundError{entsearchstale.Label}
 	}
 	return nodes[0], nil
 }
@@ -90,7 +90,7 @@ func (_q *SearchStaleQuery) FirstId(ctx context.Context) (id uuid.UUID, err erro
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{searchstale.Label}
+		err = &NotFoundError{entsearchstale.Label}
 		return
 	}
 	return ids[0], nil
@@ -117,9 +117,9 @@ func (_q *SearchStaleQuery) Only(ctx context.Context) (*SearchStale, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{searchstale.Label}
+		return nil, &NotFoundError{entsearchstale.Label}
 	default:
-		return nil, &NotSingularError{searchstale.Label}
+		return nil, &NotSingularError{entsearchstale.Label}
 	}
 }
 
@@ -144,9 +144,9 @@ func (_q *SearchStaleQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{searchstale.Label}
+		err = &NotFoundError{entsearchstale.Label}
 	default:
-		err = &NotSingularError{searchstale.Label}
+		err = &NotSingularError{entsearchstale.Label}
 	}
 	return
 }
@@ -185,7 +185,7 @@ func (_q *SearchStaleQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(searchstale.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entsearchstale.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -249,7 +249,7 @@ func (_q *SearchStaleQuery) Clone() *SearchStaleQuery {
 	return &SearchStaleQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]searchstale.OrderOption{}, _q.order...),
+		order:      append([]entsearchstale.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.SearchStale{}, _q.predicates...),
 		// clone intermediate query.
@@ -270,14 +270,14 @@ func (_q *SearchStaleQuery) Clone() *SearchStaleQuery {
 //	}
 //
 //	client.SearchStale.Query().
-//		GroupBy(searchstale.FieldKind).
+//		GroupBy(entsearchstale.FieldKind).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *SearchStaleQuery) GroupBy(field string, fields ...string) *SearchStaleGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &SearchStaleGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = searchstale.Label
+	grbuild.label = entsearchstale.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -292,12 +292,12 @@ func (_q *SearchStaleQuery) GroupBy(field string, fields ...string) *SearchStale
 //	}
 //
 //	client.SearchStale.Query().
-//		Select(searchstale.FieldKind).
+//		Select(entsearchstale.FieldKind).
 //		Scan(ctx, &v)
 func (_q *SearchStaleQuery) Select(fields ...string) *SearchStaleSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &SearchStaleSelect{SearchStaleQuery: _q}
-	sbuild.label = searchstale.Label
+	sbuild.label = entsearchstale.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -319,7 +319,7 @@ func (_q *SearchStaleQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !searchstale.ValidColumn(f) {
+		if !entsearchstale.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -374,7 +374,7 @@ func (_q *SearchStaleQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *SearchStaleQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(searchstale.Table, searchstale.Columns, sqlgraph.NewFieldSpec(searchstale.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entsearchstale.Table, entsearchstale.Columns, sqlgraph.NewFieldSpec(entsearchstale.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -383,9 +383,9 @@ func (_q *SearchStaleQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, searchstale.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entsearchstale.FieldId)
 		for i := range fields {
-			if fields[i] != searchstale.FieldId {
+			if fields[i] != entsearchstale.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
@@ -415,10 +415,10 @@ func (_q *SearchStaleQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *SearchStaleQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(searchstale.Table)
+	t1 := builder.Table(entsearchstale.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = searchstale.Columns
+		columns = entsearchstale.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

@@ -6,10 +6,11 @@ import (
 	"context"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/treelock"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	enttreelock "github.com/lesomnus/loft/internal/ent/treelock"
 )
 
 // TreeLockDelete is the builder for deleting a TreeLock entity.
@@ -40,7 +41,7 @@ func (_d *TreeLockDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *TreeLockDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(treelock.Table, sqlgraph.NewFieldSpec(treelock.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(enttreelock.Table, sqlgraph.NewFieldSpec(enttreelock.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *TreeLockDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{treelock.Label}
+		return &NotFoundError{enttreelock.Label}
 	default:
 		return nil
 	}

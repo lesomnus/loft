@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/signinfailure"
+	entsigninfailure "github.com/lesomnus/loft/internal/ent/signinfailure"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -122,11 +122,11 @@ func (_c *SignInFailureCreate) sqlSave(ctx context.Context) (*SignInFailure, err
 func (_c *SignInFailureCreate) createSpec() (*SignInFailure, *sqlgraph.CreateSpec) {
 	var (
 		_node = &SignInFailure{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(signinfailure.Table, sqlgraph.NewFieldSpec(signinfailure.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entsigninfailure.Table, sqlgraph.NewFieldSpec(entsigninfailure.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &SignInFailure{config: _c.config}
-		_spec.Returning = signinfailure.Columns
+		_spec.Returning = entsigninfailure.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -141,11 +141,11 @@ func (_c *SignInFailureCreate) createSpec() (*SignInFailure, *sqlgraph.CreateSpe
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Subject(); ok {
-		_spec.SetField(signinfailure.FieldSubject, field.TypeBytes, value)
+		_spec.SetField(entsigninfailure.FieldSubject, field.TypeBytes, value)
 		_node.Subject = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(signinfailure.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entsigninfailure.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	return _node, _spec

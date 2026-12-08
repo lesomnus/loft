@@ -8,8 +8,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/tenant"
-	"github.com/lesomnus/loft/internal/ent/treelock"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
+	enttreelock "github.com/lesomnus/loft/internal/ent/treelock"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -48,7 +48,7 @@ func (e TreeLockEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -58,11 +58,11 @@ func (*TreeLock) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case treelock.FieldVersion:
+		case enttreelock.FieldVersion:
 			values[i] = new(sql.NullInt64)
-		case treelock.FieldDateUpdated, treelock.FieldDateCreated:
+		case enttreelock.FieldDateUpdated, enttreelock.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case treelock.FieldId, treelock.FieldTenantId:
+		case enttreelock.FieldId, enttreelock.FieldTenantId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -79,31 +79,31 @@ func (_m *TreeLock) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case treelock.FieldId:
+		case enttreelock.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case treelock.FieldVersion:
+		case enttreelock.FieldVersion:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field version", values[i])
 			} else if value.Valid {
 				_m.Version = uint64(value.Int64)
 			}
-		case treelock.FieldDateUpdated:
+		case enttreelock.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case treelock.FieldDateCreated:
+		case enttreelock.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case treelock.FieldTenantId:
+		case enttreelock.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {

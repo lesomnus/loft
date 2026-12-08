@@ -8,51 +8,7 @@ import (
 	fmt "fmt"
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
-	access "github.com/lesomnus/loft/internal/ent/access"
-	accessreview "github.com/lesomnus/loft/internal/ent/accessreview"
-	allocation "github.com/lesomnus/loft/internal/ent/allocation"
-	archived "github.com/lesomnus/loft/internal/ent/archived"
-	asset "github.com/lesomnus/loft/internal/ent/asset"
-	assettype "github.com/lesomnus/loft/internal/ent/assettype"
-	attachment "github.com/lesomnus/loft/internal/ent/attachment"
-	audit "github.com/lesomnus/loft/internal/ent/audit"
-	bookable "github.com/lesomnus/loft/internal/ent/bookable"
-	clilogin "github.com/lesomnus/loft/internal/ent/clilogin"
-	countfinding "github.com/lesomnus/loft/internal/ent/countfinding"
-	custody "github.com/lesomnus/loft/internal/ent/custody"
-	custodyline "github.com/lesomnus/loft/internal/ent/custodyline"
-	entitlement "github.com/lesomnus/loft/internal/ent/entitlement"
-	event "github.com/lesomnus/loft/internal/ent/event"
-	fact "github.com/lesomnus/loft/internal/ent/fact"
-	holder "github.com/lesomnus/loft/internal/ent/holder"
-	inventorycount "github.com/lesomnus/loft/internal/ent/inventorycount"
-	itemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
-	label "github.com/lesomnus/loft/internal/ent/label"
-	legalhold "github.com/lesomnus/loft/internal/ent/legalhold"
-	levyannotice "github.com/lesomnus/loft/internal/ent/levyannotice"
-	link "github.com/lesomnus/loft/internal/ent/link"
-	notification "github.com/lesomnus/loft/internal/ent/notification"
-	outbox "github.com/lesomnus/loft/internal/ent/outbox"
-	owed "github.com/lesomnus/loft/internal/ent/owed"
-	party "github.com/lesomnus/loft/internal/ent/party"
-	placement "github.com/lesomnus/loft/internal/ent/placement"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
-	purchase "github.com/lesomnus/loft/internal/ent/purchase"
-	purchaseline "github.com/lesomnus/loft/internal/ent/purchaseline"
-	reservation "github.com/lesomnus/loft/internal/ent/reservation"
-	reservationitem "github.com/lesomnus/loft/internal/ent/reservationitem"
-	rowseal "github.com/lesomnus/loft/internal/ent/rowseal"
-	searchstale "github.com/lesomnus/loft/internal/ent/searchstale"
-	session "github.com/lesomnus/loft/internal/ent/session"
-	signinfailure "github.com/lesomnus/loft/internal/ent/signinfailure"
-	stewardship "github.com/lesomnus/loft/internal/ent/stewardship"
-	stock "github.com/lesomnus/loft/internal/ent/stock"
-	stockmovement "github.com/lesomnus/loft/internal/ent/stockmovement"
-	tagcounter "github.com/lesomnus/loft/internal/ent/tagcounter"
-	tenant "github.com/lesomnus/loft/internal/ent/tenant"
-	tenantcontract "github.com/lesomnus/loft/internal/ent/tenantcontract"
-	treelock "github.com/lesomnus/loft/internal/ent/treelock"
-	workorder "github.com/lesomnus/loft/internal/ent/workorder"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -67,6 +23,53 @@ import (
 	strings "strings"
 	time "time"
 	uuid "uuid"
+)
+
+import (
+	entAccess "github.com/lesomnus/loft/internal/ent/access"
+	entAccessReview "github.com/lesomnus/loft/internal/ent/accessreview"
+	entAllocation "github.com/lesomnus/loft/internal/ent/allocation"
+	entArchived "github.com/lesomnus/loft/internal/ent/archived"
+	entAsset "github.com/lesomnus/loft/internal/ent/asset"
+	entAssetType "github.com/lesomnus/loft/internal/ent/assettype"
+	entAttachment "github.com/lesomnus/loft/internal/ent/attachment"
+	entAudit "github.com/lesomnus/loft/internal/ent/audit"
+	entBookable "github.com/lesomnus/loft/internal/ent/bookable"
+	entCliLogin "github.com/lesomnus/loft/internal/ent/clilogin"
+	entCountFinding "github.com/lesomnus/loft/internal/ent/countfinding"
+	entCustody "github.com/lesomnus/loft/internal/ent/custody"
+	entCustodyLine "github.com/lesomnus/loft/internal/ent/custodyline"
+	entEntitlement "github.com/lesomnus/loft/internal/ent/entitlement"
+	entEvent "github.com/lesomnus/loft/internal/ent/event"
+	entFact "github.com/lesomnus/loft/internal/ent/fact"
+	entHolder "github.com/lesomnus/loft/internal/ent/holder"
+	entInventoryCount "github.com/lesomnus/loft/internal/ent/inventorycount"
+	entItemModel "github.com/lesomnus/loft/internal/ent/itemmodel"
+	entLabel "github.com/lesomnus/loft/internal/ent/label"
+	entLegalHold "github.com/lesomnus/loft/internal/ent/legalhold"
+	entLevyanNotice "github.com/lesomnus/loft/internal/ent/levyannotice"
+	entLink "github.com/lesomnus/loft/internal/ent/link"
+	entNotification "github.com/lesomnus/loft/internal/ent/notification"
+	entOutbox "github.com/lesomnus/loft/internal/ent/outbox"
+	entOwed "github.com/lesomnus/loft/internal/ent/owed"
+	entParty "github.com/lesomnus/loft/internal/ent/party"
+	entPlacement "github.com/lesomnus/loft/internal/ent/placement"
+	entPurchase "github.com/lesomnus/loft/internal/ent/purchase"
+	entPurchaseLine "github.com/lesomnus/loft/internal/ent/purchaseline"
+	entReservation "github.com/lesomnus/loft/internal/ent/reservation"
+	entReservationItem "github.com/lesomnus/loft/internal/ent/reservationitem"
+	entRowSeal "github.com/lesomnus/loft/internal/ent/rowseal"
+	entSearchStale "github.com/lesomnus/loft/internal/ent/searchstale"
+	entSession "github.com/lesomnus/loft/internal/ent/session"
+	entSignInFailure "github.com/lesomnus/loft/internal/ent/signinfailure"
+	entStewardship "github.com/lesomnus/loft/internal/ent/stewardship"
+	entStock "github.com/lesomnus/loft/internal/ent/stock"
+	entStockMovement "github.com/lesomnus/loft/internal/ent/stockmovement"
+	entTagCounter "github.com/lesomnus/loft/internal/ent/tagcounter"
+	entTenant "github.com/lesomnus/loft/internal/ent/tenant"
+	entTenantContract "github.com/lesomnus/loft/internal/ent/tenantcontract"
+	entTreeLock "github.com/lesomnus/loft/internal/ent/treelock"
+	entWorkOrder "github.com/lesomnus/loft/internal/ent/workorder"
 )
 
 // Store is what every server of this package runs with: the client its
@@ -1000,7 +1003,7 @@ func (ss Scopes) TenantScope(ctx context.Context) (predicate.Tenant, error) {
 		return nil, nil
 	}
 
-	return tenant.And(ps...), nil
+	return entTenant.And(ps...), nil
 }
 
 func (ss Scopes) AssetTypeScope(ctx context.Context) (predicate.AssetType, error) {
@@ -1020,7 +1023,7 @@ func (ss Scopes) AssetTypeScope(ctx context.Context) (predicate.AssetType, error
 		return nil, nil
 	}
 
-	return assettype.And(ps...), nil
+	return entAssetType.And(ps...), nil
 }
 
 func (ss Scopes) ItemModelScope(ctx context.Context) (predicate.ItemModel, error) {
@@ -1040,7 +1043,7 @@ func (ss Scopes) ItemModelScope(ctx context.Context) (predicate.ItemModel, error
 		return nil, nil
 	}
 
-	return itemmodel.And(ps...), nil
+	return entItemModel.And(ps...), nil
 }
 
 func (ss Scopes) HolderScope(ctx context.Context) (predicate.Holder, error) {
@@ -1060,7 +1063,7 @@ func (ss Scopes) HolderScope(ctx context.Context) (predicate.Holder, error) {
 		return nil, nil
 	}
 
-	return holder.And(ps...), nil
+	return entHolder.And(ps...), nil
 }
 
 func (ss Scopes) PartyScope(ctx context.Context) (predicate.Party, error) {
@@ -1080,7 +1083,7 @@ func (ss Scopes) PartyScope(ctx context.Context) (predicate.Party, error) {
 		return nil, nil
 	}
 
-	return party.And(ps...), nil
+	return entParty.And(ps...), nil
 }
 
 func (ss Scopes) SessionScope(ctx context.Context) (predicate.Session, error) {
@@ -1100,7 +1103,7 @@ func (ss Scopes) SessionScope(ctx context.Context) (predicate.Session, error) {
 		return nil, nil
 	}
 
-	return session.And(ps...), nil
+	return entSession.And(ps...), nil
 }
 
 func (ss Scopes) CliLoginScope(ctx context.Context) (predicate.CliLogin, error) {
@@ -1120,7 +1123,7 @@ func (ss Scopes) CliLoginScope(ctx context.Context) (predicate.CliLogin, error) 
 		return nil, nil
 	}
 
-	return clilogin.And(ps...), nil
+	return entCliLogin.And(ps...), nil
 }
 
 func (ss Scopes) SignInFailureScope(ctx context.Context) (predicate.SignInFailure, error) {
@@ -1140,7 +1143,7 @@ func (ss Scopes) SignInFailureScope(ctx context.Context) (predicate.SignInFailur
 		return nil, nil
 	}
 
-	return signinfailure.And(ps...), nil
+	return entSignInFailure.And(ps...), nil
 }
 
 func (ss Scopes) AssetScope(ctx context.Context) (predicate.Asset, error) {
@@ -1160,7 +1163,7 @@ func (ss Scopes) AssetScope(ctx context.Context) (predicate.Asset, error) {
 		return nil, nil
 	}
 
-	return asset.And(ps...), nil
+	return entAsset.And(ps...), nil
 }
 
 func (ss Scopes) TreeLockScope(ctx context.Context) (predicate.TreeLock, error) {
@@ -1180,7 +1183,7 @@ func (ss Scopes) TreeLockScope(ctx context.Context) (predicate.TreeLock, error) 
 		return nil, nil
 	}
 
-	return treelock.And(ps...), nil
+	return entTreeLock.And(ps...), nil
 }
 
 func (ss Scopes) TagCounterScope(ctx context.Context) (predicate.TagCounter, error) {
@@ -1200,7 +1203,7 @@ func (ss Scopes) TagCounterScope(ctx context.Context) (predicate.TagCounter, err
 		return nil, nil
 	}
 
-	return tagcounter.And(ps...), nil
+	return entTagCounter.And(ps...), nil
 }
 
 func (ss Scopes) LabelScope(ctx context.Context) (predicate.Label, error) {
@@ -1220,7 +1223,7 @@ func (ss Scopes) LabelScope(ctx context.Context) (predicate.Label, error) {
 		return nil, nil
 	}
 
-	return label.And(ps...), nil
+	return entLabel.And(ps...), nil
 }
 
 func (ss Scopes) AttachmentScope(ctx context.Context) (predicate.Attachment, error) {
@@ -1240,7 +1243,7 @@ func (ss Scopes) AttachmentScope(ctx context.Context) (predicate.Attachment, err
 		return nil, nil
 	}
 
-	return attachment.And(ps...), nil
+	return entAttachment.And(ps...), nil
 }
 
 func (ss Scopes) LevyanNoticeScope(ctx context.Context) (predicate.LevyanNotice, error) {
@@ -1260,7 +1263,7 @@ func (ss Scopes) LevyanNoticeScope(ctx context.Context) (predicate.LevyanNotice,
 		return nil, nil
 	}
 
-	return levyannotice.And(ps...), nil
+	return entLevyanNotice.And(ps...), nil
 }
 
 func (ss Scopes) BookableScope(ctx context.Context) (predicate.Bookable, error) {
@@ -1280,7 +1283,7 @@ func (ss Scopes) BookableScope(ctx context.Context) (predicate.Bookable, error) 
 		return nil, nil
 	}
 
-	return bookable.And(ps...), nil
+	return entBookable.And(ps...), nil
 }
 
 func (ss Scopes) ReservationScope(ctx context.Context) (predicate.Reservation, error) {
@@ -1300,7 +1303,7 @@ func (ss Scopes) ReservationScope(ctx context.Context) (predicate.Reservation, e
 		return nil, nil
 	}
 
-	return reservation.And(ps...), nil
+	return entReservation.And(ps...), nil
 }
 
 func (ss Scopes) ReservationItemScope(ctx context.Context) (predicate.ReservationItem, error) {
@@ -1320,7 +1323,7 @@ func (ss Scopes) ReservationItemScope(ctx context.Context) (predicate.Reservatio
 		return nil, nil
 	}
 
-	return reservationitem.And(ps...), nil
+	return entReservationItem.And(ps...), nil
 }
 
 func (ss Scopes) AllocationScope(ctx context.Context) (predicate.Allocation, error) {
@@ -1340,7 +1343,7 @@ func (ss Scopes) AllocationScope(ctx context.Context) (predicate.Allocation, err
 		return nil, nil
 	}
 
-	return allocation.And(ps...), nil
+	return entAllocation.And(ps...), nil
 }
 
 func (ss Scopes) InventoryCountScope(ctx context.Context) (predicate.InventoryCount, error) {
@@ -1360,7 +1363,7 @@ func (ss Scopes) InventoryCountScope(ctx context.Context) (predicate.InventoryCo
 		return nil, nil
 	}
 
-	return inventorycount.And(ps...), nil
+	return entInventoryCount.And(ps...), nil
 }
 
 func (ss Scopes) CountFindingScope(ctx context.Context) (predicate.CountFinding, error) {
@@ -1380,7 +1383,7 @@ func (ss Scopes) CountFindingScope(ctx context.Context) (predicate.CountFinding,
 		return nil, nil
 	}
 
-	return countfinding.And(ps...), nil
+	return entCountFinding.And(ps...), nil
 }
 
 func (ss Scopes) StockScope(ctx context.Context) (predicate.Stock, error) {
@@ -1400,7 +1403,7 @@ func (ss Scopes) StockScope(ctx context.Context) (predicate.Stock, error) {
 		return nil, nil
 	}
 
-	return stock.And(ps...), nil
+	return entStock.And(ps...), nil
 }
 
 func (ss Scopes) StockMovementScope(ctx context.Context) (predicate.StockMovement, error) {
@@ -1420,7 +1423,7 @@ func (ss Scopes) StockMovementScope(ctx context.Context) (predicate.StockMovemen
 		return nil, nil
 	}
 
-	return stockmovement.And(ps...), nil
+	return entStockMovement.And(ps...), nil
 }
 
 func (ss Scopes) CustodyScope(ctx context.Context) (predicate.Custody, error) {
@@ -1440,7 +1443,7 @@ func (ss Scopes) CustodyScope(ctx context.Context) (predicate.Custody, error) {
 		return nil, nil
 	}
 
-	return custody.And(ps...), nil
+	return entCustody.And(ps...), nil
 }
 
 func (ss Scopes) CustodyLineScope(ctx context.Context) (predicate.CustodyLine, error) {
@@ -1460,7 +1463,7 @@ func (ss Scopes) CustodyLineScope(ctx context.Context) (predicate.CustodyLine, e
 		return nil, nil
 	}
 
-	return custodyline.And(ps...), nil
+	return entCustodyLine.And(ps...), nil
 }
 
 func (ss Scopes) PlacementScope(ctx context.Context) (predicate.Placement, error) {
@@ -1480,7 +1483,7 @@ func (ss Scopes) PlacementScope(ctx context.Context) (predicate.Placement, error
 		return nil, nil
 	}
 
-	return placement.And(ps...), nil
+	return entPlacement.And(ps...), nil
 }
 
 func (ss Scopes) LinkScope(ctx context.Context) (predicate.Link, error) {
@@ -1500,7 +1503,7 @@ func (ss Scopes) LinkScope(ctx context.Context) (predicate.Link, error) {
 		return nil, nil
 	}
 
-	return link.And(ps...), nil
+	return entLink.And(ps...), nil
 }
 
 func (ss Scopes) StewardshipScope(ctx context.Context) (predicate.Stewardship, error) {
@@ -1520,7 +1523,7 @@ func (ss Scopes) StewardshipScope(ctx context.Context) (predicate.Stewardship, e
 		return nil, nil
 	}
 
-	return stewardship.And(ps...), nil
+	return entStewardship.And(ps...), nil
 }
 
 func (ss Scopes) NotificationScope(ctx context.Context) (predicate.Notification, error) {
@@ -1540,7 +1543,7 @@ func (ss Scopes) NotificationScope(ctx context.Context) (predicate.Notification,
 		return nil, nil
 	}
 
-	return notification.And(ps...), nil
+	return entNotification.And(ps...), nil
 }
 
 func (ss Scopes) TenantContractScope(ctx context.Context) (predicate.TenantContract, error) {
@@ -1560,7 +1563,7 @@ func (ss Scopes) TenantContractScope(ctx context.Context) (predicate.TenantContr
 		return nil, nil
 	}
 
-	return tenantcontract.And(ps...), nil
+	return entTenantContract.And(ps...), nil
 }
 
 func (ss Scopes) LegalHoldScope(ctx context.Context) (predicate.LegalHold, error) {
@@ -1580,7 +1583,7 @@ func (ss Scopes) LegalHoldScope(ctx context.Context) (predicate.LegalHold, error
 		return nil, nil
 	}
 
-	return legalhold.And(ps...), nil
+	return entLegalHold.And(ps...), nil
 }
 
 func (ss Scopes) AccessReviewScope(ctx context.Context) (predicate.AccessReview, error) {
@@ -1600,7 +1603,7 @@ func (ss Scopes) AccessReviewScope(ctx context.Context) (predicate.AccessReview,
 		return nil, nil
 	}
 
-	return accessreview.And(ps...), nil
+	return entAccessReview.And(ps...), nil
 }
 
 func (ss Scopes) AccessScope(ctx context.Context) (predicate.Access, error) {
@@ -1620,7 +1623,7 @@ func (ss Scopes) AccessScope(ctx context.Context) (predicate.Access, error) {
 		return nil, nil
 	}
 
-	return access.And(ps...), nil
+	return entAccess.And(ps...), nil
 }
 
 func (ss Scopes) ArchivedScope(ctx context.Context) (predicate.Archived, error) {
@@ -1640,7 +1643,7 @@ func (ss Scopes) ArchivedScope(ctx context.Context) (predicate.Archived, error) 
 		return nil, nil
 	}
 
-	return archived.And(ps...), nil
+	return entArchived.And(ps...), nil
 }
 
 func (ss Scopes) AuditScope(ctx context.Context) (predicate.Audit, error) {
@@ -1660,7 +1663,7 @@ func (ss Scopes) AuditScope(ctx context.Context) (predicate.Audit, error) {
 		return nil, nil
 	}
 
-	return audit.And(ps...), nil
+	return entAudit.And(ps...), nil
 }
 
 func (ss Scopes) EntitlementScope(ctx context.Context) (predicate.Entitlement, error) {
@@ -1680,7 +1683,7 @@ func (ss Scopes) EntitlementScope(ctx context.Context) (predicate.Entitlement, e
 		return nil, nil
 	}
 
-	return entitlement.And(ps...), nil
+	return entEntitlement.And(ps...), nil
 }
 
 func (ss Scopes) EventScope(ctx context.Context) (predicate.Event, error) {
@@ -1700,7 +1703,7 @@ func (ss Scopes) EventScope(ctx context.Context) (predicate.Event, error) {
 		return nil, nil
 	}
 
-	return event.And(ps...), nil
+	return entEvent.And(ps...), nil
 }
 
 func (ss Scopes) FactScope(ctx context.Context) (predicate.Fact, error) {
@@ -1720,7 +1723,7 @@ func (ss Scopes) FactScope(ctx context.Context) (predicate.Fact, error) {
 		return nil, nil
 	}
 
-	return fact.And(ps...), nil
+	return entFact.And(ps...), nil
 }
 
 func (ss Scopes) OutboxScope(ctx context.Context) (predicate.Outbox, error) {
@@ -1740,7 +1743,7 @@ func (ss Scopes) OutboxScope(ctx context.Context) (predicate.Outbox, error) {
 		return nil, nil
 	}
 
-	return outbox.And(ps...), nil
+	return entOutbox.And(ps...), nil
 }
 
 func (ss Scopes) OwedScope(ctx context.Context) (predicate.Owed, error) {
@@ -1760,7 +1763,7 @@ func (ss Scopes) OwedScope(ctx context.Context) (predicate.Owed, error) {
 		return nil, nil
 	}
 
-	return owed.And(ps...), nil
+	return entOwed.And(ps...), nil
 }
 
 func (ss Scopes) RowSealScope(ctx context.Context) (predicate.RowSeal, error) {
@@ -1780,7 +1783,7 @@ func (ss Scopes) RowSealScope(ctx context.Context) (predicate.RowSeal, error) {
 		return nil, nil
 	}
 
-	return rowseal.And(ps...), nil
+	return entRowSeal.And(ps...), nil
 }
 
 func (ss Scopes) SearchStaleScope(ctx context.Context) (predicate.SearchStale, error) {
@@ -1800,7 +1803,7 @@ func (ss Scopes) SearchStaleScope(ctx context.Context) (predicate.SearchStale, e
 		return nil, nil
 	}
 
-	return searchstale.And(ps...), nil
+	return entSearchStale.And(ps...), nil
 }
 
 func (ss Scopes) WorkOrderScope(ctx context.Context) (predicate.WorkOrder, error) {
@@ -1820,7 +1823,7 @@ func (ss Scopes) WorkOrderScope(ctx context.Context) (predicate.WorkOrder, error
 		return nil, nil
 	}
 
-	return workorder.And(ps...), nil
+	return entWorkOrder.And(ps...), nil
 }
 
 func (ss Scopes) PurchaseScope(ctx context.Context) (predicate.Purchase, error) {
@@ -1840,7 +1843,7 @@ func (ss Scopes) PurchaseScope(ctx context.Context) (predicate.Purchase, error) 
 		return nil, nil
 	}
 
-	return purchase.And(ps...), nil
+	return entPurchase.And(ps...), nil
 }
 
 func (ss Scopes) PurchaseLineScope(ctx context.Context) (predicate.PurchaseLine, error) {
@@ -1860,7 +1863,7 @@ func (ss Scopes) PurchaseLineScope(ctx context.Context) (predicate.PurchaseLine,
 		return nil, nil
 	}
 
-	return purchaseline.And(ps...), nil
+	return entPurchaseLine.And(ps...), nil
 }
 
 // Minter decides the key a row is stored under. It is asked once per Add,

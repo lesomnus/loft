@@ -8,9 +8,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/accessreview"
-	"github.com/lesomnus/loft/internal/ent/holder"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entaccessreview "github.com/lesomnus/loft/internal/ent/accessreview"
+	entholder "github.com/lesomnus/loft/internal/ent/holder"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -61,7 +61,7 @@ func (e AccessReviewEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -72,7 +72,7 @@ func (e AccessReviewEdges) ReviewerOrErr() (*Holder, error) {
 	if e.Reviewer != nil {
 		return e.Reviewer, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: holder.Label}
+		return nil, &NotFoundError{label: entholder.Label}
 	}
 	return nil, &NotLoadedError{edge: "reviewer"}
 }
@@ -82,13 +82,13 @@ func (*AccessReview) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case accessreview.FieldCalls, accessreview.FieldDownloads, accessreview.FieldRefused:
+		case entaccessreview.FieldCalls, entaccessreview.FieldDownloads, entaccessreview.FieldRefused:
 			values[i] = new(sql.NullInt64)
-		case accessreview.FieldDesc:
+		case entaccessreview.FieldDesc:
 			values[i] = new(sql.NullString)
-		case accessreview.FieldDateStart, accessreview.FieldDateEnd, accessreview.FieldDateCreated:
+		case entaccessreview.FieldDateStart, entaccessreview.FieldDateEnd, entaccessreview.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case accessreview.FieldId, accessreview.FieldTenantId, accessreview.FieldReviewerId:
+		case entaccessreview.FieldId, entaccessreview.FieldTenantId, entaccessreview.FieldReviewerId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -105,61 +105,61 @@ func (_m *AccessReview) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case accessreview.FieldId:
+		case entaccessreview.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case accessreview.FieldDesc:
+		case entaccessreview.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case accessreview.FieldDateStart:
+		case entaccessreview.FieldDateStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_start", values[i])
 			} else if value.Valid {
 				_m.DateStart = value.Time
 			}
-		case accessreview.FieldDateEnd:
+		case entaccessreview.FieldDateEnd:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_end", values[i])
 			} else if value.Valid {
 				_m.DateEnd = value.Time
 			}
-		case accessreview.FieldCalls:
+		case entaccessreview.FieldCalls:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field calls", values[i])
 			} else if value.Valid {
 				_m.Calls = uint32(value.Int64)
 			}
-		case accessreview.FieldDownloads:
+		case entaccessreview.FieldDownloads:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field downloads", values[i])
 			} else if value.Valid {
 				_m.Downloads = uint32(value.Int64)
 			}
-		case accessreview.FieldDateCreated:
+		case entaccessreview.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case accessreview.FieldRefused:
+		case entaccessreview.FieldRefused:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field refused", values[i])
 			} else if value.Valid {
 				_m.Refused = uint32(value.Int64)
 			}
-		case accessreview.FieldTenantId:
+		case entaccessreview.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case accessreview.FieldReviewerId:
+		case entaccessreview.FieldReviewerId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field reviewer_id", values[i])
 			} else if value != nil {

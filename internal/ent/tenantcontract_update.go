@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/tenantcontract"
+	enttenantcontract "github.com/lesomnus/loft/internal/ent/tenantcontract"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -167,7 +167,7 @@ func (_u *TenantContractUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(tenantcontract.Table, tenantcontract.Columns, sqlgraph.NewFieldSpec(tenantcontract.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(enttenantcontract.Table, enttenantcontract.Columns, sqlgraph.NewFieldSpec(enttenantcontract.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -176,51 +176,51 @@ func (_u *TenantContractUpdate) sqlSave(ctx context.Context) (_node int, err err
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(tenantcontract.FieldName, field.TypeString, value)
+		_spec.SetField(enttenantcontract.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenantcontract.FieldName); ok {
-		_spec.SetField(tenantcontract.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenantcontract.FieldName); ok {
+		_spec.SetField(enttenantcontract.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(tenantcontract.FieldDesc, field.TypeString, value)
+		_spec.SetField(enttenantcontract.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenantcontract.FieldDesc); ok {
-		_spec.SetField(tenantcontract.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenantcontract.FieldDesc); ok {
+		_spec.SetField(enttenantcontract.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateEffective(); ok {
-		_spec.SetField(tenantcontract.FieldDateEffective, field.TypeTime, value)
+		_spec.SetField(enttenantcontract.FieldDateEffective, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenantcontract.FieldDateEffective); ok {
-		_spec.SetField(tenantcontract.FieldDateEffective, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttenantcontract.FieldDateEffective); ok {
+		_spec.SetField(enttenantcontract.FieldDateEffective, field.TypeTime, e)
 	}
 	if _u.mutation.DateEffectiveCleared() {
-		_spec.ClearField(tenantcontract.FieldDateEffective, field.TypeTime)
+		_spec.ClearField(enttenantcontract.FieldDateEffective, field.TypeTime)
 	}
 	if value, ok := _u.mutation.PurgeFloors(); ok {
-		_spec.SetField(tenantcontract.FieldPurgeFloors, field.TypeBool, value)
+		_spec.SetField(enttenantcontract.FieldPurgeFloors, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenantcontract.FieldPurgeFloors); ok {
-		_spec.SetField(tenantcontract.FieldPurgeFloors, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(enttenantcontract.FieldPurgeFloors); ok {
+		_spec.SetField(enttenantcontract.FieldPurgeFloors, field.TypeBool, e)
 	}
 	if _u.mutation.PurgeFloorsCleared() {
-		_spec.ClearField(tenantcontract.FieldPurgeFloors, field.TypeBool)
+		_spec.ClearField(enttenantcontract.FieldPurgeFloors, field.TypeBool)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(tenantcontract.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(enttenantcontract.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenantcontract.FieldDateErased); ok {
-		_spec.SetField(tenantcontract.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttenantcontract.FieldDateErased); ok {
+		_spec.SetField(enttenantcontract.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(tenantcontract.FieldDateErased, field.TypeTime)
+		_spec.ClearField(enttenantcontract.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(tenantcontract.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(enttenantcontract.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{tenantcontract.Label}
+			err = &NotFoundError{enttenantcontract.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -390,7 +390,7 @@ func (_u *TenantContractUpdateOne) sqlSave(ctx context.Context) (_node *TenantCo
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(tenantcontract.Table, tenantcontract.Columns, sqlgraph.NewFieldSpec(tenantcontract.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(enttenantcontract.Table, enttenantcontract.Columns, sqlgraph.NewFieldSpec(enttenantcontract.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "TenantContract.id" for update`)}
@@ -398,12 +398,12 @@ func (_u *TenantContractUpdateOne) sqlSave(ctx context.Context) (_node *TenantCo
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, tenantcontract.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, enttenantcontract.FieldId)
 		for _, f := range fields {
-			if !tenantcontract.ValidColumn(f) {
+			if !enttenantcontract.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != tenantcontract.FieldId {
+			if f != enttenantcontract.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -416,46 +416,46 @@ func (_u *TenantContractUpdateOne) sqlSave(ctx context.Context) (_node *TenantCo
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(tenantcontract.FieldName, field.TypeString, value)
+		_spec.SetField(enttenantcontract.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenantcontract.FieldName); ok {
-		_spec.SetField(tenantcontract.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenantcontract.FieldName); ok {
+		_spec.SetField(enttenantcontract.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(tenantcontract.FieldDesc, field.TypeString, value)
+		_spec.SetField(enttenantcontract.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenantcontract.FieldDesc); ok {
-		_spec.SetField(tenantcontract.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttenantcontract.FieldDesc); ok {
+		_spec.SetField(enttenantcontract.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateEffective(); ok {
-		_spec.SetField(tenantcontract.FieldDateEffective, field.TypeTime, value)
+		_spec.SetField(enttenantcontract.FieldDateEffective, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenantcontract.FieldDateEffective); ok {
-		_spec.SetField(tenantcontract.FieldDateEffective, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttenantcontract.FieldDateEffective); ok {
+		_spec.SetField(enttenantcontract.FieldDateEffective, field.TypeTime, e)
 	}
 	if _u.mutation.DateEffectiveCleared() {
-		_spec.ClearField(tenantcontract.FieldDateEffective, field.TypeTime)
+		_spec.ClearField(enttenantcontract.FieldDateEffective, field.TypeTime)
 	}
 	if value, ok := _u.mutation.PurgeFloors(); ok {
-		_spec.SetField(tenantcontract.FieldPurgeFloors, field.TypeBool, value)
+		_spec.SetField(enttenantcontract.FieldPurgeFloors, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenantcontract.FieldPurgeFloors); ok {
-		_spec.SetField(tenantcontract.FieldPurgeFloors, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(enttenantcontract.FieldPurgeFloors); ok {
+		_spec.SetField(enttenantcontract.FieldPurgeFloors, field.TypeBool, e)
 	}
 	if _u.mutation.PurgeFloorsCleared() {
-		_spec.ClearField(tenantcontract.FieldPurgeFloors, field.TypeBool)
+		_spec.ClearField(enttenantcontract.FieldPurgeFloors, field.TypeBool)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(tenantcontract.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(enttenantcontract.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tenantcontract.FieldDateErased); ok {
-		_spec.SetField(tenantcontract.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttenantcontract.FieldDateErased); ok {
+		_spec.SetField(enttenantcontract.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(tenantcontract.FieldDateErased, field.TypeTime)
+		_spec.ClearField(enttenantcontract.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(tenantcontract.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(enttenantcontract.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &TenantContract{config: _u.config}
@@ -463,7 +463,7 @@ func (_u *TenantContractUpdateOne) sqlSave(ctx context.Context) (_node *TenantCo
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{tenantcontract.Label}
+			err = &NotFoundError{enttenantcontract.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

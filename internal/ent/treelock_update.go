@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/treelock"
+	enttreelock "github.com/lesomnus/loft/internal/ent/treelock"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -114,7 +114,7 @@ func (_u *TreeLockUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(treelock.Table, treelock.Columns, sqlgraph.NewFieldSpec(treelock.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(enttreelock.Table, enttreelock.Columns, sqlgraph.NewFieldSpec(enttreelock.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -123,27 +123,27 @@ func (_u *TreeLockUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Version(); ok {
-		_spec.SetField(treelock.FieldVersion, field.TypeUint64, value)
+		_spec.SetField(enttreelock.FieldVersion, field.TypeUint64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(treelock.FieldVersion); ok {
-		_spec.SetField(treelock.FieldVersion, field.TypeUint64, e)
+	if e, ok := _u.mutation.FieldExpr(enttreelock.FieldVersion); ok {
+		_spec.SetField(enttreelock.FieldVersion, field.TypeUint64, e)
 	}
 	if value, ok := _u.mutation.AddedVersion(); ok {
-		_spec.AddField(treelock.FieldVersion, field.TypeUint64, value)
+		_spec.AddField(enttreelock.FieldVersion, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(treelock.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(enttreelock.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(treelock.FieldDateUpdated); ok {
-		_spec.SetField(treelock.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttreelock.FieldDateUpdated); ok {
+		_spec.SetField(enttreelock.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(treelock.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(enttreelock.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{treelock.Label}
+			err = &NotFoundError{enttreelock.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -260,7 +260,7 @@ func (_u *TreeLockUpdateOne) sqlSave(ctx context.Context) (_node *TreeLock, err 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(treelock.Table, treelock.Columns, sqlgraph.NewFieldSpec(treelock.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(enttreelock.Table, enttreelock.Columns, sqlgraph.NewFieldSpec(enttreelock.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "TreeLock.id" for update`)}
@@ -268,12 +268,12 @@ func (_u *TreeLockUpdateOne) sqlSave(ctx context.Context) (_node *TreeLock, err 
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, treelock.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, enttreelock.FieldId)
 		for _, f := range fields {
-			if !treelock.ValidColumn(f) {
+			if !enttreelock.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != treelock.FieldId {
+			if f != enttreelock.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -286,22 +286,22 @@ func (_u *TreeLockUpdateOne) sqlSave(ctx context.Context) (_node *TreeLock, err 
 		}
 	}
 	if value, ok := _u.mutation.Version(); ok {
-		_spec.SetField(treelock.FieldVersion, field.TypeUint64, value)
+		_spec.SetField(enttreelock.FieldVersion, field.TypeUint64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(treelock.FieldVersion); ok {
-		_spec.SetField(treelock.FieldVersion, field.TypeUint64, e)
+	if e, ok := _u.mutation.FieldExpr(enttreelock.FieldVersion); ok {
+		_spec.SetField(enttreelock.FieldVersion, field.TypeUint64, e)
 	}
 	if value, ok := _u.mutation.AddedVersion(); ok {
-		_spec.AddField(treelock.FieldVersion, field.TypeUint64, value)
+		_spec.AddField(enttreelock.FieldVersion, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(treelock.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(enttreelock.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(treelock.FieldDateUpdated); ok {
-		_spec.SetField(treelock.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttreelock.FieldDateUpdated); ok {
+		_spec.SetField(enttreelock.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(treelock.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(enttreelock.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &TreeLock{config: _u.config}
@@ -309,7 +309,7 @@ func (_u *TreeLockUpdateOne) sqlSave(ctx context.Context) (_node *TreeLock, err 
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{treelock.Label}
+			err = &NotFoundError{enttreelock.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

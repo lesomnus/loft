@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/party"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/workorder"
+	entworkorder "github.com/lesomnus/loft/internal/ent/workorder"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -335,7 +335,7 @@ func (_u *WorkOrderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(workorder.Table, workorder.Columns, sqlgraph.NewFieldSpec(workorder.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entworkorder.Table, entworkorder.Columns, sqlgraph.NewFieldSpec(entworkorder.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -344,113 +344,113 @@ func (_u *WorkOrderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(workorder.FieldName, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldName); ok {
-		_spec.SetField(workorder.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldName); ok {
+		_spec.SetField(entworkorder.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(workorder.FieldDesc, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldDesc); ok {
-		_spec.SetField(workorder.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldDesc); ok {
+		_spec.SetField(entworkorder.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(workorder.FieldKind, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldKind); ok {
-		_spec.SetField(workorder.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldKind); ok {
+		_spec.SetField(entworkorder.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(workorder.FieldStatus, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldStatus, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldStatus); ok {
-		_spec.SetField(workorder.FieldStatus, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldStatus); ok {
+		_spec.SetField(entworkorder.FieldStatus, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateStart(); ok {
-		_spec.SetField(workorder.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateStart, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldDateStart); ok {
-		_spec.SetField(workorder.FieldDateStart, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldDateStart); ok {
+		_spec.SetField(entworkorder.FieldDateStart, field.TypeTime, e)
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(workorder.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entworkorder.FieldDateStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateEnd(); ok {
-		_spec.SetField(workorder.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldDateEnd); ok {
-		_spec.SetField(workorder.FieldDateEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldDateEnd); ok {
+		_spec.SetField(entworkorder.FieldDateEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(workorder.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entworkorder.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(workorder.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldDateUpdated); ok {
-		_spec.SetField(workorder.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldDateUpdated); ok {
+		_spec.SetField(entworkorder.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(workorder.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldDateErased); ok {
-		_spec.SetField(workorder.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldDateErased); ok {
+		_spec.SetField(entworkorder.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(workorder.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entworkorder.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(workorder.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entworkorder.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Cost(); ok {
-		_spec.SetField(workorder.FieldCost, field.TypeInt64, value)
+		_spec.SetField(entworkorder.FieldCost, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldCost); ok {
-		_spec.SetField(workorder.FieldCost, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldCost); ok {
+		_spec.SetField(entworkorder.FieldCost, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedCost(); ok {
-		_spec.AddField(workorder.FieldCost, field.TypeInt64, value)
+		_spec.AddField(entworkorder.FieldCost, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Currency(); ok {
-		_spec.SetField(workorder.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldCurrency, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldCurrency); ok {
-		_spec.SetField(workorder.FieldCurrency, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldCurrency); ok {
+		_spec.SetField(entworkorder.FieldCurrency, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateCompleted(); ok {
-		_spec.SetField(workorder.FieldDateCompleted, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateCompleted, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldDateCompleted); ok {
-		_spec.SetField(workorder.FieldDateCompleted, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldDateCompleted); ok {
+		_spec.SetField(entworkorder.FieldDateCompleted, field.TypeTime, e)
 	}
 	if _u.mutation.DateCompletedCleared() {
-		_spec.ClearField(workorder.FieldDateCompleted, field.TypeTime)
+		_spec.ClearField(entworkorder.FieldDateCompleted, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Blocking(); ok {
-		_spec.SetField(workorder.FieldBlocking, field.TypeBool, value)
+		_spec.SetField(entworkorder.FieldBlocking, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldBlocking); ok {
-		_spec.SetField(workorder.FieldBlocking, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldBlocking); ok {
+		_spec.SetField(entworkorder.FieldBlocking, field.TypeBool, e)
 	}
 	if value, ok := _u.mutation.EveryDays(); ok {
-		_spec.SetField(workorder.FieldEveryDays, field.TypeInt32, value)
+		_spec.SetField(entworkorder.FieldEveryDays, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldEveryDays); ok {
-		_spec.SetField(workorder.FieldEveryDays, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldEveryDays); ok {
+		_spec.SetField(entworkorder.FieldEveryDays, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedEveryDays(); ok {
-		_spec.AddField(workorder.FieldEveryDays, field.TypeInt32, value)
+		_spec.AddField(entworkorder.FieldEveryDays, field.TypeInt32, value)
 	}
 	if _u.mutation.VendorCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   workorder.VendorTable,
-			Columns: []string{workorder.VendorColumn},
+			Table:   entworkorder.VendorTable,
+			Columns: []string{entworkorder.VendorColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -459,11 +459,11 @@ func (_u *WorkOrderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   workorder.VendorTable,
-			Columns: []string{workorder.VendorColumn},
+			Table:   entworkorder.VendorTable,
+			Columns: []string{entworkorder.VendorColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -474,7 +474,7 @@ func (_u *WorkOrderUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{workorder.Label}
+			err = &NotFoundError{entworkorder.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -810,7 +810,7 @@ func (_u *WorkOrderUpdateOne) sqlSave(ctx context.Context) (_node *WorkOrder, er
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(workorder.Table, workorder.Columns, sqlgraph.NewFieldSpec(workorder.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entworkorder.Table, entworkorder.Columns, sqlgraph.NewFieldSpec(entworkorder.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "WorkOrder.id" for update`)}
@@ -818,12 +818,12 @@ func (_u *WorkOrderUpdateOne) sqlSave(ctx context.Context) (_node *WorkOrder, er
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, workorder.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entworkorder.FieldId)
 		for _, f := range fields {
-			if !workorder.ValidColumn(f) {
+			if !entworkorder.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != workorder.FieldId {
+			if f != entworkorder.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -836,113 +836,113 @@ func (_u *WorkOrderUpdateOne) sqlSave(ctx context.Context) (_node *WorkOrder, er
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(workorder.FieldName, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldName); ok {
-		_spec.SetField(workorder.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldName); ok {
+		_spec.SetField(entworkorder.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(workorder.FieldDesc, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldDesc); ok {
-		_spec.SetField(workorder.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldDesc); ok {
+		_spec.SetField(entworkorder.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(workorder.FieldKind, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldKind); ok {
-		_spec.SetField(workorder.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldKind); ok {
+		_spec.SetField(entworkorder.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(workorder.FieldStatus, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldStatus, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldStatus); ok {
-		_spec.SetField(workorder.FieldStatus, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldStatus); ok {
+		_spec.SetField(entworkorder.FieldStatus, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateStart(); ok {
-		_spec.SetField(workorder.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateStart, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldDateStart); ok {
-		_spec.SetField(workorder.FieldDateStart, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldDateStart); ok {
+		_spec.SetField(entworkorder.FieldDateStart, field.TypeTime, e)
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(workorder.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entworkorder.FieldDateStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateEnd(); ok {
-		_spec.SetField(workorder.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldDateEnd); ok {
-		_spec.SetField(workorder.FieldDateEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldDateEnd); ok {
+		_spec.SetField(entworkorder.FieldDateEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(workorder.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entworkorder.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(workorder.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldDateUpdated); ok {
-		_spec.SetField(workorder.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldDateUpdated); ok {
+		_spec.SetField(entworkorder.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(workorder.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldDateErased); ok {
-		_spec.SetField(workorder.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldDateErased); ok {
+		_spec.SetField(entworkorder.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(workorder.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entworkorder.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(workorder.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entworkorder.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Cost(); ok {
-		_spec.SetField(workorder.FieldCost, field.TypeInt64, value)
+		_spec.SetField(entworkorder.FieldCost, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldCost); ok {
-		_spec.SetField(workorder.FieldCost, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldCost); ok {
+		_spec.SetField(entworkorder.FieldCost, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedCost(); ok {
-		_spec.AddField(workorder.FieldCost, field.TypeInt64, value)
+		_spec.AddField(entworkorder.FieldCost, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Currency(); ok {
-		_spec.SetField(workorder.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldCurrency, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldCurrency); ok {
-		_spec.SetField(workorder.FieldCurrency, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldCurrency); ok {
+		_spec.SetField(entworkorder.FieldCurrency, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateCompleted(); ok {
-		_spec.SetField(workorder.FieldDateCompleted, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateCompleted, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldDateCompleted); ok {
-		_spec.SetField(workorder.FieldDateCompleted, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldDateCompleted); ok {
+		_spec.SetField(entworkorder.FieldDateCompleted, field.TypeTime, e)
 	}
 	if _u.mutation.DateCompletedCleared() {
-		_spec.ClearField(workorder.FieldDateCompleted, field.TypeTime)
+		_spec.ClearField(entworkorder.FieldDateCompleted, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Blocking(); ok {
-		_spec.SetField(workorder.FieldBlocking, field.TypeBool, value)
+		_spec.SetField(entworkorder.FieldBlocking, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldBlocking); ok {
-		_spec.SetField(workorder.FieldBlocking, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldBlocking); ok {
+		_spec.SetField(entworkorder.FieldBlocking, field.TypeBool, e)
 	}
 	if value, ok := _u.mutation.EveryDays(); ok {
-		_spec.SetField(workorder.FieldEveryDays, field.TypeInt32, value)
+		_spec.SetField(entworkorder.FieldEveryDays, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(workorder.FieldEveryDays); ok {
-		_spec.SetField(workorder.FieldEveryDays, field.TypeInt32, e)
+	if e, ok := _u.mutation.FieldExpr(entworkorder.FieldEveryDays); ok {
+		_spec.SetField(entworkorder.FieldEveryDays, field.TypeInt32, e)
 	}
 	if value, ok := _u.mutation.AddedEveryDays(); ok {
-		_spec.AddField(workorder.FieldEveryDays, field.TypeInt32, value)
+		_spec.AddField(entworkorder.FieldEveryDays, field.TypeInt32, value)
 	}
 	if _u.mutation.VendorCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   workorder.VendorTable,
-			Columns: []string{workorder.VendorColumn},
+			Table:   entworkorder.VendorTable,
+			Columns: []string{entworkorder.VendorColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -951,11 +951,11 @@ func (_u *WorkOrderUpdateOne) sqlSave(ctx context.Context) (_node *WorkOrder, er
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   workorder.VendorTable,
-			Columns: []string{workorder.VendorColumn},
+			Table:   entworkorder.VendorTable,
+			Columns: []string{entworkorder.VendorColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -969,7 +969,7 @@ func (_u *WorkOrderUpdateOne) sqlSave(ctx context.Context) (_node *WorkOrder, er
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{workorder.Label}
+			err = &NotFoundError{entworkorder.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

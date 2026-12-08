@@ -9,10 +9,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
-	"github.com/lesomnus/loft/internal/ent/stock"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
+	entstock "github.com/lesomnus/loft/internal/ent/stock"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -232,11 +232,11 @@ func (_c *StockCreate) sqlSave(ctx context.Context) (*Stock, error) {
 func (_c *StockCreate) createSpec() (*Stock, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Stock{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(stock.Table, sqlgraph.NewFieldSpec(stock.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entstock.Table, sqlgraph.NewFieldSpec(entstock.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Stock{config: _c.config}
-		_spec.Returning = stock.Columns
+		_spec.Returning = entstock.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -251,46 +251,46 @@ func (_c *StockCreate) createSpec() (*Stock, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(stock.FieldName, field.TypeString, value)
+		_spec.SetField(entstock.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Labels(); ok {
-		_spec.SetField(stock.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entstock.FieldLabels, field.TypeJson, value)
 		_node.Labels = value
 	}
 	if value, ok := _c.mutation.Quantity(); ok {
-		_spec.SetField(stock.FieldQuantity, field.TypeInt64, value)
+		_spec.SetField(entstock.FieldQuantity, field.TypeInt64, value)
 		_node.Quantity = value
 	}
 	if value, ok := _c.mutation.Threshold(); ok {
-		_spec.SetField(stock.FieldThreshold, field.TypeInt64, value)
+		_spec.SetField(entstock.FieldThreshold, field.TypeInt64, value)
 		_node.Threshold = value
 	}
 	if value, ok := _c.mutation.Unit(); ok {
-		_spec.SetField(stock.FieldUnit, field.TypeString, value)
+		_spec.SetField(entstock.FieldUnit, field.TypeString, value)
 		_node.Unit = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(stock.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entstock.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(stock.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entstock.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(stock.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entstock.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   stock.TenantTable,
-			Columns: []string{stock.TenantColumn},
+			Table:   entstock.TenantTable,
+			Columns: []string{entstock.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -303,11 +303,11 @@ func (_c *StockCreate) createSpec() (*Stock, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   stock.ModelTable,
-			Columns: []string{stock.ModelColumn},
+			Table:   entstock.ModelTable,
+			Columns: []string{entstock.ModelColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(itemmodel.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entitemmodel.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -320,11 +320,11 @@ func (_c *StockCreate) createSpec() (*Stock, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   stock.SpaceTable,
-			Columns: []string{stock.SpaceColumn},
+			Table:   entstock.SpaceTable,
+			Columns: []string{entstock.SpaceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

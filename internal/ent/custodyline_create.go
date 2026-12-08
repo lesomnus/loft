@@ -9,11 +9,11 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/custody"
-	"github.com/lesomnus/loft/internal/ent/custodyline"
-	"github.com/lesomnus/loft/internal/ent/stock"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entcustody "github.com/lesomnus/loft/internal/ent/custody"
+	entcustodyline "github.com/lesomnus/loft/internal/ent/custodyline"
+	entstock "github.com/lesomnus/loft/internal/ent/stock"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -262,11 +262,11 @@ func (_c *CustodyLineCreate) sqlSave(ctx context.Context) (*CustodyLine, error) 
 func (_c *CustodyLineCreate) createSpec() (*CustodyLine, *sqlgraph.CreateSpec) {
 	var (
 		_node = &CustodyLine{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(custodyline.Table, sqlgraph.NewFieldSpec(custodyline.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entcustodyline.Table, sqlgraph.NewFieldSpec(entcustodyline.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &CustodyLine{config: _c.config}
-		_spec.Returning = custodyline.Columns
+		_spec.Returning = entcustodyline.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -281,46 +281,46 @@ func (_c *CustodyLineCreate) createSpec() (*CustodyLine, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Quantity(); ok {
-		_spec.SetField(custodyline.FieldQuantity, field.TypeInt64, value)
+		_spec.SetField(entcustodyline.FieldQuantity, field.TypeInt64, value)
 		_node.Quantity = value
 	}
 	if value, ok := _c.mutation.ReturnedQuantity(); ok {
-		_spec.SetField(custodyline.FieldReturnedQuantity, field.TypeInt64, value)
+		_spec.SetField(entcustodyline.FieldReturnedQuantity, field.TypeInt64, value)
 		_node.ReturnedQuantity = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(custodyline.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcustodyline.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(custodyline.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entcustodyline.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.DateOut(); ok {
-		_spec.SetField(custodyline.FieldDateOut, field.TypeTime, value)
+		_spec.SetField(entcustodyline.FieldDateOut, field.TypeTime, value)
 		_node.DateOut = value
 	}
 	if value, ok := _c.mutation.DateReturned(); ok {
-		_spec.SetField(custodyline.FieldDateReturned, field.TypeTime, value)
+		_spec.SetField(entcustodyline.FieldDateReturned, field.TypeTime, value)
 		_node.DateReturned = &value
 	}
 	if value, ok := _c.mutation.ConditionOut(); ok {
-		_spec.SetField(custodyline.FieldConditionOut, field.TypeString, value)
+		_spec.SetField(entcustodyline.FieldConditionOut, field.TypeString, value)
 		_node.ConditionOut = value
 	}
 	if value, ok := _c.mutation.ConditionIn(); ok {
-		_spec.SetField(custodyline.FieldConditionIn, field.TypeString, value)
+		_spec.SetField(entcustodyline.FieldConditionIn, field.TypeString, value)
 		_node.ConditionIn = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   custodyline.TenantTable,
-			Columns: []string{custodyline.TenantColumn},
+			Table:   entcustodyline.TenantTable,
+			Columns: []string{entcustodyline.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -333,11 +333,11 @@ func (_c *CustodyLineCreate) createSpec() (*CustodyLine, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   custodyline.CustodyTable,
-			Columns: []string{custodyline.CustodyColumn},
+			Table:   entcustodyline.CustodyTable,
+			Columns: []string{entcustodyline.CustodyColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(custody.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entcustody.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -350,11 +350,11 @@ func (_c *CustodyLineCreate) createSpec() (*CustodyLine, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   custodyline.AssetTable,
-			Columns: []string{custodyline.AssetColumn},
+			Table:   entcustodyline.AssetTable,
+			Columns: []string{entcustodyline.AssetColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -367,11 +367,11 @@ func (_c *CustodyLineCreate) createSpec() (*CustodyLine, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   custodyline.StockTable,
-			Columns: []string{custodyline.StockColumn},
+			Table:   entcustodyline.StockTable,
+			Columns: []string{entcustodyline.StockColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(stock.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entstock.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

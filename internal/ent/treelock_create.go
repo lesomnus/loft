@@ -9,8 +9,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/tenant"
-	"github.com/lesomnus/loft/internal/ent/treelock"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
+	enttreelock "github.com/lesomnus/loft/internal/ent/treelock"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -149,11 +149,11 @@ func (_c *TreeLockCreate) sqlSave(ctx context.Context) (*TreeLock, error) {
 func (_c *TreeLockCreate) createSpec() (*TreeLock, *sqlgraph.CreateSpec) {
 	var (
 		_node = &TreeLock{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(treelock.Table, sqlgraph.NewFieldSpec(treelock.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(enttreelock.Table, sqlgraph.NewFieldSpec(enttreelock.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &TreeLock{config: _c.config}
-		_spec.Returning = treelock.Columns
+		_spec.Returning = enttreelock.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -168,26 +168,26 @@ func (_c *TreeLockCreate) createSpec() (*TreeLock, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Version(); ok {
-		_spec.SetField(treelock.FieldVersion, field.TypeUint64, value)
+		_spec.SetField(enttreelock.FieldVersion, field.TypeUint64, value)
 		_node.Version = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(treelock.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(enttreelock.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(treelock.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(enttreelock.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   treelock.TenantTable,
-			Columns: []string{treelock.TenantColumn},
+			Table:   enttreelock.TenantTable,
+			Columns: []string{enttreelock.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

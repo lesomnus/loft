@@ -8,9 +8,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/inventorycount"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entinventorycount "github.com/lesomnus/loft/internal/ent/inventorycount"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -69,7 +69,7 @@ func (e InventoryCountEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -80,7 +80,7 @@ func (e InventoryCountEdges) ScopeOrErr() (*Asset, error) {
 	if e.Scope != nil {
 		return e.Scope, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: asset.Label}
+		return nil, &NotFoundError{label: entasset.Label}
 	}
 	return nil, &NotLoadedError{edge: "scope"}
 }
@@ -90,17 +90,17 @@ func (*InventoryCount) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case inventorycount.FieldSelfService:
+		case entinventorycount.FieldSelfService:
 			values[i] = new(sql.NullBool)
-		case inventorycount.FieldFindingsVersion:
+		case entinventorycount.FieldFindingsVersion:
 			values[i] = new(sql.NullInt64)
-		case inventorycount.FieldName, inventorycount.FieldDesc, inventorycount.FieldStatus:
+		case entinventorycount.FieldName, entinventorycount.FieldDesc, entinventorycount.FieldStatus:
 			values[i] = new(sql.NullString)
-		case inventorycount.FieldDateStarted, inventorycount.FieldDateClosed, inventorycount.FieldDateUpdated, inventorycount.FieldDateErased, inventorycount.FieldDateCreated:
+		case entinventorycount.FieldDateStarted, entinventorycount.FieldDateClosed, entinventorycount.FieldDateUpdated, entinventorycount.FieldDateErased, entinventorycount.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case inventorycount.FieldStartedBy:
+		case entinventorycount.FieldStartedBy:
 			values[i] = new(sql.Null[uuid.UUID])
-		case inventorycount.FieldId, inventorycount.FieldTenantId, inventorycount.FieldScopeId:
+		case entinventorycount.FieldId, entinventorycount.FieldTenantId, entinventorycount.FieldScopeId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -117,88 +117,88 @@ func (_m *InventoryCount) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case inventorycount.FieldId:
+		case entinventorycount.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case inventorycount.FieldName:
+		case entinventorycount.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case inventorycount.FieldDesc:
+		case entinventorycount.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case inventorycount.FieldStatus:
+		case entinventorycount.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = value.String
 			}
-		case inventorycount.FieldDateStarted:
+		case entinventorycount.FieldDateStarted:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_started", values[i])
 			} else if value.Valid {
 				_m.DateStarted = value.Time
 			}
-		case inventorycount.FieldDateClosed:
+		case entinventorycount.FieldDateClosed:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_closed", values[i])
 			} else if value.Valid {
 				_m.DateClosed = new(time.Time)
 				*_m.DateClosed = value.Time
 			}
-		case inventorycount.FieldStartedBy:
+		case entinventorycount.FieldStartedBy:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field started_by", values[i])
 			} else if value.Valid {
 				_m.StartedBy = new(uuid.UUID)
 				*_m.StartedBy = value.V
 			}
-		case inventorycount.FieldDateUpdated:
+		case entinventorycount.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case inventorycount.FieldDateErased:
+		case entinventorycount.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case inventorycount.FieldDateCreated:
+		case entinventorycount.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case inventorycount.FieldSelfService:
+		case entinventorycount.FieldSelfService:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field self_service", values[i])
 			} else if value.Valid {
 				_m.SelfService = value.Bool
 			}
-		case inventorycount.FieldFindingsVersion:
+		case entinventorycount.FieldFindingsVersion:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field findings_version", values[i])
 			} else if value.Valid {
 				_m.FindingsVersion = uint64(value.Int64)
 			}
-		case inventorycount.FieldTenantId:
+		case entinventorycount.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case inventorycount.FieldScopeId:
+		case entinventorycount.FieldScopeId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field scope_id", values[i])
 			} else if value != nil {

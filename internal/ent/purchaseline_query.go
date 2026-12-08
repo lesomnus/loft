@@ -8,11 +8,11 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
+	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/purchase"
-	"github.com/lesomnus/loft/internal/ent/purchaseline"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entpurchase "github.com/lesomnus/loft/internal/ent/purchase"
+	entpurchaseline "github.com/lesomnus/loft/internal/ent/purchaseline"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -23,7 +23,7 @@ import (
 type PurchaseLineQuery struct {
 	config
 	ctx          *QueryContext
-	order        []purchaseline.OrderOption
+	order        []entpurchaseline.OrderOption
 	inters       []Interceptor
 	predicates   []predicate.PurchaseLine
 	withTenant   *TenantQuery
@@ -61,7 +61,7 @@ func (_q *PurchaseLineQuery) Unique(unique bool) *PurchaseLineQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *PurchaseLineQuery) Order(o ...purchaseline.OrderOption) *PurchaseLineQuery {
+func (_q *PurchaseLineQuery) Order(o ...entpurchaseline.OrderOption) *PurchaseLineQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -78,9 +78,9 @@ func (_q *PurchaseLineQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(purchaseline.Table, purchaseline.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, purchaseline.TenantTable, purchaseline.TenantColumn),
+			sqlgraph.From(entpurchaseline.Table, entpurchaseline.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entpurchaseline.TenantTable, entpurchaseline.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -100,9 +100,9 @@ func (_q *PurchaseLineQuery) QueryPurchase() *PurchaseQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(purchaseline.Table, purchaseline.FieldId, selector),
-			sqlgraph.To(purchase.Table, purchase.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, purchaseline.PurchaseTable, purchaseline.PurchaseColumn),
+			sqlgraph.From(entpurchaseline.Table, entpurchaseline.FieldId, selector),
+			sqlgraph.To(entpurchase.Table, entpurchase.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entpurchaseline.PurchaseTable, entpurchaseline.PurchaseColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -122,9 +122,9 @@ func (_q *PurchaseLineQuery) QueryModel() *ItemModelQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(purchaseline.Table, purchaseline.FieldId, selector),
-			sqlgraph.To(itemmodel.Table, itemmodel.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, purchaseline.ModelTable, purchaseline.ModelColumn),
+			sqlgraph.From(entpurchaseline.Table, entpurchaseline.FieldId, selector),
+			sqlgraph.To(entitemmodel.Table, entitemmodel.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entpurchaseline.ModelTable, entpurchaseline.ModelColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -140,7 +140,7 @@ func (_q *PurchaseLineQuery) First(ctx context.Context) (*PurchaseLine, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{purchaseline.Label}
+		return nil, &NotFoundError{entpurchaseline.Label}
 	}
 	return nodes[0], nil
 }
@@ -162,7 +162,7 @@ func (_q *PurchaseLineQuery) FirstId(ctx context.Context) (id uuid.UUID, err err
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{purchaseline.Label}
+		err = &NotFoundError{entpurchaseline.Label}
 		return
 	}
 	return ids[0], nil
@@ -189,9 +189,9 @@ func (_q *PurchaseLineQuery) Only(ctx context.Context) (*PurchaseLine, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{purchaseline.Label}
+		return nil, &NotFoundError{entpurchaseline.Label}
 	default:
-		return nil, &NotSingularError{purchaseline.Label}
+		return nil, &NotSingularError{entpurchaseline.Label}
 	}
 }
 
@@ -216,9 +216,9 @@ func (_q *PurchaseLineQuery) OnlyId(ctx context.Context) (id uuid.UUID, err erro
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{purchaseline.Label}
+		err = &NotFoundError{entpurchaseline.Label}
 	default:
-		err = &NotSingularError{purchaseline.Label}
+		err = &NotSingularError{entpurchaseline.Label}
 	}
 	return
 }
@@ -257,7 +257,7 @@ func (_q *PurchaseLineQuery) Ids(ctx context.Context) (ids []uuid.UUID, err erro
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(purchaseline.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entpurchaseline.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -321,7 +321,7 @@ func (_q *PurchaseLineQuery) Clone() *PurchaseLineQuery {
 	return &PurchaseLineQuery{
 		config:       _q.config,
 		ctx:          _q.ctx.Clone(),
-		order:        append([]purchaseline.OrderOption{}, _q.order...),
+		order:        append([]entpurchaseline.OrderOption{}, _q.order...),
 		inters:       append([]Interceptor{}, _q.inters...),
 		predicates:   append([]predicate.PurchaseLine{}, _q.predicates...),
 		withTenant:   _q.withTenant.Clone(),
@@ -378,14 +378,14 @@ func (_q *PurchaseLineQuery) WithModel(opts ...func(*ItemModelQuery)) *PurchaseL
 //	}
 //
 //	client.PurchaseLine.Query().
-//		GroupBy(purchaseline.FieldDesc).
+//		GroupBy(entpurchaseline.FieldDesc).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *PurchaseLineQuery) GroupBy(field string, fields ...string) *PurchaseLineGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &PurchaseLineGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = purchaseline.Label
+	grbuild.label = entpurchaseline.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -400,12 +400,12 @@ func (_q *PurchaseLineQuery) GroupBy(field string, fields ...string) *PurchaseLi
 //	}
 //
 //	client.PurchaseLine.Query().
-//		Select(purchaseline.FieldDesc).
+//		Select(entpurchaseline.FieldDesc).
 //		Scan(ctx, &v)
 func (_q *PurchaseLineQuery) Select(fields ...string) *PurchaseLineSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &PurchaseLineSelect{PurchaseLineQuery: _q}
-	sbuild.label = purchaseline.Label
+	sbuild.label = entpurchaseline.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -427,7 +427,7 @@ func (_q *PurchaseLineQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !purchaseline.ValidColumn(f) {
+		if !entpurchaseline.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -506,7 +506,7 @@ func (_q *PurchaseLineQuery) loadTenant(ctx context.Context, query *TenantQuery,
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -535,7 +535,7 @@ func (_q *PurchaseLineQuery) loadPurchase(ctx context.Context, query *PurchaseQu
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(purchase.IdIn(ids...))
+	query.Where(entpurchase.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -564,7 +564,7 @@ func (_q *PurchaseLineQuery) loadModel(ctx context.Context, query *ItemModelQuer
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(itemmodel.IdIn(ids...))
+	query.Where(entitemmodel.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -594,7 +594,7 @@ func (_q *PurchaseLineQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *PurchaseLineQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(purchaseline.Table, purchaseline.Columns, sqlgraph.NewFieldSpec(purchaseline.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entpurchaseline.Table, entpurchaseline.Columns, sqlgraph.NewFieldSpec(entpurchaseline.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -603,20 +603,20 @@ func (_q *PurchaseLineQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, purchaseline.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entpurchaseline.FieldId)
 		for i := range fields {
-			if fields[i] != purchaseline.FieldId {
+			if fields[i] != entpurchaseline.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(purchaseline.FieldTenantId)
+			_spec.Node.AddColumnOnce(entpurchaseline.FieldTenantId)
 		}
 		if _q.withPurchase != nil {
-			_spec.Node.AddColumnOnce(purchaseline.FieldPurchaseId)
+			_spec.Node.AddColumnOnce(entpurchaseline.FieldPurchaseId)
 		}
 		if _q.withModel != nil {
-			_spec.Node.AddColumnOnce(purchaseline.FieldModelId)
+			_spec.Node.AddColumnOnce(entpurchaseline.FieldModelId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -644,10 +644,10 @@ func (_q *PurchaseLineQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *PurchaseLineQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(purchaseline.Table)
+	t1 := builder.Table(entpurchaseline.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = purchaseline.Columns
+		columns = entpurchaseline.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

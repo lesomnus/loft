@@ -6,10 +6,11 @@ import (
 	"context"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/workorder"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entworkorder "github.com/lesomnus/loft/internal/ent/workorder"
 )
 
 // WorkOrderDelete is the builder for deleting a WorkOrder entity.
@@ -40,7 +41,7 @@ func (_d *WorkOrderDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *WorkOrderDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(workorder.Table, sqlgraph.NewFieldSpec(workorder.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entworkorder.Table, sqlgraph.NewFieldSpec(entworkorder.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *WorkOrderDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{workorder.Label}
+		return &NotFoundError{entworkorder.Label}
 	default:
 		return nil
 	}

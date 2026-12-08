@@ -8,11 +8,11 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/reservation"
-	"github.com/lesomnus/loft/internal/ent/reservationitem"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entreservation "github.com/lesomnus/loft/internal/ent/reservation"
+	entreservationitem "github.com/lesomnus/loft/internal/ent/reservationitem"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -23,7 +23,7 @@ import (
 type ReservationItemQuery struct {
 	config
 	ctx             *QueryContext
-	order           []reservationitem.OrderOption
+	order           []entreservationitem.OrderOption
 	inters          []Interceptor
 	predicates      []predicate.ReservationItem
 	withTenant      *TenantQuery
@@ -61,7 +61,7 @@ func (_q *ReservationItemQuery) Unique(unique bool) *ReservationItemQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *ReservationItemQuery) Order(o ...reservationitem.OrderOption) *ReservationItemQuery {
+func (_q *ReservationItemQuery) Order(o ...entreservationitem.OrderOption) *ReservationItemQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -78,9 +78,9 @@ func (_q *ReservationItemQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(reservationitem.Table, reservationitem.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, reservationitem.TenantTable, reservationitem.TenantColumn),
+			sqlgraph.From(entreservationitem.Table, entreservationitem.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entreservationitem.TenantTable, entreservationitem.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -100,9 +100,9 @@ func (_q *ReservationItemQuery) QueryReservation() *ReservationQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(reservationitem.Table, reservationitem.FieldId, selector),
-			sqlgraph.To(reservation.Table, reservation.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, reservationitem.ReservationTable, reservationitem.ReservationColumn),
+			sqlgraph.From(entreservationitem.Table, entreservationitem.FieldId, selector),
+			sqlgraph.To(entreservation.Table, entreservation.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entreservationitem.ReservationTable, entreservationitem.ReservationColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -122,9 +122,9 @@ func (_q *ReservationItemQuery) QueryResource() *AssetQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(reservationitem.Table, reservationitem.FieldId, selector),
-			sqlgraph.To(asset.Table, asset.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, reservationitem.ResourceTable, reservationitem.ResourceColumn),
+			sqlgraph.From(entreservationitem.Table, entreservationitem.FieldId, selector),
+			sqlgraph.To(entasset.Table, entasset.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entreservationitem.ResourceTable, entreservationitem.ResourceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -140,7 +140,7 @@ func (_q *ReservationItemQuery) First(ctx context.Context) (*ReservationItem, er
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{reservationitem.Label}
+		return nil, &NotFoundError{entreservationitem.Label}
 	}
 	return nodes[0], nil
 }
@@ -162,7 +162,7 @@ func (_q *ReservationItemQuery) FirstId(ctx context.Context) (id uuid.UUID, err 
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{reservationitem.Label}
+		err = &NotFoundError{entreservationitem.Label}
 		return
 	}
 	return ids[0], nil
@@ -189,9 +189,9 @@ func (_q *ReservationItemQuery) Only(ctx context.Context) (*ReservationItem, err
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{reservationitem.Label}
+		return nil, &NotFoundError{entreservationitem.Label}
 	default:
-		return nil, &NotSingularError{reservationitem.Label}
+		return nil, &NotSingularError{entreservationitem.Label}
 	}
 }
 
@@ -216,9 +216,9 @@ func (_q *ReservationItemQuery) OnlyId(ctx context.Context) (id uuid.UUID, err e
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{reservationitem.Label}
+		err = &NotFoundError{entreservationitem.Label}
 	default:
-		err = &NotSingularError{reservationitem.Label}
+		err = &NotSingularError{entreservationitem.Label}
 	}
 	return
 }
@@ -257,7 +257,7 @@ func (_q *ReservationItemQuery) Ids(ctx context.Context) (ids []uuid.UUID, err e
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(reservationitem.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entreservationitem.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -321,7 +321,7 @@ func (_q *ReservationItemQuery) Clone() *ReservationItemQuery {
 	return &ReservationItemQuery{
 		config:          _q.config,
 		ctx:             _q.ctx.Clone(),
-		order:           append([]reservationitem.OrderOption{}, _q.order...),
+		order:           append([]entreservationitem.OrderOption{}, _q.order...),
 		inters:          append([]Interceptor{}, _q.inters...),
 		predicates:      append([]predicate.ReservationItem{}, _q.predicates...),
 		withTenant:      _q.withTenant.Clone(),
@@ -378,14 +378,14 @@ func (_q *ReservationItemQuery) WithResource(opts ...func(*AssetQuery)) *Reserva
 //	}
 //
 //	client.ReservationItem.Query().
-//		GroupBy(reservationitem.FieldUnits).
+//		GroupBy(entreservationitem.FieldUnits).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *ReservationItemQuery) GroupBy(field string, fields ...string) *ReservationItemGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &ReservationItemGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = reservationitem.Label
+	grbuild.label = entreservationitem.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -400,12 +400,12 @@ func (_q *ReservationItemQuery) GroupBy(field string, fields ...string) *Reserva
 //	}
 //
 //	client.ReservationItem.Query().
-//		Select(reservationitem.FieldUnits).
+//		Select(entreservationitem.FieldUnits).
 //		Scan(ctx, &v)
 func (_q *ReservationItemQuery) Select(fields ...string) *ReservationItemSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &ReservationItemSelect{ReservationItemQuery: _q}
-	sbuild.label = reservationitem.Label
+	sbuild.label = entreservationitem.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -427,7 +427,7 @@ func (_q *ReservationItemQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !reservationitem.ValidColumn(f) {
+		if !entreservationitem.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -506,7 +506,7 @@ func (_q *ReservationItemQuery) loadTenant(ctx context.Context, query *TenantQue
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -535,7 +535,7 @@ func (_q *ReservationItemQuery) loadReservation(ctx context.Context, query *Rese
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(reservation.IdIn(ids...))
+	query.Where(entreservation.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -564,7 +564,7 @@ func (_q *ReservationItemQuery) loadResource(ctx context.Context, query *AssetQu
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(asset.IdIn(ids...))
+	query.Where(entasset.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -594,7 +594,7 @@ func (_q *ReservationItemQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *ReservationItemQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(reservationitem.Table, reservationitem.Columns, sqlgraph.NewFieldSpec(reservationitem.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entreservationitem.Table, entreservationitem.Columns, sqlgraph.NewFieldSpec(entreservationitem.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -603,20 +603,20 @@ func (_q *ReservationItemQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, reservationitem.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entreservationitem.FieldId)
 		for i := range fields {
-			if fields[i] != reservationitem.FieldId {
+			if fields[i] != entreservationitem.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(reservationitem.FieldTenantId)
+			_spec.Node.AddColumnOnce(entreservationitem.FieldTenantId)
 		}
 		if _q.withReservation != nil {
-			_spec.Node.AddColumnOnce(reservationitem.FieldReservationId)
+			_spec.Node.AddColumnOnce(entreservationitem.FieldReservationId)
 		}
 		if _q.withResource != nil {
-			_spec.Node.AddColumnOnce(reservationitem.FieldResourceId)
+			_spec.Node.AddColumnOnce(entreservationitem.FieldResourceId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -644,10 +644,10 @@ func (_q *ReservationItemQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *ReservationItemQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(reservationitem.Table)
+	t1 := builder.Table(entreservationitem.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = reservationitem.Columns
+		columns = entreservationitem.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

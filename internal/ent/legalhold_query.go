@@ -8,9 +8,9 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/legalhold"
+	entlegalhold "github.com/lesomnus/loft/internal/ent/legalhold"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -21,7 +21,7 @@ import (
 type LegalHoldQuery struct {
 	config
 	ctx        *QueryContext
-	order      []legalhold.OrderOption
+	order      []entlegalhold.OrderOption
 	inters     []Interceptor
 	predicates []predicate.LegalHold
 	withTenant *TenantQuery
@@ -57,7 +57,7 @@ func (_q *LegalHoldQuery) Unique(unique bool) *LegalHoldQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *LegalHoldQuery) Order(o ...legalhold.OrderOption) *LegalHoldQuery {
+func (_q *LegalHoldQuery) Order(o ...entlegalhold.OrderOption) *LegalHoldQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -74,9 +74,9 @@ func (_q *LegalHoldQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(legalhold.Table, legalhold.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, legalhold.TenantTable, legalhold.TenantColumn),
+			sqlgraph.From(entlegalhold.Table, entlegalhold.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entlegalhold.TenantTable, entlegalhold.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -92,7 +92,7 @@ func (_q *LegalHoldQuery) First(ctx context.Context) (*LegalHold, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{legalhold.Label}
+		return nil, &NotFoundError{entlegalhold.Label}
 	}
 	return nodes[0], nil
 }
@@ -114,7 +114,7 @@ func (_q *LegalHoldQuery) FirstId(ctx context.Context) (id uuid.UUID, err error)
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{legalhold.Label}
+		err = &NotFoundError{entlegalhold.Label}
 		return
 	}
 	return ids[0], nil
@@ -141,9 +141,9 @@ func (_q *LegalHoldQuery) Only(ctx context.Context) (*LegalHold, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{legalhold.Label}
+		return nil, &NotFoundError{entlegalhold.Label}
 	default:
-		return nil, &NotSingularError{legalhold.Label}
+		return nil, &NotSingularError{entlegalhold.Label}
 	}
 }
 
@@ -168,9 +168,9 @@ func (_q *LegalHoldQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) 
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{legalhold.Label}
+		err = &NotFoundError{entlegalhold.Label}
 	default:
-		err = &NotSingularError{legalhold.Label}
+		err = &NotSingularError{entlegalhold.Label}
 	}
 	return
 }
@@ -209,7 +209,7 @@ func (_q *LegalHoldQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) 
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(legalhold.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entlegalhold.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -273,7 +273,7 @@ func (_q *LegalHoldQuery) Clone() *LegalHoldQuery {
 	return &LegalHoldQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]legalhold.OrderOption{}, _q.order...),
+		order:      append([]entlegalhold.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.LegalHold{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -306,14 +306,14 @@ func (_q *LegalHoldQuery) WithTenant(opts ...func(*TenantQuery)) *LegalHoldQuery
 //	}
 //
 //	client.LegalHold.Query().
-//		GroupBy(legalhold.FieldName).
+//		GroupBy(entlegalhold.FieldName).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *LegalHoldQuery) GroupBy(field string, fields ...string) *LegalHoldGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &LegalHoldGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = legalhold.Label
+	grbuild.label = entlegalhold.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -328,12 +328,12 @@ func (_q *LegalHoldQuery) GroupBy(field string, fields ...string) *LegalHoldGrou
 //	}
 //
 //	client.LegalHold.Query().
-//		Select(legalhold.FieldName).
+//		Select(entlegalhold.FieldName).
 //		Scan(ctx, &v)
 func (_q *LegalHoldQuery) Select(fields ...string) *LegalHoldSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &LegalHoldSelect{LegalHoldQuery: _q}
-	sbuild.label = legalhold.Label
+	sbuild.label = entlegalhold.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -355,7 +355,7 @@ func (_q *LegalHoldQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !legalhold.ValidColumn(f) {
+		if !entlegalhold.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -420,7 +420,7 @@ func (_q *LegalHoldQuery) loadTenant(ctx context.Context, query *TenantQuery, no
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -450,7 +450,7 @@ func (_q *LegalHoldQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *LegalHoldQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(legalhold.Table, legalhold.Columns, sqlgraph.NewFieldSpec(legalhold.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entlegalhold.Table, entlegalhold.Columns, sqlgraph.NewFieldSpec(entlegalhold.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -459,14 +459,14 @@ func (_q *LegalHoldQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, legalhold.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entlegalhold.FieldId)
 		for i := range fields {
-			if fields[i] != legalhold.FieldId {
+			if fields[i] != entlegalhold.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(legalhold.FieldTenantId)
+			_spec.Node.AddColumnOnce(entlegalhold.FieldTenantId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -494,10 +494,10 @@ func (_q *LegalHoldQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *LegalHoldQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(legalhold.Table)
+	t1 := builder.Table(entlegalhold.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = legalhold.Columns
+		columns = entlegalhold.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

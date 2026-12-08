@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/custody"
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entcustody "github.com/lesomnus/loft/internal/ent/custody"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -292,11 +292,11 @@ func (_c *CustodyCreate) sqlSave(ctx context.Context) (*Custody, error) {
 func (_c *CustodyCreate) createSpec() (*Custody, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Custody{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(custody.Table, sqlgraph.NewFieldSpec(custody.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entcustody.Table, sqlgraph.NewFieldSpec(entcustody.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Custody{config: _c.config}
-		_spec.Returning = custody.Columns
+		_spec.Returning = entcustody.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -311,66 +311,66 @@ func (_c *CustodyCreate) createSpec() (*Custody, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(custody.FieldDesc, field.TypeString, value)
+		_spec.SetField(entcustody.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(custody.FieldKind, field.TypeString, value)
+		_spec.SetField(entcustody.FieldKind, field.TypeString, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(custody.FieldStatus, field.TypeString, value)
+		_spec.SetField(entcustody.FieldStatus, field.TypeString, value)
 		_node.Status = value
 	}
 	if value, ok := _c.mutation.DateIssued(); ok {
-		_spec.SetField(custody.FieldDateIssued, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateIssued, field.TypeTime, value)
 		_node.DateIssued = value
 	}
 	if value, ok := _c.mutation.DateDue(); ok {
-		_spec.SetField(custody.FieldDateDue, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateDue, field.TypeTime, value)
 		_node.DateDue = &value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(custody.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(custody.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(custody.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.DateAcknowledged(); ok {
-		_spec.SetField(custody.FieldDateAcknowledged, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateAcknowledged, field.TypeTime, value)
 		_node.DateAcknowledged = &value
 	}
 	if value, ok := _c.mutation.DateReturned(); ok {
-		_spec.SetField(custody.FieldDateReturned, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateReturned, field.TypeTime, value)
 		_node.DateReturned = &value
 	}
 	if value, ok := _c.mutation.ReservationId(); ok {
-		_spec.SetField(custody.FieldReservationId, field.TypeUuid, value)
+		_spec.SetField(entcustody.FieldReservationId, field.TypeUuid, value)
 		_node.ReservationId = &value
 	}
 	if value, ok := _c.mutation.IssuedBy(); ok {
-		_spec.SetField(custody.FieldIssuedBy, field.TypeUuid, value)
+		_spec.SetField(entcustody.FieldIssuedBy, field.TypeUuid, value)
 		_node.IssuedBy = &value
 	}
 	if value, ok := _c.mutation.OverdueNoticed(); ok {
-		_spec.SetField(custody.FieldOverdueNoticed, field.TypeBool, value)
+		_spec.SetField(entcustody.FieldOverdueNoticed, field.TypeBool, value)
 		_node.OverdueNoticed = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   custody.TenantTable,
-			Columns: []string{custody.TenantColumn},
+			Table:   entcustody.TenantTable,
+			Columns: []string{entcustody.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -383,11 +383,11 @@ func (_c *CustodyCreate) createSpec() (*Custody, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   custody.PartyTable,
-			Columns: []string{custody.PartyColumn},
+			Table:   entcustody.PartyTable,
+			Columns: []string{entcustody.PartyColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

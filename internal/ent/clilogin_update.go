@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/clilogin"
+	entclilogin "github.com/lesomnus/loft/internal/ent/clilogin"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -225,7 +225,7 @@ func (_u *CliLoginUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *CliLo
 }
 
 func (_u *CliLoginUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(clilogin.Table, clilogin.Columns, sqlgraph.NewFieldSpec(clilogin.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entclilogin.Table, entclilogin.Columns, sqlgraph.NewFieldSpec(entclilogin.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -234,87 +234,87 @@ func (_u *CliLoginUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Secret(); ok {
-		_spec.SetField(clilogin.FieldSecret, field.TypeBytes, value)
+		_spec.SetField(entclilogin.FieldSecret, field.TypeBytes, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldSecret); ok {
-		_spec.SetField(clilogin.FieldSecret, field.TypeBytes, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldSecret); ok {
+		_spec.SetField(entclilogin.FieldSecret, field.TypeBytes, e)
 	}
 	if value, ok := _u.mutation.Code(); ok {
-		_spec.SetField(clilogin.FieldCode, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldCode, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldCode); ok {
-		_spec.SetField(clilogin.FieldCode, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldCode); ok {
+		_spec.SetField(entclilogin.FieldCode, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.GetClient(); ok {
-		_spec.SetField(clilogin.FieldClient, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldClient, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldClient); ok {
-		_spec.SetField(clilogin.FieldClient, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldClient); ok {
+		_spec.SetField(entclilogin.FieldClient, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Origin(); ok {
-		_spec.SetField(clilogin.FieldOrigin, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldOrigin, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldOrigin); ok {
-		_spec.SetField(clilogin.FieldOrigin, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldOrigin); ok {
+		_spec.SetField(entclilogin.FieldOrigin, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Address(); ok {
-		_spec.SetField(clilogin.FieldAddress, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldAddress, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldAddress); ok {
-		_spec.SetField(clilogin.FieldAddress, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldAddress); ok {
+		_spec.SetField(entclilogin.FieldAddress, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Holder(); ok {
-		_spec.SetField(clilogin.FieldHolder, field.TypeUuid, value)
+		_spec.SetField(entclilogin.FieldHolder, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldHolder); ok {
-		_spec.SetField(clilogin.FieldHolder, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldHolder); ok {
+		_spec.SetField(entclilogin.FieldHolder, field.TypeUuid, e)
 	}
 	if _u.mutation.HolderCleared() {
-		_spec.ClearField(clilogin.FieldHolder, field.TypeUuid)
+		_spec.ClearField(entclilogin.FieldHolder, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.Grant(); ok {
-		_spec.SetField(clilogin.FieldGrant, field.TypeBytes, value)
+		_spec.SetField(entclilogin.FieldGrant, field.TypeBytes, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldGrant); ok {
-		_spec.SetField(clilogin.FieldGrant, field.TypeBytes, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldGrant); ok {
+		_spec.SetField(entclilogin.FieldGrant, field.TypeBytes, e)
 	}
 	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(clilogin.FieldState, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldState, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldState); ok {
-		_spec.SetField(clilogin.FieldState, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldState); ok {
+		_spec.SetField(entclilogin.FieldState, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateExpired(); ok {
-		_spec.SetField(clilogin.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entclilogin.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldDateExpired); ok {
-		_spec.SetField(clilogin.FieldDateExpired, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldDateExpired); ok {
+		_spec.SetField(entclilogin.FieldDateExpired, field.TypeTime, e)
 	}
 	if _u.mutation.DateExpiredCleared() {
-		_spec.ClearField(clilogin.FieldDateExpired, field.TypeTime)
+		_spec.ClearField(entclilogin.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(clilogin.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entclilogin.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldDateUpdated); ok {
-		_spec.SetField(clilogin.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldDateUpdated); ok {
+		_spec.SetField(entclilogin.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(clilogin.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entclilogin.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldDateErased); ok {
-		_spec.SetField(clilogin.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldDateErased); ok {
+		_spec.SetField(entclilogin.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(clilogin.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entclilogin.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(clilogin.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entclilogin.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{clilogin.Label}
+			err = &NotFoundError{entclilogin.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -541,7 +541,7 @@ func (_u *CliLoginUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Cl
 }
 
 func (_u *CliLoginUpdateOne) sqlSave(ctx context.Context) (_node *CliLogin, err error) {
-	_spec := sqlgraph.NewUpdateSpec(clilogin.Table, clilogin.Columns, sqlgraph.NewFieldSpec(clilogin.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entclilogin.Table, entclilogin.Columns, sqlgraph.NewFieldSpec(entclilogin.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "CliLogin.id" for update`)}
@@ -549,12 +549,12 @@ func (_u *CliLoginUpdateOne) sqlSave(ctx context.Context) (_node *CliLogin, err 
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, clilogin.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entclilogin.FieldId)
 		for _, f := range fields {
-			if !clilogin.ValidColumn(f) {
+			if !entclilogin.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != clilogin.FieldId {
+			if f != entclilogin.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -567,82 +567,82 @@ func (_u *CliLoginUpdateOne) sqlSave(ctx context.Context) (_node *CliLogin, err 
 		}
 	}
 	if value, ok := _u.mutation.Secret(); ok {
-		_spec.SetField(clilogin.FieldSecret, field.TypeBytes, value)
+		_spec.SetField(entclilogin.FieldSecret, field.TypeBytes, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldSecret); ok {
-		_spec.SetField(clilogin.FieldSecret, field.TypeBytes, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldSecret); ok {
+		_spec.SetField(entclilogin.FieldSecret, field.TypeBytes, e)
 	}
 	if value, ok := _u.mutation.Code(); ok {
-		_spec.SetField(clilogin.FieldCode, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldCode, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldCode); ok {
-		_spec.SetField(clilogin.FieldCode, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldCode); ok {
+		_spec.SetField(entclilogin.FieldCode, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.GetClient(); ok {
-		_spec.SetField(clilogin.FieldClient, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldClient, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldClient); ok {
-		_spec.SetField(clilogin.FieldClient, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldClient); ok {
+		_spec.SetField(entclilogin.FieldClient, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Origin(); ok {
-		_spec.SetField(clilogin.FieldOrigin, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldOrigin, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldOrigin); ok {
-		_spec.SetField(clilogin.FieldOrigin, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldOrigin); ok {
+		_spec.SetField(entclilogin.FieldOrigin, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Address(); ok {
-		_spec.SetField(clilogin.FieldAddress, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldAddress, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldAddress); ok {
-		_spec.SetField(clilogin.FieldAddress, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldAddress); ok {
+		_spec.SetField(entclilogin.FieldAddress, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Holder(); ok {
-		_spec.SetField(clilogin.FieldHolder, field.TypeUuid, value)
+		_spec.SetField(entclilogin.FieldHolder, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldHolder); ok {
-		_spec.SetField(clilogin.FieldHolder, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldHolder); ok {
+		_spec.SetField(entclilogin.FieldHolder, field.TypeUuid, e)
 	}
 	if _u.mutation.HolderCleared() {
-		_spec.ClearField(clilogin.FieldHolder, field.TypeUuid)
+		_spec.ClearField(entclilogin.FieldHolder, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.Grant(); ok {
-		_spec.SetField(clilogin.FieldGrant, field.TypeBytes, value)
+		_spec.SetField(entclilogin.FieldGrant, field.TypeBytes, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldGrant); ok {
-		_spec.SetField(clilogin.FieldGrant, field.TypeBytes, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldGrant); ok {
+		_spec.SetField(entclilogin.FieldGrant, field.TypeBytes, e)
 	}
 	if value, ok := _u.mutation.State(); ok {
-		_spec.SetField(clilogin.FieldState, field.TypeString, value)
+		_spec.SetField(entclilogin.FieldState, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldState); ok {
-		_spec.SetField(clilogin.FieldState, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldState); ok {
+		_spec.SetField(entclilogin.FieldState, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateExpired(); ok {
-		_spec.SetField(clilogin.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entclilogin.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldDateExpired); ok {
-		_spec.SetField(clilogin.FieldDateExpired, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldDateExpired); ok {
+		_spec.SetField(entclilogin.FieldDateExpired, field.TypeTime, e)
 	}
 	if _u.mutation.DateExpiredCleared() {
-		_spec.ClearField(clilogin.FieldDateExpired, field.TypeTime)
+		_spec.ClearField(entclilogin.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(clilogin.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entclilogin.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldDateUpdated); ok {
-		_spec.SetField(clilogin.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldDateUpdated); ok {
+		_spec.SetField(entclilogin.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(clilogin.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entclilogin.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(clilogin.FieldDateErased); ok {
-		_spec.SetField(clilogin.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entclilogin.FieldDateErased); ok {
+		_spec.SetField(entclilogin.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(clilogin.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entclilogin.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(clilogin.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entclilogin.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &CliLogin{config: _u.config}
@@ -650,7 +650,7 @@ func (_u *CliLoginUpdateOne) sqlSave(ctx context.Context) (_node *CliLogin, err 
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{clilogin.Label}
+			err = &NotFoundError{entclilogin.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

@@ -8,10 +8,10 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/custody"
-	"github.com/lesomnus/loft/internal/ent/party"
+	entcustody "github.com/lesomnus/loft/internal/ent/custody"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -22,7 +22,7 @@ import (
 type CustodyQuery struct {
 	config
 	ctx        *QueryContext
-	order      []custody.OrderOption
+	order      []entcustody.OrderOption
 	inters     []Interceptor
 	predicates []predicate.Custody
 	withTenant *TenantQuery
@@ -59,7 +59,7 @@ func (_q *CustodyQuery) Unique(unique bool) *CustodyQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *CustodyQuery) Order(o ...custody.OrderOption) *CustodyQuery {
+func (_q *CustodyQuery) Order(o ...entcustody.OrderOption) *CustodyQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -76,9 +76,9 @@ func (_q *CustodyQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(custody.Table, custody.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, custody.TenantTable, custody.TenantColumn),
+			sqlgraph.From(entcustody.Table, entcustody.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcustody.TenantTable, entcustody.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -98,9 +98,9 @@ func (_q *CustodyQuery) QueryParty() *PartyQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(custody.Table, custody.FieldId, selector),
-			sqlgraph.To(party.Table, party.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, custody.PartyTable, custody.PartyColumn),
+			sqlgraph.From(entcustody.Table, entcustody.FieldId, selector),
+			sqlgraph.To(entparty.Table, entparty.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entcustody.PartyTable, entcustody.PartyColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -116,7 +116,7 @@ func (_q *CustodyQuery) First(ctx context.Context) (*Custody, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{custody.Label}
+		return nil, &NotFoundError{entcustody.Label}
 	}
 	return nodes[0], nil
 }
@@ -138,7 +138,7 @@ func (_q *CustodyQuery) FirstId(ctx context.Context) (id uuid.UUID, err error) {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{custody.Label}
+		err = &NotFoundError{entcustody.Label}
 		return
 	}
 	return ids[0], nil
@@ -165,9 +165,9 @@ func (_q *CustodyQuery) Only(ctx context.Context) (*Custody, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{custody.Label}
+		return nil, &NotFoundError{entcustody.Label}
 	default:
-		return nil, &NotSingularError{custody.Label}
+		return nil, &NotSingularError{entcustody.Label}
 	}
 }
 
@@ -192,9 +192,9 @@ func (_q *CustodyQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) {
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{custody.Label}
+		err = &NotFoundError{entcustody.Label}
 	default:
-		err = &NotSingularError{custody.Label}
+		err = &NotSingularError{entcustody.Label}
 	}
 	return
 }
@@ -233,7 +233,7 @@ func (_q *CustodyQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(custody.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entcustody.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -297,7 +297,7 @@ func (_q *CustodyQuery) Clone() *CustodyQuery {
 	return &CustodyQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]custody.OrderOption{}, _q.order...),
+		order:      append([]entcustody.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Custody{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -342,14 +342,14 @@ func (_q *CustodyQuery) WithParty(opts ...func(*PartyQuery)) *CustodyQuery {
 //	}
 //
 //	client.Custody.Query().
-//		GroupBy(custody.FieldDesc).
+//		GroupBy(entcustody.FieldDesc).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *CustodyQuery) GroupBy(field string, fields ...string) *CustodyGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &CustodyGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = custody.Label
+	grbuild.label = entcustody.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -364,12 +364,12 @@ func (_q *CustodyQuery) GroupBy(field string, fields ...string) *CustodyGroupBy 
 //	}
 //
 //	client.Custody.Query().
-//		Select(custody.FieldDesc).
+//		Select(entcustody.FieldDesc).
 //		Scan(ctx, &v)
 func (_q *CustodyQuery) Select(fields ...string) *CustodySelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &CustodySelect{CustodyQuery: _q}
-	sbuild.label = custody.Label
+	sbuild.label = entcustody.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -391,7 +391,7 @@ func (_q *CustodyQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !custody.ValidColumn(f) {
+		if !entcustody.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -463,7 +463,7 @@ func (_q *CustodyQuery) loadTenant(ctx context.Context, query *TenantQuery, node
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -492,7 +492,7 @@ func (_q *CustodyQuery) loadParty(ctx context.Context, query *PartyQuery, nodes 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(party.IdIn(ids...))
+	query.Where(entparty.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -522,7 +522,7 @@ func (_q *CustodyQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *CustodyQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(custody.Table, custody.Columns, sqlgraph.NewFieldSpec(custody.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entcustody.Table, entcustody.Columns, sqlgraph.NewFieldSpec(entcustody.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -531,17 +531,17 @@ func (_q *CustodyQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, custody.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entcustody.FieldId)
 		for i := range fields {
-			if fields[i] != custody.FieldId {
+			if fields[i] != entcustody.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(custody.FieldTenantId)
+			_spec.Node.AddColumnOnce(entcustody.FieldTenantId)
 		}
 		if _q.withParty != nil {
-			_spec.Node.AddColumnOnce(custody.FieldPartyId)
+			_spec.Node.AddColumnOnce(entcustody.FieldPartyId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -569,10 +569,10 @@ func (_q *CustodyQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *CustodyQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(custody.Table)
+	t1 := builder.Table(entcustody.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = custody.Columns
+		columns = entcustody.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

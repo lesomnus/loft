@@ -9,7 +9,7 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/signinfailure"
+	entsigninfailure "github.com/lesomnus/loft/internal/ent/signinfailure"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -20,7 +20,7 @@ import (
 type SignInFailureQuery struct {
 	config
 	ctx        *QueryContext
-	order      []signinfailure.OrderOption
+	order      []entsigninfailure.OrderOption
 	inters     []Interceptor
 	predicates []predicate.SignInFailure
 	modifiers  []func(*sql.Selector)
@@ -55,7 +55,7 @@ func (_q *SignInFailureQuery) Unique(unique bool) *SignInFailureQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *SignInFailureQuery) Order(o ...signinfailure.OrderOption) *SignInFailureQuery {
+func (_q *SignInFailureQuery) Order(o ...entsigninfailure.OrderOption) *SignInFailureQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -68,7 +68,7 @@ func (_q *SignInFailureQuery) First(ctx context.Context) (*SignInFailure, error)
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{signinfailure.Label}
+		return nil, &NotFoundError{entsigninfailure.Label}
 	}
 	return nodes[0], nil
 }
@@ -90,7 +90,7 @@ func (_q *SignInFailureQuery) FirstId(ctx context.Context) (id uuid.UUID, err er
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{signinfailure.Label}
+		err = &NotFoundError{entsigninfailure.Label}
 		return
 	}
 	return ids[0], nil
@@ -117,9 +117,9 @@ func (_q *SignInFailureQuery) Only(ctx context.Context) (*SignInFailure, error) 
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{signinfailure.Label}
+		return nil, &NotFoundError{entsigninfailure.Label}
 	default:
-		return nil, &NotSingularError{signinfailure.Label}
+		return nil, &NotSingularError{entsigninfailure.Label}
 	}
 }
 
@@ -144,9 +144,9 @@ func (_q *SignInFailureQuery) OnlyId(ctx context.Context) (id uuid.UUID, err err
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{signinfailure.Label}
+		err = &NotFoundError{entsigninfailure.Label}
 	default:
-		err = &NotSingularError{signinfailure.Label}
+		err = &NotSingularError{entsigninfailure.Label}
 	}
 	return
 }
@@ -185,7 +185,7 @@ func (_q *SignInFailureQuery) Ids(ctx context.Context) (ids []uuid.UUID, err err
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(signinfailure.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entsigninfailure.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -249,7 +249,7 @@ func (_q *SignInFailureQuery) Clone() *SignInFailureQuery {
 	return &SignInFailureQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]signinfailure.OrderOption{}, _q.order...),
+		order:      append([]entsigninfailure.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.SignInFailure{}, _q.predicates...),
 		// clone intermediate query.
@@ -270,14 +270,14 @@ func (_q *SignInFailureQuery) Clone() *SignInFailureQuery {
 //	}
 //
 //	client.SignInFailure.Query().
-//		GroupBy(signinfailure.FieldSubject).
+//		GroupBy(entsigninfailure.FieldSubject).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *SignInFailureQuery) GroupBy(field string, fields ...string) *SignInFailureGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &SignInFailureGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = signinfailure.Label
+	grbuild.label = entsigninfailure.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -292,12 +292,12 @@ func (_q *SignInFailureQuery) GroupBy(field string, fields ...string) *SignInFai
 //	}
 //
 //	client.SignInFailure.Query().
-//		Select(signinfailure.FieldSubject).
+//		Select(entsigninfailure.FieldSubject).
 //		Scan(ctx, &v)
 func (_q *SignInFailureQuery) Select(fields ...string) *SignInFailureSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &SignInFailureSelect{SignInFailureQuery: _q}
-	sbuild.label = signinfailure.Label
+	sbuild.label = entsigninfailure.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -319,7 +319,7 @@ func (_q *SignInFailureQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !signinfailure.ValidColumn(f) {
+		if !entsigninfailure.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -374,7 +374,7 @@ func (_q *SignInFailureQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *SignInFailureQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(signinfailure.Table, signinfailure.Columns, sqlgraph.NewFieldSpec(signinfailure.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entsigninfailure.Table, entsigninfailure.Columns, sqlgraph.NewFieldSpec(entsigninfailure.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -383,9 +383,9 @@ func (_q *SignInFailureQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, signinfailure.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entsigninfailure.FieldId)
 		for i := range fields {
-			if fields[i] != signinfailure.FieldId {
+			if fields[i] != entsigninfailure.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
@@ -415,10 +415,10 @@ func (_q *SignInFailureQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *SignInFailureQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(signinfailure.Table)
+	t1 := builder.Table(entsigninfailure.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = signinfailure.Columns
+		columns = entsigninfailure.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

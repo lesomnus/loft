@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -303,56 +303,56 @@ func (_c *TenantCreate) ExecX(ctx context.Context) {
 // defaults sets the default values of the builder before save.
 func (_c *TenantCreate) defaults() {
 	if _, ok := _c.mutation.Timezone(); !ok {
-		if _, ok := _c.mutation.FieldExpr(tenant.FieldTimezone); !ok {
-			v := tenant.DefaultTimezone
+		if _, ok := _c.mutation.FieldExpr(enttenant.FieldTimezone); !ok {
+			v := enttenant.DefaultTimezone
 			_c.mutation.SetTimezone(v)
 		}
 	}
 	if _, ok := _c.mutation.Currency(); !ok {
-		if _, ok := _c.mutation.FieldExpr(tenant.FieldCurrency); !ok {
-			v := tenant.DefaultCurrency
+		if _, ok := _c.mutation.FieldExpr(enttenant.FieldCurrency); !ok {
+			v := enttenant.DefaultCurrency
 			_c.mutation.SetCurrency(v)
 		}
 	}
 	if _, ok := _c.mutation.NoShowMinutes(); !ok {
-		if _, ok := _c.mutation.FieldExpr(tenant.FieldNoShowMinutes); !ok {
-			v := tenant.DefaultNoShowMinutes
+		if _, ok := _c.mutation.FieldExpr(enttenant.FieldNoShowMinutes); !ok {
+			v := enttenant.DefaultNoShowMinutes
 			_c.mutation.SetNoShowMinutes(v)
 		}
 	}
 	if _, ok := _c.mutation.KeepDays(); !ok {
-		if _, ok := _c.mutation.FieldExpr(tenant.FieldKeepDays); !ok {
-			v := tenant.DefaultKeepDays
+		if _, ok := _c.mutation.FieldExpr(enttenant.FieldKeepDays); !ok {
+			v := enttenant.DefaultKeepDays
 			_c.mutation.SetKeepDays(v)
 		}
 	}
 	if _, ok := _c.mutation.AccessKeepDays(); !ok {
-		if _, ok := _c.mutation.FieldExpr(tenant.FieldAccessKeepDays); !ok {
-			v := tenant.DefaultAccessKeepDays
+		if _, ok := _c.mutation.FieldExpr(enttenant.FieldAccessKeepDays); !ok {
+			v := enttenant.DefaultAccessKeepDays
 			_c.mutation.SetAccessKeepDays(v)
 		}
 	}
 	if _, ok := _c.mutation.RestoreDays(); !ok {
-		if _, ok := _c.mutation.FieldExpr(tenant.FieldRestoreDays); !ok {
-			v := tenant.DefaultRestoreDays
+		if _, ok := _c.mutation.FieldExpr(enttenant.FieldRestoreDays); !ok {
+			v := enttenant.DefaultRestoreDays
 			_c.mutation.SetRestoreDays(v)
 		}
 	}
 	if _, ok := _c.mutation.KeepDaysBefore(); !ok {
-		if _, ok := _c.mutation.FieldExpr(tenant.FieldKeepDaysBefore); !ok {
-			v := tenant.DefaultKeepDaysBefore
+		if _, ok := _c.mutation.FieldExpr(enttenant.FieldKeepDaysBefore); !ok {
+			v := enttenant.DefaultKeepDaysBefore
 			_c.mutation.SetKeepDaysBefore(v)
 		}
 	}
 	if _, ok := _c.mutation.AccessKeepDaysBefore(); !ok {
-		if _, ok := _c.mutation.FieldExpr(tenant.FieldAccessKeepDaysBefore); !ok {
-			v := tenant.DefaultAccessKeepDaysBefore
+		if _, ok := _c.mutation.FieldExpr(enttenant.FieldAccessKeepDaysBefore); !ok {
+			v := enttenant.DefaultAccessKeepDaysBefore
 			_c.mutation.SetAccessKeepDaysBefore(v)
 		}
 	}
 	if _, ok := _c.mutation.RolesRelease(); !ok {
-		if _, ok := _c.mutation.FieldExpr(tenant.FieldRolesRelease); !ok {
-			v := tenant.DefaultRolesRelease
+		if _, ok := _c.mutation.FieldExpr(enttenant.FieldRolesRelease); !ok {
+			v := enttenant.DefaultRolesRelease
 			_c.mutation.SetRolesRelease(v)
 		}
 	}
@@ -414,11 +414,11 @@ func (_c *TenantCreate) sqlSave(ctx context.Context) (*Tenant, error) {
 func (_c *TenantCreate) createSpec() (*Tenant, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Tenant{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(tenant.Table, sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(enttenant.Table, sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Tenant{config: _c.config}
-		_spec.Returning = tenant.Columns
+		_spec.Returning = enttenant.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -433,87 +433,87 @@ func (_c *TenantCreate) createSpec() (*Tenant, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Alias(); ok {
-		_spec.SetField(tenant.FieldAlias, field.TypeString, value)
+		_spec.SetField(enttenant.FieldAlias, field.TypeString, value)
 		_node.Alias = value
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(tenant.FieldName, field.TypeString, value)
+		_spec.SetField(enttenant.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(tenant.FieldDesc, field.TypeString, value)
+		_spec.SetField(enttenant.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.Labels(); ok {
-		_spec.SetField(tenant.FieldLabels, field.TypeJson, value)
+		_spec.SetField(enttenant.FieldLabels, field.TypeJson, value)
 		_node.Labels = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(tenant.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(tenant.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.DateClosed(); ok {
-		_spec.SetField(tenant.FieldDateClosed, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateClosed, field.TypeTime, value)
 		_node.DateClosed = &value
 	}
 	if value, ok := _c.mutation.ClosedBy(); ok {
-		_spec.SetField(tenant.FieldClosedBy, field.TypeString, value)
+		_spec.SetField(enttenant.FieldClosedBy, field.TypeString, value)
 		_node.ClosedBy = value
 	}
 	if value, ok := _c.mutation.CloseReason(); ok {
-		_spec.SetField(tenant.FieldCloseReason, field.TypeString, value)
+		_spec.SetField(enttenant.FieldCloseReason, field.TypeString, value)
 		_node.CloseReason = value
 	}
 	if value, ok := _c.mutation.DateDestroyed(); ok {
-		_spec.SetField(tenant.FieldDateDestroyed, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateDestroyed, field.TypeTime, value)
 		_node.DateDestroyed = &value
 	}
 	if value, ok := _c.mutation.Timezone(); ok {
-		_spec.SetField(tenant.FieldTimezone, field.TypeString, value)
+		_spec.SetField(enttenant.FieldTimezone, field.TypeString, value)
 		_node.Timezone = value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
-		_spec.SetField(tenant.FieldCurrency, field.TypeString, value)
+		_spec.SetField(enttenant.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
 	}
 	if value, ok := _c.mutation.NoShowMinutes(); ok {
-		_spec.SetField(tenant.FieldNoShowMinutes, field.TypeInt32, value)
+		_spec.SetField(enttenant.FieldNoShowMinutes, field.TypeInt32, value)
 		_node.NoShowMinutes = value
 	}
 	if value, ok := _c.mutation.KeepDays(); ok {
-		_spec.SetField(tenant.FieldKeepDays, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldKeepDays, field.TypeUint32, value)
 		_node.KeepDays = value
 	}
 	if value, ok := _c.mutation.AccessKeepDays(); ok {
-		_spec.SetField(tenant.FieldAccessKeepDays, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldAccessKeepDays, field.TypeUint32, value)
 		_node.AccessKeepDays = value
 	}
 	if value, ok := _c.mutation.RestoreDays(); ok {
-		_spec.SetField(tenant.FieldRestoreDays, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldRestoreDays, field.TypeUint32, value)
 		_node.RestoreDays = value
 	}
 	if value, ok := _c.mutation.KeepDaysBefore(); ok {
-		_spec.SetField(tenant.FieldKeepDaysBefore, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldKeepDaysBefore, field.TypeUint32, value)
 		_node.KeepDaysBefore = value
 	}
 	if value, ok := _c.mutation.DateKeepShortened(); ok {
-		_spec.SetField(tenant.FieldDateKeepShortened, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateKeepShortened, field.TypeTime, value)
 		_node.DateKeepShortened = &value
 	}
 	if value, ok := _c.mutation.AccessKeepDaysBefore(); ok {
-		_spec.SetField(tenant.FieldAccessKeepDaysBefore, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldAccessKeepDaysBefore, field.TypeUint32, value)
 		_node.AccessKeepDaysBefore = value
 	}
 	if value, ok := _c.mutation.DateAccessKeepShortened(); ok {
-		_spec.SetField(tenant.FieldDateAccessKeepShortened, field.TypeTime, value)
+		_spec.SetField(enttenant.FieldDateAccessKeepShortened, field.TypeTime, value)
 		_node.DateAccessKeepShortened = &value
 	}
 	if value, ok := _c.mutation.RolesRelease(); ok {
-		_spec.SetField(tenant.FieldRolesRelease, field.TypeUint32, value)
+		_spec.SetField(enttenant.FieldRolesRelease, field.TypeUint32, value)
 		_node.RolesRelease = value
 	}
 	return _node, _spec

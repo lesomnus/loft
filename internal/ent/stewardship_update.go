@@ -10,7 +10,7 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/stewardship"
+	entstewardship "github.com/lesomnus/loft/internal/ent/stewardship"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -208,7 +208,7 @@ func (_u *StewardshipUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(stewardship.Table, stewardship.Columns, sqlgraph.NewFieldSpec(stewardship.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entstewardship.Table, entstewardship.Columns, sqlgraph.NewFieldSpec(entstewardship.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -217,66 +217,66 @@ func (_u *StewardshipUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		}
 	}
 	if value, ok := _u.mutation.Role(); ok {
-		_spec.SetField(stewardship.FieldRole, field.TypeString, value)
+		_spec.SetField(entstewardship.FieldRole, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stewardship.FieldRole); ok {
-		_spec.SetField(stewardship.FieldRole, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entstewardship.FieldRole); ok {
+		_spec.SetField(entstewardship.FieldRole, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(stewardship.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entstewardship.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stewardship.FieldDateUpdated); ok {
-		_spec.SetField(stewardship.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstewardship.FieldDateUpdated); ok {
+		_spec.SetField(entstewardship.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(stewardship.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entstewardship.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateStart(); ok {
-		_spec.SetField(stewardship.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entstewardship.FieldDateStart, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stewardship.FieldDateStart); ok {
-		_spec.SetField(stewardship.FieldDateStart, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstewardship.FieldDateStart); ok {
+		_spec.SetField(entstewardship.FieldDateStart, field.TypeTime, e)
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(stewardship.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entstewardship.FieldDateStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateEnd(); ok {
-		_spec.SetField(stewardship.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entstewardship.FieldDateEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stewardship.FieldDateEnd); ok {
-		_spec.SetField(stewardship.FieldDateEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstewardship.FieldDateEnd); ok {
+		_spec.SetField(entstewardship.FieldDateEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(stewardship.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entstewardship.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.EventId(); ok {
-		_spec.SetField(stewardship.FieldEventId, field.TypeUuid, value)
+		_spec.SetField(entstewardship.FieldEventId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stewardship.FieldEventId); ok {
-		_spec.SetField(stewardship.FieldEventId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entstewardship.FieldEventId); ok {
+		_spec.SetField(entstewardship.FieldEventId, field.TypeUuid, e)
 	}
 	if value, ok := _u.mutation.DateSuperseded(); ok {
-		_spec.SetField(stewardship.FieldDateSuperseded, field.TypeTime, value)
+		_spec.SetField(entstewardship.FieldDateSuperseded, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stewardship.FieldDateSuperseded); ok {
-		_spec.SetField(stewardship.FieldDateSuperseded, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstewardship.FieldDateSuperseded); ok {
+		_spec.SetField(entstewardship.FieldDateSuperseded, field.TypeTime, e)
 	}
 	if _u.mutation.DateSupersededCleared() {
-		_spec.ClearField(stewardship.FieldDateSuperseded, field.TypeTime)
+		_spec.ClearField(entstewardship.FieldDateSuperseded, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SupersededBy(); ok {
-		_spec.SetField(stewardship.FieldSupersededBy, field.TypeUuid, value)
+		_spec.SetField(entstewardship.FieldSupersededBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stewardship.FieldSupersededBy); ok {
-		_spec.SetField(stewardship.FieldSupersededBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entstewardship.FieldSupersededBy); ok {
+		_spec.SetField(entstewardship.FieldSupersededBy, field.TypeUuid, e)
 	}
 	if _u.mutation.SupersededByCleared() {
-		_spec.ClearField(stewardship.FieldSupersededBy, field.TypeUuid)
+		_spec.ClearField(entstewardship.FieldSupersededBy, field.TypeUuid)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{stewardship.Label}
+			err = &NotFoundError{entstewardship.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -486,7 +486,7 @@ func (_u *StewardshipUpdateOne) sqlSave(ctx context.Context) (_node *Stewardship
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(stewardship.Table, stewardship.Columns, sqlgraph.NewFieldSpec(stewardship.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entstewardship.Table, entstewardship.Columns, sqlgraph.NewFieldSpec(entstewardship.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Stewardship.id" for update`)}
@@ -494,12 +494,12 @@ func (_u *StewardshipUpdateOne) sqlSave(ctx context.Context) (_node *Stewardship
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, stewardship.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entstewardship.FieldId)
 		for _, f := range fields {
-			if !stewardship.ValidColumn(f) {
+			if !entstewardship.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != stewardship.FieldId {
+			if f != entstewardship.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -512,61 +512,61 @@ func (_u *StewardshipUpdateOne) sqlSave(ctx context.Context) (_node *Stewardship
 		}
 	}
 	if value, ok := _u.mutation.Role(); ok {
-		_spec.SetField(stewardship.FieldRole, field.TypeString, value)
+		_spec.SetField(entstewardship.FieldRole, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stewardship.FieldRole); ok {
-		_spec.SetField(stewardship.FieldRole, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entstewardship.FieldRole); ok {
+		_spec.SetField(entstewardship.FieldRole, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(stewardship.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entstewardship.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stewardship.FieldDateUpdated); ok {
-		_spec.SetField(stewardship.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstewardship.FieldDateUpdated); ok {
+		_spec.SetField(entstewardship.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(stewardship.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entstewardship.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateStart(); ok {
-		_spec.SetField(stewardship.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entstewardship.FieldDateStart, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stewardship.FieldDateStart); ok {
-		_spec.SetField(stewardship.FieldDateStart, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstewardship.FieldDateStart); ok {
+		_spec.SetField(entstewardship.FieldDateStart, field.TypeTime, e)
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(stewardship.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entstewardship.FieldDateStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateEnd(); ok {
-		_spec.SetField(stewardship.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entstewardship.FieldDateEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stewardship.FieldDateEnd); ok {
-		_spec.SetField(stewardship.FieldDateEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstewardship.FieldDateEnd); ok {
+		_spec.SetField(entstewardship.FieldDateEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(stewardship.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entstewardship.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.EventId(); ok {
-		_spec.SetField(stewardship.FieldEventId, field.TypeUuid, value)
+		_spec.SetField(entstewardship.FieldEventId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stewardship.FieldEventId); ok {
-		_spec.SetField(stewardship.FieldEventId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entstewardship.FieldEventId); ok {
+		_spec.SetField(entstewardship.FieldEventId, field.TypeUuid, e)
 	}
 	if value, ok := _u.mutation.DateSuperseded(); ok {
-		_spec.SetField(stewardship.FieldDateSuperseded, field.TypeTime, value)
+		_spec.SetField(entstewardship.FieldDateSuperseded, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stewardship.FieldDateSuperseded); ok {
-		_spec.SetField(stewardship.FieldDateSuperseded, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstewardship.FieldDateSuperseded); ok {
+		_spec.SetField(entstewardship.FieldDateSuperseded, field.TypeTime, e)
 	}
 	if _u.mutation.DateSupersededCleared() {
-		_spec.ClearField(stewardship.FieldDateSuperseded, field.TypeTime)
+		_spec.ClearField(entstewardship.FieldDateSuperseded, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SupersededBy(); ok {
-		_spec.SetField(stewardship.FieldSupersededBy, field.TypeUuid, value)
+		_spec.SetField(entstewardship.FieldSupersededBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stewardship.FieldSupersededBy); ok {
-		_spec.SetField(stewardship.FieldSupersededBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entstewardship.FieldSupersededBy); ok {
+		_spec.SetField(entstewardship.FieldSupersededBy, field.TypeUuid, e)
 	}
 	if _u.mutation.SupersededByCleared() {
-		_spec.ClearField(stewardship.FieldSupersededBy, field.TypeUuid)
+		_spec.ClearField(entstewardship.FieldSupersededBy, field.TypeUuid)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Stewardship{config: _u.config}
@@ -574,7 +574,7 @@ func (_u *StewardshipUpdateOne) sqlSave(ctx context.Context) (_node *Stewardship
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{stewardship.Label}
+			err = &NotFoundError{entstewardship.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

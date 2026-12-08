@@ -8,11 +8,11 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/custody"
-	"github.com/lesomnus/loft/internal/ent/custodyline"
-	"github.com/lesomnus/loft/internal/ent/stock"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entcustody "github.com/lesomnus/loft/internal/ent/custody"
+	entcustodyline "github.com/lesomnus/loft/internal/ent/custodyline"
+	entstock "github.com/lesomnus/loft/internal/ent/stock"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -73,7 +73,7 @@ func (e CustodyLineEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -84,7 +84,7 @@ func (e CustodyLineEdges) CustodyOrErr() (*Custody, error) {
 	if e.Custody != nil {
 		return e.Custody, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: custody.Label}
+		return nil, &NotFoundError{label: entcustody.Label}
 	}
 	return nil, &NotLoadedError{edge: "custody"}
 }
@@ -95,7 +95,7 @@ func (e CustodyLineEdges) AssetOrErr() (*Asset, error) {
 	if e.Asset != nil {
 		return e.Asset, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: asset.Label}
+		return nil, &NotFoundError{label: entasset.Label}
 	}
 	return nil, &NotLoadedError{edge: "asset"}
 }
@@ -106,7 +106,7 @@ func (e CustodyLineEdges) StockOrErr() (*Stock, error) {
 	if e.Stock != nil {
 		return e.Stock, nil
 	} else if e.loadedTypes[3] {
-		return nil, &NotFoundError{label: stock.Label}
+		return nil, &NotFoundError{label: entstock.Label}
 	}
 	return nil, &NotLoadedError{edge: "stock"}
 }
@@ -116,15 +116,15 @@ func (*CustodyLine) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case custodyline.FieldQuantity, custodyline.FieldReturnedQuantity:
+		case entcustodyline.FieldQuantity, entcustodyline.FieldReturnedQuantity:
 			values[i] = new(sql.NullInt64)
-		case custodyline.FieldConditionOut, custodyline.FieldConditionIn:
+		case entcustodyline.FieldConditionOut, entcustodyline.FieldConditionIn:
 			values[i] = new(sql.NullString)
-		case custodyline.FieldDateUpdated, custodyline.FieldDateCreated, custodyline.FieldDateOut, custodyline.FieldDateReturned:
+		case entcustodyline.FieldDateUpdated, entcustodyline.FieldDateCreated, entcustodyline.FieldDateOut, entcustodyline.FieldDateReturned:
 			values[i] = new(sql.NullTime)
-		case custodyline.FieldAssetId, custodyline.FieldStockId:
+		case entcustodyline.FieldAssetId, entcustodyline.FieldStockId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case custodyline.FieldId, custodyline.FieldTenantId, custodyline.FieldCustodyId:
+		case entcustodyline.FieldId, entcustodyline.FieldTenantId, entcustodyline.FieldCustodyId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -141,80 +141,80 @@ func (_m *CustodyLine) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case custodyline.FieldId:
+		case entcustodyline.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case custodyline.FieldQuantity:
+		case entcustodyline.FieldQuantity:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field quantity", values[i])
 			} else if value.Valid {
 				_m.Quantity = value.Int64
 			}
-		case custodyline.FieldReturnedQuantity:
+		case entcustodyline.FieldReturnedQuantity:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field returned_quantity", values[i])
 			} else if value.Valid {
 				_m.ReturnedQuantity = value.Int64
 			}
-		case custodyline.FieldDateUpdated:
+		case entcustodyline.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case custodyline.FieldDateCreated:
+		case entcustodyline.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case custodyline.FieldDateOut:
+		case entcustodyline.FieldDateOut:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_out", values[i])
 			} else if value.Valid {
 				_m.DateOut = value.Time
 			}
-		case custodyline.FieldDateReturned:
+		case entcustodyline.FieldDateReturned:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_returned", values[i])
 			} else if value.Valid {
 				_m.DateReturned = new(time.Time)
 				*_m.DateReturned = value.Time
 			}
-		case custodyline.FieldConditionOut:
+		case entcustodyline.FieldConditionOut:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field condition_out", values[i])
 			} else if value.Valid {
 				_m.ConditionOut = value.String
 			}
-		case custodyline.FieldConditionIn:
+		case entcustodyline.FieldConditionIn:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field condition_in", values[i])
 			} else if value.Valid {
 				_m.ConditionIn = value.String
 			}
-		case custodyline.FieldTenantId:
+		case entcustodyline.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case custodyline.FieldCustodyId:
+		case entcustodyline.FieldCustodyId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field custody_id", values[i])
 			} else if value != nil {
 				_m.CustodyId = *value
 			}
-		case custodyline.FieldAssetId:
+		case entcustodyline.FieldAssetId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field asset_id", values[i])
 			} else if value.Valid {
 				_m.AssetId = value.V
 			}
-		case custodyline.FieldStockId:
+		case entcustodyline.FieldStockId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field stock_id", values[i])
 			} else if value.Valid {

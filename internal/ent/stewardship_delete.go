@@ -6,10 +6,11 @@ import (
 	"context"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/stewardship"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entstewardship "github.com/lesomnus/loft/internal/ent/stewardship"
 )
 
 // StewardshipDelete is the builder for deleting a Stewardship entity.
@@ -40,7 +41,7 @@ func (_d *StewardshipDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *StewardshipDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(stewardship.Table, sqlgraph.NewFieldSpec(stewardship.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entstewardship.Table, sqlgraph.NewFieldSpec(entstewardship.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *StewardshipDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{stewardship.Label}
+		return &NotFoundError{entstewardship.Label}
 	default:
 		return nil
 	}

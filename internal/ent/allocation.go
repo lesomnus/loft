@@ -8,9 +8,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/allocation"
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entallocation "github.com/lesomnus/loft/internal/ent/allocation"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -65,7 +65,7 @@ func (e AllocationEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -76,7 +76,7 @@ func (e AllocationEdges) ResourceOrErr() (*Asset, error) {
 	if e.Resource != nil {
 		return e.Resource, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: asset.Label}
+		return nil, &NotFoundError{label: entasset.Label}
 	}
 	return nil, &NotLoadedError{edge: "resource"}
 }
@@ -86,17 +86,17 @@ func (*Allocation) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case allocation.FieldBlocking, allocation.FieldExclusive:
+		case entallocation.FieldBlocking, entallocation.FieldExclusive:
 			values[i] = new(sql.NullBool)
-		case allocation.FieldUnits:
+		case entallocation.FieldUnits:
 			values[i] = new(sql.NullInt64)
-		case allocation.FieldKind:
+		case entallocation.FieldKind:
 			values[i] = new(sql.NullString)
-		case allocation.FieldDateStart, allocation.FieldDateEnd, allocation.FieldDateUpdated, allocation.FieldDateCreated:
+		case entallocation.FieldDateStart, entallocation.FieldDateEnd, entallocation.FieldDateUpdated, entallocation.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case allocation.FieldRefId:
+		case entallocation.FieldRefId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case allocation.FieldId, allocation.FieldTenantId, allocation.FieldResourceId:
+		case entallocation.FieldId, entallocation.FieldTenantId, entallocation.FieldResourceId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -113,74 +113,74 @@ func (_m *Allocation) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case allocation.FieldId:
+		case entallocation.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case allocation.FieldKind:
+		case entallocation.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = value.String
 			}
-		case allocation.FieldRefId:
+		case entallocation.FieldRefId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field ref_id", values[i])
 			} else if value.Valid {
 				_m.RefId = new(uuid.UUID)
 				*_m.RefId = value.V
 			}
-		case allocation.FieldDateStart:
+		case entallocation.FieldDateStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_start", values[i])
 			} else if value.Valid {
 				_m.DateStart = value.Time
 			}
-		case allocation.FieldDateEnd:
+		case entallocation.FieldDateEnd:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_end", values[i])
 			} else if value.Valid {
 				_m.DateEnd = value.Time
 			}
-		case allocation.FieldDateUpdated:
+		case entallocation.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case allocation.FieldDateCreated:
+		case entallocation.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case allocation.FieldBlocking:
+		case entallocation.FieldBlocking:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field blocking", values[i])
 			} else if value.Valid {
 				_m.Blocking = value.Bool
 			}
-		case allocation.FieldExclusive:
+		case entallocation.FieldExclusive:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field exclusive", values[i])
 			} else if value.Valid {
 				_m.Exclusive = value.Bool
 			}
-		case allocation.FieldUnits:
+		case entallocation.FieldUnits:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field units", values[i])
 			} else if value.Valid {
 				_m.Units = uint32(value.Int64)
 			}
-		case allocation.FieldTenantId:
+		case entallocation.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case allocation.FieldResourceId:
+		case entallocation.FieldResourceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field resource_id", values[i])
 			} else if value != nil {

@@ -9,8 +9,8 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/tagcounter"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttagcounter "github.com/lesomnus/loft/internal/ent/tagcounter"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -21,7 +21,7 @@ import (
 type TagCounterQuery struct {
 	config
 	ctx        *QueryContext
-	order      []tagcounter.OrderOption
+	order      []enttagcounter.OrderOption
 	inters     []Interceptor
 	predicates []predicate.TagCounter
 	withTenant *TenantQuery
@@ -57,7 +57,7 @@ func (_q *TagCounterQuery) Unique(unique bool) *TagCounterQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *TagCounterQuery) Order(o ...tagcounter.OrderOption) *TagCounterQuery {
+func (_q *TagCounterQuery) Order(o ...enttagcounter.OrderOption) *TagCounterQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -74,9 +74,9 @@ func (_q *TagCounterQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(tagcounter.Table, tagcounter.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, tagcounter.TenantTable, tagcounter.TenantColumn),
+			sqlgraph.From(enttagcounter.Table, enttagcounter.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, enttagcounter.TenantTable, enttagcounter.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -92,7 +92,7 @@ func (_q *TagCounterQuery) First(ctx context.Context) (*TagCounter, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{tagcounter.Label}
+		return nil, &NotFoundError{enttagcounter.Label}
 	}
 	return nodes[0], nil
 }
@@ -114,7 +114,7 @@ func (_q *TagCounterQuery) FirstId(ctx context.Context) (id uuid.UUID, err error
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{tagcounter.Label}
+		err = &NotFoundError{enttagcounter.Label}
 		return
 	}
 	return ids[0], nil
@@ -141,9 +141,9 @@ func (_q *TagCounterQuery) Only(ctx context.Context) (*TagCounter, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{tagcounter.Label}
+		return nil, &NotFoundError{enttagcounter.Label}
 	default:
-		return nil, &NotSingularError{tagcounter.Label}
+		return nil, &NotSingularError{enttagcounter.Label}
 	}
 }
 
@@ -168,9 +168,9 @@ func (_q *TagCounterQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error)
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{tagcounter.Label}
+		err = &NotFoundError{enttagcounter.Label}
 	default:
-		err = &NotSingularError{tagcounter.Label}
+		err = &NotSingularError{enttagcounter.Label}
 	}
 	return
 }
@@ -209,7 +209,7 @@ func (_q *TagCounterQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error)
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(tagcounter.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(enttagcounter.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -273,7 +273,7 @@ func (_q *TagCounterQuery) Clone() *TagCounterQuery {
 	return &TagCounterQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]tagcounter.OrderOption{}, _q.order...),
+		order:      append([]enttagcounter.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.TagCounter{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -306,14 +306,14 @@ func (_q *TagCounterQuery) WithTenant(opts ...func(*TenantQuery)) *TagCounterQue
 //	}
 //
 //	client.TagCounter.Query().
-//		GroupBy(tagcounter.FieldPrefix).
+//		GroupBy(enttagcounter.FieldPrefix).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *TagCounterQuery) GroupBy(field string, fields ...string) *TagCounterGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &TagCounterGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = tagcounter.Label
+	grbuild.label = enttagcounter.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -328,12 +328,12 @@ func (_q *TagCounterQuery) GroupBy(field string, fields ...string) *TagCounterGr
 //	}
 //
 //	client.TagCounter.Query().
-//		Select(tagcounter.FieldPrefix).
+//		Select(enttagcounter.FieldPrefix).
 //		Scan(ctx, &v)
 func (_q *TagCounterQuery) Select(fields ...string) *TagCounterSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &TagCounterSelect{TagCounterQuery: _q}
-	sbuild.label = tagcounter.Label
+	sbuild.label = enttagcounter.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -355,7 +355,7 @@ func (_q *TagCounterQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !tagcounter.ValidColumn(f) {
+		if !enttagcounter.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -420,7 +420,7 @@ func (_q *TagCounterQuery) loadTenant(ctx context.Context, query *TenantQuery, n
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -450,7 +450,7 @@ func (_q *TagCounterQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *TagCounterQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(tagcounter.Table, tagcounter.Columns, sqlgraph.NewFieldSpec(tagcounter.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(enttagcounter.Table, enttagcounter.Columns, sqlgraph.NewFieldSpec(enttagcounter.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -459,14 +459,14 @@ func (_q *TagCounterQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, tagcounter.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, enttagcounter.FieldId)
 		for i := range fields {
-			if fields[i] != tagcounter.FieldId {
+			if fields[i] != enttagcounter.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(tagcounter.FieldTenantId)
+			_spec.Node.AddColumnOnce(enttagcounter.FieldTenantId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -494,10 +494,10 @@ func (_q *TagCounterQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *TagCounterQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(tagcounter.Table)
+	t1 := builder.Table(enttagcounter.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = tagcounter.Columns
+		columns = enttagcounter.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

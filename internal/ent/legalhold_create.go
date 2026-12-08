@@ -9,8 +9,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/legalhold"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entlegalhold "github.com/lesomnus/loft/internal/ent/legalhold"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -163,11 +163,11 @@ func (_c *LegalHoldCreate) sqlSave(ctx context.Context) (*LegalHold, error) {
 func (_c *LegalHoldCreate) createSpec() (*LegalHold, *sqlgraph.CreateSpec) {
 	var (
 		_node = &LegalHold{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(legalhold.Table, sqlgraph.NewFieldSpec(legalhold.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entlegalhold.Table, sqlgraph.NewFieldSpec(entlegalhold.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &LegalHold{config: _c.config}
-		_spec.Returning = legalhold.Columns
+		_spec.Returning = entlegalhold.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -182,30 +182,30 @@ func (_c *LegalHoldCreate) createSpec() (*LegalHold, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(legalhold.FieldName, field.TypeString, value)
+		_spec.SetField(entlegalhold.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(legalhold.FieldDesc, field.TypeString, value)
+		_spec.SetField(entlegalhold.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.DateLifted(); ok {
-		_spec.SetField(legalhold.FieldDateLifted, field.TypeTime, value)
+		_spec.SetField(entlegalhold.FieldDateLifted, field.TypeTime, value)
 		_node.DateLifted = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(legalhold.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entlegalhold.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   legalhold.TenantTable,
-			Columns: []string{legalhold.TenantColumn},
+			Table:   entlegalhold.TenantTable,
+			Columns: []string{entlegalhold.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

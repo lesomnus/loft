@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/loft/internal/ent/label"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entlabel "github.com/lesomnus/loft/internal/ent/label"
 )
 
 // LabelDelete is the builder for deleting a Label entity.
@@ -40,7 +41,7 @@ func (_d *LabelDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *LabelDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(label.Table, sqlgraph.NewFieldSpec(label.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entlabel.Table, sqlgraph.NewFieldSpec(entlabel.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *LabelDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{label.Label}
+		return &NotFoundError{entlabel.Label}
 	default:
 		return nil
 	}

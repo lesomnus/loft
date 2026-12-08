@@ -9,10 +9,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/tenant"
-	"github.com/lesomnus/loft/internal/ent/workorder"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
+	entworkorder "github.com/lesomnus/loft/internal/ent/workorder"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -306,11 +306,11 @@ func (_c *WorkOrderCreate) sqlSave(ctx context.Context) (*WorkOrder, error) {
 func (_c *WorkOrderCreate) createSpec() (*WorkOrder, *sqlgraph.CreateSpec) {
 	var (
 		_node = &WorkOrder{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(workorder.Table, sqlgraph.NewFieldSpec(workorder.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entworkorder.Table, sqlgraph.NewFieldSpec(entworkorder.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &WorkOrder{config: _c.config}
-		_spec.Returning = workorder.Columns
+		_spec.Returning = entworkorder.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -325,70 +325,70 @@ func (_c *WorkOrderCreate) createSpec() (*WorkOrder, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(workorder.FieldName, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(workorder.FieldDesc, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(workorder.FieldKind, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldKind, field.TypeString, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(workorder.FieldStatus, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldStatus, field.TypeString, value)
 		_node.Status = value
 	}
 	if value, ok := _c.mutation.DateStart(); ok {
-		_spec.SetField(workorder.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateStart, field.TypeTime, value)
 		_node.DateStart = &value
 	}
 	if value, ok := _c.mutation.DateEnd(); ok {
-		_spec.SetField(workorder.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateEnd, field.TypeTime, value)
 		_node.DateEnd = &value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(workorder.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(workorder.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(workorder.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Cost(); ok {
-		_spec.SetField(workorder.FieldCost, field.TypeInt64, value)
+		_spec.SetField(entworkorder.FieldCost, field.TypeInt64, value)
 		_node.Cost = value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
-		_spec.SetField(workorder.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entworkorder.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
 	}
 	if value, ok := _c.mutation.DateCompleted(); ok {
-		_spec.SetField(workorder.FieldDateCompleted, field.TypeTime, value)
+		_spec.SetField(entworkorder.FieldDateCompleted, field.TypeTime, value)
 		_node.DateCompleted = &value
 	}
 	if value, ok := _c.mutation.Blocking(); ok {
-		_spec.SetField(workorder.FieldBlocking, field.TypeBool, value)
+		_spec.SetField(entworkorder.FieldBlocking, field.TypeBool, value)
 		_node.Blocking = value
 	}
 	if value, ok := _c.mutation.EveryDays(); ok {
-		_spec.SetField(workorder.FieldEveryDays, field.TypeInt32, value)
+		_spec.SetField(entworkorder.FieldEveryDays, field.TypeInt32, value)
 		_node.EveryDays = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   workorder.TenantTable,
-			Columns: []string{workorder.TenantColumn},
+			Table:   entworkorder.TenantTable,
+			Columns: []string{entworkorder.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -401,11 +401,11 @@ func (_c *WorkOrderCreate) createSpec() (*WorkOrder, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   workorder.AssetTable,
-			Columns: []string{workorder.AssetColumn},
+			Table:   entworkorder.AssetTable,
+			Columns: []string{entworkorder.AssetColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -418,11 +418,11 @@ func (_c *WorkOrderCreate) createSpec() (*WorkOrder, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   workorder.VendorTable,
-			Columns: []string{workorder.VendorColumn},
+			Table:   entworkorder.VendorTable,
+			Columns: []string{entworkorder.VendorColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

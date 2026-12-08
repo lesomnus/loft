@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/stock"
+	entstock "github.com/lesomnus/loft/internal/ent/stock"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -201,7 +201,7 @@ func (_u *StockUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(stock.Table, stock.Columns, sqlgraph.NewFieldSpec(stock.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entstock.Table, entstock.Columns, sqlgraph.NewFieldSpec(entstock.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -210,66 +210,66 @@ func (_u *StockUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(stock.FieldName, field.TypeString, value)
+		_spec.SetField(entstock.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stock.FieldName); ok {
-		_spec.SetField(stock.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entstock.FieldName); ok {
+		_spec.SetField(entstock.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Labels(); ok {
-		_spec.SetField(stock.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entstock.FieldLabels, field.TypeJson, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stock.FieldLabels); ok {
-		_spec.SetField(stock.FieldLabels, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entstock.FieldLabels); ok {
+		_spec.SetField(entstock.FieldLabels, field.TypeJson, e)
 	}
 	if _u.mutation.LabelsCleared() {
-		_spec.ClearField(stock.FieldLabels, field.TypeJson)
+		_spec.ClearField(entstock.FieldLabels, field.TypeJson)
 	}
 	if value, ok := _u.mutation.Quantity(); ok {
-		_spec.SetField(stock.FieldQuantity, field.TypeInt64, value)
+		_spec.SetField(entstock.FieldQuantity, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stock.FieldQuantity); ok {
-		_spec.SetField(stock.FieldQuantity, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entstock.FieldQuantity); ok {
+		_spec.SetField(entstock.FieldQuantity, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedQuantity(); ok {
-		_spec.AddField(stock.FieldQuantity, field.TypeInt64, value)
+		_spec.AddField(entstock.FieldQuantity, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Threshold(); ok {
-		_spec.SetField(stock.FieldThreshold, field.TypeInt64, value)
+		_spec.SetField(entstock.FieldThreshold, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stock.FieldThreshold); ok {
-		_spec.SetField(stock.FieldThreshold, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entstock.FieldThreshold); ok {
+		_spec.SetField(entstock.FieldThreshold, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedThreshold(); ok {
-		_spec.AddField(stock.FieldThreshold, field.TypeInt64, value)
+		_spec.AddField(entstock.FieldThreshold, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Unit(); ok {
-		_spec.SetField(stock.FieldUnit, field.TypeString, value)
+		_spec.SetField(entstock.FieldUnit, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stock.FieldUnit); ok {
-		_spec.SetField(stock.FieldUnit, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entstock.FieldUnit); ok {
+		_spec.SetField(entstock.FieldUnit, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(stock.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entstock.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stock.FieldDateUpdated); ok {
-		_spec.SetField(stock.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstock.FieldDateUpdated); ok {
+		_spec.SetField(entstock.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(stock.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entstock.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stock.FieldDateErased); ok {
-		_spec.SetField(stock.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstock.FieldDateErased); ok {
+		_spec.SetField(entstock.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(stock.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entstock.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(stock.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entstock.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{stock.Label}
+			err = &NotFoundError{entstock.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -473,7 +473,7 @@ func (_u *StockUpdateOne) sqlSave(ctx context.Context) (_node *Stock, err error)
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(stock.Table, stock.Columns, sqlgraph.NewFieldSpec(stock.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entstock.Table, entstock.Columns, sqlgraph.NewFieldSpec(entstock.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Stock.id" for update`)}
@@ -481,12 +481,12 @@ func (_u *StockUpdateOne) sqlSave(ctx context.Context) (_node *Stock, err error)
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, stock.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entstock.FieldId)
 		for _, f := range fields {
-			if !stock.ValidColumn(f) {
+			if !entstock.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != stock.FieldId {
+			if f != entstock.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -499,61 +499,61 @@ func (_u *StockUpdateOne) sqlSave(ctx context.Context) (_node *Stock, err error)
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(stock.FieldName, field.TypeString, value)
+		_spec.SetField(entstock.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stock.FieldName); ok {
-		_spec.SetField(stock.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entstock.FieldName); ok {
+		_spec.SetField(entstock.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Labels(); ok {
-		_spec.SetField(stock.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entstock.FieldLabels, field.TypeJson, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stock.FieldLabels); ok {
-		_spec.SetField(stock.FieldLabels, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entstock.FieldLabels); ok {
+		_spec.SetField(entstock.FieldLabels, field.TypeJson, e)
 	}
 	if _u.mutation.LabelsCleared() {
-		_spec.ClearField(stock.FieldLabels, field.TypeJson)
+		_spec.ClearField(entstock.FieldLabels, field.TypeJson)
 	}
 	if value, ok := _u.mutation.Quantity(); ok {
-		_spec.SetField(stock.FieldQuantity, field.TypeInt64, value)
+		_spec.SetField(entstock.FieldQuantity, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stock.FieldQuantity); ok {
-		_spec.SetField(stock.FieldQuantity, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entstock.FieldQuantity); ok {
+		_spec.SetField(entstock.FieldQuantity, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedQuantity(); ok {
-		_spec.AddField(stock.FieldQuantity, field.TypeInt64, value)
+		_spec.AddField(entstock.FieldQuantity, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Threshold(); ok {
-		_spec.SetField(stock.FieldThreshold, field.TypeInt64, value)
+		_spec.SetField(entstock.FieldThreshold, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stock.FieldThreshold); ok {
-		_spec.SetField(stock.FieldThreshold, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entstock.FieldThreshold); ok {
+		_spec.SetField(entstock.FieldThreshold, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedThreshold(); ok {
-		_spec.AddField(stock.FieldThreshold, field.TypeInt64, value)
+		_spec.AddField(entstock.FieldThreshold, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Unit(); ok {
-		_spec.SetField(stock.FieldUnit, field.TypeString, value)
+		_spec.SetField(entstock.FieldUnit, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stock.FieldUnit); ok {
-		_spec.SetField(stock.FieldUnit, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entstock.FieldUnit); ok {
+		_spec.SetField(entstock.FieldUnit, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(stock.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entstock.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stock.FieldDateUpdated); ok {
-		_spec.SetField(stock.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstock.FieldDateUpdated); ok {
+		_spec.SetField(entstock.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(stock.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entstock.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(stock.FieldDateErased); ok {
-		_spec.SetField(stock.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entstock.FieldDateErased); ok {
+		_spec.SetField(entstock.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(stock.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entstock.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(stock.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entstock.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Stock{config: _u.config}
@@ -561,7 +561,7 @@ func (_u *StockUpdateOne) sqlSave(ctx context.Context) (_node *Stock, err error)
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{stock.Label}
+			err = &NotFoundError{entstock.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

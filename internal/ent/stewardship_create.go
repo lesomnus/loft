@@ -9,10 +9,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/stewardship"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+	entstewardship "github.com/lesomnus/loft/internal/ent/stewardship"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -250,11 +250,11 @@ func (_c *StewardshipCreate) sqlSave(ctx context.Context) (*Stewardship, error) 
 func (_c *StewardshipCreate) createSpec() (*Stewardship, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Stewardship{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(stewardship.Table, sqlgraph.NewFieldSpec(stewardship.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entstewardship.Table, sqlgraph.NewFieldSpec(entstewardship.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Stewardship{config: _c.config}
-		_spec.Returning = stewardship.Columns
+		_spec.Returning = entstewardship.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -269,46 +269,46 @@ func (_c *StewardshipCreate) createSpec() (*Stewardship, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Role(); ok {
-		_spec.SetField(stewardship.FieldRole, field.TypeString, value)
+		_spec.SetField(entstewardship.FieldRole, field.TypeString, value)
 		_node.Role = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(stewardship.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entstewardship.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(stewardship.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entstewardship.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.DateStart(); ok {
-		_spec.SetField(stewardship.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entstewardship.FieldDateStart, field.TypeTime, value)
 		_node.DateStart = value
 	}
 	if value, ok := _c.mutation.DateEnd(); ok {
-		_spec.SetField(stewardship.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entstewardship.FieldDateEnd, field.TypeTime, value)
 		_node.DateEnd = &value
 	}
 	if value, ok := _c.mutation.EventId(); ok {
-		_spec.SetField(stewardship.FieldEventId, field.TypeUuid, value)
+		_spec.SetField(entstewardship.FieldEventId, field.TypeUuid, value)
 		_node.EventId = value
 	}
 	if value, ok := _c.mutation.DateSuperseded(); ok {
-		_spec.SetField(stewardship.FieldDateSuperseded, field.TypeTime, value)
+		_spec.SetField(entstewardship.FieldDateSuperseded, field.TypeTime, value)
 		_node.DateSuperseded = &value
 	}
 	if value, ok := _c.mutation.SupersededBy(); ok {
-		_spec.SetField(stewardship.FieldSupersededBy, field.TypeUuid, value)
+		_spec.SetField(entstewardship.FieldSupersededBy, field.TypeUuid, value)
 		_node.SupersededBy = &value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   stewardship.TenantTable,
-			Columns: []string{stewardship.TenantColumn},
+			Table:   entstewardship.TenantTable,
+			Columns: []string{entstewardship.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -321,11 +321,11 @@ func (_c *StewardshipCreate) createSpec() (*Stewardship, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   stewardship.AssetTable,
-			Columns: []string{stewardship.AssetColumn},
+			Table:   entstewardship.AssetTable,
+			Columns: []string{entstewardship.AssetColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -338,11 +338,11 @@ func (_c *StewardshipCreate) createSpec() (*Stewardship, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   stewardship.PartyTable,
-			Columns: []string{stewardship.PartyColumn},
+			Table:   entstewardship.PartyTable,
+			Columns: []string{entstewardship.PartyColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

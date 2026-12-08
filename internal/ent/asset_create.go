@@ -9,11 +9,11 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/assettype"
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entassettype "github.com/lesomnus/loft/internal/ent/assettype"
+	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -358,11 +358,11 @@ func (_c *AssetCreate) sqlSave(ctx context.Context) (*Asset, error) {
 func (_c *AssetCreate) createSpec() (*Asset, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Asset{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(asset.Table, sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entasset.Table, sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Asset{config: _c.config}
-		_spec.Returning = asset.Columns
+		_spec.Returning = entasset.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -377,86 +377,86 @@ func (_c *AssetCreate) createSpec() (*Asset, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(asset.FieldName, field.TypeString, value)
+		_spec.SetField(entasset.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(asset.FieldDesc, field.TypeString, value)
+		_spec.SetField(entasset.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.Labels(); ok {
-		_spec.SetField(asset.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entasset.FieldLabels, field.TypeJson, value)
 		_node.Labels = value
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(asset.FieldKind, field.TypeString, value)
+		_spec.SetField(entasset.FieldKind, field.TypeString, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.Tag(); ok {
-		_spec.SetField(asset.FieldTag, field.TypeString, value)
+		_spec.SetField(entasset.FieldTag, field.TypeString, value)
 		_node.Tag = value
 	}
 	if value, ok := _c.mutation.Serial(); ok {
-		_spec.SetField(asset.FieldSerial, field.TypeString, value)
+		_spec.SetField(entasset.FieldSerial, field.TypeString, value)
 		_node.Serial = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(asset.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entasset.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(asset.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entasset.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(asset.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entasset.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(asset.FieldStatus, field.TypeString, value)
+		_spec.SetField(entasset.FieldStatus, field.TypeString, value)
 		_node.Status = value
 	}
 	if value, ok := _c.mutation.Condition(); ok {
-		_spec.SetField(asset.FieldCondition, field.TypeString, value)
+		_spec.SetField(entasset.FieldCondition, field.TypeString, value)
 		_node.Condition = value
 	}
 	if value, ok := _c.mutation.ParentId(); ok {
-		_spec.SetField(asset.FieldParentId, field.TypeUuid, value)
+		_spec.SetField(entasset.FieldParentId, field.TypeUuid, value)
 		_node.ParentId = &value
 	}
 	if value, ok := _c.mutation.PlacementMode(); ok {
-		_spec.SetField(asset.FieldPlacementMode, field.TypeString, value)
+		_spec.SetField(entasset.FieldPlacementMode, field.TypeString, value)
 		_node.PlacementMode = value
 	}
 	if value, ok := _c.mutation.Slot(); ok {
-		_spec.SetField(asset.FieldSlot, field.TypeString, value)
+		_spec.SetField(entasset.FieldSlot, field.TypeString, value)
 		_node.Slot = value
 	}
 	if value, ok := _c.mutation.Attributes(); ok {
-		_spec.SetField(asset.FieldAttributes, field.TypeJson, value)
+		_spec.SetField(entasset.FieldAttributes, field.TypeJson, value)
 		_node.Attributes = value
 	}
 	if value, ok := _c.mutation.DateAcquired(); ok {
-		_spec.SetField(asset.FieldDateAcquired, field.TypeTime, value)
+		_spec.SetField(entasset.FieldDateAcquired, field.TypeTime, value)
 		_node.DateAcquired = &value
 	}
 	if value, ok := _c.mutation.DateDisposed(); ok {
-		_spec.SetField(asset.FieldDateDisposed, field.TypeTime, value)
+		_spec.SetField(entasset.FieldDateDisposed, field.TypeTime, value)
 		_node.DateDisposed = &value
 	}
 	if value, ok := _c.mutation.ContentVersion(); ok {
-		_spec.SetField(asset.FieldContentVersion, field.TypeUint64, value)
+		_spec.SetField(entasset.FieldContentVersion, field.TypeUint64, value)
 		_node.ContentVersion = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.TenantTable,
-			Columns: []string{asset.TenantColumn},
+			Table:   entasset.TenantTable,
+			Columns: []string{entasset.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -469,11 +469,11 @@ func (_c *AssetCreate) createSpec() (*Asset, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.TypeTable,
-			Columns: []string{asset.TypeColumn},
+			Table:   entasset.TypeTable,
+			Columns: []string{entasset.TypeColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(assettype.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entassettype.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -486,11 +486,11 @@ func (_c *AssetCreate) createSpec() (*Asset, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.ModelTable,
-			Columns: []string{asset.ModelColumn},
+			Table:   entasset.ModelTable,
+			Columns: []string{entasset.ModelColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(itemmodel.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entitemmodel.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -503,11 +503,11 @@ func (_c *AssetCreate) createSpec() (*Asset, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.CustodianTable,
-			Columns: []string{asset.CustodianColumn},
+			Table:   entasset.CustodianTable,
+			Columns: []string{entasset.CustodianColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

@@ -9,10 +9,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/reservation"
-	"github.com/lesomnus/loft/internal/ent/reservationitem"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entreservation "github.com/lesomnus/loft/internal/ent/reservation"
+	entreservationitem "github.com/lesomnus/loft/internal/ent/reservationitem"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -185,11 +185,11 @@ func (_c *ReservationItemCreate) sqlSave(ctx context.Context) (*ReservationItem,
 func (_c *ReservationItemCreate) createSpec() (*ReservationItem, *sqlgraph.CreateSpec) {
 	var (
 		_node = &ReservationItem{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(reservationitem.Table, sqlgraph.NewFieldSpec(reservationitem.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entreservationitem.Table, sqlgraph.NewFieldSpec(entreservationitem.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &ReservationItem{config: _c.config}
-		_spec.Returning = reservationitem.Columns
+		_spec.Returning = entreservationitem.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -204,26 +204,26 @@ func (_c *ReservationItemCreate) createSpec() (*ReservationItem, *sqlgraph.Creat
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Units(); ok {
-		_spec.SetField(reservationitem.FieldUnits, field.TypeUint32, value)
+		_spec.SetField(entreservationitem.FieldUnits, field.TypeUint32, value)
 		_node.Units = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(reservationitem.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entreservationitem.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(reservationitem.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entreservationitem.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   reservationitem.TenantTable,
-			Columns: []string{reservationitem.TenantColumn},
+			Table:   entreservationitem.TenantTable,
+			Columns: []string{entreservationitem.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -236,11 +236,11 @@ func (_c *ReservationItemCreate) createSpec() (*ReservationItem, *sqlgraph.Creat
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   reservationitem.ReservationTable,
-			Columns: []string{reservationitem.ReservationColumn},
+			Table:   entreservationitem.ReservationTable,
+			Columns: []string{entreservationitem.ReservationColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(reservation.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entreservation.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -253,11 +253,11 @@ func (_c *ReservationItemCreate) createSpec() (*ReservationItem, *sqlgraph.Creat
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   reservationitem.ResourceTable,
-			Columns: []string{reservationitem.ResourceColumn},
+			Table:   entreservationitem.ResourceTable,
+			Columns: []string{entreservationitem.ResourceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

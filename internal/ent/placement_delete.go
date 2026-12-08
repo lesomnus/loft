@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/loft/internal/ent/placement"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entplacement "github.com/lesomnus/loft/internal/ent/placement"
 )
 
 // PlacementDelete is the builder for deleting a Placement entity.
@@ -40,7 +41,7 @@ func (_d *PlacementDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *PlacementDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(placement.Table, sqlgraph.NewFieldSpec(placement.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entplacement.Table, sqlgraph.NewFieldSpec(entplacement.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *PlacementDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{placement.Label}
+		return &NotFoundError{entplacement.Label}
 	default:
 		return nil
 	}

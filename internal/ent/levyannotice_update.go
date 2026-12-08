@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/levyannotice"
+	entlevyannotice "github.com/lesomnus/loft/internal/ent/levyannotice"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -165,7 +165,7 @@ func (_u *LevyanNoticeUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *L
 }
 
 func (_u *LevyanNoticeUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(levyannotice.Table, levyannotice.Columns, sqlgraph.NewFieldSpec(levyannotice.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entlevyannotice.Table, entlevyannotice.Columns, sqlgraph.NewFieldSpec(entlevyannotice.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -174,54 +174,54 @@ func (_u *LevyanNoticeUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(levyannotice.FieldKind, field.TypeString, value)
+		_spec.SetField(entlevyannotice.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(levyannotice.FieldKind); ok {
-		_spec.SetField(levyannotice.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entlevyannotice.FieldKind); ok {
+		_spec.SetField(entlevyannotice.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Workspace(); ok {
-		_spec.SetField(levyannotice.FieldWorkspace, field.TypeUuid, value)
+		_spec.SetField(entlevyannotice.FieldWorkspace, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(levyannotice.FieldWorkspace); ok {
-		_spec.SetField(levyannotice.FieldWorkspace, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entlevyannotice.FieldWorkspace); ok {
+		_spec.SetField(entlevyannotice.FieldWorkspace, field.TypeUuid, e)
 	}
 	if value, ok := _u.mutation.DateOccurred(); ok {
-		_spec.SetField(levyannotice.FieldDateOccurred, field.TypeTime, value)
+		_spec.SetField(entlevyannotice.FieldDateOccurred, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(levyannotice.FieldDateOccurred); ok {
-		_spec.SetField(levyannotice.FieldDateOccurred, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entlevyannotice.FieldDateOccurred); ok {
+		_spec.SetField(entlevyannotice.FieldDateOccurred, field.TypeTime, e)
 	}
 	if _u.mutation.DateOccurredCleared() {
-		_spec.ClearField(levyannotice.FieldDateOccurred, field.TypeTime)
+		_spec.ClearField(entlevyannotice.FieldDateOccurred, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateTold(); ok {
-		_spec.SetField(levyannotice.FieldDateTold, field.TypeTime, value)
+		_spec.SetField(entlevyannotice.FieldDateTold, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(levyannotice.FieldDateTold); ok {
-		_spec.SetField(levyannotice.FieldDateTold, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entlevyannotice.FieldDateTold); ok {
+		_spec.SetField(entlevyannotice.FieldDateTold, field.TypeTime, e)
 	}
 	if _u.mutation.DateToldCleared() {
-		_spec.ClearField(levyannotice.FieldDateTold, field.TypeTime)
+		_spec.ClearField(entlevyannotice.FieldDateTold, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(levyannotice.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entlevyannotice.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Origin(); ok {
-		_spec.SetField(levyannotice.FieldOrigin, field.TypeString, value)
+		_spec.SetField(entlevyannotice.FieldOrigin, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(levyannotice.FieldOrigin); ok {
-		_spec.SetField(levyannotice.FieldOrigin, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entlevyannotice.FieldOrigin); ok {
+		_spec.SetField(entlevyannotice.FieldOrigin, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Refused(); ok {
-		_spec.SetField(levyannotice.FieldRefused, field.TypeString, value)
+		_spec.SetField(entlevyannotice.FieldRefused, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(levyannotice.FieldRefused); ok {
-		_spec.SetField(levyannotice.FieldRefused, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entlevyannotice.FieldRefused); ok {
+		_spec.SetField(entlevyannotice.FieldRefused, field.TypeString, e)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{levyannotice.Label}
+			err = &NotFoundError{entlevyannotice.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -388,7 +388,7 @@ func (_u *LevyanNoticeUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder))
 }
 
 func (_u *LevyanNoticeUpdateOne) sqlSave(ctx context.Context) (_node *LevyanNotice, err error) {
-	_spec := sqlgraph.NewUpdateSpec(levyannotice.Table, levyannotice.Columns, sqlgraph.NewFieldSpec(levyannotice.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entlevyannotice.Table, entlevyannotice.Columns, sqlgraph.NewFieldSpec(entlevyannotice.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "LevyanNotice.id" for update`)}
@@ -396,12 +396,12 @@ func (_u *LevyanNoticeUpdateOne) sqlSave(ctx context.Context) (_node *LevyanNoti
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, levyannotice.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entlevyannotice.FieldId)
 		for _, f := range fields {
-			if !levyannotice.ValidColumn(f) {
+			if !entlevyannotice.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != levyannotice.FieldId {
+			if f != entlevyannotice.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -414,49 +414,49 @@ func (_u *LevyanNoticeUpdateOne) sqlSave(ctx context.Context) (_node *LevyanNoti
 		}
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(levyannotice.FieldKind, field.TypeString, value)
+		_spec.SetField(entlevyannotice.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(levyannotice.FieldKind); ok {
-		_spec.SetField(levyannotice.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entlevyannotice.FieldKind); ok {
+		_spec.SetField(entlevyannotice.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Workspace(); ok {
-		_spec.SetField(levyannotice.FieldWorkspace, field.TypeUuid, value)
+		_spec.SetField(entlevyannotice.FieldWorkspace, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(levyannotice.FieldWorkspace); ok {
-		_spec.SetField(levyannotice.FieldWorkspace, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entlevyannotice.FieldWorkspace); ok {
+		_spec.SetField(entlevyannotice.FieldWorkspace, field.TypeUuid, e)
 	}
 	if value, ok := _u.mutation.DateOccurred(); ok {
-		_spec.SetField(levyannotice.FieldDateOccurred, field.TypeTime, value)
+		_spec.SetField(entlevyannotice.FieldDateOccurred, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(levyannotice.FieldDateOccurred); ok {
-		_spec.SetField(levyannotice.FieldDateOccurred, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entlevyannotice.FieldDateOccurred); ok {
+		_spec.SetField(entlevyannotice.FieldDateOccurred, field.TypeTime, e)
 	}
 	if _u.mutation.DateOccurredCleared() {
-		_spec.ClearField(levyannotice.FieldDateOccurred, field.TypeTime)
+		_spec.ClearField(entlevyannotice.FieldDateOccurred, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateTold(); ok {
-		_spec.SetField(levyannotice.FieldDateTold, field.TypeTime, value)
+		_spec.SetField(entlevyannotice.FieldDateTold, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(levyannotice.FieldDateTold); ok {
-		_spec.SetField(levyannotice.FieldDateTold, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entlevyannotice.FieldDateTold); ok {
+		_spec.SetField(entlevyannotice.FieldDateTold, field.TypeTime, e)
 	}
 	if _u.mutation.DateToldCleared() {
-		_spec.ClearField(levyannotice.FieldDateTold, field.TypeTime)
+		_spec.ClearField(entlevyannotice.FieldDateTold, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(levyannotice.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entlevyannotice.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Origin(); ok {
-		_spec.SetField(levyannotice.FieldOrigin, field.TypeString, value)
+		_spec.SetField(entlevyannotice.FieldOrigin, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(levyannotice.FieldOrigin); ok {
-		_spec.SetField(levyannotice.FieldOrigin, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entlevyannotice.FieldOrigin); ok {
+		_spec.SetField(entlevyannotice.FieldOrigin, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Refused(); ok {
-		_spec.SetField(levyannotice.FieldRefused, field.TypeString, value)
+		_spec.SetField(entlevyannotice.FieldRefused, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(levyannotice.FieldRefused); ok {
-		_spec.SetField(levyannotice.FieldRefused, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entlevyannotice.FieldRefused); ok {
+		_spec.SetField(entlevyannotice.FieldRefused, field.TypeString, e)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &LevyanNotice{config: _u.config}
@@ -464,7 +464,7 @@ func (_u *LevyanNoticeUpdateOne) sqlSave(ctx context.Context) (_node *LevyanNoti
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{levyannotice.Label}
+			err = &NotFoundError{entlevyannotice.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

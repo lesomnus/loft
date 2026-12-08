@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/custody"
+	entcustody "github.com/lesomnus/loft/internal/ent/custody"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -293,7 +293,7 @@ func (_u *CustodyUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(custody.Table, custody.Columns, sqlgraph.NewFieldSpec(custody.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entcustody.Table, entcustody.Columns, sqlgraph.NewFieldSpec(entcustody.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -302,105 +302,105 @@ func (_u *CustodyUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(custody.FieldDesc, field.TypeString, value)
+		_spec.SetField(entcustody.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldDesc); ok {
-		_spec.SetField(custody.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldDesc); ok {
+		_spec.SetField(entcustody.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(custody.FieldKind, field.TypeString, value)
+		_spec.SetField(entcustody.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldKind); ok {
-		_spec.SetField(custody.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldKind); ok {
+		_spec.SetField(entcustody.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(custody.FieldStatus, field.TypeString, value)
+		_spec.SetField(entcustody.FieldStatus, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldStatus); ok {
-		_spec.SetField(custody.FieldStatus, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldStatus); ok {
+		_spec.SetField(entcustody.FieldStatus, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateIssued(); ok {
-		_spec.SetField(custody.FieldDateIssued, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateIssued, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldDateIssued); ok {
-		_spec.SetField(custody.FieldDateIssued, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldDateIssued); ok {
+		_spec.SetField(entcustody.FieldDateIssued, field.TypeTime, e)
 	}
 	if _u.mutation.DateIssuedCleared() {
-		_spec.ClearField(custody.FieldDateIssued, field.TypeTime)
+		_spec.ClearField(entcustody.FieldDateIssued, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateDue(); ok {
-		_spec.SetField(custody.FieldDateDue, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateDue, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldDateDue); ok {
-		_spec.SetField(custody.FieldDateDue, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldDateDue); ok {
+		_spec.SetField(entcustody.FieldDateDue, field.TypeTime, e)
 	}
 	if _u.mutation.DateDueCleared() {
-		_spec.ClearField(custody.FieldDateDue, field.TypeTime)
+		_spec.ClearField(entcustody.FieldDateDue, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(custody.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldDateUpdated); ok {
-		_spec.SetField(custody.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldDateUpdated); ok {
+		_spec.SetField(entcustody.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(custody.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldDateErased); ok {
-		_spec.SetField(custody.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldDateErased); ok {
+		_spec.SetField(entcustody.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(custody.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entcustody.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(custody.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entcustody.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateAcknowledged(); ok {
-		_spec.SetField(custody.FieldDateAcknowledged, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateAcknowledged, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldDateAcknowledged); ok {
-		_spec.SetField(custody.FieldDateAcknowledged, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldDateAcknowledged); ok {
+		_spec.SetField(entcustody.FieldDateAcknowledged, field.TypeTime, e)
 	}
 	if _u.mutation.DateAcknowledgedCleared() {
-		_spec.ClearField(custody.FieldDateAcknowledged, field.TypeTime)
+		_spec.ClearField(entcustody.FieldDateAcknowledged, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateReturned(); ok {
-		_spec.SetField(custody.FieldDateReturned, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateReturned, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldDateReturned); ok {
-		_spec.SetField(custody.FieldDateReturned, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldDateReturned); ok {
+		_spec.SetField(entcustody.FieldDateReturned, field.TypeTime, e)
 	}
 	if _u.mutation.DateReturnedCleared() {
-		_spec.ClearField(custody.FieldDateReturned, field.TypeTime)
+		_spec.ClearField(entcustody.FieldDateReturned, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ReservationId(); ok {
-		_spec.SetField(custody.FieldReservationId, field.TypeUuid, value)
+		_spec.SetField(entcustody.FieldReservationId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldReservationId); ok {
-		_spec.SetField(custody.FieldReservationId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldReservationId); ok {
+		_spec.SetField(entcustody.FieldReservationId, field.TypeUuid, e)
 	}
 	if _u.mutation.ReservationIdCleared() {
-		_spec.ClearField(custody.FieldReservationId, field.TypeUuid)
+		_spec.ClearField(entcustody.FieldReservationId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.IssuedBy(); ok {
-		_spec.SetField(custody.FieldIssuedBy, field.TypeUuid, value)
+		_spec.SetField(entcustody.FieldIssuedBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldIssuedBy); ok {
-		_spec.SetField(custody.FieldIssuedBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldIssuedBy); ok {
+		_spec.SetField(entcustody.FieldIssuedBy, field.TypeUuid, e)
 	}
 	if _u.mutation.IssuedByCleared() {
-		_spec.ClearField(custody.FieldIssuedBy, field.TypeUuid)
+		_spec.ClearField(entcustody.FieldIssuedBy, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.OverdueNoticed(); ok {
-		_spec.SetField(custody.FieldOverdueNoticed, field.TypeBool, value)
+		_spec.SetField(entcustody.FieldOverdueNoticed, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldOverdueNoticed); ok {
-		_spec.SetField(custody.FieldOverdueNoticed, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldOverdueNoticed); ok {
+		_spec.SetField(entcustody.FieldOverdueNoticed, field.TypeBool, e)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{custody.Label}
+			err = &NotFoundError{entcustody.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -695,7 +695,7 @@ func (_u *CustodyUpdateOne) sqlSave(ctx context.Context) (_node *Custody, err er
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(custody.Table, custody.Columns, sqlgraph.NewFieldSpec(custody.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entcustody.Table, entcustody.Columns, sqlgraph.NewFieldSpec(entcustody.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Custody.id" for update`)}
@@ -703,12 +703,12 @@ func (_u *CustodyUpdateOne) sqlSave(ctx context.Context) (_node *Custody, err er
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, custody.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entcustody.FieldId)
 		for _, f := range fields {
-			if !custody.ValidColumn(f) {
+			if !entcustody.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != custody.FieldId {
+			if f != entcustody.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -721,100 +721,100 @@ func (_u *CustodyUpdateOne) sqlSave(ctx context.Context) (_node *Custody, err er
 		}
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(custody.FieldDesc, field.TypeString, value)
+		_spec.SetField(entcustody.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldDesc); ok {
-		_spec.SetField(custody.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldDesc); ok {
+		_spec.SetField(entcustody.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(custody.FieldKind, field.TypeString, value)
+		_spec.SetField(entcustody.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldKind); ok {
-		_spec.SetField(custody.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldKind); ok {
+		_spec.SetField(entcustody.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(custody.FieldStatus, field.TypeString, value)
+		_spec.SetField(entcustody.FieldStatus, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldStatus); ok {
-		_spec.SetField(custody.FieldStatus, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldStatus); ok {
+		_spec.SetField(entcustody.FieldStatus, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateIssued(); ok {
-		_spec.SetField(custody.FieldDateIssued, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateIssued, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldDateIssued); ok {
-		_spec.SetField(custody.FieldDateIssued, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldDateIssued); ok {
+		_spec.SetField(entcustody.FieldDateIssued, field.TypeTime, e)
 	}
 	if _u.mutation.DateIssuedCleared() {
-		_spec.ClearField(custody.FieldDateIssued, field.TypeTime)
+		_spec.ClearField(entcustody.FieldDateIssued, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateDue(); ok {
-		_spec.SetField(custody.FieldDateDue, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateDue, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldDateDue); ok {
-		_spec.SetField(custody.FieldDateDue, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldDateDue); ok {
+		_spec.SetField(entcustody.FieldDateDue, field.TypeTime, e)
 	}
 	if _u.mutation.DateDueCleared() {
-		_spec.ClearField(custody.FieldDateDue, field.TypeTime)
+		_spec.ClearField(entcustody.FieldDateDue, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(custody.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldDateUpdated); ok {
-		_spec.SetField(custody.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldDateUpdated); ok {
+		_spec.SetField(entcustody.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(custody.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldDateErased); ok {
-		_spec.SetField(custody.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldDateErased); ok {
+		_spec.SetField(entcustody.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(custody.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entcustody.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(custody.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entcustody.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateAcknowledged(); ok {
-		_spec.SetField(custody.FieldDateAcknowledged, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateAcknowledged, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldDateAcknowledged); ok {
-		_spec.SetField(custody.FieldDateAcknowledged, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldDateAcknowledged); ok {
+		_spec.SetField(entcustody.FieldDateAcknowledged, field.TypeTime, e)
 	}
 	if _u.mutation.DateAcknowledgedCleared() {
-		_spec.ClearField(custody.FieldDateAcknowledged, field.TypeTime)
+		_spec.ClearField(entcustody.FieldDateAcknowledged, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateReturned(); ok {
-		_spec.SetField(custody.FieldDateReturned, field.TypeTime, value)
+		_spec.SetField(entcustody.FieldDateReturned, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldDateReturned); ok {
-		_spec.SetField(custody.FieldDateReturned, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldDateReturned); ok {
+		_spec.SetField(entcustody.FieldDateReturned, field.TypeTime, e)
 	}
 	if _u.mutation.DateReturnedCleared() {
-		_spec.ClearField(custody.FieldDateReturned, field.TypeTime)
+		_spec.ClearField(entcustody.FieldDateReturned, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ReservationId(); ok {
-		_spec.SetField(custody.FieldReservationId, field.TypeUuid, value)
+		_spec.SetField(entcustody.FieldReservationId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldReservationId); ok {
-		_spec.SetField(custody.FieldReservationId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldReservationId); ok {
+		_spec.SetField(entcustody.FieldReservationId, field.TypeUuid, e)
 	}
 	if _u.mutation.ReservationIdCleared() {
-		_spec.ClearField(custody.FieldReservationId, field.TypeUuid)
+		_spec.ClearField(entcustody.FieldReservationId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.IssuedBy(); ok {
-		_spec.SetField(custody.FieldIssuedBy, field.TypeUuid, value)
+		_spec.SetField(entcustody.FieldIssuedBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldIssuedBy); ok {
-		_spec.SetField(custody.FieldIssuedBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldIssuedBy); ok {
+		_spec.SetField(entcustody.FieldIssuedBy, field.TypeUuid, e)
 	}
 	if _u.mutation.IssuedByCleared() {
-		_spec.ClearField(custody.FieldIssuedBy, field.TypeUuid)
+		_spec.ClearField(entcustody.FieldIssuedBy, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.OverdueNoticed(); ok {
-		_spec.SetField(custody.FieldOverdueNoticed, field.TypeBool, value)
+		_spec.SetField(entcustody.FieldOverdueNoticed, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custody.FieldOverdueNoticed); ok {
-		_spec.SetField(custody.FieldOverdueNoticed, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entcustody.FieldOverdueNoticed); ok {
+		_spec.SetField(entcustody.FieldOverdueNoticed, field.TypeBool, e)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Custody{config: _u.config}
@@ -822,7 +822,7 @@ func (_u *CustodyUpdateOne) sqlSave(ctx context.Context) (_node *Custody, err er
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{custody.Label}
+			err = &NotFoundError{entcustody.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/inventorycount"
+	entinventorycount "github.com/lesomnus/loft/internal/ent/inventorycount"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -254,7 +254,7 @@ func (_u *InventoryCountUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(inventorycount.Table, inventorycount.Columns, sqlgraph.NewFieldSpec(inventorycount.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entinventorycount.Table, entinventorycount.Columns, sqlgraph.NewFieldSpec(entinventorycount.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -263,87 +263,87 @@ func (_u *InventoryCountUpdate) sqlSave(ctx context.Context) (_node int, err err
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(inventorycount.FieldName, field.TypeString, value)
+		_spec.SetField(entinventorycount.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldName); ok {
-		_spec.SetField(inventorycount.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldName); ok {
+		_spec.SetField(entinventorycount.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(inventorycount.FieldDesc, field.TypeString, value)
+		_spec.SetField(entinventorycount.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldDesc); ok {
-		_spec.SetField(inventorycount.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldDesc); ok {
+		_spec.SetField(entinventorycount.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(inventorycount.FieldStatus, field.TypeString, value)
+		_spec.SetField(entinventorycount.FieldStatus, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldStatus); ok {
-		_spec.SetField(inventorycount.FieldStatus, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldStatus); ok {
+		_spec.SetField(entinventorycount.FieldStatus, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateStarted(); ok {
-		_spec.SetField(inventorycount.FieldDateStarted, field.TypeTime, value)
+		_spec.SetField(entinventorycount.FieldDateStarted, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldDateStarted); ok {
-		_spec.SetField(inventorycount.FieldDateStarted, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldDateStarted); ok {
+		_spec.SetField(entinventorycount.FieldDateStarted, field.TypeTime, e)
 	}
 	if _u.mutation.DateStartedCleared() {
-		_spec.ClearField(inventorycount.FieldDateStarted, field.TypeTime)
+		_spec.ClearField(entinventorycount.FieldDateStarted, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateClosed(); ok {
-		_spec.SetField(inventorycount.FieldDateClosed, field.TypeTime, value)
+		_spec.SetField(entinventorycount.FieldDateClosed, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldDateClosed); ok {
-		_spec.SetField(inventorycount.FieldDateClosed, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldDateClosed); ok {
+		_spec.SetField(entinventorycount.FieldDateClosed, field.TypeTime, e)
 	}
 	if _u.mutation.DateClosedCleared() {
-		_spec.ClearField(inventorycount.FieldDateClosed, field.TypeTime)
+		_spec.ClearField(entinventorycount.FieldDateClosed, field.TypeTime)
 	}
 	if value, ok := _u.mutation.StartedBy(); ok {
-		_spec.SetField(inventorycount.FieldStartedBy, field.TypeUuid, value)
+		_spec.SetField(entinventorycount.FieldStartedBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldStartedBy); ok {
-		_spec.SetField(inventorycount.FieldStartedBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldStartedBy); ok {
+		_spec.SetField(entinventorycount.FieldStartedBy, field.TypeUuid, e)
 	}
 	if _u.mutation.StartedByCleared() {
-		_spec.ClearField(inventorycount.FieldStartedBy, field.TypeUuid)
+		_spec.ClearField(entinventorycount.FieldStartedBy, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(inventorycount.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entinventorycount.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldDateUpdated); ok {
-		_spec.SetField(inventorycount.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldDateUpdated); ok {
+		_spec.SetField(entinventorycount.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(inventorycount.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entinventorycount.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldDateErased); ok {
-		_spec.SetField(inventorycount.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldDateErased); ok {
+		_spec.SetField(entinventorycount.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(inventorycount.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entinventorycount.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(inventorycount.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entinventorycount.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SelfService(); ok {
-		_spec.SetField(inventorycount.FieldSelfService, field.TypeBool, value)
+		_spec.SetField(entinventorycount.FieldSelfService, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldSelfService); ok {
-		_spec.SetField(inventorycount.FieldSelfService, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldSelfService); ok {
+		_spec.SetField(entinventorycount.FieldSelfService, field.TypeBool, e)
 	}
 	if value, ok := _u.mutation.FindingsVersion(); ok {
-		_spec.SetField(inventorycount.FieldFindingsVersion, field.TypeUint64, value)
+		_spec.SetField(entinventorycount.FieldFindingsVersion, field.TypeUint64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldFindingsVersion); ok {
-		_spec.SetField(inventorycount.FieldFindingsVersion, field.TypeUint64, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldFindingsVersion); ok {
+		_spec.SetField(entinventorycount.FieldFindingsVersion, field.TypeUint64, e)
 	}
 	if value, ok := _u.mutation.AddedFindingsVersion(); ok {
-		_spec.AddField(inventorycount.FieldFindingsVersion, field.TypeUint64, value)
+		_spec.AddField(entinventorycount.FieldFindingsVersion, field.TypeUint64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{inventorycount.Label}
+			err = &NotFoundError{entinventorycount.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -599,7 +599,7 @@ func (_u *InventoryCountUpdateOne) sqlSave(ctx context.Context) (_node *Inventor
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(inventorycount.Table, inventorycount.Columns, sqlgraph.NewFieldSpec(inventorycount.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entinventorycount.Table, entinventorycount.Columns, sqlgraph.NewFieldSpec(entinventorycount.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "InventoryCount.id" for update`)}
@@ -607,12 +607,12 @@ func (_u *InventoryCountUpdateOne) sqlSave(ctx context.Context) (_node *Inventor
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, inventorycount.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entinventorycount.FieldId)
 		for _, f := range fields {
-			if !inventorycount.ValidColumn(f) {
+			if !entinventorycount.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != inventorycount.FieldId {
+			if f != entinventorycount.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -625,82 +625,82 @@ func (_u *InventoryCountUpdateOne) sqlSave(ctx context.Context) (_node *Inventor
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(inventorycount.FieldName, field.TypeString, value)
+		_spec.SetField(entinventorycount.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldName); ok {
-		_spec.SetField(inventorycount.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldName); ok {
+		_spec.SetField(entinventorycount.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(inventorycount.FieldDesc, field.TypeString, value)
+		_spec.SetField(entinventorycount.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldDesc); ok {
-		_spec.SetField(inventorycount.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldDesc); ok {
+		_spec.SetField(entinventorycount.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(inventorycount.FieldStatus, field.TypeString, value)
+		_spec.SetField(entinventorycount.FieldStatus, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldStatus); ok {
-		_spec.SetField(inventorycount.FieldStatus, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldStatus); ok {
+		_spec.SetField(entinventorycount.FieldStatus, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateStarted(); ok {
-		_spec.SetField(inventorycount.FieldDateStarted, field.TypeTime, value)
+		_spec.SetField(entinventorycount.FieldDateStarted, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldDateStarted); ok {
-		_spec.SetField(inventorycount.FieldDateStarted, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldDateStarted); ok {
+		_spec.SetField(entinventorycount.FieldDateStarted, field.TypeTime, e)
 	}
 	if _u.mutation.DateStartedCleared() {
-		_spec.ClearField(inventorycount.FieldDateStarted, field.TypeTime)
+		_spec.ClearField(entinventorycount.FieldDateStarted, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateClosed(); ok {
-		_spec.SetField(inventorycount.FieldDateClosed, field.TypeTime, value)
+		_spec.SetField(entinventorycount.FieldDateClosed, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldDateClosed); ok {
-		_spec.SetField(inventorycount.FieldDateClosed, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldDateClosed); ok {
+		_spec.SetField(entinventorycount.FieldDateClosed, field.TypeTime, e)
 	}
 	if _u.mutation.DateClosedCleared() {
-		_spec.ClearField(inventorycount.FieldDateClosed, field.TypeTime)
+		_spec.ClearField(entinventorycount.FieldDateClosed, field.TypeTime)
 	}
 	if value, ok := _u.mutation.StartedBy(); ok {
-		_spec.SetField(inventorycount.FieldStartedBy, field.TypeUuid, value)
+		_spec.SetField(entinventorycount.FieldStartedBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldStartedBy); ok {
-		_spec.SetField(inventorycount.FieldStartedBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldStartedBy); ok {
+		_spec.SetField(entinventorycount.FieldStartedBy, field.TypeUuid, e)
 	}
 	if _u.mutation.StartedByCleared() {
-		_spec.ClearField(inventorycount.FieldStartedBy, field.TypeUuid)
+		_spec.ClearField(entinventorycount.FieldStartedBy, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(inventorycount.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entinventorycount.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldDateUpdated); ok {
-		_spec.SetField(inventorycount.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldDateUpdated); ok {
+		_spec.SetField(entinventorycount.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(inventorycount.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entinventorycount.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldDateErased); ok {
-		_spec.SetField(inventorycount.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldDateErased); ok {
+		_spec.SetField(entinventorycount.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(inventorycount.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entinventorycount.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(inventorycount.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entinventorycount.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SelfService(); ok {
-		_spec.SetField(inventorycount.FieldSelfService, field.TypeBool, value)
+		_spec.SetField(entinventorycount.FieldSelfService, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldSelfService); ok {
-		_spec.SetField(inventorycount.FieldSelfService, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldSelfService); ok {
+		_spec.SetField(entinventorycount.FieldSelfService, field.TypeBool, e)
 	}
 	if value, ok := _u.mutation.FindingsVersion(); ok {
-		_spec.SetField(inventorycount.FieldFindingsVersion, field.TypeUint64, value)
+		_spec.SetField(entinventorycount.FieldFindingsVersion, field.TypeUint64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(inventorycount.FieldFindingsVersion); ok {
-		_spec.SetField(inventorycount.FieldFindingsVersion, field.TypeUint64, e)
+	if e, ok := _u.mutation.FieldExpr(entinventorycount.FieldFindingsVersion); ok {
+		_spec.SetField(entinventorycount.FieldFindingsVersion, field.TypeUint64, e)
 	}
 	if value, ok := _u.mutation.AddedFindingsVersion(); ok {
-		_spec.AddField(inventorycount.FieldFindingsVersion, field.TypeUint64, value)
+		_spec.AddField(entinventorycount.FieldFindingsVersion, field.TypeUint64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &InventoryCount{config: _u.config}
@@ -708,7 +708,7 @@ func (_u *InventoryCountUpdateOne) sqlSave(ctx context.Context) (_node *Inventor
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{inventorycount.Label}
+			err = &NotFoundError{entinventorycount.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

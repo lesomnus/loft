@@ -10,9 +10,9 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/loft"
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/bookable"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entbookable "github.com/lesomnus/loft/internal/ent/bookable"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -281,11 +281,11 @@ func (_c *BookableCreate) sqlSave(ctx context.Context) (*Bookable, error) {
 func (_c *BookableCreate) createSpec() (*Bookable, *sqlgraph.CreateSpec, error) {
 	var (
 		_node = &Bookable{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(bookable.Table, sqlgraph.NewFieldSpec(bookable.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entbookable.Table, sqlgraph.NewFieldSpec(entbookable.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Bookable{config: _c.config}
-		_spec.Returning = bookable.Columns
+		_spec.Returning = entbookable.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -300,81 +300,81 @@ func (_c *BookableCreate) createSpec() (*Bookable, *sqlgraph.CreateSpec, error) 
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Timezone(); ok {
-		_spec.SetField(bookable.FieldTimezone, field.TypeString, value)
+		_spec.SetField(entbookable.FieldTimezone, field.TypeString, value)
 		_node.Timezone = value
 	}
 	if value, ok := _c.mutation.Hours(); ok {
-		vv, err := bookable.ValueScanner.Hours.Value(value)
+		vv, err := entbookable.ValueScanner.Hours.Value(value)
 		if err != nil {
 			return nil, nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, nil, err
 		}
-		_spec.SetField(bookable.FieldHours, field.TypeJson, vv)
+		_spec.SetField(entbookable.FieldHours, field.TypeJson, vv)
 		_node.Hours = value
 	}
 	if value, ok := _c.mutation.BufferBefore(); ok {
-		_spec.SetField(bookable.FieldBufferBefore, field.TypeInt32, value)
+		_spec.SetField(entbookable.FieldBufferBefore, field.TypeInt32, value)
 		_node.BufferBefore = value
 	}
 	if value, ok := _c.mutation.BufferAfter(); ok {
-		_spec.SetField(bookable.FieldBufferAfter, field.TypeInt32, value)
+		_spec.SetField(entbookable.FieldBufferAfter, field.TypeInt32, value)
 		_node.BufferAfter = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(bookable.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entbookable.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(bookable.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entbookable.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(bookable.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entbookable.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Approval(); ok {
-		_spec.SetField(bookable.FieldApproval, field.TypeBool, value)
+		_spec.SetField(entbookable.FieldApproval, field.TypeBool, value)
 		_node.Approval = value
 	}
 	if value, ok := _c.mutation.MinMinutes(); ok {
-		_spec.SetField(bookable.FieldMinMinutes, field.TypeInt32, value)
+		_spec.SetField(entbookable.FieldMinMinutes, field.TypeInt32, value)
 		_node.MinMinutes = value
 	}
 	if value, ok := _c.mutation.MaxMinutes(); ok {
-		_spec.SetField(bookable.FieldMaxMinutes, field.TypeInt32, value)
+		_spec.SetField(entbookable.FieldMaxMinutes, field.TypeInt32, value)
 		_node.MaxMinutes = value
 	}
 	if value, ok := _c.mutation.HorizonDays(); ok {
-		_spec.SetField(bookable.FieldHorizonDays, field.TypeInt32, value)
+		_spec.SetField(entbookable.FieldHorizonDays, field.TypeInt32, value)
 		_node.HorizonDays = value
 	}
 	if value, ok := _c.mutation.Units(); ok {
-		_spec.SetField(bookable.FieldUnits, field.TypeUint32, value)
+		_spec.SetField(entbookable.FieldUnits, field.TypeUint32, value)
 		_node.Units = value
 	}
 	if value, ok := _c.mutation.ExclusiveGroup(); ok {
-		_spec.SetField(bookable.FieldExclusiveGroup, field.TypeString, value)
+		_spec.SetField(entbookable.FieldExclusiveGroup, field.TypeString, value)
 		_node.ExclusiveGroup = value
 	}
 	if value, ok := _c.mutation.ScheduleVersion(); ok {
-		_spec.SetField(bookable.FieldScheduleVersion, field.TypeUint64, value)
+		_spec.SetField(entbookable.FieldScheduleVersion, field.TypeUint64, value)
 		_node.ScheduleVersion = value
 	}
 	if value, ok := _c.mutation.Enabled(); ok {
-		_spec.SetField(bookable.FieldEnabled, field.TypeBool, value)
+		_spec.SetField(entbookable.FieldEnabled, field.TypeBool, value)
 		_node.Enabled = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   bookable.TenantTable,
-			Columns: []string{bookable.TenantColumn},
+			Table:   entbookable.TenantTable,
+			Columns: []string{entbookable.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -387,11 +387,11 @@ func (_c *BookableCreate) createSpec() (*Bookable, *sqlgraph.CreateSpec, error) 
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   bookable.AssetTable,
-			Columns: []string{bookable.AssetColumn},
+			Table:   entbookable.AssetTable,
+			Columns: []string{entbookable.AssetColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

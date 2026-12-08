@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/loft/internal/ent/inventorycount"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entinventorycount "github.com/lesomnus/loft/internal/ent/inventorycount"
 )
 
 // InventoryCountDelete is the builder for deleting a InventoryCount entity.
@@ -40,7 +41,7 @@ func (_d *InventoryCountDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *InventoryCountDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(inventorycount.Table, sqlgraph.NewFieldSpec(inventorycount.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entinventorycount.Table, sqlgraph.NewFieldSpec(entinventorycount.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *InventoryCountDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{inventorycount.Label}
+		return &NotFoundError{entinventorycount.Label}
 	default:
 		return nil
 	}

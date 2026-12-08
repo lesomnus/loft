@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/holder"
-	"github.com/lesomnus/loft/internal/ent/notification"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entholder "github.com/lesomnus/loft/internal/ent/holder"
+	entnotification "github.com/lesomnus/loft/internal/ent/notification"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -254,11 +254,11 @@ func (_c *NotificationCreate) sqlSave(ctx context.Context) (*Notification, error
 func (_c *NotificationCreate) createSpec() (*Notification, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Notification{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(notification.Table, sqlgraph.NewFieldSpec(notification.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entnotification.Table, sqlgraph.NewFieldSpec(entnotification.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Notification{config: _c.config}
-		_spec.Returning = notification.Columns
+		_spec.Returning = entnotification.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -273,58 +273,58 @@ func (_c *NotificationCreate) createSpec() (*Notification, *sqlgraph.CreateSpec)
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(notification.FieldName, field.TypeString, value)
+		_spec.SetField(entnotification.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(notification.FieldDesc, field.TypeString, value)
+		_spec.SetField(entnotification.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(notification.FieldKind, field.TypeString, value)
+		_spec.SetField(entnotification.FieldKind, field.TypeString, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.SubjectId(); ok {
-		_spec.SetField(notification.FieldSubjectId, field.TypeUuid, value)
+		_spec.SetField(entnotification.FieldSubjectId, field.TypeUuid, value)
 		_node.SubjectId = &value
 	}
 	if value, ok := _c.mutation.DateRead(); ok {
-		_spec.SetField(notification.FieldDateRead, field.TypeTime, value)
+		_spec.SetField(entnotification.FieldDateRead, field.TypeTime, value)
 		_node.DateRead = &value
 	}
 	if value, ok := _c.mutation.Link(); ok {
-		_spec.SetField(notification.FieldLink, field.TypeString, value)
+		_spec.SetField(entnotification.FieldLink, field.TypeString, value)
 		_node.Link = value
 	}
 	if value, ok := _c.mutation.Mail(); ok {
-		_spec.SetField(notification.FieldMail, field.TypeBool, value)
+		_spec.SetField(entnotification.FieldMail, field.TypeBool, value)
 		_node.Mail = value
 	}
 	if value, ok := _c.mutation.DateMailed(); ok {
-		_spec.SetField(notification.FieldDateMailed, field.TypeTime, value)
+		_spec.SetField(entnotification.FieldDateMailed, field.TypeTime, value)
 		_node.DateMailed = &value
 	}
 	if value, ok := _c.mutation.MailTries(); ok {
-		_spec.SetField(notification.FieldMailTries, field.TypeUint32, value)
+		_spec.SetField(entnotification.FieldMailTries, field.TypeUint32, value)
 		_node.MailTries = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(notification.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entnotification.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(notification.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entnotification.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notification.TenantTable,
-			Columns: []string{notification.TenantColumn},
+			Table:   entnotification.TenantTable,
+			Columns: []string{entnotification.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -337,11 +337,11 @@ func (_c *NotificationCreate) createSpec() (*Notification, *sqlgraph.CreateSpec)
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   notification.HolderTable,
-			Columns: []string{notification.HolderColumn},
+			Table:   entnotification.HolderTable,
+			Columns: []string{entnotification.HolderColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(holder.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entholder.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

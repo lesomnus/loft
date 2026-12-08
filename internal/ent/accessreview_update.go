@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/lesomnus/loft/internal/ent/accessreview"
+	entaccessreview "github.com/lesomnus/loft/internal/ent/accessreview"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -95,7 +95,7 @@ func (_u *AccessReviewUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(accessreview.Table, accessreview.Columns, sqlgraph.NewFieldSpec(accessreview.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entaccessreview.Table, entaccessreview.Columns, sqlgraph.NewFieldSpec(entaccessreview.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -104,24 +104,24 @@ func (_u *AccessReviewUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(accessreview.FieldDesc, field.TypeString, value)
+		_spec.SetField(entaccessreview.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(accessreview.FieldDesc); ok {
-		_spec.SetField(accessreview.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entaccessreview.FieldDesc); ok {
+		_spec.SetField(entaccessreview.FieldDesc, field.TypeString, e)
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(accessreview.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entaccessreview.FieldDateStart, field.TypeTime)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(accessreview.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entaccessreview.FieldDateEnd, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(accessreview.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entaccessreview.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{accessreview.Label}
+			err = &NotFoundError{entaccessreview.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -220,7 +220,7 @@ func (_u *AccessReviewUpdateOne) sqlSave(ctx context.Context) (_node *AccessRevi
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(accessreview.Table, accessreview.Columns, sqlgraph.NewFieldSpec(accessreview.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entaccessreview.Table, entaccessreview.Columns, sqlgraph.NewFieldSpec(entaccessreview.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "AccessReview.id" for update`)}
@@ -228,12 +228,12 @@ func (_u *AccessReviewUpdateOne) sqlSave(ctx context.Context) (_node *AccessRevi
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, accessreview.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entaccessreview.FieldId)
 		for _, f := range fields {
-			if !accessreview.ValidColumn(f) {
+			if !entaccessreview.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != accessreview.FieldId {
+			if f != entaccessreview.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -246,19 +246,19 @@ func (_u *AccessReviewUpdateOne) sqlSave(ctx context.Context) (_node *AccessRevi
 		}
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(accessreview.FieldDesc, field.TypeString, value)
+		_spec.SetField(entaccessreview.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(accessreview.FieldDesc); ok {
-		_spec.SetField(accessreview.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entaccessreview.FieldDesc); ok {
+		_spec.SetField(entaccessreview.FieldDesc, field.TypeString, e)
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(accessreview.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entaccessreview.FieldDateStart, field.TypeTime)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(accessreview.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entaccessreview.FieldDateEnd, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(accessreview.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entaccessreview.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &AccessReview{config: _u.config}
@@ -266,7 +266,7 @@ func (_u *AccessReviewUpdateOne) sqlSave(ctx context.Context) (_node *AccessRevi
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{accessreview.Label}
+			err = &NotFoundError{entaccessreview.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

@@ -6,10 +6,11 @@ import (
 	"context"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/signinfailure"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entsigninfailure "github.com/lesomnus/loft/internal/ent/signinfailure"
 )
 
 // SignInFailureDelete is the builder for deleting a SignInFailure entity.
@@ -40,7 +41,7 @@ func (_d *SignInFailureDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *SignInFailureDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(signinfailure.Table, sqlgraph.NewFieldSpec(signinfailure.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entsigninfailure.Table, sqlgraph.NewFieldSpec(entsigninfailure.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *SignInFailureDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{signinfailure.Label}
+		return &NotFoundError{entsigninfailure.Label}
 	default:
 		return nil
 	}

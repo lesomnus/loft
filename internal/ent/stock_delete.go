@@ -6,10 +6,11 @@ import (
 	"context"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/stock"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entstock "github.com/lesomnus/loft/internal/ent/stock"
 )
 
 // StockDelete is the builder for deleting a Stock entity.
@@ -40,7 +41,7 @@ func (_d *StockDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *StockDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(stock.Table, sqlgraph.NewFieldSpec(stock.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entstock.Table, sqlgraph.NewFieldSpec(entstock.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *StockDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{stock.Label}
+		return &NotFoundError{entstock.Label}
 	default:
 		return nil
 	}

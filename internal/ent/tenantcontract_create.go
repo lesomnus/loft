@@ -9,8 +9,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/tenant"
-	"github.com/lesomnus/loft/internal/ent/tenantcontract"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
+	enttenantcontract "github.com/lesomnus/loft/internal/ent/tenantcontract"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -145,8 +145,8 @@ func (_c *TenantContractCreate) ExecX(ctx context.Context) {
 // defaults sets the default values of the builder before save.
 func (_c *TenantContractCreate) defaults() {
 	if _, ok := _c.mutation.PurgeFloors(); !ok {
-		if _, ok := _c.mutation.FieldExpr(tenantcontract.FieldPurgeFloors); !ok {
-			v := tenantcontract.DefaultPurgeFloors
+		if _, ok := _c.mutation.FieldExpr(enttenantcontract.FieldPurgeFloors); !ok {
+			v := enttenantcontract.DefaultPurgeFloors
 			_c.mutation.SetPurgeFloors(v)
 		}
 	}
@@ -202,11 +202,11 @@ func (_c *TenantContractCreate) sqlSave(ctx context.Context) (*TenantContract, e
 func (_c *TenantContractCreate) createSpec() (*TenantContract, *sqlgraph.CreateSpec) {
 	var (
 		_node = &TenantContract{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(tenantcontract.Table, sqlgraph.NewFieldSpec(tenantcontract.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(enttenantcontract.Table, sqlgraph.NewFieldSpec(enttenantcontract.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &TenantContract{config: _c.config}
-		_spec.Returning = tenantcontract.Columns
+		_spec.Returning = enttenantcontract.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -221,38 +221,38 @@ func (_c *TenantContractCreate) createSpec() (*TenantContract, *sqlgraph.CreateS
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(tenantcontract.FieldName, field.TypeString, value)
+		_spec.SetField(enttenantcontract.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(tenantcontract.FieldDesc, field.TypeString, value)
+		_spec.SetField(enttenantcontract.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.DateEffective(); ok {
-		_spec.SetField(tenantcontract.FieldDateEffective, field.TypeTime, value)
+		_spec.SetField(enttenantcontract.FieldDateEffective, field.TypeTime, value)
 		_node.DateEffective = value
 	}
 	if value, ok := _c.mutation.PurgeFloors(); ok {
-		_spec.SetField(tenantcontract.FieldPurgeFloors, field.TypeBool, value)
+		_spec.SetField(enttenantcontract.FieldPurgeFloors, field.TypeBool, value)
 		_node.PurgeFloors = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(tenantcontract.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(enttenantcontract.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(tenantcontract.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(enttenantcontract.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   tenantcontract.TenantTable,
-			Columns: []string{tenantcontract.TenantColumn},
+			Table:   enttenantcontract.TenantTable,
+			Columns: []string{enttenantcontract.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/link"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entlink "github.com/lesomnus/loft/internal/ent/link"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -264,11 +264,11 @@ func (_c *LinkCreate) sqlSave(ctx context.Context) (*Link, error) {
 func (_c *LinkCreate) createSpec() (*Link, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Link{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(link.Table, sqlgraph.NewFieldSpec(link.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entlink.Table, sqlgraph.NewFieldSpec(entlink.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Link{config: _c.config}
-		_spec.Returning = link.Columns
+		_spec.Returning = entlink.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -283,54 +283,54 @@ func (_c *LinkCreate) createSpec() (*Link, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Labels(); ok {
-		_spec.SetField(link.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entlink.FieldLabels, field.TypeJson, value)
 		_node.Labels = value
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(link.FieldKind, field.TypeString, value)
+		_spec.SetField(entlink.FieldKind, field.TypeString, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.Required(); ok {
-		_spec.SetField(link.FieldRequired, field.TypeBool, value)
+		_spec.SetField(entlink.FieldRequired, field.TypeBool, value)
 		_node.Required = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(link.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entlink.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(link.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entlink.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.DateStart(); ok {
-		_spec.SetField(link.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entlink.FieldDateStart, field.TypeTime, value)
 		_node.DateStart = value
 	}
 	if value, ok := _c.mutation.DateEnd(); ok {
-		_spec.SetField(link.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entlink.FieldDateEnd, field.TypeTime, value)
 		_node.DateEnd = &value
 	}
 	if value, ok := _c.mutation.EventId(); ok {
-		_spec.SetField(link.FieldEventId, field.TypeUuid, value)
+		_spec.SetField(entlink.FieldEventId, field.TypeUuid, value)
 		_node.EventId = value
 	}
 	if value, ok := _c.mutation.DateSuperseded(); ok {
-		_spec.SetField(link.FieldDateSuperseded, field.TypeTime, value)
+		_spec.SetField(entlink.FieldDateSuperseded, field.TypeTime, value)
 		_node.DateSuperseded = &value
 	}
 	if value, ok := _c.mutation.SupersededBy(); ok {
-		_spec.SetField(link.FieldSupersededBy, field.TypeUuid, value)
+		_spec.SetField(entlink.FieldSupersededBy, field.TypeUuid, value)
 		_node.SupersededBy = &value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   link.TenantTable,
-			Columns: []string{link.TenantColumn},
+			Table:   entlink.TenantTable,
+			Columns: []string{entlink.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -343,11 +343,11 @@ func (_c *LinkCreate) createSpec() (*Link, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   link.SourceTable,
-			Columns: []string{link.SourceColumn},
+			Table:   entlink.SourceTable,
+			Columns: []string{entlink.SourceColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -360,11 +360,11 @@ func (_c *LinkCreate) createSpec() (*Link, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   link.TargetTable,
-			Columns: []string{link.TargetColumn},
+			Table:   entlink.TargetTable,
+			Columns: []string{entlink.TargetColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/searchstale"
+	entsearchstale "github.com/lesomnus/loft/internal/ent/searchstale"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -131,11 +131,11 @@ func (_c *SearchStaleCreate) sqlSave(ctx context.Context) (*SearchStale, error) 
 func (_c *SearchStaleCreate) createSpec() (*SearchStale, *sqlgraph.CreateSpec) {
 	var (
 		_node = &SearchStale{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(searchstale.Table, sqlgraph.NewFieldSpec(searchstale.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entsearchstale.Table, sqlgraph.NewFieldSpec(entsearchstale.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &SearchStale{config: _c.config}
-		_spec.Returning = searchstale.Columns
+		_spec.Returning = entsearchstale.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -150,15 +150,15 @@ func (_c *SearchStaleCreate) createSpec() (*SearchStale, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(searchstale.FieldKind, field.TypeString, value)
+		_spec.SetField(entsearchstale.FieldKind, field.TypeString, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.Key(); ok {
-		_spec.SetField(searchstale.FieldKey, field.TypeUuid, value)
+		_spec.SetField(entsearchstale.FieldKey, field.TypeUuid, value)
 		_node.Key = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(searchstale.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entsearchstale.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	return _node, _spec

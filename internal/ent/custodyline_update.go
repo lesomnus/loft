@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lesomnus/loft/internal/ent/custodyline"
+	entcustodyline "github.com/lesomnus/loft/internal/ent/custodyline"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -206,7 +206,7 @@ func (_u *CustodyLineUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(custodyline.Table, custodyline.Columns, sqlgraph.NewFieldSpec(custodyline.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entcustodyline.Table, entcustodyline.Columns, sqlgraph.NewFieldSpec(entcustodyline.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -215,66 +215,66 @@ func (_u *CustodyLineUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		}
 	}
 	if value, ok := _u.mutation.Quantity(); ok {
-		_spec.SetField(custodyline.FieldQuantity, field.TypeInt64, value)
+		_spec.SetField(entcustodyline.FieldQuantity, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custodyline.FieldQuantity); ok {
-		_spec.SetField(custodyline.FieldQuantity, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entcustodyline.FieldQuantity); ok {
+		_spec.SetField(entcustodyline.FieldQuantity, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedQuantity(); ok {
-		_spec.AddField(custodyline.FieldQuantity, field.TypeInt64, value)
+		_spec.AddField(entcustodyline.FieldQuantity, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.ReturnedQuantity(); ok {
-		_spec.SetField(custodyline.FieldReturnedQuantity, field.TypeInt64, value)
+		_spec.SetField(entcustodyline.FieldReturnedQuantity, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custodyline.FieldReturnedQuantity); ok {
-		_spec.SetField(custodyline.FieldReturnedQuantity, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entcustodyline.FieldReturnedQuantity); ok {
+		_spec.SetField(entcustodyline.FieldReturnedQuantity, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedReturnedQuantity(); ok {
-		_spec.AddField(custodyline.FieldReturnedQuantity, field.TypeInt64, value)
+		_spec.AddField(entcustodyline.FieldReturnedQuantity, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(custodyline.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcustodyline.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custodyline.FieldDateUpdated); ok {
-		_spec.SetField(custodyline.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustodyline.FieldDateUpdated); ok {
+		_spec.SetField(entcustodyline.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(custodyline.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entcustodyline.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateOut(); ok {
-		_spec.SetField(custodyline.FieldDateOut, field.TypeTime, value)
+		_spec.SetField(entcustodyline.FieldDateOut, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custodyline.FieldDateOut); ok {
-		_spec.SetField(custodyline.FieldDateOut, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustodyline.FieldDateOut); ok {
+		_spec.SetField(entcustodyline.FieldDateOut, field.TypeTime, e)
 	}
 	if _u.mutation.DateOutCleared() {
-		_spec.ClearField(custodyline.FieldDateOut, field.TypeTime)
+		_spec.ClearField(entcustodyline.FieldDateOut, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateReturned(); ok {
-		_spec.SetField(custodyline.FieldDateReturned, field.TypeTime, value)
+		_spec.SetField(entcustodyline.FieldDateReturned, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custodyline.FieldDateReturned); ok {
-		_spec.SetField(custodyline.FieldDateReturned, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustodyline.FieldDateReturned); ok {
+		_spec.SetField(entcustodyline.FieldDateReturned, field.TypeTime, e)
 	}
 	if _u.mutation.DateReturnedCleared() {
-		_spec.ClearField(custodyline.FieldDateReturned, field.TypeTime)
+		_spec.ClearField(entcustodyline.FieldDateReturned, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ConditionOut(); ok {
-		_spec.SetField(custodyline.FieldConditionOut, field.TypeString, value)
+		_spec.SetField(entcustodyline.FieldConditionOut, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custodyline.FieldConditionOut); ok {
-		_spec.SetField(custodyline.FieldConditionOut, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcustodyline.FieldConditionOut); ok {
+		_spec.SetField(entcustodyline.FieldConditionOut, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.ConditionIn(); ok {
-		_spec.SetField(custodyline.FieldConditionIn, field.TypeString, value)
+		_spec.SetField(entcustodyline.FieldConditionIn, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custodyline.FieldConditionIn); ok {
-		_spec.SetField(custodyline.FieldConditionIn, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcustodyline.FieldConditionIn); ok {
+		_spec.SetField(entcustodyline.FieldConditionIn, field.TypeString, e)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{custodyline.Label}
+			err = &NotFoundError{entcustodyline.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -483,7 +483,7 @@ func (_u *CustodyLineUpdateOne) sqlSave(ctx context.Context) (_node *CustodyLine
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(custodyline.Table, custodyline.Columns, sqlgraph.NewFieldSpec(custodyline.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entcustodyline.Table, entcustodyline.Columns, sqlgraph.NewFieldSpec(entcustodyline.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "CustodyLine.id" for update`)}
@@ -491,12 +491,12 @@ func (_u *CustodyLineUpdateOne) sqlSave(ctx context.Context) (_node *CustodyLine
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, custodyline.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entcustodyline.FieldId)
 		for _, f := range fields {
-			if !custodyline.ValidColumn(f) {
+			if !entcustodyline.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != custodyline.FieldId {
+			if f != entcustodyline.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -509,61 +509,61 @@ func (_u *CustodyLineUpdateOne) sqlSave(ctx context.Context) (_node *CustodyLine
 		}
 	}
 	if value, ok := _u.mutation.Quantity(); ok {
-		_spec.SetField(custodyline.FieldQuantity, field.TypeInt64, value)
+		_spec.SetField(entcustodyline.FieldQuantity, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custodyline.FieldQuantity); ok {
-		_spec.SetField(custodyline.FieldQuantity, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entcustodyline.FieldQuantity); ok {
+		_spec.SetField(entcustodyline.FieldQuantity, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedQuantity(); ok {
-		_spec.AddField(custodyline.FieldQuantity, field.TypeInt64, value)
+		_spec.AddField(entcustodyline.FieldQuantity, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.ReturnedQuantity(); ok {
-		_spec.SetField(custodyline.FieldReturnedQuantity, field.TypeInt64, value)
+		_spec.SetField(entcustodyline.FieldReturnedQuantity, field.TypeInt64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custodyline.FieldReturnedQuantity); ok {
-		_spec.SetField(custodyline.FieldReturnedQuantity, field.TypeInt64, e)
+	if e, ok := _u.mutation.FieldExpr(entcustodyline.FieldReturnedQuantity); ok {
+		_spec.SetField(entcustodyline.FieldReturnedQuantity, field.TypeInt64, e)
 	}
 	if value, ok := _u.mutation.AddedReturnedQuantity(); ok {
-		_spec.AddField(custodyline.FieldReturnedQuantity, field.TypeInt64, value)
+		_spec.AddField(entcustodyline.FieldReturnedQuantity, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(custodyline.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcustodyline.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custodyline.FieldDateUpdated); ok {
-		_spec.SetField(custodyline.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustodyline.FieldDateUpdated); ok {
+		_spec.SetField(entcustodyline.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(custodyline.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entcustodyline.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateOut(); ok {
-		_spec.SetField(custodyline.FieldDateOut, field.TypeTime, value)
+		_spec.SetField(entcustodyline.FieldDateOut, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custodyline.FieldDateOut); ok {
-		_spec.SetField(custodyline.FieldDateOut, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustodyline.FieldDateOut); ok {
+		_spec.SetField(entcustodyline.FieldDateOut, field.TypeTime, e)
 	}
 	if _u.mutation.DateOutCleared() {
-		_spec.ClearField(custodyline.FieldDateOut, field.TypeTime)
+		_spec.ClearField(entcustodyline.FieldDateOut, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateReturned(); ok {
-		_spec.SetField(custodyline.FieldDateReturned, field.TypeTime, value)
+		_spec.SetField(entcustodyline.FieldDateReturned, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custodyline.FieldDateReturned); ok {
-		_spec.SetField(custodyline.FieldDateReturned, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcustodyline.FieldDateReturned); ok {
+		_spec.SetField(entcustodyline.FieldDateReturned, field.TypeTime, e)
 	}
 	if _u.mutation.DateReturnedCleared() {
-		_spec.ClearField(custodyline.FieldDateReturned, field.TypeTime)
+		_spec.ClearField(entcustodyline.FieldDateReturned, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ConditionOut(); ok {
-		_spec.SetField(custodyline.FieldConditionOut, field.TypeString, value)
+		_spec.SetField(entcustodyline.FieldConditionOut, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custodyline.FieldConditionOut); ok {
-		_spec.SetField(custodyline.FieldConditionOut, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcustodyline.FieldConditionOut); ok {
+		_spec.SetField(entcustodyline.FieldConditionOut, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.ConditionIn(); ok {
-		_spec.SetField(custodyline.FieldConditionIn, field.TypeString, value)
+		_spec.SetField(entcustodyline.FieldConditionIn, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(custodyline.FieldConditionIn); ok {
-		_spec.SetField(custodyline.FieldConditionIn, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcustodyline.FieldConditionIn); ok {
+		_spec.SetField(entcustodyline.FieldConditionIn, field.TypeString, e)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &CustodyLine{config: _u.config}
@@ -571,7 +571,7 @@ func (_u *CustodyLineUpdateOne) sqlSave(ctx context.Context) (_node *CustodyLine
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{custodyline.Label}
+			err = &NotFoundError{entcustodyline.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

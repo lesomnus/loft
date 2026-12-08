@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/placement"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entplacement "github.com/lesomnus/loft/internal/ent/placement"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -276,11 +276,11 @@ func (_c *PlacementCreate) sqlSave(ctx context.Context) (*Placement, error) {
 func (_c *PlacementCreate) createSpec() (*Placement, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Placement{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(placement.Table, sqlgraph.NewFieldSpec(placement.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entplacement.Table, sqlgraph.NewFieldSpec(entplacement.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Placement{config: _c.config}
-		_spec.Returning = placement.Columns
+		_spec.Returning = entplacement.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -295,58 +295,58 @@ func (_c *PlacementCreate) createSpec() (*Placement, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Mode(); ok {
-		_spec.SetField(placement.FieldMode, field.TypeString, value)
+		_spec.SetField(entplacement.FieldMode, field.TypeString, value)
 		_node.Mode = value
 	}
 	if value, ok := _c.mutation.Slot(); ok {
-		_spec.SetField(placement.FieldSlot, field.TypeString, value)
+		_spec.SetField(entplacement.FieldSlot, field.TypeString, value)
 		_node.Slot = value
 	}
 	if value, ok := _c.mutation.UFrom(); ok {
-		_spec.SetField(placement.FieldUFrom, field.TypeInt32, value)
+		_spec.SetField(entplacement.FieldUFrom, field.TypeInt32, value)
 		_node.UFrom = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(placement.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entplacement.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(placement.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entplacement.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.UTo(); ok {
-		_spec.SetField(placement.FieldUTo, field.TypeInt32, value)
+		_spec.SetField(entplacement.FieldUTo, field.TypeInt32, value)
 		_node.UTo = value
 	}
 	if value, ok := _c.mutation.DateStart(); ok {
-		_spec.SetField(placement.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entplacement.FieldDateStart, field.TypeTime, value)
 		_node.DateStart = value
 	}
 	if value, ok := _c.mutation.DateEnd(); ok {
-		_spec.SetField(placement.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entplacement.FieldDateEnd, field.TypeTime, value)
 		_node.DateEnd = &value
 	}
 	if value, ok := _c.mutation.EventId(); ok {
-		_spec.SetField(placement.FieldEventId, field.TypeUuid, value)
+		_spec.SetField(entplacement.FieldEventId, field.TypeUuid, value)
 		_node.EventId = value
 	}
 	if value, ok := _c.mutation.DateSuperseded(); ok {
-		_spec.SetField(placement.FieldDateSuperseded, field.TypeTime, value)
+		_spec.SetField(entplacement.FieldDateSuperseded, field.TypeTime, value)
 		_node.DateSuperseded = &value
 	}
 	if value, ok := _c.mutation.SupersededBy(); ok {
-		_spec.SetField(placement.FieldSupersededBy, field.TypeUuid, value)
+		_spec.SetField(entplacement.FieldSupersededBy, field.TypeUuid, value)
 		_node.SupersededBy = &value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   placement.TenantTable,
-			Columns: []string{placement.TenantColumn},
+			Table:   entplacement.TenantTable,
+			Columns: []string{entplacement.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -359,11 +359,11 @@ func (_c *PlacementCreate) createSpec() (*Placement, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   placement.ChildTable,
-			Columns: []string{placement.ChildColumn},
+			Table:   entplacement.ChildTable,
+			Columns: []string{entplacement.ChildColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -376,11 +376,11 @@ func (_c *PlacementCreate) createSpec() (*Placement, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   placement.ParentTable,
-			Columns: []string{placement.ParentColumn},
+			Table:   entplacement.ParentTable,
+			Columns: []string{entplacement.ParentColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

@@ -8,8 +8,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/tagcounter"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	enttagcounter "github.com/lesomnus/loft/internal/ent/tagcounter"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -50,7 +50,7 @@ func (e TagCounterEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -60,13 +60,13 @@ func (*TagCounter) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case tagcounter.FieldLast:
+		case enttagcounter.FieldLast:
 			values[i] = new(sql.NullInt64)
-		case tagcounter.FieldPrefix:
+		case enttagcounter.FieldPrefix:
 			values[i] = new(sql.NullString)
-		case tagcounter.FieldDateUpdated, tagcounter.FieldDateCreated:
+		case enttagcounter.FieldDateUpdated, enttagcounter.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case tagcounter.FieldId, tagcounter.FieldTenantId:
+		case enttagcounter.FieldId, enttagcounter.FieldTenantId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -83,37 +83,37 @@ func (_m *TagCounter) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case tagcounter.FieldId:
+		case enttagcounter.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case tagcounter.FieldPrefix:
+		case enttagcounter.FieldPrefix:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field prefix", values[i])
 			} else if value.Valid {
 				_m.Prefix = value.String
 			}
-		case tagcounter.FieldLast:
+		case enttagcounter.FieldLast:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field last", values[i])
 			} else if value.Valid {
 				_m.Last = uint64(value.Int64)
 			}
-		case tagcounter.FieldDateUpdated:
+		case enttagcounter.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case tagcounter.FieldDateCreated:
+		case enttagcounter.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case tagcounter.FieldTenantId:
+		case enttagcounter.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {

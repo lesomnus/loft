@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/levyannotice"
+	entlevyannotice "github.com/lesomnus/loft/internal/ent/levyannotice"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -177,11 +177,11 @@ func (_c *LevyanNoticeCreate) sqlSave(ctx context.Context) (*LevyanNotice, error
 func (_c *LevyanNoticeCreate) createSpec() (*LevyanNotice, *sqlgraph.CreateSpec) {
 	var (
 		_node = &LevyanNotice{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(levyannotice.Table, sqlgraph.NewFieldSpec(levyannotice.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entlevyannotice.Table, sqlgraph.NewFieldSpec(entlevyannotice.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &LevyanNotice{config: _c.config}
-		_spec.Returning = levyannotice.Columns
+		_spec.Returning = entlevyannotice.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -196,31 +196,31 @@ func (_c *LevyanNoticeCreate) createSpec() (*LevyanNotice, *sqlgraph.CreateSpec)
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(levyannotice.FieldKind, field.TypeString, value)
+		_spec.SetField(entlevyannotice.FieldKind, field.TypeString, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.Workspace(); ok {
-		_spec.SetField(levyannotice.FieldWorkspace, field.TypeUuid, value)
+		_spec.SetField(entlevyannotice.FieldWorkspace, field.TypeUuid, value)
 		_node.Workspace = value
 	}
 	if value, ok := _c.mutation.DateOccurred(); ok {
-		_spec.SetField(levyannotice.FieldDateOccurred, field.TypeTime, value)
+		_spec.SetField(entlevyannotice.FieldDateOccurred, field.TypeTime, value)
 		_node.DateOccurred = value
 	}
 	if value, ok := _c.mutation.DateTold(); ok {
-		_spec.SetField(levyannotice.FieldDateTold, field.TypeTime, value)
+		_spec.SetField(entlevyannotice.FieldDateTold, field.TypeTime, value)
 		_node.DateTold = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(levyannotice.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entlevyannotice.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Origin(); ok {
-		_spec.SetField(levyannotice.FieldOrigin, field.TypeString, value)
+		_spec.SetField(entlevyannotice.FieldOrigin, field.TypeString, value)
 		_node.Origin = value
 	}
 	if value, ok := _c.mutation.Refused(); ok {
-		_spec.SetField(levyannotice.FieldRefused, field.TypeString, value)
+		_spec.SetField(entlevyannotice.FieldRefused, field.TypeString, value)
 		_node.Refused = value
 	}
 	return _node, _spec

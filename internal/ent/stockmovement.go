@@ -8,9 +8,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/stock"
-	"github.com/lesomnus/loft/internal/ent/stockmovement"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entstock "github.com/lesomnus/loft/internal/ent/stock"
+	entstockmovement "github.com/lesomnus/loft/internal/ent/stockmovement"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -63,7 +63,7 @@ func (e StockMovementEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -74,7 +74,7 @@ func (e StockMovementEdges) StockOrErr() (*Stock, error) {
 	if e.Stock != nil {
 		return e.Stock, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: stock.Label}
+		return nil, &NotFoundError{label: entstock.Label}
 	}
 	return nil, &NotLoadedError{edge: "stock"}
 }
@@ -84,15 +84,15 @@ func (*StockMovement) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case stockmovement.FieldDelta, stockmovement.FieldBalance:
+		case entstockmovement.FieldDelta, entstockmovement.FieldBalance:
 			values[i] = new(sql.NullInt64)
-		case stockmovement.FieldReason:
+		case entstockmovement.FieldReason:
 			values[i] = new(sql.NullString)
-		case stockmovement.FieldDateOccurred, stockmovement.FieldDateUpdated, stockmovement.FieldDateCreated:
+		case entstockmovement.FieldDateOccurred, entstockmovement.FieldDateUpdated, entstockmovement.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case stockmovement.FieldRefId:
+		case entstockmovement.FieldRefId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case stockmovement.FieldId, stockmovement.FieldEventId, stockmovement.FieldTenantId, stockmovement.FieldStockId:
+		case entstockmovement.FieldId, entstockmovement.FieldEventId, entstockmovement.FieldTenantId, entstockmovement.FieldStockId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -109,68 +109,68 @@ func (_m *StockMovement) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case stockmovement.FieldId:
+		case entstockmovement.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case stockmovement.FieldDelta:
+		case entstockmovement.FieldDelta:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field delta", values[i])
 			} else if value.Valid {
 				_m.Delta = value.Int64
 			}
-		case stockmovement.FieldReason:
+		case entstockmovement.FieldReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field reason", values[i])
 			} else if value.Valid {
 				_m.Reason = value.String
 			}
-		case stockmovement.FieldRefId:
+		case entstockmovement.FieldRefId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field ref_id", values[i])
 			} else if value.Valid {
 				_m.RefId = new(uuid.UUID)
 				*_m.RefId = value.V
 			}
-		case stockmovement.FieldDateOccurred:
+		case entstockmovement.FieldDateOccurred:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_occurred", values[i])
 			} else if value.Valid {
 				_m.DateOccurred = value.Time
 			}
-		case stockmovement.FieldDateUpdated:
+		case entstockmovement.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case stockmovement.FieldDateCreated:
+		case entstockmovement.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case stockmovement.FieldEventId:
+		case entstockmovement.FieldEventId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field event_id", values[i])
 			} else if value != nil {
 				_m.EventId = *value
 			}
-		case stockmovement.FieldBalance:
+		case entstockmovement.FieldBalance:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field balance", values[i])
 			} else if value.Valid {
 				_m.Balance = value.Int64
 			}
-		case stockmovement.FieldTenantId:
+		case entstockmovement.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case stockmovement.FieldStockId:
+		case entstockmovement.FieldStockId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field stock_id", values[i])
 			} else if value != nil {

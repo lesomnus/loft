@@ -9,9 +9,9 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/stock"
-	"github.com/lesomnus/loft/internal/ent/stockmovement"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entstock "github.com/lesomnus/loft/internal/ent/stock"
+	entstockmovement "github.com/lesomnus/loft/internal/ent/stockmovement"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -22,7 +22,7 @@ import (
 type StockMovementQuery struct {
 	config
 	ctx        *QueryContext
-	order      []stockmovement.OrderOption
+	order      []entstockmovement.OrderOption
 	inters     []Interceptor
 	predicates []predicate.StockMovement
 	withTenant *TenantQuery
@@ -59,7 +59,7 @@ func (_q *StockMovementQuery) Unique(unique bool) *StockMovementQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *StockMovementQuery) Order(o ...stockmovement.OrderOption) *StockMovementQuery {
+func (_q *StockMovementQuery) Order(o ...entstockmovement.OrderOption) *StockMovementQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -76,9 +76,9 @@ func (_q *StockMovementQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(stockmovement.Table, stockmovement.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, stockmovement.TenantTable, stockmovement.TenantColumn),
+			sqlgraph.From(entstockmovement.Table, entstockmovement.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entstockmovement.TenantTable, entstockmovement.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -98,9 +98,9 @@ func (_q *StockMovementQuery) QueryStock() *StockQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(stockmovement.Table, stockmovement.FieldId, selector),
-			sqlgraph.To(stock.Table, stock.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, stockmovement.StockTable, stockmovement.StockColumn),
+			sqlgraph.From(entstockmovement.Table, entstockmovement.FieldId, selector),
+			sqlgraph.To(entstock.Table, entstock.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entstockmovement.StockTable, entstockmovement.StockColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -116,7 +116,7 @@ func (_q *StockMovementQuery) First(ctx context.Context) (*StockMovement, error)
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{stockmovement.Label}
+		return nil, &NotFoundError{entstockmovement.Label}
 	}
 	return nodes[0], nil
 }
@@ -138,7 +138,7 @@ func (_q *StockMovementQuery) FirstId(ctx context.Context) (id uuid.UUID, err er
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{stockmovement.Label}
+		err = &NotFoundError{entstockmovement.Label}
 		return
 	}
 	return ids[0], nil
@@ -165,9 +165,9 @@ func (_q *StockMovementQuery) Only(ctx context.Context) (*StockMovement, error) 
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{stockmovement.Label}
+		return nil, &NotFoundError{entstockmovement.Label}
 	default:
-		return nil, &NotSingularError{stockmovement.Label}
+		return nil, &NotSingularError{entstockmovement.Label}
 	}
 }
 
@@ -192,9 +192,9 @@ func (_q *StockMovementQuery) OnlyId(ctx context.Context) (id uuid.UUID, err err
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{stockmovement.Label}
+		err = &NotFoundError{entstockmovement.Label}
 	default:
-		err = &NotSingularError{stockmovement.Label}
+		err = &NotSingularError{entstockmovement.Label}
 	}
 	return
 }
@@ -233,7 +233,7 @@ func (_q *StockMovementQuery) Ids(ctx context.Context) (ids []uuid.UUID, err err
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(stockmovement.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entstockmovement.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -297,7 +297,7 @@ func (_q *StockMovementQuery) Clone() *StockMovementQuery {
 	return &StockMovementQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]stockmovement.OrderOption{}, _q.order...),
+		order:      append([]entstockmovement.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.StockMovement{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -342,14 +342,14 @@ func (_q *StockMovementQuery) WithStock(opts ...func(*StockQuery)) *StockMovemen
 //	}
 //
 //	client.StockMovement.Query().
-//		GroupBy(stockmovement.FieldDelta).
+//		GroupBy(entstockmovement.FieldDelta).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *StockMovementQuery) GroupBy(field string, fields ...string) *StockMovementGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &StockMovementGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = stockmovement.Label
+	grbuild.label = entstockmovement.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -364,12 +364,12 @@ func (_q *StockMovementQuery) GroupBy(field string, fields ...string) *StockMove
 //	}
 //
 //	client.StockMovement.Query().
-//		Select(stockmovement.FieldDelta).
+//		Select(entstockmovement.FieldDelta).
 //		Scan(ctx, &v)
 func (_q *StockMovementQuery) Select(fields ...string) *StockMovementSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &StockMovementSelect{StockMovementQuery: _q}
-	sbuild.label = stockmovement.Label
+	sbuild.label = entstockmovement.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -391,7 +391,7 @@ func (_q *StockMovementQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !stockmovement.ValidColumn(f) {
+		if !entstockmovement.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -463,7 +463,7 @@ func (_q *StockMovementQuery) loadTenant(ctx context.Context, query *TenantQuery
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -492,7 +492,7 @@ func (_q *StockMovementQuery) loadStock(ctx context.Context, query *StockQuery, 
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(stock.IdIn(ids...))
+	query.Where(entstock.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -522,7 +522,7 @@ func (_q *StockMovementQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *StockMovementQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(stockmovement.Table, stockmovement.Columns, sqlgraph.NewFieldSpec(stockmovement.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entstockmovement.Table, entstockmovement.Columns, sqlgraph.NewFieldSpec(entstockmovement.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -531,17 +531,17 @@ func (_q *StockMovementQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, stockmovement.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entstockmovement.FieldId)
 		for i := range fields {
-			if fields[i] != stockmovement.FieldId {
+			if fields[i] != entstockmovement.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(stockmovement.FieldTenantId)
+			_spec.Node.AddColumnOnce(entstockmovement.FieldTenantId)
 		}
 		if _q.withStock != nil {
-			_spec.Node.AddColumnOnce(stockmovement.FieldStockId)
+			_spec.Node.AddColumnOnce(entstockmovement.FieldStockId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -569,10 +569,10 @@ func (_q *StockMovementQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *StockMovementQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(stockmovement.Table)
+	t1 := builder.Table(entstockmovement.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = stockmovement.Columns
+		columns = entstockmovement.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

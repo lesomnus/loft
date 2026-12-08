@@ -8,7 +8,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/levyannotice"
+	entlevyannotice "github.com/lesomnus/loft/internal/ent/levyannotice"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -40,11 +40,11 @@ func (*LevyanNotice) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case levyannotice.FieldKind, levyannotice.FieldOrigin, levyannotice.FieldRefused:
+		case entlevyannotice.FieldKind, entlevyannotice.FieldOrigin, entlevyannotice.FieldRefused:
 			values[i] = new(sql.NullString)
-		case levyannotice.FieldDateOccurred, levyannotice.FieldDateTold, levyannotice.FieldDateCreated:
+		case entlevyannotice.FieldDateOccurred, entlevyannotice.FieldDateTold, entlevyannotice.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case levyannotice.FieldId, levyannotice.FieldWorkspace:
+		case entlevyannotice.FieldId, entlevyannotice.FieldWorkspace:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -61,50 +61,50 @@ func (_m *LevyanNotice) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case levyannotice.FieldId:
+		case entlevyannotice.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case levyannotice.FieldKind:
+		case entlevyannotice.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = value.String
 			}
-		case levyannotice.FieldWorkspace:
+		case entlevyannotice.FieldWorkspace:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field workspace", values[i])
 			} else if value != nil {
 				_m.Workspace = *value
 			}
-		case levyannotice.FieldDateOccurred:
+		case entlevyannotice.FieldDateOccurred:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_occurred", values[i])
 			} else if value.Valid {
 				_m.DateOccurred = value.Time
 			}
-		case levyannotice.FieldDateTold:
+		case entlevyannotice.FieldDateTold:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_told", values[i])
 			} else if value.Valid {
 				_m.DateTold = new(time.Time)
 				*_m.DateTold = value.Time
 			}
-		case levyannotice.FieldDateCreated:
+		case entlevyannotice.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case levyannotice.FieldOrigin:
+		case entlevyannotice.FieldOrigin:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field origin", values[i])
 			} else if value.Valid {
 				_m.Origin = value.String
 			}
-		case levyannotice.FieldRefused:
+		case entlevyannotice.FieldRefused:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field refused", values[i])
 			} else if value.Valid {

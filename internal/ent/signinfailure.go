@@ -8,7 +8,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/signinfailure"
+	entsigninfailure "github.com/lesomnus/loft/internal/ent/signinfailure"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -30,11 +30,11 @@ func (*SignInFailure) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case signinfailure.FieldSubject:
+		case entsigninfailure.FieldSubject:
 			values[i] = new([]byte)
-		case signinfailure.FieldDateCreated:
+		case entsigninfailure.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case signinfailure.FieldId:
+		case entsigninfailure.FieldId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -51,13 +51,13 @@ func (_m *SignInFailure) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case signinfailure.FieldId:
+		case entsigninfailure.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case signinfailure.FieldSubject:
+		case entsigninfailure.FieldSubject:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field subject", values[i])
 			} else if value != nil {
@@ -66,7 +66,7 @@ func (_m *SignInFailure) assignValues(columns []string, values []any) error {
 					_m.Subject = []byte{}
 				}
 			}
-		case signinfailure.FieldDateCreated:
+		case entsigninfailure.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {

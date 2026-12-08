@@ -8,8 +8,6 @@ import (
 	errors "errors"
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
-	countfinding "github.com/lesomnus/loft/internal/ent/countfinding"
-	inventorycount "github.com/lesomnus/loft/internal/ent/inventorycount"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -23,6 +21,11 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entCountFinding "github.com/lesomnus/loft/internal/ent/countfinding"
+	entInventoryCount "github.com/lesomnus/loft/internal/ent/inventorycount"
 )
 
 type InventoryCountServiceServer struct {
@@ -58,7 +61,7 @@ func InventoryCountNarrow(ctx context.Context, scope Scope, p predicate.Inventor
 	ps := make([]predicate.InventoryCount, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, inventorycount.DateErasedIsNil())
+	ps = append(ps, entInventoryCount.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -78,7 +81,7 @@ func InventoryCountNarrow(ctx context.Context, scope Scope, p predicate.Inventor
 	case 1:
 		return ps[0], nil
 	default:
-		return inventorycount.And(ps...), nil
+		return entInventoryCount.And(ps...), nil
 	}
 }
 
@@ -315,50 +318,50 @@ func (s InventoryCountServiceServer) Get(ctx context.Context, req *loft.Inventor
 }
 
 func selectInventoryCountKey(q *ent.InventoryCountQuery) {
-	q.Select(inventorycount.FieldId)
+	q.Select(entInventoryCount.FieldId)
 }
 
 func InventoryCountSelectedFields(m *loft.InventoryCountSelect) []string {
 	if m.GetAll() {
-		return inventorycount.Columns
+		return entInventoryCount.Columns
 	}
 
-	vs := make([]string, 0, len(inventorycount.Columns))
+	vs := make([]string, 0, len(entInventoryCount.Columns))
 	{
-		vs = append(vs, inventorycount.FieldId)
+		vs = append(vs, entInventoryCount.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, inventorycount.FieldName)
+		vs = append(vs, entInventoryCount.FieldName)
 	}
 	if m.GetDesc() {
-		vs = append(vs, inventorycount.FieldDesc)
+		vs = append(vs, entInventoryCount.FieldDesc)
 	}
 	if m.GetStatus() {
-		vs = append(vs, inventorycount.FieldStatus)
+		vs = append(vs, entInventoryCount.FieldStatus)
 	}
 	if m.GetDateStarted() {
-		vs = append(vs, inventorycount.FieldDateStarted)
+		vs = append(vs, entInventoryCount.FieldDateStarted)
 	}
 	if m.GetDateClosed() {
-		vs = append(vs, inventorycount.FieldDateClosed)
+		vs = append(vs, entInventoryCount.FieldDateClosed)
 	}
 	if m.GetStartedBy() {
-		vs = append(vs, inventorycount.FieldStartedBy)
+		vs = append(vs, entInventoryCount.FieldStartedBy)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, inventorycount.FieldDateUpdated)
+		vs = append(vs, entInventoryCount.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, inventorycount.FieldDateErased)
+		vs = append(vs, entInventoryCount.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, inventorycount.FieldDateCreated)
+		vs = append(vs, entInventoryCount.FieldDateCreated)
 	}
 	if m.GetSelfService() {
-		vs = append(vs, inventorycount.FieldSelfService)
+		vs = append(vs, entInventoryCount.FieldSelfService)
 	}
 	if m.GetFindingsVersion() {
-		vs = append(vs, inventorycount.FieldFindingsVersion)
+		vs = append(vs, entInventoryCount.FieldFindingsVersion)
 	}
 
 	return vs
@@ -465,7 +468,7 @@ func InventoryCountGetKey(ctx context.Context, db *ent.Client, ref *loft.Invento
 var inventoryCountOrmEntity = ormpatch.MustEntityOf(loft.File_loft_count_proto, "InventoryCount")
 
 var inventoryCountPatchColumns = entpatch.Columns{
-	1: inventorycount.FieldId, 2: inventorycount.TenantColumn, 5: inventorycount.FieldName, 6: inventorycount.FieldDesc, 8: inventorycount.ScopeColumn, 9: inventorycount.FieldStatus, 10: inventorycount.FieldDateStarted, 11: inventorycount.FieldDateClosed, 12: inventorycount.FieldStartedBy, 13: inventorycount.FieldDateUpdated, 14: inventorycount.FieldDateErased, 15: inventorycount.FieldDateCreated, 16: inventorycount.FieldSelfService, 17: inventorycount.FieldFindingsVersion}
+	1: entInventoryCount.FieldId, 2: entInventoryCount.TenantColumn, 5: entInventoryCount.FieldName, 6: entInventoryCount.FieldDesc, 8: entInventoryCount.ScopeColumn, 9: entInventoryCount.FieldStatus, 10: entInventoryCount.FieldDateStarted, 11: entInventoryCount.FieldDateClosed, 12: entInventoryCount.FieldStartedBy, 13: entInventoryCount.FieldDateUpdated, 14: entInventoryCount.FieldDateErased, 15: entInventoryCount.FieldDateCreated, 16: entInventoryCount.FieldSelfService, 17: entInventoryCount.FieldFindingsVersion}
 
 func (s InventoryCountServiceServer) apply(ctx context.Context, ref *loft.InventoryCountRef, doc *patchpb.Patch, by string) (*loft.InventoryCount, error) {
 	plan := &ormpatch.Plan{Entity: inventoryCountOrmEntity}
@@ -511,7 +514,7 @@ func (s InventoryCountServiceServer) apply(ctx context.Context, ref *loft.Invent
 	}
 	at := &loft.InventoryCountRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, inventorycount.IdEQ(k))
+	p, err := s.narrow(ctx, entInventoryCount.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -634,7 +637,7 @@ func (s InventoryCountServiceServer) Erase(ctx context.Context, req *loft.Invent
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.InventoryCount.Query().Where(p).Select(inventorycount.FieldId).Only(ctx)
+			v, err = st.Db.InventoryCount.Query().Where(p).Select(entInventoryCount.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -647,7 +650,7 @@ func (s InventoryCountServiceServer) Erase(ctx context.Context, req *loft.Invent
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = inventorycount.And(p, inventorycount.IdEQ(v.Id))
+		p = entInventoryCount.And(p, entInventoryCount.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -692,7 +695,7 @@ func InventoryCountPick(req *loft.InventoryCountRef) (predicate.InventoryCount, 
 		return nil, err
 	}
 
-	return inventorycount.And(inventorycount.DateErasedIsNil(), p), nil
+	return entInventoryCount.And(entInventoryCount.DateErasedIsNil(), p), nil
 }
 
 func pickInventoryCount(req *loft.InventoryCountRef) (predicate.InventoryCount, error) {
@@ -701,7 +704,7 @@ func pickInventoryCount(req *loft.InventoryCountRef) (predicate.InventoryCount, 
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return inventorycount.IdEQ(v), nil
+			return entInventoryCount.IdEQ(v), nil
 		}
 	case loft.InventoryCountRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: InventoryCount")
@@ -759,7 +762,7 @@ func CountFindingNarrow(ctx context.Context, scope Scope, p predicate.CountFindi
 	case 1:
 		return ps[0], nil
 	default:
-		return countfinding.And(ps...), nil
+		return entCountFinding.And(ps...), nil
 	}
 }
 
@@ -1039,50 +1042,50 @@ func (s CountFindingServiceServer) Get(ctx context.Context, req *loft.CountFindi
 }
 
 func selectCountFindingKey(q *ent.CountFindingQuery) {
-	q.Select(countfinding.FieldId)
+	q.Select(entCountFinding.FieldId)
 }
 
 func CountFindingSelectedFields(m *loft.CountFindingSelect) []string {
 	if m.GetAll() {
-		return countfinding.Columns
+		return entCountFinding.Columns
 	}
 
-	vs := make([]string, 0, len(countfinding.Columns))
+	vs := make([]string, 0, len(entCountFinding.Columns))
 	{
-		vs = append(vs, countfinding.FieldId)
+		vs = append(vs, entCountFinding.FieldId)
 	}
 	if m.GetDesc() {
-		vs = append(vs, countfinding.FieldDesc)
+		vs = append(vs, entCountFinding.FieldDesc)
 	}
 	if m.GetLabelId() {
-		vs = append(vs, countfinding.FieldLabelId)
+		vs = append(vs, entCountFinding.FieldLabelId)
 	}
 	if m.GetKind() {
-		vs = append(vs, countfinding.FieldKind)
+		vs = append(vs, entCountFinding.FieldKind)
 	}
 	if m.GetObservedParentId() {
-		vs = append(vs, countfinding.FieldObservedParentId)
+		vs = append(vs, entCountFinding.FieldObservedParentId)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, countfinding.FieldDateUpdated)
+		vs = append(vs, entCountFinding.FieldDateUpdated)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, countfinding.FieldDateCreated)
+		vs = append(vs, entCountFinding.FieldDateCreated)
 	}
 	if m.GetExpectedParentId() {
-		vs = append(vs, countfinding.FieldExpectedParentId)
+		vs = append(vs, entCountFinding.FieldExpectedParentId)
 	}
 	if m.GetDateSeen() {
-		vs = append(vs, countfinding.FieldDateSeen)
+		vs = append(vs, entCountFinding.FieldDateSeen)
 	}
 	if m.GetRecordedBy() {
-		vs = append(vs, countfinding.FieldRecordedBy)
+		vs = append(vs, entCountFinding.FieldRecordedBy)
 	}
 	if m.GetResolution() {
-		vs = append(vs, countfinding.FieldResolution)
+		vs = append(vs, entCountFinding.FieldResolution)
 	}
 	if m.GetDateResolved() {
-		vs = append(vs, countfinding.FieldDateResolved)
+		vs = append(vs, entCountFinding.FieldDateResolved)
 	}
 
 	return vs
@@ -1204,7 +1207,7 @@ func CountFindingGetKey(ctx context.Context, db *ent.Client, ref *loft.CountFind
 var countFindingOrmEntity = ormpatch.MustEntityOf(loft.File_loft_count_proto, "CountFinding")
 
 var countFindingPatchColumns = entpatch.Columns{
-	1: countfinding.FieldId, 2: countfinding.TenantColumn, 6: countfinding.FieldDesc, 8: countfinding.CountColumn, 9: countfinding.AssetColumn, 10: countfinding.FieldLabelId, 11: countfinding.FieldKind, 12: countfinding.FieldObservedParentId, 13: countfinding.FieldDateUpdated, 15: countfinding.FieldDateCreated, 16: countfinding.FieldExpectedParentId, 17: countfinding.FieldDateSeen, 18: countfinding.FieldRecordedBy, 19: countfinding.FieldResolution, 20: countfinding.FieldDateResolved}
+	1: entCountFinding.FieldId, 2: entCountFinding.TenantColumn, 6: entCountFinding.FieldDesc, 8: entCountFinding.CountColumn, 9: entCountFinding.AssetColumn, 10: entCountFinding.FieldLabelId, 11: entCountFinding.FieldKind, 12: entCountFinding.FieldObservedParentId, 13: entCountFinding.FieldDateUpdated, 15: entCountFinding.FieldDateCreated, 16: entCountFinding.FieldExpectedParentId, 17: entCountFinding.FieldDateSeen, 18: entCountFinding.FieldRecordedBy, 19: entCountFinding.FieldResolution, 20: entCountFinding.FieldDateResolved}
 
 func (s CountFindingServiceServer) apply(ctx context.Context, ref *loft.CountFindingRef, doc *patchpb.Patch, by string) (*loft.CountFinding, error) {
 	plan := &ormpatch.Plan{Entity: countFindingOrmEntity}
@@ -1250,7 +1253,7 @@ func (s CountFindingServiceServer) apply(ctx context.Context, ref *loft.CountFin
 	}
 	at := &loft.CountFindingRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, countfinding.IdEQ(k))
+	p, err := s.narrow(ctx, entCountFinding.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -1373,7 +1376,7 @@ func (s CountFindingServiceServer) Erase(ctx context.Context, req *loft.CountFin
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.CountFinding.Query().Where(p).Select(countfinding.FieldId).Only(ctx)
+			v, err = st.Db.CountFinding.Query().Where(p).Select(entCountFinding.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -1386,7 +1389,7 @@ func (s CountFindingServiceServer) Erase(ctx context.Context, req *loft.CountFin
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = countfinding.And(p, countfinding.IdEQ(v.Id))
+		p = entCountFinding.And(p, entCountFinding.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -1422,7 +1425,7 @@ func CountFindingPick(req *loft.CountFindingRef) (predicate.CountFinding, error)
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return countfinding.IdEQ(v), nil
+			return entCountFinding.IdEQ(v), nil
 		}
 	case loft.CountFindingRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: CountFinding")

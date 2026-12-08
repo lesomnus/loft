@@ -9,10 +9,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
-	"github.com/lesomnus/loft/internal/ent/stock"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
+	entstock "github.com/lesomnus/loft/internal/ent/stock"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -69,7 +69,7 @@ func (e StockEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -80,7 +80,7 @@ func (e StockEdges) ModelOrErr() (*ItemModel, error) {
 	if e.Model != nil {
 		return e.Model, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: itemmodel.Label}
+		return nil, &NotFoundError{label: entitemmodel.Label}
 	}
 	return nil, &NotLoadedError{edge: "model"}
 }
@@ -91,7 +91,7 @@ func (e StockEdges) SpaceOrErr() (*Asset, error) {
 	if e.Space != nil {
 		return e.Space, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: asset.Label}
+		return nil, &NotFoundError{label: entasset.Label}
 	}
 	return nil, &NotLoadedError{edge: "space"}
 }
@@ -101,15 +101,15 @@ func (*Stock) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case stock.FieldLabels:
+		case entstock.FieldLabels:
 			values[i] = new([]byte)
-		case stock.FieldQuantity, stock.FieldThreshold:
+		case entstock.FieldQuantity, entstock.FieldThreshold:
 			values[i] = new(sql.NullInt64)
-		case stock.FieldName, stock.FieldUnit:
+		case entstock.FieldName, entstock.FieldUnit:
 			values[i] = new(sql.NullString)
-		case stock.FieldDateUpdated, stock.FieldDateErased, stock.FieldDateCreated:
+		case entstock.FieldDateUpdated, entstock.FieldDateErased, entstock.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case stock.FieldId, stock.FieldTenantId, stock.FieldModelId, stock.FieldSpaceId:
+		case entstock.FieldId, entstock.FieldTenantId, entstock.FieldModelId, entstock.FieldSpaceId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -126,19 +126,19 @@ func (_m *Stock) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case stock.FieldId:
+		case entstock.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case stock.FieldName:
+		case entstock.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case stock.FieldLabels:
+		case entstock.FieldLabels:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field labels", values[i])
 			} else if value != nil && len(*value) > 0 {
@@ -146,56 +146,56 @@ func (_m *Stock) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field labels: %w", err)
 				}
 			}
-		case stock.FieldQuantity:
+		case entstock.FieldQuantity:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field quantity", values[i])
 			} else if value.Valid {
 				_m.Quantity = value.Int64
 			}
-		case stock.FieldThreshold:
+		case entstock.FieldThreshold:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field threshold", values[i])
 			} else if value.Valid {
 				_m.Threshold = value.Int64
 			}
-		case stock.FieldUnit:
+		case entstock.FieldUnit:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field unit", values[i])
 			} else if value.Valid {
 				_m.Unit = value.String
 			}
-		case stock.FieldDateUpdated:
+		case entstock.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case stock.FieldDateErased:
+		case entstock.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case stock.FieldDateCreated:
+		case entstock.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case stock.FieldTenantId:
+		case entstock.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case stock.FieldModelId:
+		case entstock.FieldModelId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field model_id", values[i])
 			} else if value != nil {
 				_m.ModelId = *value
 			}
-		case stock.FieldSpaceId:
+		case entstock.FieldSpaceId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field space_id", values[i])
 			} else if value != nil {

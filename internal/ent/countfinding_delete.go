@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/loft/internal/ent/countfinding"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entcountfinding "github.com/lesomnus/loft/internal/ent/countfinding"
 )
 
 // CountFindingDelete is the builder for deleting a CountFinding entity.
@@ -40,7 +41,7 @@ func (_d *CountFindingDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *CountFindingDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(countfinding.Table, sqlgraph.NewFieldSpec(countfinding.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entcountfinding.Table, sqlgraph.NewFieldSpec(entcountfinding.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *CountFindingDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{countfinding.Label}
+		return &NotFoundError{entcountfinding.Label}
 	default:
 		return nil
 	}

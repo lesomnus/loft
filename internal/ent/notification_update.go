@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/notification"
+	entnotification "github.com/lesomnus/loft/internal/ent/notification"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -248,7 +248,7 @@ func (_u *NotificationUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(notification.Table, notification.Columns, sqlgraph.NewFieldSpec(notification.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entnotification.Table, entnotification.Columns, sqlgraph.NewFieldSpec(entnotification.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -257,84 +257,84 @@ func (_u *NotificationUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(notification.FieldName, field.TypeString, value)
+		_spec.SetField(entnotification.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldName); ok {
-		_spec.SetField(notification.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldName); ok {
+		_spec.SetField(entnotification.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(notification.FieldDesc, field.TypeString, value)
+		_spec.SetField(entnotification.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldDesc); ok {
-		_spec.SetField(notification.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldDesc); ok {
+		_spec.SetField(entnotification.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(notification.FieldKind, field.TypeString, value)
+		_spec.SetField(entnotification.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldKind); ok {
-		_spec.SetField(notification.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldKind); ok {
+		_spec.SetField(entnotification.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.SubjectId(); ok {
-		_spec.SetField(notification.FieldSubjectId, field.TypeUuid, value)
+		_spec.SetField(entnotification.FieldSubjectId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldSubjectId); ok {
-		_spec.SetField(notification.FieldSubjectId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldSubjectId); ok {
+		_spec.SetField(entnotification.FieldSubjectId, field.TypeUuid, e)
 	}
 	if _u.mutation.SubjectIdCleared() {
-		_spec.ClearField(notification.FieldSubjectId, field.TypeUuid)
+		_spec.ClearField(entnotification.FieldSubjectId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DateRead(); ok {
-		_spec.SetField(notification.FieldDateRead, field.TypeTime, value)
+		_spec.SetField(entnotification.FieldDateRead, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldDateRead); ok {
-		_spec.SetField(notification.FieldDateRead, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldDateRead); ok {
+		_spec.SetField(entnotification.FieldDateRead, field.TypeTime, e)
 	}
 	if _u.mutation.DateReadCleared() {
-		_spec.ClearField(notification.FieldDateRead, field.TypeTime)
+		_spec.ClearField(entnotification.FieldDateRead, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Link(); ok {
-		_spec.SetField(notification.FieldLink, field.TypeString, value)
+		_spec.SetField(entnotification.FieldLink, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldLink); ok {
-		_spec.SetField(notification.FieldLink, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldLink); ok {
+		_spec.SetField(entnotification.FieldLink, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Mail(); ok {
-		_spec.SetField(notification.FieldMail, field.TypeBool, value)
+		_spec.SetField(entnotification.FieldMail, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldMail); ok {
-		_spec.SetField(notification.FieldMail, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldMail); ok {
+		_spec.SetField(entnotification.FieldMail, field.TypeBool, e)
 	}
 	if value, ok := _u.mutation.DateMailed(); ok {
-		_spec.SetField(notification.FieldDateMailed, field.TypeTime, value)
+		_spec.SetField(entnotification.FieldDateMailed, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldDateMailed); ok {
-		_spec.SetField(notification.FieldDateMailed, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldDateMailed); ok {
+		_spec.SetField(entnotification.FieldDateMailed, field.TypeTime, e)
 	}
 	if _u.mutation.DateMailedCleared() {
-		_spec.ClearField(notification.FieldDateMailed, field.TypeTime)
+		_spec.ClearField(entnotification.FieldDateMailed, field.TypeTime)
 	}
 	if value, ok := _u.mutation.MailTries(); ok {
-		_spec.SetField(notification.FieldMailTries, field.TypeUint32, value)
+		_spec.SetField(entnotification.FieldMailTries, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldMailTries); ok {
-		_spec.SetField(notification.FieldMailTries, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldMailTries); ok {
+		_spec.SetField(entnotification.FieldMailTries, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedMailTries(); ok {
-		_spec.AddField(notification.FieldMailTries, field.TypeUint32, value)
+		_spec.AddField(entnotification.FieldMailTries, field.TypeUint32, value)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(notification.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entnotification.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldDateUpdated); ok {
-		_spec.SetField(notification.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldDateUpdated); ok {
+		_spec.SetField(entnotification.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(notification.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entnotification.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{notification.Label}
+			err = &NotFoundError{entnotification.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -584,7 +584,7 @@ func (_u *NotificationUpdateOne) sqlSave(ctx context.Context) (_node *Notificati
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(notification.Table, notification.Columns, sqlgraph.NewFieldSpec(notification.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entnotification.Table, entnotification.Columns, sqlgraph.NewFieldSpec(entnotification.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Notification.id" for update`)}
@@ -592,12 +592,12 @@ func (_u *NotificationUpdateOne) sqlSave(ctx context.Context) (_node *Notificati
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, notification.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entnotification.FieldId)
 		for _, f := range fields {
-			if !notification.ValidColumn(f) {
+			if !entnotification.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != notification.FieldId {
+			if f != entnotification.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -610,79 +610,79 @@ func (_u *NotificationUpdateOne) sqlSave(ctx context.Context) (_node *Notificati
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(notification.FieldName, field.TypeString, value)
+		_spec.SetField(entnotification.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldName); ok {
-		_spec.SetField(notification.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldName); ok {
+		_spec.SetField(entnotification.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(notification.FieldDesc, field.TypeString, value)
+		_spec.SetField(entnotification.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldDesc); ok {
-		_spec.SetField(notification.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldDesc); ok {
+		_spec.SetField(entnotification.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(notification.FieldKind, field.TypeString, value)
+		_spec.SetField(entnotification.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldKind); ok {
-		_spec.SetField(notification.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldKind); ok {
+		_spec.SetField(entnotification.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.SubjectId(); ok {
-		_spec.SetField(notification.FieldSubjectId, field.TypeUuid, value)
+		_spec.SetField(entnotification.FieldSubjectId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldSubjectId); ok {
-		_spec.SetField(notification.FieldSubjectId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldSubjectId); ok {
+		_spec.SetField(entnotification.FieldSubjectId, field.TypeUuid, e)
 	}
 	if _u.mutation.SubjectIdCleared() {
-		_spec.ClearField(notification.FieldSubjectId, field.TypeUuid)
+		_spec.ClearField(entnotification.FieldSubjectId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DateRead(); ok {
-		_spec.SetField(notification.FieldDateRead, field.TypeTime, value)
+		_spec.SetField(entnotification.FieldDateRead, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldDateRead); ok {
-		_spec.SetField(notification.FieldDateRead, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldDateRead); ok {
+		_spec.SetField(entnotification.FieldDateRead, field.TypeTime, e)
 	}
 	if _u.mutation.DateReadCleared() {
-		_spec.ClearField(notification.FieldDateRead, field.TypeTime)
+		_spec.ClearField(entnotification.FieldDateRead, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Link(); ok {
-		_spec.SetField(notification.FieldLink, field.TypeString, value)
+		_spec.SetField(entnotification.FieldLink, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldLink); ok {
-		_spec.SetField(notification.FieldLink, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldLink); ok {
+		_spec.SetField(entnotification.FieldLink, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Mail(); ok {
-		_spec.SetField(notification.FieldMail, field.TypeBool, value)
+		_spec.SetField(entnotification.FieldMail, field.TypeBool, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldMail); ok {
-		_spec.SetField(notification.FieldMail, field.TypeBool, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldMail); ok {
+		_spec.SetField(entnotification.FieldMail, field.TypeBool, e)
 	}
 	if value, ok := _u.mutation.DateMailed(); ok {
-		_spec.SetField(notification.FieldDateMailed, field.TypeTime, value)
+		_spec.SetField(entnotification.FieldDateMailed, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldDateMailed); ok {
-		_spec.SetField(notification.FieldDateMailed, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldDateMailed); ok {
+		_spec.SetField(entnotification.FieldDateMailed, field.TypeTime, e)
 	}
 	if _u.mutation.DateMailedCleared() {
-		_spec.ClearField(notification.FieldDateMailed, field.TypeTime)
+		_spec.ClearField(entnotification.FieldDateMailed, field.TypeTime)
 	}
 	if value, ok := _u.mutation.MailTries(); ok {
-		_spec.SetField(notification.FieldMailTries, field.TypeUint32, value)
+		_spec.SetField(entnotification.FieldMailTries, field.TypeUint32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldMailTries); ok {
-		_spec.SetField(notification.FieldMailTries, field.TypeUint32, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldMailTries); ok {
+		_spec.SetField(entnotification.FieldMailTries, field.TypeUint32, e)
 	}
 	if value, ok := _u.mutation.AddedMailTries(); ok {
-		_spec.AddField(notification.FieldMailTries, field.TypeUint32, value)
+		_spec.AddField(entnotification.FieldMailTries, field.TypeUint32, value)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(notification.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entnotification.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(notification.FieldDateUpdated); ok {
-		_spec.SetField(notification.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entnotification.FieldDateUpdated); ok {
+		_spec.SetField(entnotification.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(notification.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entnotification.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Notification{config: _u.config}
@@ -690,7 +690,7 @@ func (_u *NotificationUpdateOne) sqlSave(ctx context.Context) (_node *Notificati
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{notification.Label}
+			err = &NotFoundError{entnotification.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

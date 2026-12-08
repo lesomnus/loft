@@ -10,9 +10,9 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/loft"
-	"github.com/lesomnus/loft/internal/ent/assettype"
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entassettype "github.com/lesomnus/loft/internal/ent/assettype"
+	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -67,7 +67,7 @@ func (e ItemModelEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -78,7 +78,7 @@ func (e ItemModelEdges) TypeOrErr() (*AssetType, error) {
 	if e.Type != nil {
 		return e.Type, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: assettype.Label}
+		return nil, &NotFoundError{label: entassettype.Label}
 	}
 	return nil, &NotLoadedError{edge: "type"}
 }
@@ -88,18 +88,18 @@ func (*ItemModel) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case itemmodel.FieldLabels:
+		case entitemmodel.FieldLabels:
 			values[i] = new([]byte)
-		case itemmodel.FieldName, itemmodel.FieldDesc, itemmodel.FieldMaker, itemmodel.FieldCode:
+		case entitemmodel.FieldName, entitemmodel.FieldDesc, entitemmodel.FieldMaker, entitemmodel.FieldCode:
 			values[i] = new(sql.NullString)
-		case itemmodel.FieldDateUpdated, itemmodel.FieldDateErased, itemmodel.FieldDateCreated:
+		case entitemmodel.FieldDateUpdated, entitemmodel.FieldDateErased, entitemmodel.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case itemmodel.FieldTypeId:
+		case entitemmodel.FieldTypeId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case itemmodel.FieldId, itemmodel.FieldTenantId:
+		case entitemmodel.FieldId, entitemmodel.FieldTenantId:
 			values[i] = new(uuid.UUID)
-		case itemmodel.FieldSpec:
-			values[i] = itemmodel.ValueScanner.Spec.ScanValue()
+		case entitemmodel.FieldSpec:
+			values[i] = entitemmodel.ValueScanner.Spec.ScanValue()
 		default:
 			values[i] = new(sql.UnknownType)
 		}
@@ -115,25 +115,25 @@ func (_m *ItemModel) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case itemmodel.FieldId:
+		case entitemmodel.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case itemmodel.FieldName:
+		case entitemmodel.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case itemmodel.FieldDesc:
+		case entitemmodel.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case itemmodel.FieldLabels:
+		case entitemmodel.FieldLabels:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field labels", values[i])
 			} else if value != nil && len(*value) > 0 {
@@ -141,50 +141,50 @@ func (_m *ItemModel) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field labels: %w", err)
 				}
 			}
-		case itemmodel.FieldMaker:
+		case entitemmodel.FieldMaker:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field maker", values[i])
 			} else if value.Valid {
 				_m.Maker = value.String
 			}
-		case itemmodel.FieldCode:
+		case entitemmodel.FieldCode:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field code", values[i])
 			} else if value.Valid {
 				_m.Code = value.String
 			}
-		case itemmodel.FieldSpec:
-			if value, err := itemmodel.ValueScanner.Spec.FromValue(values[i]); err != nil {
+		case entitemmodel.FieldSpec:
+			if value, err := entitemmodel.ValueScanner.Spec.FromValue(values[i]); err != nil {
 				return err
 			} else {
 				_m.Spec = value
 			}
-		case itemmodel.FieldDateUpdated:
+		case entitemmodel.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case itemmodel.FieldDateErased:
+		case entitemmodel.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case itemmodel.FieldDateCreated:
+		case entitemmodel.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case itemmodel.FieldTenantId:
+		case entitemmodel.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case itemmodel.FieldTypeId:
+		case entitemmodel.FieldTypeId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field type_id", values[i])
 			} else if value.Valid {

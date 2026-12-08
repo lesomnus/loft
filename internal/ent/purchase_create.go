@@ -9,9 +9,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/purchase"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+	entpurchase "github.com/lesomnus/loft/internal/ent/purchase"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -256,11 +256,11 @@ func (_c *PurchaseCreate) sqlSave(ctx context.Context) (*Purchase, error) {
 func (_c *PurchaseCreate) createSpec() (*Purchase, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Purchase{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(purchase.Table, sqlgraph.NewFieldSpec(purchase.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entpurchase.Table, sqlgraph.NewFieldSpec(entpurchase.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Purchase{config: _c.config}
-		_spec.Returning = purchase.Columns
+		_spec.Returning = entpurchase.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -275,58 +275,58 @@ func (_c *PurchaseCreate) createSpec() (*Purchase, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(purchase.FieldName, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(purchase.FieldDesc, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.Reference(); ok {
-		_spec.SetField(purchase.FieldReference, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldReference, field.TypeString, value)
 		_node.Reference = value
 	}
 	if value, ok := _c.mutation.Status(); ok {
-		_spec.SetField(purchase.FieldStatus, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldStatus, field.TypeString, value)
 		_node.Status = value
 	}
 	if value, ok := _c.mutation.DateOrdered(); ok {
-		_spec.SetField(purchase.FieldDateOrdered, field.TypeTime, value)
+		_spec.SetField(entpurchase.FieldDateOrdered, field.TypeTime, value)
 		_node.DateOrdered = value
 	}
 	if value, ok := _c.mutation.DateReceived(); ok {
-		_spec.SetField(purchase.FieldDateReceived, field.TypeTime, value)
+		_spec.SetField(entpurchase.FieldDateReceived, field.TypeTime, value)
 		_node.DateReceived = &value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(purchase.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entpurchase.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(purchase.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entpurchase.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(purchase.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entpurchase.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Currency(); ok {
-		_spec.SetField(purchase.FieldCurrency, field.TypeString, value)
+		_spec.SetField(entpurchase.FieldCurrency, field.TypeString, value)
 		_node.Currency = value
 	}
 	if value, ok := _c.mutation.Total(); ok {
-		_spec.SetField(purchase.FieldTotal, field.TypeInt64, value)
+		_spec.SetField(entpurchase.FieldTotal, field.TypeInt64, value)
 		_node.Total = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   purchase.TenantTable,
-			Columns: []string{purchase.TenantColumn},
+			Table:   entpurchase.TenantTable,
+			Columns: []string{entpurchase.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -339,11 +339,11 @@ func (_c *PurchaseCreate) createSpec() (*Purchase, *sqlgraph.CreateSpec) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   purchase.VendorTable,
-			Columns: []string{purchase.VendorColumn},
+			Table:   entpurchase.VendorTable,
+			Columns: []string{entpurchase.VendorColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

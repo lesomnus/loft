@@ -8,9 +8,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/custody"
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entcustody "github.com/lesomnus/loft/internal/ent/custody"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -73,7 +73,7 @@ func (e CustodyEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -84,7 +84,7 @@ func (e CustodyEdges) PartyOrErr() (*Party, error) {
 	if e.Party != nil {
 		return e.Party, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: party.Label}
+		return nil, &NotFoundError{label: entparty.Label}
 	}
 	return nil, &NotLoadedError{edge: "party"}
 }
@@ -94,15 +94,15 @@ func (*Custody) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case custody.FieldOverdueNoticed:
+		case entcustody.FieldOverdueNoticed:
 			values[i] = new(sql.NullBool)
-		case custody.FieldDesc, custody.FieldKind, custody.FieldStatus:
+		case entcustody.FieldDesc, entcustody.FieldKind, entcustody.FieldStatus:
 			values[i] = new(sql.NullString)
-		case custody.FieldDateIssued, custody.FieldDateDue, custody.FieldDateUpdated, custody.FieldDateErased, custody.FieldDateCreated, custody.FieldDateAcknowledged, custody.FieldDateReturned:
+		case entcustody.FieldDateIssued, entcustody.FieldDateDue, entcustody.FieldDateUpdated, entcustody.FieldDateErased, entcustody.FieldDateCreated, entcustody.FieldDateAcknowledged, entcustody.FieldDateReturned:
 			values[i] = new(sql.NullTime)
-		case custody.FieldReservationId, custody.FieldIssuedBy:
+		case entcustody.FieldReservationId, entcustody.FieldIssuedBy:
 			values[i] = new(sql.Null[uuid.UUID])
-		case custody.FieldId, custody.FieldTenantId, custody.FieldPartyId:
+		case entcustody.FieldId, entcustody.FieldTenantId, entcustody.FieldPartyId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -119,103 +119,103 @@ func (_m *Custody) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case custody.FieldId:
+		case entcustody.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case custody.FieldDesc:
+		case entcustody.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case custody.FieldKind:
+		case entcustody.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = value.String
 			}
-		case custody.FieldStatus:
+		case entcustody.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = value.String
 			}
-		case custody.FieldDateIssued:
+		case entcustody.FieldDateIssued:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_issued", values[i])
 			} else if value.Valid {
 				_m.DateIssued = value.Time
 			}
-		case custody.FieldDateDue:
+		case entcustody.FieldDateDue:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_due", values[i])
 			} else if value.Valid {
 				_m.DateDue = new(time.Time)
 				*_m.DateDue = value.Time
 			}
-		case custody.FieldDateUpdated:
+		case entcustody.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case custody.FieldDateErased:
+		case entcustody.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case custody.FieldDateCreated:
+		case entcustody.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case custody.FieldDateAcknowledged:
+		case entcustody.FieldDateAcknowledged:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_acknowledged", values[i])
 			} else if value.Valid {
 				_m.DateAcknowledged = new(time.Time)
 				*_m.DateAcknowledged = value.Time
 			}
-		case custody.FieldDateReturned:
+		case entcustody.FieldDateReturned:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_returned", values[i])
 			} else if value.Valid {
 				_m.DateReturned = new(time.Time)
 				*_m.DateReturned = value.Time
 			}
-		case custody.FieldReservationId:
+		case entcustody.FieldReservationId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field reservation_id", values[i])
 			} else if value.Valid {
 				_m.ReservationId = new(uuid.UUID)
 				*_m.ReservationId = value.V
 			}
-		case custody.FieldIssuedBy:
+		case entcustody.FieldIssuedBy:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field issued_by", values[i])
 			} else if value.Valid {
 				_m.IssuedBy = new(uuid.UUID)
 				*_m.IssuedBy = value.V
 			}
-		case custody.FieldOverdueNoticed:
+		case entcustody.FieldOverdueNoticed:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field overdue_noticed", values[i])
 			} else if value.Valid {
 				_m.OverdueNoticed = value.Bool
 			}
-		case custody.FieldTenantId:
+		case entcustody.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case custody.FieldPartyId:
+		case entcustody.FieldPartyId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field party_id", values[i])
 			} else if value != nil {

@@ -8,11 +8,11 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/party"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/tenant"
-	"github.com/lesomnus/loft/internal/ent/workorder"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
+	entworkorder "github.com/lesomnus/loft/internal/ent/workorder"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -23,7 +23,7 @@ import (
 type WorkOrderQuery struct {
 	config
 	ctx        *QueryContext
-	order      []workorder.OrderOption
+	order      []entworkorder.OrderOption
 	inters     []Interceptor
 	predicates []predicate.WorkOrder
 	withTenant *TenantQuery
@@ -61,7 +61,7 @@ func (_q *WorkOrderQuery) Unique(unique bool) *WorkOrderQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *WorkOrderQuery) Order(o ...workorder.OrderOption) *WorkOrderQuery {
+func (_q *WorkOrderQuery) Order(o ...entworkorder.OrderOption) *WorkOrderQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -78,9 +78,9 @@ func (_q *WorkOrderQuery) QueryTenant() *TenantQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(workorder.Table, workorder.FieldId, selector),
-			sqlgraph.To(tenant.Table, tenant.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, workorder.TenantTable, workorder.TenantColumn),
+			sqlgraph.From(entworkorder.Table, entworkorder.FieldId, selector),
+			sqlgraph.To(enttenant.Table, enttenant.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entworkorder.TenantTable, entworkorder.TenantColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -100,9 +100,9 @@ func (_q *WorkOrderQuery) QueryAsset() *AssetQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(workorder.Table, workorder.FieldId, selector),
-			sqlgraph.To(asset.Table, asset.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, workorder.AssetTable, workorder.AssetColumn),
+			sqlgraph.From(entworkorder.Table, entworkorder.FieldId, selector),
+			sqlgraph.To(entasset.Table, entasset.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entworkorder.AssetTable, entworkorder.AssetColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -122,9 +122,9 @@ func (_q *WorkOrderQuery) QueryVendor() *PartyQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(workorder.Table, workorder.FieldId, selector),
-			sqlgraph.To(party.Table, party.FieldId),
-			sqlgraph.Edge(sqlgraph.M2O, false, workorder.VendorTable, workorder.VendorColumn),
+			sqlgraph.From(entworkorder.Table, entworkorder.FieldId, selector),
+			sqlgraph.To(entparty.Table, entparty.FieldId),
+			sqlgraph.Edge(sqlgraph.M2O, false, entworkorder.VendorTable, entworkorder.VendorColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -140,7 +140,7 @@ func (_q *WorkOrderQuery) First(ctx context.Context) (*WorkOrder, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{workorder.Label}
+		return nil, &NotFoundError{entworkorder.Label}
 	}
 	return nodes[0], nil
 }
@@ -162,7 +162,7 @@ func (_q *WorkOrderQuery) FirstId(ctx context.Context) (id uuid.UUID, err error)
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{workorder.Label}
+		err = &NotFoundError{entworkorder.Label}
 		return
 	}
 	return ids[0], nil
@@ -189,9 +189,9 @@ func (_q *WorkOrderQuery) Only(ctx context.Context) (*WorkOrder, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{workorder.Label}
+		return nil, &NotFoundError{entworkorder.Label}
 	default:
-		return nil, &NotSingularError{workorder.Label}
+		return nil, &NotSingularError{entworkorder.Label}
 	}
 }
 
@@ -216,9 +216,9 @@ func (_q *WorkOrderQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error) 
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{workorder.Label}
+		err = &NotFoundError{entworkorder.Label}
 	default:
-		err = &NotSingularError{workorder.Label}
+		err = &NotSingularError{entworkorder.Label}
 	}
 	return
 }
@@ -257,7 +257,7 @@ func (_q *WorkOrderQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error) 
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(workorder.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entworkorder.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -321,7 +321,7 @@ func (_q *WorkOrderQuery) Clone() *WorkOrderQuery {
 	return &WorkOrderQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]workorder.OrderOption{}, _q.order...),
+		order:      append([]entworkorder.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.WorkOrder{}, _q.predicates...),
 		withTenant: _q.withTenant.Clone(),
@@ -378,14 +378,14 @@ func (_q *WorkOrderQuery) WithVendor(opts ...func(*PartyQuery)) *WorkOrderQuery 
 //	}
 //
 //	client.WorkOrder.Query().
-//		GroupBy(workorder.FieldName).
+//		GroupBy(entworkorder.FieldName).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *WorkOrderQuery) GroupBy(field string, fields ...string) *WorkOrderGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &WorkOrderGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = workorder.Label
+	grbuild.label = entworkorder.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -400,12 +400,12 @@ func (_q *WorkOrderQuery) GroupBy(field string, fields ...string) *WorkOrderGrou
 //	}
 //
 //	client.WorkOrder.Query().
-//		Select(workorder.FieldName).
+//		Select(entworkorder.FieldName).
 //		Scan(ctx, &v)
 func (_q *WorkOrderQuery) Select(fields ...string) *WorkOrderSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &WorkOrderSelect{WorkOrderQuery: _q}
-	sbuild.label = workorder.Label
+	sbuild.label = entworkorder.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -427,7 +427,7 @@ func (_q *WorkOrderQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !workorder.ValidColumn(f) {
+		if !entworkorder.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -506,7 +506,7 @@ func (_q *WorkOrderQuery) loadTenant(ctx context.Context, query *TenantQuery, no
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(tenant.IdIn(ids...))
+	query.Where(enttenant.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -535,7 +535,7 @@ func (_q *WorkOrderQuery) loadAsset(ctx context.Context, query *AssetQuery, node
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(asset.IdIn(ids...))
+	query.Where(entasset.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -564,7 +564,7 @@ func (_q *WorkOrderQuery) loadVendor(ctx context.Context, query *PartyQuery, nod
 	if len(ids) == 0 {
 		return nil
 	}
-	query.Where(party.IdIn(ids...))
+	query.Where(entparty.IdIn(ids...))
 	neighbors, err := query.All(ctx)
 	if err != nil {
 		return err
@@ -594,7 +594,7 @@ func (_q *WorkOrderQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *WorkOrderQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(workorder.Table, workorder.Columns, sqlgraph.NewFieldSpec(workorder.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entworkorder.Table, entworkorder.Columns, sqlgraph.NewFieldSpec(entworkorder.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -603,20 +603,20 @@ func (_q *WorkOrderQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, workorder.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entworkorder.FieldId)
 		for i := range fields {
-			if fields[i] != workorder.FieldId {
+			if fields[i] != entworkorder.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withTenant != nil {
-			_spec.Node.AddColumnOnce(workorder.FieldTenantId)
+			_spec.Node.AddColumnOnce(entworkorder.FieldTenantId)
 		}
 		if _q.withAsset != nil {
-			_spec.Node.AddColumnOnce(workorder.FieldAssetId)
+			_spec.Node.AddColumnOnce(entworkorder.FieldAssetId)
 		}
 		if _q.withVendor != nil {
-			_spec.Node.AddColumnOnce(workorder.FieldVendorId)
+			_spec.Node.AddColumnOnce(entworkorder.FieldVendorId)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -644,10 +644,10 @@ func (_q *WorkOrderQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *WorkOrderQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(workorder.Table)
+	t1 := builder.Table(entworkorder.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = workorder.Columns
+		columns = entworkorder.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

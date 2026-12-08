@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/tagcounter"
+	enttagcounter "github.com/lesomnus/loft/internal/ent/tagcounter"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -128,7 +128,7 @@ func (_u *TagCounterUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(tagcounter.Table, tagcounter.Columns, sqlgraph.NewFieldSpec(tagcounter.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(enttagcounter.Table, enttagcounter.Columns, sqlgraph.NewFieldSpec(enttagcounter.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -137,33 +137,33 @@ func (_u *TagCounterUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 	}
 	if value, ok := _u.mutation.Prefix(); ok {
-		_spec.SetField(tagcounter.FieldPrefix, field.TypeString, value)
+		_spec.SetField(enttagcounter.FieldPrefix, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tagcounter.FieldPrefix); ok {
-		_spec.SetField(tagcounter.FieldPrefix, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttagcounter.FieldPrefix); ok {
+		_spec.SetField(enttagcounter.FieldPrefix, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Last(); ok {
-		_spec.SetField(tagcounter.FieldLast, field.TypeUint64, value)
+		_spec.SetField(enttagcounter.FieldLast, field.TypeUint64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tagcounter.FieldLast); ok {
-		_spec.SetField(tagcounter.FieldLast, field.TypeUint64, e)
+	if e, ok := _u.mutation.FieldExpr(enttagcounter.FieldLast); ok {
+		_spec.SetField(enttagcounter.FieldLast, field.TypeUint64, e)
 	}
 	if value, ok := _u.mutation.AddedLast(); ok {
-		_spec.AddField(tagcounter.FieldLast, field.TypeUint64, value)
+		_spec.AddField(enttagcounter.FieldLast, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(tagcounter.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(enttagcounter.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tagcounter.FieldDateUpdated); ok {
-		_spec.SetField(tagcounter.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttagcounter.FieldDateUpdated); ok {
+		_spec.SetField(enttagcounter.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(tagcounter.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(enttagcounter.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{tagcounter.Label}
+			err = &NotFoundError{enttagcounter.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -294,7 +294,7 @@ func (_u *TagCounterUpdateOne) sqlSave(ctx context.Context) (_node *TagCounter, 
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(tagcounter.Table, tagcounter.Columns, sqlgraph.NewFieldSpec(tagcounter.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(enttagcounter.Table, enttagcounter.Columns, sqlgraph.NewFieldSpec(enttagcounter.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "TagCounter.id" for update`)}
@@ -302,12 +302,12 @@ func (_u *TagCounterUpdateOne) sqlSave(ctx context.Context) (_node *TagCounter, 
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, tagcounter.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, enttagcounter.FieldId)
 		for _, f := range fields {
-			if !tagcounter.ValidColumn(f) {
+			if !enttagcounter.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != tagcounter.FieldId {
+			if f != enttagcounter.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -320,28 +320,28 @@ func (_u *TagCounterUpdateOne) sqlSave(ctx context.Context) (_node *TagCounter, 
 		}
 	}
 	if value, ok := _u.mutation.Prefix(); ok {
-		_spec.SetField(tagcounter.FieldPrefix, field.TypeString, value)
+		_spec.SetField(enttagcounter.FieldPrefix, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tagcounter.FieldPrefix); ok {
-		_spec.SetField(tagcounter.FieldPrefix, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(enttagcounter.FieldPrefix); ok {
+		_spec.SetField(enttagcounter.FieldPrefix, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Last(); ok {
-		_spec.SetField(tagcounter.FieldLast, field.TypeUint64, value)
+		_spec.SetField(enttagcounter.FieldLast, field.TypeUint64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tagcounter.FieldLast); ok {
-		_spec.SetField(tagcounter.FieldLast, field.TypeUint64, e)
+	if e, ok := _u.mutation.FieldExpr(enttagcounter.FieldLast); ok {
+		_spec.SetField(enttagcounter.FieldLast, field.TypeUint64, e)
 	}
 	if value, ok := _u.mutation.AddedLast(); ok {
-		_spec.AddField(tagcounter.FieldLast, field.TypeUint64, value)
+		_spec.AddField(enttagcounter.FieldLast, field.TypeUint64, value)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(tagcounter.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(enttagcounter.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(tagcounter.FieldDateUpdated); ok {
-		_spec.SetField(tagcounter.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(enttagcounter.FieldDateUpdated); ok {
+		_spec.SetField(enttagcounter.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(tagcounter.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(enttagcounter.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &TagCounter{config: _u.config}
@@ -349,7 +349,7 @@ func (_u *TagCounterUpdateOne) sqlSave(ctx context.Context) (_node *TagCounter, 
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{tagcounter.Label}
+			err = &NotFoundError{enttagcounter.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

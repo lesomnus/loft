@@ -8,8 +8,6 @@ import (
 	errors "errors"
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
-	assettype "github.com/lesomnus/loft/internal/ent/assettype"
-	itemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -24,6 +22,11 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entAssetType "github.com/lesomnus/loft/internal/ent/assettype"
+	entItemModel "github.com/lesomnus/loft/internal/ent/itemmodel"
 )
 
 type AssetTypeServiceServer struct {
@@ -59,7 +62,7 @@ func AssetTypeNarrow(ctx context.Context, scope Scope, p predicate.AssetType) (p
 	ps := make([]predicate.AssetType, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, assettype.DateErasedIsNil())
+	ps = append(ps, entAssetType.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -79,7 +82,7 @@ func AssetTypeNarrow(ctx context.Context, scope Scope, p predicate.AssetType) (p
 	case 1:
 		return ps[0], nil
 	default:
-		return assettype.And(ps...), nil
+		return entAssetType.And(ps...), nil
 	}
 }
 
@@ -291,47 +294,47 @@ func (s AssetTypeServiceServer) Get(ctx context.Context, req *loft.AssetTypeGetR
 }
 
 func selectAssetTypeKey(q *ent.AssetTypeQuery) {
-	q.Select(assettype.FieldId)
+	q.Select(entAssetType.FieldId)
 }
 
 func AssetTypeSelectedFields(m *loft.AssetTypeSelect) []string {
 	if m.GetAll() {
-		return assettype.Columns
+		return entAssetType.Columns
 	}
 
-	vs := make([]string, 0, len(assettype.Columns))
+	vs := make([]string, 0, len(entAssetType.Columns))
 	{
-		vs = append(vs, assettype.FieldId)
+		vs = append(vs, entAssetType.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, assettype.FieldName)
+		vs = append(vs, entAssetType.FieldName)
 	}
 	if m.GetDesc() {
-		vs = append(vs, assettype.FieldDesc)
+		vs = append(vs, entAssetType.FieldDesc)
 	}
 	if m.GetLabels() {
-		vs = append(vs, assettype.FieldLabels)
+		vs = append(vs, entAssetType.FieldLabels)
 	}
 	if m.GetParentId() {
-		vs = append(vs, assettype.FieldParentId)
+		vs = append(vs, entAssetType.FieldParentId)
 	}
 	if m.GetKind() {
-		vs = append(vs, assettype.FieldKind)
+		vs = append(vs, entAssetType.FieldKind)
 	}
 	if m.GetSpec() {
-		vs = append(vs, assettype.FieldSpec)
+		vs = append(vs, entAssetType.FieldSpec)
 	}
 	if m.GetSchemaVersion() {
-		vs = append(vs, assettype.FieldSchemaVersion)
+		vs = append(vs, entAssetType.FieldSchemaVersion)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, assettype.FieldDateUpdated)
+		vs = append(vs, entAssetType.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, assettype.FieldDateErased)
+		vs = append(vs, entAssetType.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, assettype.FieldDateCreated)
+		vs = append(vs, entAssetType.FieldDateCreated)
 	}
 
 	return vs
@@ -423,7 +426,7 @@ func AssetTypeGetKey(ctx context.Context, db *ent.Client, ref *loft.AssetTypeRef
 var assetTypeOrmEntity = ormpatch.MustEntityOf(loft.File_loft_catalog_proto, "AssetType")
 
 var assetTypePatchColumns = entpatch.Columns{
-	1: assettype.FieldId, 2: assettype.TenantColumn, 5: assettype.FieldName, 6: assettype.FieldDesc, 7: assettype.FieldLabels, 8: assettype.FieldParentId, 9: assettype.FieldKind, 10: assettype.FieldSpec, 11: assettype.FieldSchemaVersion, 13: assettype.FieldDateUpdated, 14: assettype.FieldDateErased, 15: assettype.FieldDateCreated}
+	1: entAssetType.FieldId, 2: entAssetType.TenantColumn, 5: entAssetType.FieldName, 6: entAssetType.FieldDesc, 7: entAssetType.FieldLabels, 8: entAssetType.FieldParentId, 9: entAssetType.FieldKind, 10: entAssetType.FieldSpec, 11: entAssetType.FieldSchemaVersion, 13: entAssetType.FieldDateUpdated, 14: entAssetType.FieldDateErased, 15: entAssetType.FieldDateCreated}
 
 func (s AssetTypeServiceServer) apply(ctx context.Context, ref *loft.AssetTypeRef, doc *patchpb.Patch, by string) (*loft.AssetType, error) {
 	plan := &ormpatch.Plan{Entity: assetTypeOrmEntity}
@@ -469,7 +472,7 @@ func (s AssetTypeServiceServer) apply(ctx context.Context, ref *loft.AssetTypeRe
 	}
 	at := &loft.AssetTypeRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, assettype.IdEQ(k))
+	p, err := s.narrow(ctx, entAssetType.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -592,7 +595,7 @@ func (s AssetTypeServiceServer) Erase(ctx context.Context, req *loft.AssetTypeRe
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.AssetType.Query().Where(p).Select(assettype.FieldId).Only(ctx)
+			v, err = st.Db.AssetType.Query().Where(p).Select(entAssetType.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -605,7 +608,7 @@ func (s AssetTypeServiceServer) Erase(ctx context.Context, req *loft.AssetTypeRe
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = assettype.And(p, assettype.IdEQ(v.Id))
+		p = entAssetType.And(p, entAssetType.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -650,7 +653,7 @@ func AssetTypePick(req *loft.AssetTypeRef) (predicate.AssetType, error) {
 		return nil, err
 	}
 
-	return assettype.And(assettype.DateErasedIsNil(), p), nil
+	return entAssetType.And(entAssetType.DateErasedIsNil(), p), nil
 }
 
 func pickAssetType(req *loft.AssetTypeRef) (predicate.AssetType, error) {
@@ -659,7 +662,7 @@ func pickAssetType(req *loft.AssetTypeRef) (predicate.AssetType, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return assettype.IdEQ(v), nil
+			return entAssetType.IdEQ(v), nil
 		}
 	case loft.AssetTypeRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: AssetType")
@@ -701,7 +704,7 @@ func ItemModelNarrow(ctx context.Context, scope Scope, p predicate.ItemModel) (p
 	ps := make([]predicate.ItemModel, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, itemmodel.DateErasedIsNil())
+	ps = append(ps, entItemModel.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -721,7 +724,7 @@ func ItemModelNarrow(ctx context.Context, scope Scope, p predicate.ItemModel) (p
 	case 1:
 		return ps[0], nil
 	default:
-		return itemmodel.And(ps...), nil
+		return entItemModel.And(ps...), nil
 	}
 }
 
@@ -950,44 +953,44 @@ func (s ItemModelServiceServer) Get(ctx context.Context, req *loft.ItemModelGetR
 }
 
 func selectItemModelKey(q *ent.ItemModelQuery) {
-	q.Select(itemmodel.FieldId)
+	q.Select(entItemModel.FieldId)
 }
 
 func ItemModelSelectedFields(m *loft.ItemModelSelect) []string {
 	if m.GetAll() {
-		return itemmodel.Columns
+		return entItemModel.Columns
 	}
 
-	vs := make([]string, 0, len(itemmodel.Columns))
+	vs := make([]string, 0, len(entItemModel.Columns))
 	{
-		vs = append(vs, itemmodel.FieldId)
+		vs = append(vs, entItemModel.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, itemmodel.FieldName)
+		vs = append(vs, entItemModel.FieldName)
 	}
 	if m.GetDesc() {
-		vs = append(vs, itemmodel.FieldDesc)
+		vs = append(vs, entItemModel.FieldDesc)
 	}
 	if m.GetLabels() {
-		vs = append(vs, itemmodel.FieldLabels)
+		vs = append(vs, entItemModel.FieldLabels)
 	}
 	if m.GetMaker() {
-		vs = append(vs, itemmodel.FieldMaker)
+		vs = append(vs, entItemModel.FieldMaker)
 	}
 	if m.GetCode() {
-		vs = append(vs, itemmodel.FieldCode)
+		vs = append(vs, entItemModel.FieldCode)
 	}
 	if m.GetSpec() {
-		vs = append(vs, itemmodel.FieldSpec)
+		vs = append(vs, entItemModel.FieldSpec)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, itemmodel.FieldDateUpdated)
+		vs = append(vs, entItemModel.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, itemmodel.FieldDateErased)
+		vs = append(vs, entItemModel.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, itemmodel.FieldDateCreated)
+		vs = append(vs, entItemModel.FieldDateCreated)
 	}
 
 	return vs
@@ -1104,7 +1107,7 @@ func ItemModelGetKey(ctx context.Context, db *ent.Client, ref *loft.ItemModelRef
 var itemModelOrmEntity = ormpatch.MustEntityOf(loft.File_loft_catalog_proto, "ItemModel")
 
 var itemModelPatchColumns = entpatch.Columns{
-	1: itemmodel.FieldId, 2: itemmodel.TenantColumn, 5: itemmodel.FieldName, 6: itemmodel.FieldDesc, 7: itemmodel.FieldLabels, 8: itemmodel.FieldMaker, 9: itemmodel.FieldCode, 10: itemmodel.TypeColumn, 11: itemmodel.FieldSpec, 13: itemmodel.FieldDateUpdated, 14: itemmodel.FieldDateErased, 15: itemmodel.FieldDateCreated}
+	1: entItemModel.FieldId, 2: entItemModel.TenantColumn, 5: entItemModel.FieldName, 6: entItemModel.FieldDesc, 7: entItemModel.FieldLabels, 8: entItemModel.FieldMaker, 9: entItemModel.FieldCode, 10: entItemModel.TypeColumn, 11: entItemModel.FieldSpec, 13: entItemModel.FieldDateUpdated, 14: entItemModel.FieldDateErased, 15: entItemModel.FieldDateCreated}
 
 func (s ItemModelServiceServer) apply(ctx context.Context, ref *loft.ItemModelRef, doc *patchpb.Patch, by string) (*loft.ItemModel, error) {
 	plan := &ormpatch.Plan{Entity: itemModelOrmEntity}
@@ -1150,7 +1153,7 @@ func (s ItemModelServiceServer) apply(ctx context.Context, ref *loft.ItemModelRe
 	}
 	at := &loft.ItemModelRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, itemmodel.IdEQ(k))
+	p, err := s.narrow(ctx, entItemModel.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -1273,7 +1276,7 @@ func (s ItemModelServiceServer) Erase(ctx context.Context, req *loft.ItemModelRe
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.ItemModel.Query().Where(p).Select(itemmodel.FieldId).Only(ctx)
+			v, err = st.Db.ItemModel.Query().Where(p).Select(entItemModel.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -1286,7 +1289,7 @@ func (s ItemModelServiceServer) Erase(ctx context.Context, req *loft.ItemModelRe
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = itemmodel.And(p, itemmodel.IdEQ(v.Id))
+		p = entItemModel.And(p, entItemModel.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -1331,7 +1334,7 @@ func ItemModelPick(req *loft.ItemModelRef) (predicate.ItemModel, error) {
 		return nil, err
 	}
 
-	return itemmodel.And(itemmodel.DateErasedIsNil(), p), nil
+	return entItemModel.And(entItemModel.DateErasedIsNil(), p), nil
 }
 
 func pickItemModel(req *loft.ItemModelRef) (predicate.ItemModel, error) {
@@ -1340,7 +1343,7 @@ func pickItemModel(req *loft.ItemModelRef) (predicate.ItemModel, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return itemmodel.IdEQ(v), nil
+			return entItemModel.IdEQ(v), nil
 		}
 	case loft.ItemModelRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: ItemModel")

@@ -8,8 +8,6 @@ import (
 	errors "errors"
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
-	custody "github.com/lesomnus/loft/internal/ent/custody"
-	custodyline "github.com/lesomnus/loft/internal/ent/custodyline"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
@@ -23,6 +21,11 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entCustody "github.com/lesomnus/loft/internal/ent/custody"
+	entCustodyLine "github.com/lesomnus/loft/internal/ent/custodyline"
 )
 
 type CustodyServiceServer struct {
@@ -58,7 +61,7 @@ func CustodyNarrow(ctx context.Context, scope Scope, p predicate.Custody) (predi
 	ps := make([]predicate.Custody, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, custody.DateErasedIsNil())
+	ps = append(ps, entCustody.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -78,7 +81,7 @@ func CustodyNarrow(ctx context.Context, scope Scope, p predicate.Custody) (predi
 	case 1:
 		return ps[0], nil
 	default:
-		return custody.And(ps...), nil
+		return entCustody.And(ps...), nil
 	}
 }
 
@@ -327,56 +330,56 @@ func (s CustodyServiceServer) Get(ctx context.Context, req *loft.CustodyGetReque
 }
 
 func selectCustodyKey(q *ent.CustodyQuery) {
-	q.Select(custody.FieldId)
+	q.Select(entCustody.FieldId)
 }
 
 func CustodySelectedFields(m *loft.CustodySelect) []string {
 	if m.GetAll() {
-		return custody.Columns
+		return entCustody.Columns
 	}
 
-	vs := make([]string, 0, len(custody.Columns))
+	vs := make([]string, 0, len(entCustody.Columns))
 	{
-		vs = append(vs, custody.FieldId)
+		vs = append(vs, entCustody.FieldId)
 	}
 	if m.GetDesc() {
-		vs = append(vs, custody.FieldDesc)
+		vs = append(vs, entCustody.FieldDesc)
 	}
 	if m.GetKind() {
-		vs = append(vs, custody.FieldKind)
+		vs = append(vs, entCustody.FieldKind)
 	}
 	if m.GetStatus() {
-		vs = append(vs, custody.FieldStatus)
+		vs = append(vs, entCustody.FieldStatus)
 	}
 	if m.GetDateIssued() {
-		vs = append(vs, custody.FieldDateIssued)
+		vs = append(vs, entCustody.FieldDateIssued)
 	}
 	if m.GetDateDue() {
-		vs = append(vs, custody.FieldDateDue)
+		vs = append(vs, entCustody.FieldDateDue)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, custody.FieldDateUpdated)
+		vs = append(vs, entCustody.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, custody.FieldDateErased)
+		vs = append(vs, entCustody.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, custody.FieldDateCreated)
+		vs = append(vs, entCustody.FieldDateCreated)
 	}
 	if m.GetDateAcknowledged() {
-		vs = append(vs, custody.FieldDateAcknowledged)
+		vs = append(vs, entCustody.FieldDateAcknowledged)
 	}
 	if m.GetDateReturned() {
-		vs = append(vs, custody.FieldDateReturned)
+		vs = append(vs, entCustody.FieldDateReturned)
 	}
 	if m.GetReservationId() {
-		vs = append(vs, custody.FieldReservationId)
+		vs = append(vs, entCustody.FieldReservationId)
 	}
 	if m.GetIssuedBy() {
-		vs = append(vs, custody.FieldIssuedBy)
+		vs = append(vs, entCustody.FieldIssuedBy)
 	}
 	if m.GetOverdueNoticed() {
-		vs = append(vs, custody.FieldOverdueNoticed)
+		vs = append(vs, entCustody.FieldOverdueNoticed)
 	}
 
 	return vs
@@ -483,7 +486,7 @@ func CustodyGetKey(ctx context.Context, db *ent.Client, ref *loft.CustodyRef) (u
 var custodyOrmEntity = ormpatch.MustEntityOf(loft.File_loft_custody_proto, "Custody")
 
 var custodyPatchColumns = entpatch.Columns{
-	1: custody.FieldId, 2: custody.TenantColumn, 6: custody.FieldDesc, 8: custody.PartyColumn, 9: custody.FieldKind, 10: custody.FieldStatus, 11: custody.FieldDateIssued, 12: custody.FieldDateDue, 13: custody.FieldDateUpdated, 14: custody.FieldDateErased, 15: custody.FieldDateCreated, 16: custody.FieldDateAcknowledged, 17: custody.FieldDateReturned, 18: custody.FieldReservationId, 19: custody.FieldIssuedBy, 20: custody.FieldOverdueNoticed}
+	1: entCustody.FieldId, 2: entCustody.TenantColumn, 6: entCustody.FieldDesc, 8: entCustody.PartyColumn, 9: entCustody.FieldKind, 10: entCustody.FieldStatus, 11: entCustody.FieldDateIssued, 12: entCustody.FieldDateDue, 13: entCustody.FieldDateUpdated, 14: entCustody.FieldDateErased, 15: entCustody.FieldDateCreated, 16: entCustody.FieldDateAcknowledged, 17: entCustody.FieldDateReturned, 18: entCustody.FieldReservationId, 19: entCustody.FieldIssuedBy, 20: entCustody.FieldOverdueNoticed}
 
 func (s CustodyServiceServer) apply(ctx context.Context, ref *loft.CustodyRef, doc *patchpb.Patch, by string) (*loft.Custody, error) {
 	plan := &ormpatch.Plan{Entity: custodyOrmEntity}
@@ -529,7 +532,7 @@ func (s CustodyServiceServer) apply(ctx context.Context, ref *loft.CustodyRef, d
 	}
 	at := &loft.CustodyRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, custody.IdEQ(k))
+	p, err := s.narrow(ctx, entCustody.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -652,7 +655,7 @@ func (s CustodyServiceServer) Erase(ctx context.Context, req *loft.CustodyRef) (
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Custody.Query().Where(p).Select(custody.FieldId).Only(ctx)
+			v, err = st.Db.Custody.Query().Where(p).Select(entCustody.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -665,7 +668,7 @@ func (s CustodyServiceServer) Erase(ctx context.Context, req *loft.CustodyRef) (
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = custody.And(p, custody.IdEQ(v.Id))
+		p = entCustody.And(p, entCustody.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -710,7 +713,7 @@ func CustodyPick(req *loft.CustodyRef) (predicate.Custody, error) {
 		return nil, err
 	}
 
-	return custody.And(custody.DateErasedIsNil(), p), nil
+	return entCustody.And(entCustody.DateErasedIsNil(), p), nil
 }
 
 func pickCustody(req *loft.CustodyRef) (predicate.Custody, error) {
@@ -719,7 +722,7 @@ func pickCustody(req *loft.CustodyRef) (predicate.Custody, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return custody.IdEQ(v), nil
+			return entCustody.IdEQ(v), nil
 		}
 	case loft.CustodyRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Custody")
@@ -777,7 +780,7 @@ func CustodyLineNarrow(ctx context.Context, scope Scope, p predicate.CustodyLine
 	case 1:
 		return ps[0], nil
 	default:
-		return custodyline.And(ps...), nil
+		return entCustodyLine.And(ps...), nil
 	}
 }
 
@@ -1054,41 +1057,41 @@ func (s CustodyLineServiceServer) Get(ctx context.Context, req *loft.CustodyLine
 }
 
 func selectCustodyLineKey(q *ent.CustodyLineQuery) {
-	q.Select(custodyline.FieldId)
+	q.Select(entCustodyLine.FieldId)
 }
 
 func CustodyLineSelectedFields(m *loft.CustodyLineSelect) []string {
 	if m.GetAll() {
-		return custodyline.Columns
+		return entCustodyLine.Columns
 	}
 
-	vs := make([]string, 0, len(custodyline.Columns))
+	vs := make([]string, 0, len(entCustodyLine.Columns))
 	{
-		vs = append(vs, custodyline.FieldId)
+		vs = append(vs, entCustodyLine.FieldId)
 	}
 	if m.GetQuantity() {
-		vs = append(vs, custodyline.FieldQuantity)
+		vs = append(vs, entCustodyLine.FieldQuantity)
 	}
 	if m.GetReturnedQuantity() {
-		vs = append(vs, custodyline.FieldReturnedQuantity)
+		vs = append(vs, entCustodyLine.FieldReturnedQuantity)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, custodyline.FieldDateUpdated)
+		vs = append(vs, entCustodyLine.FieldDateUpdated)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, custodyline.FieldDateCreated)
+		vs = append(vs, entCustodyLine.FieldDateCreated)
 	}
 	if m.GetDateOut() {
-		vs = append(vs, custodyline.FieldDateOut)
+		vs = append(vs, entCustodyLine.FieldDateOut)
 	}
 	if m.GetDateReturned() {
-		vs = append(vs, custodyline.FieldDateReturned)
+		vs = append(vs, entCustodyLine.FieldDateReturned)
 	}
 	if m.GetConditionOut() {
-		vs = append(vs, custodyline.FieldConditionOut)
+		vs = append(vs, entCustodyLine.FieldConditionOut)
 	}
 	if m.GetConditionIn() {
-		vs = append(vs, custodyline.FieldConditionIn)
+		vs = append(vs, entCustodyLine.FieldConditionIn)
 	}
 
 	return vs
@@ -1225,7 +1228,7 @@ func CustodyLineGetKey(ctx context.Context, db *ent.Client, ref *loft.CustodyLin
 var custodyLineOrmEntity = ormpatch.MustEntityOf(loft.File_loft_custody_proto, "CustodyLine")
 
 var custodyLinePatchColumns = entpatch.Columns{
-	1: custodyline.FieldId, 2: custodyline.TenantColumn, 8: custodyline.CustodyColumn, 9: custodyline.AssetColumn, 10: custodyline.StockColumn, 11: custodyline.FieldQuantity, 12: custodyline.FieldReturnedQuantity, 13: custodyline.FieldDateUpdated, 15: custodyline.FieldDateCreated, 16: custodyline.FieldDateOut, 17: custodyline.FieldDateReturned, 18: custodyline.FieldConditionOut, 19: custodyline.FieldConditionIn}
+	1: entCustodyLine.FieldId, 2: entCustodyLine.TenantColumn, 8: entCustodyLine.CustodyColumn, 9: entCustodyLine.AssetColumn, 10: entCustodyLine.StockColumn, 11: entCustodyLine.FieldQuantity, 12: entCustodyLine.FieldReturnedQuantity, 13: entCustodyLine.FieldDateUpdated, 15: entCustodyLine.FieldDateCreated, 16: entCustodyLine.FieldDateOut, 17: entCustodyLine.FieldDateReturned, 18: entCustodyLine.FieldConditionOut, 19: entCustodyLine.FieldConditionIn}
 
 func (s CustodyLineServiceServer) apply(ctx context.Context, ref *loft.CustodyLineRef, doc *patchpb.Patch, by string) (*loft.CustodyLine, error) {
 	plan := &ormpatch.Plan{Entity: custodyLineOrmEntity}
@@ -1271,7 +1274,7 @@ func (s CustodyLineServiceServer) apply(ctx context.Context, ref *loft.CustodyLi
 	}
 	at := &loft.CustodyLineRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, custodyline.IdEQ(k))
+	p, err := s.narrow(ctx, entCustodyLine.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -1394,7 +1397,7 @@ func (s CustodyLineServiceServer) Erase(ctx context.Context, req *loft.CustodyLi
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.CustodyLine.Query().Where(p).Select(custodyline.FieldId).Only(ctx)
+			v, err = st.Db.CustodyLine.Query().Where(p).Select(entCustodyLine.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -1407,7 +1410,7 @@ func (s CustodyLineServiceServer) Erase(ctx context.Context, req *loft.CustodyLi
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = custodyline.And(p, custodyline.IdEQ(v.Id))
+		p = entCustodyLine.And(p, entCustodyLine.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -1443,7 +1446,7 @@ func CustodyLinePick(req *loft.CustodyLineRef) (predicate.CustodyLine, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return custodyline.IdEQ(v), nil
+			return entCustodyLine.IdEQ(v), nil
 		}
 	case loft.CustodyLineRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: CustodyLine")

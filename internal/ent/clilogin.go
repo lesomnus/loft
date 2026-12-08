@@ -8,7 +8,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/clilogin"
+	entclilogin "github.com/lesomnus/loft/internal/ent/clilogin"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -50,15 +50,15 @@ func (*CliLogin) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case clilogin.FieldSecret, clilogin.FieldGrant:
+		case entclilogin.FieldSecret, entclilogin.FieldGrant:
 			values[i] = new([]byte)
-		case clilogin.FieldCode, clilogin.FieldClient, clilogin.FieldOrigin, clilogin.FieldAddress, clilogin.FieldState:
+		case entclilogin.FieldCode, entclilogin.FieldClient, entclilogin.FieldOrigin, entclilogin.FieldAddress, entclilogin.FieldState:
 			values[i] = new(sql.NullString)
-		case clilogin.FieldDateExpired, clilogin.FieldDateUpdated, clilogin.FieldDateErased, clilogin.FieldDateCreated:
+		case entclilogin.FieldDateExpired, entclilogin.FieldDateUpdated, entclilogin.FieldDateErased, entclilogin.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case clilogin.FieldHolder:
+		case entclilogin.FieldHolder:
 			values[i] = new(sql.Null[uuid.UUID])
-		case clilogin.FieldId:
+		case entclilogin.FieldId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -75,13 +75,13 @@ func (_m *CliLogin) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case clilogin.FieldId:
+		case entclilogin.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case clilogin.FieldSecret:
+		case entclilogin.FieldSecret:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field secret", values[i])
 			} else if value != nil {
@@ -90,38 +90,38 @@ func (_m *CliLogin) assignValues(columns []string, values []any) error {
 					_m.Secret = []byte{}
 				}
 			}
-		case clilogin.FieldCode:
+		case entclilogin.FieldCode:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field code", values[i])
 			} else if value.Valid {
 				_m.Code = value.String
 			}
-		case clilogin.FieldClient:
+		case entclilogin.FieldClient:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field client", values[i])
 			} else if value.Valid {
 				_m.Client = value.String
 			}
-		case clilogin.FieldOrigin:
+		case entclilogin.FieldOrigin:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field origin", values[i])
 			} else if value.Valid {
 				_m.Origin = value.String
 			}
-		case clilogin.FieldAddress:
+		case entclilogin.FieldAddress:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field address", values[i])
 			} else if value.Valid {
 				_m.Address = value.String
 			}
-		case clilogin.FieldHolder:
+		case entclilogin.FieldHolder:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field holder", values[i])
 			} else if value.Valid {
 				_m.Holder = new(uuid.UUID)
 				*_m.Holder = value.V
 			}
-		case clilogin.FieldGrant:
+		case entclilogin.FieldGrant:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field grant", values[i])
 			} else if value != nil {
@@ -130,32 +130,32 @@ func (_m *CliLogin) assignValues(columns []string, values []any) error {
 					_m.Grant = []byte{}
 				}
 			}
-		case clilogin.FieldState:
+		case entclilogin.FieldState:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field state", values[i])
 			} else if value.Valid {
 				_m.State = value.String
 			}
-		case clilogin.FieldDateExpired:
+		case entclilogin.FieldDateExpired:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_expired", values[i])
 			} else if value.Valid {
 				_m.DateExpired = value.Time
 			}
-		case clilogin.FieldDateUpdated:
+		case entclilogin.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case clilogin.FieldDateErased:
+		case entclilogin.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case clilogin.FieldDateCreated:
+		case entclilogin.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {

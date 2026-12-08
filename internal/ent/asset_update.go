@@ -9,10 +9,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/assettype"
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
-	"github.com/lesomnus/loft/internal/ent/party"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entassettype "github.com/lesomnus/loft/internal/ent/assettype"
+	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -441,7 +441,7 @@ func (_u *AssetUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(asset.Table, asset.Columns, sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entasset.Table, entasset.Columns, sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -450,140 +450,140 @@ func (_u *AssetUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(asset.FieldName, field.TypeString, value)
+		_spec.SetField(entasset.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldName); ok {
-		_spec.SetField(asset.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldName); ok {
+		_spec.SetField(entasset.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(asset.FieldDesc, field.TypeString, value)
+		_spec.SetField(entasset.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldDesc); ok {
-		_spec.SetField(asset.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldDesc); ok {
+		_spec.SetField(entasset.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Labels(); ok {
-		_spec.SetField(asset.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entasset.FieldLabels, field.TypeJson, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldLabels); ok {
-		_spec.SetField(asset.FieldLabels, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldLabels); ok {
+		_spec.SetField(entasset.FieldLabels, field.TypeJson, e)
 	}
 	if _u.mutation.LabelsCleared() {
-		_spec.ClearField(asset.FieldLabels, field.TypeJson)
+		_spec.ClearField(entasset.FieldLabels, field.TypeJson)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(asset.FieldKind, field.TypeString, value)
+		_spec.SetField(entasset.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldKind); ok {
-		_spec.SetField(asset.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldKind); ok {
+		_spec.SetField(entasset.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Tag(); ok {
-		_spec.SetField(asset.FieldTag, field.TypeString, value)
+		_spec.SetField(entasset.FieldTag, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldTag); ok {
-		_spec.SetField(asset.FieldTag, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldTag); ok {
+		_spec.SetField(entasset.FieldTag, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Serial(); ok {
-		_spec.SetField(asset.FieldSerial, field.TypeString, value)
+		_spec.SetField(entasset.FieldSerial, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldSerial); ok {
-		_spec.SetField(asset.FieldSerial, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldSerial); ok {
+		_spec.SetField(entasset.FieldSerial, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(asset.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entasset.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldDateUpdated); ok {
-		_spec.SetField(asset.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldDateUpdated); ok {
+		_spec.SetField(entasset.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(asset.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entasset.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldDateErased); ok {
-		_spec.SetField(asset.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldDateErased); ok {
+		_spec.SetField(entasset.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(asset.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entasset.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(asset.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entasset.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(asset.FieldStatus, field.TypeString, value)
+		_spec.SetField(entasset.FieldStatus, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldStatus); ok {
-		_spec.SetField(asset.FieldStatus, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldStatus); ok {
+		_spec.SetField(entasset.FieldStatus, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Condition(); ok {
-		_spec.SetField(asset.FieldCondition, field.TypeString, value)
+		_spec.SetField(entasset.FieldCondition, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldCondition); ok {
-		_spec.SetField(asset.FieldCondition, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldCondition); ok {
+		_spec.SetField(entasset.FieldCondition, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.ParentId(); ok {
-		_spec.SetField(asset.FieldParentId, field.TypeUuid, value)
+		_spec.SetField(entasset.FieldParentId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldParentId); ok {
-		_spec.SetField(asset.FieldParentId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldParentId); ok {
+		_spec.SetField(entasset.FieldParentId, field.TypeUuid, e)
 	}
 	if _u.mutation.ParentIdCleared() {
-		_spec.ClearField(asset.FieldParentId, field.TypeUuid)
+		_spec.ClearField(entasset.FieldParentId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.PlacementMode(); ok {
-		_spec.SetField(asset.FieldPlacementMode, field.TypeString, value)
+		_spec.SetField(entasset.FieldPlacementMode, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldPlacementMode); ok {
-		_spec.SetField(asset.FieldPlacementMode, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldPlacementMode); ok {
+		_spec.SetField(entasset.FieldPlacementMode, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Slot(); ok {
-		_spec.SetField(asset.FieldSlot, field.TypeString, value)
+		_spec.SetField(entasset.FieldSlot, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldSlot); ok {
-		_spec.SetField(asset.FieldSlot, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldSlot); ok {
+		_spec.SetField(entasset.FieldSlot, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Attributes(); ok {
-		_spec.SetField(asset.FieldAttributes, field.TypeJson, value)
+		_spec.SetField(entasset.FieldAttributes, field.TypeJson, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldAttributes); ok {
-		_spec.SetField(asset.FieldAttributes, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldAttributes); ok {
+		_spec.SetField(entasset.FieldAttributes, field.TypeJson, e)
 	}
 	if _u.mutation.AttributesCleared() {
-		_spec.ClearField(asset.FieldAttributes, field.TypeJson)
+		_spec.ClearField(entasset.FieldAttributes, field.TypeJson)
 	}
 	if value, ok := _u.mutation.DateAcquired(); ok {
-		_spec.SetField(asset.FieldDateAcquired, field.TypeTime, value)
+		_spec.SetField(entasset.FieldDateAcquired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldDateAcquired); ok {
-		_spec.SetField(asset.FieldDateAcquired, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldDateAcquired); ok {
+		_spec.SetField(entasset.FieldDateAcquired, field.TypeTime, e)
 	}
 	if _u.mutation.DateAcquiredCleared() {
-		_spec.ClearField(asset.FieldDateAcquired, field.TypeTime)
+		_spec.ClearField(entasset.FieldDateAcquired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateDisposed(); ok {
-		_spec.SetField(asset.FieldDateDisposed, field.TypeTime, value)
+		_spec.SetField(entasset.FieldDateDisposed, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldDateDisposed); ok {
-		_spec.SetField(asset.FieldDateDisposed, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldDateDisposed); ok {
+		_spec.SetField(entasset.FieldDateDisposed, field.TypeTime, e)
 	}
 	if _u.mutation.DateDisposedCleared() {
-		_spec.ClearField(asset.FieldDateDisposed, field.TypeTime)
+		_spec.ClearField(entasset.FieldDateDisposed, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ContentVersion(); ok {
-		_spec.SetField(asset.FieldContentVersion, field.TypeUint64, value)
+		_spec.SetField(entasset.FieldContentVersion, field.TypeUint64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldContentVersion); ok {
-		_spec.SetField(asset.FieldContentVersion, field.TypeUint64, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldContentVersion); ok {
+		_spec.SetField(entasset.FieldContentVersion, field.TypeUint64, e)
 	}
 	if value, ok := _u.mutation.AddedContentVersion(); ok {
-		_spec.AddField(asset.FieldContentVersion, field.TypeUint64, value)
+		_spec.AddField(entasset.FieldContentVersion, field.TypeUint64, value)
 	}
 	if _u.mutation.TypeCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.TypeTable,
-			Columns: []string{asset.TypeColumn},
+			Table:   entasset.TypeTable,
+			Columns: []string{entasset.TypeColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(assettype.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entassettype.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -592,11 +592,11 @@ func (_u *AssetUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.TypeTable,
-			Columns: []string{asset.TypeColumn},
+			Table:   entasset.TypeTable,
+			Columns: []string{entasset.TypeColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(assettype.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entassettype.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -608,11 +608,11 @@ func (_u *AssetUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.ModelTable,
-			Columns: []string{asset.ModelColumn},
+			Table:   entasset.ModelTable,
+			Columns: []string{entasset.ModelColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(itemmodel.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entitemmodel.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -621,11 +621,11 @@ func (_u *AssetUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.ModelTable,
-			Columns: []string{asset.ModelColumn},
+			Table:   entasset.ModelTable,
+			Columns: []string{entasset.ModelColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(itemmodel.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entitemmodel.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -637,11 +637,11 @@ func (_u *AssetUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.CustodianTable,
-			Columns: []string{asset.CustodianColumn},
+			Table:   entasset.CustodianTable,
+			Columns: []string{entasset.CustodianColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -650,11 +650,11 @@ func (_u *AssetUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.CustodianTable,
-			Columns: []string{asset.CustodianColumn},
+			Table:   entasset.CustodianTable,
+			Columns: []string{entasset.CustodianColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -665,7 +665,7 @@ func (_u *AssetUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{asset.Label}
+			err = &NotFoundError{entasset.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -1105,7 +1105,7 @@ func (_u *AssetUpdateOne) sqlSave(ctx context.Context) (_node *Asset, err error)
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(asset.Table, asset.Columns, sqlgraph.NewFieldSpec(asset.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entasset.Table, entasset.Columns, sqlgraph.NewFieldSpec(entasset.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Asset.id" for update`)}
@@ -1113,12 +1113,12 @@ func (_u *AssetUpdateOne) sqlSave(ctx context.Context) (_node *Asset, err error)
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, asset.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entasset.FieldId)
 		for _, f := range fields {
-			if !asset.ValidColumn(f) {
+			if !entasset.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != asset.FieldId {
+			if f != entasset.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -1131,140 +1131,140 @@ func (_u *AssetUpdateOne) sqlSave(ctx context.Context) (_node *Asset, err error)
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(asset.FieldName, field.TypeString, value)
+		_spec.SetField(entasset.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldName); ok {
-		_spec.SetField(asset.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldName); ok {
+		_spec.SetField(entasset.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(asset.FieldDesc, field.TypeString, value)
+		_spec.SetField(entasset.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldDesc); ok {
-		_spec.SetField(asset.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldDesc); ok {
+		_spec.SetField(entasset.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Labels(); ok {
-		_spec.SetField(asset.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entasset.FieldLabels, field.TypeJson, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldLabels); ok {
-		_spec.SetField(asset.FieldLabels, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldLabels); ok {
+		_spec.SetField(entasset.FieldLabels, field.TypeJson, e)
 	}
 	if _u.mutation.LabelsCleared() {
-		_spec.ClearField(asset.FieldLabels, field.TypeJson)
+		_spec.ClearField(entasset.FieldLabels, field.TypeJson)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(asset.FieldKind, field.TypeString, value)
+		_spec.SetField(entasset.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldKind); ok {
-		_spec.SetField(asset.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldKind); ok {
+		_spec.SetField(entasset.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Tag(); ok {
-		_spec.SetField(asset.FieldTag, field.TypeString, value)
+		_spec.SetField(entasset.FieldTag, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldTag); ok {
-		_spec.SetField(asset.FieldTag, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldTag); ok {
+		_spec.SetField(entasset.FieldTag, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Serial(); ok {
-		_spec.SetField(asset.FieldSerial, field.TypeString, value)
+		_spec.SetField(entasset.FieldSerial, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldSerial); ok {
-		_spec.SetField(asset.FieldSerial, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldSerial); ok {
+		_spec.SetField(entasset.FieldSerial, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(asset.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entasset.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldDateUpdated); ok {
-		_spec.SetField(asset.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldDateUpdated); ok {
+		_spec.SetField(entasset.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(asset.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entasset.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldDateErased); ok {
-		_spec.SetField(asset.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldDateErased); ok {
+		_spec.SetField(entasset.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(asset.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entasset.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(asset.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entasset.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(asset.FieldStatus, field.TypeString, value)
+		_spec.SetField(entasset.FieldStatus, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldStatus); ok {
-		_spec.SetField(asset.FieldStatus, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldStatus); ok {
+		_spec.SetField(entasset.FieldStatus, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Condition(); ok {
-		_spec.SetField(asset.FieldCondition, field.TypeString, value)
+		_spec.SetField(entasset.FieldCondition, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldCondition); ok {
-		_spec.SetField(asset.FieldCondition, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldCondition); ok {
+		_spec.SetField(entasset.FieldCondition, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.ParentId(); ok {
-		_spec.SetField(asset.FieldParentId, field.TypeUuid, value)
+		_spec.SetField(entasset.FieldParentId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldParentId); ok {
-		_spec.SetField(asset.FieldParentId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldParentId); ok {
+		_spec.SetField(entasset.FieldParentId, field.TypeUuid, e)
 	}
 	if _u.mutation.ParentIdCleared() {
-		_spec.ClearField(asset.FieldParentId, field.TypeUuid)
+		_spec.ClearField(entasset.FieldParentId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.PlacementMode(); ok {
-		_spec.SetField(asset.FieldPlacementMode, field.TypeString, value)
+		_spec.SetField(entasset.FieldPlacementMode, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldPlacementMode); ok {
-		_spec.SetField(asset.FieldPlacementMode, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldPlacementMode); ok {
+		_spec.SetField(entasset.FieldPlacementMode, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Slot(); ok {
-		_spec.SetField(asset.FieldSlot, field.TypeString, value)
+		_spec.SetField(entasset.FieldSlot, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldSlot); ok {
-		_spec.SetField(asset.FieldSlot, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldSlot); ok {
+		_spec.SetField(entasset.FieldSlot, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Attributes(); ok {
-		_spec.SetField(asset.FieldAttributes, field.TypeJson, value)
+		_spec.SetField(entasset.FieldAttributes, field.TypeJson, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldAttributes); ok {
-		_spec.SetField(asset.FieldAttributes, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldAttributes); ok {
+		_spec.SetField(entasset.FieldAttributes, field.TypeJson, e)
 	}
 	if _u.mutation.AttributesCleared() {
-		_spec.ClearField(asset.FieldAttributes, field.TypeJson)
+		_spec.ClearField(entasset.FieldAttributes, field.TypeJson)
 	}
 	if value, ok := _u.mutation.DateAcquired(); ok {
-		_spec.SetField(asset.FieldDateAcquired, field.TypeTime, value)
+		_spec.SetField(entasset.FieldDateAcquired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldDateAcquired); ok {
-		_spec.SetField(asset.FieldDateAcquired, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldDateAcquired); ok {
+		_spec.SetField(entasset.FieldDateAcquired, field.TypeTime, e)
 	}
 	if _u.mutation.DateAcquiredCleared() {
-		_spec.ClearField(asset.FieldDateAcquired, field.TypeTime)
+		_spec.ClearField(entasset.FieldDateAcquired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateDisposed(); ok {
-		_spec.SetField(asset.FieldDateDisposed, field.TypeTime, value)
+		_spec.SetField(entasset.FieldDateDisposed, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldDateDisposed); ok {
-		_spec.SetField(asset.FieldDateDisposed, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldDateDisposed); ok {
+		_spec.SetField(entasset.FieldDateDisposed, field.TypeTime, e)
 	}
 	if _u.mutation.DateDisposedCleared() {
-		_spec.ClearField(asset.FieldDateDisposed, field.TypeTime)
+		_spec.ClearField(entasset.FieldDateDisposed, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ContentVersion(); ok {
-		_spec.SetField(asset.FieldContentVersion, field.TypeUint64, value)
+		_spec.SetField(entasset.FieldContentVersion, field.TypeUint64, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(asset.FieldContentVersion); ok {
-		_spec.SetField(asset.FieldContentVersion, field.TypeUint64, e)
+	if e, ok := _u.mutation.FieldExpr(entasset.FieldContentVersion); ok {
+		_spec.SetField(entasset.FieldContentVersion, field.TypeUint64, e)
 	}
 	if value, ok := _u.mutation.AddedContentVersion(); ok {
-		_spec.AddField(asset.FieldContentVersion, field.TypeUint64, value)
+		_spec.AddField(entasset.FieldContentVersion, field.TypeUint64, value)
 	}
 	if _u.mutation.TypeCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.TypeTable,
-			Columns: []string{asset.TypeColumn},
+			Table:   entasset.TypeTable,
+			Columns: []string{entasset.TypeColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(assettype.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entassettype.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -1273,11 +1273,11 @@ func (_u *AssetUpdateOne) sqlSave(ctx context.Context) (_node *Asset, err error)
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.TypeTable,
-			Columns: []string{asset.TypeColumn},
+			Table:   entasset.TypeTable,
+			Columns: []string{entasset.TypeColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(assettype.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entassettype.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -1289,11 +1289,11 @@ func (_u *AssetUpdateOne) sqlSave(ctx context.Context) (_node *Asset, err error)
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.ModelTable,
-			Columns: []string{asset.ModelColumn},
+			Table:   entasset.ModelTable,
+			Columns: []string{entasset.ModelColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(itemmodel.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entitemmodel.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -1302,11 +1302,11 @@ func (_u *AssetUpdateOne) sqlSave(ctx context.Context) (_node *Asset, err error)
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.ModelTable,
-			Columns: []string{asset.ModelColumn},
+			Table:   entasset.ModelTable,
+			Columns: []string{entasset.ModelColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(itemmodel.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entitemmodel.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -1318,11 +1318,11 @@ func (_u *AssetUpdateOne) sqlSave(ctx context.Context) (_node *Asset, err error)
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.CustodianTable,
-			Columns: []string{asset.CustodianColumn},
+			Table:   entasset.CustodianTable,
+			Columns: []string{entasset.CustodianColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -1331,11 +1331,11 @@ func (_u *AssetUpdateOne) sqlSave(ctx context.Context) (_node *Asset, err error)
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   asset.CustodianTable,
-			Columns: []string{asset.CustodianColumn},
+			Table:   entasset.CustodianTable,
+			Columns: []string{entasset.CustodianColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -1349,7 +1349,7 @@ func (_u *AssetUpdateOne) sqlSave(ctx context.Context) (_node *Asset, err error)
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{asset.Label}
+			err = &NotFoundError{entasset.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

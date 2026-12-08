@@ -10,9 +10,9 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/loft"
-	"github.com/lesomnus/loft/internal/ent/assettype"
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entassettype "github.com/lesomnus/loft/internal/ent/assettype"
+	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -226,11 +226,11 @@ func (_c *ItemModelCreate) sqlSave(ctx context.Context) (*ItemModel, error) {
 func (_c *ItemModelCreate) createSpec() (*ItemModel, *sqlgraph.CreateSpec, error) {
 	var (
 		_node = &ItemModel{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(itemmodel.Table, sqlgraph.NewFieldSpec(itemmodel.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entitemmodel.Table, sqlgraph.NewFieldSpec(entitemmodel.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &ItemModel{config: _c.config}
-		_spec.Returning = itemmodel.Columns
+		_spec.Returning = entitemmodel.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -245,57 +245,57 @@ func (_c *ItemModelCreate) createSpec() (*ItemModel, *sqlgraph.CreateSpec, error
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Name(); ok {
-		_spec.SetField(itemmodel.FieldName, field.TypeString, value)
+		_spec.SetField(entitemmodel.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
 	if value, ok := _c.mutation.Desc(); ok {
-		_spec.SetField(itemmodel.FieldDesc, field.TypeString, value)
+		_spec.SetField(entitemmodel.FieldDesc, field.TypeString, value)
 		_node.Desc = value
 	}
 	if value, ok := _c.mutation.Labels(); ok {
-		_spec.SetField(itemmodel.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entitemmodel.FieldLabels, field.TypeJson, value)
 		_node.Labels = value
 	}
 	if value, ok := _c.mutation.Maker(); ok {
-		_spec.SetField(itemmodel.FieldMaker, field.TypeString, value)
+		_spec.SetField(entitemmodel.FieldMaker, field.TypeString, value)
 		_node.Maker = value
 	}
 	if value, ok := _c.mutation.Code(); ok {
-		_spec.SetField(itemmodel.FieldCode, field.TypeString, value)
+		_spec.SetField(entitemmodel.FieldCode, field.TypeString, value)
 		_node.Code = value
 	}
 	if value, ok := _c.mutation.Spec(); ok {
-		vv, err := itemmodel.ValueScanner.Spec.Value(value)
+		vv, err := entitemmodel.ValueScanner.Spec.Value(value)
 		if err != nil {
 			return nil, nil, err
 		}
 		if vv, err = field.JsonValue(vv); err != nil {
 			return nil, nil, err
 		}
-		_spec.SetField(itemmodel.FieldSpec, field.TypeJson, vv)
+		_spec.SetField(entitemmodel.FieldSpec, field.TypeJson, vv)
 		_node.Spec = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(itemmodel.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entitemmodel.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateErased(); ok {
-		_spec.SetField(itemmodel.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entitemmodel.FieldDateErased, field.TypeTime, value)
 		_node.DateErased = &value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(itemmodel.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entitemmodel.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if nodes := _c.mutation.TenantIds(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   itemmodel.TenantTable,
-			Columns: []string{itemmodel.TenantColumn},
+			Table:   entitemmodel.TenantTable,
+			Columns: []string{entitemmodel.TenantColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(tenant.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(enttenant.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -308,11 +308,11 @@ func (_c *ItemModelCreate) createSpec() (*ItemModel, *sqlgraph.CreateSpec, error
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   itemmodel.TypeTable,
-			Columns: []string{itemmodel.TypeColumn},
+			Table:   entitemmodel.TypeTable,
+			Columns: []string{entitemmodel.TypeColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(assettype.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entassettype.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {

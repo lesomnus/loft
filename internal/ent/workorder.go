@@ -8,10 +8,10 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/tenant"
-	"github.com/lesomnus/loft/internal/ent/workorder"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
+	entworkorder "github.com/lesomnus/loft/internal/ent/workorder"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -80,7 +80,7 @@ func (e WorkOrderEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -91,7 +91,7 @@ func (e WorkOrderEdges) AssetOrErr() (*Asset, error) {
 	if e.Asset != nil {
 		return e.Asset, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: asset.Label}
+		return nil, &NotFoundError{label: entasset.Label}
 	}
 	return nil, &NotLoadedError{edge: "asset"}
 }
@@ -102,7 +102,7 @@ func (e WorkOrderEdges) VendorOrErr() (*Party, error) {
 	if e.Vendor != nil {
 		return e.Vendor, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: party.Label}
+		return nil, &NotFoundError{label: entparty.Label}
 	}
 	return nil, &NotLoadedError{edge: "vendor"}
 }
@@ -112,17 +112,17 @@ func (*WorkOrder) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case workorder.FieldBlocking:
+		case entworkorder.FieldBlocking:
 			values[i] = new(sql.NullBool)
-		case workorder.FieldCost, workorder.FieldEveryDays:
+		case entworkorder.FieldCost, entworkorder.FieldEveryDays:
 			values[i] = new(sql.NullInt64)
-		case workorder.FieldName, workorder.FieldDesc, workorder.FieldKind, workorder.FieldStatus, workorder.FieldCurrency:
+		case entworkorder.FieldName, entworkorder.FieldDesc, entworkorder.FieldKind, entworkorder.FieldStatus, entworkorder.FieldCurrency:
 			values[i] = new(sql.NullString)
-		case workorder.FieldDateStart, workorder.FieldDateEnd, workorder.FieldDateUpdated, workorder.FieldDateErased, workorder.FieldDateCreated, workorder.FieldDateCompleted:
+		case entworkorder.FieldDateStart, entworkorder.FieldDateEnd, entworkorder.FieldDateUpdated, entworkorder.FieldDateErased, entworkorder.FieldDateCreated, entworkorder.FieldDateCompleted:
 			values[i] = new(sql.NullTime)
-		case workorder.FieldVendorId:
+		case entworkorder.FieldVendorId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case workorder.FieldId, workorder.FieldTenantId, workorder.FieldAssetId:
+		case entworkorder.FieldId, entworkorder.FieldTenantId, entworkorder.FieldAssetId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -139,113 +139,113 @@ func (_m *WorkOrder) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case workorder.FieldId:
+		case entworkorder.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case workorder.FieldName:
+		case entworkorder.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case workorder.FieldDesc:
+		case entworkorder.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case workorder.FieldKind:
+		case entworkorder.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = value.String
 			}
-		case workorder.FieldStatus:
+		case entworkorder.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = value.String
 			}
-		case workorder.FieldDateStart:
+		case entworkorder.FieldDateStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_start", values[i])
 			} else if value.Valid {
 				_m.DateStart = new(time.Time)
 				*_m.DateStart = value.Time
 			}
-		case workorder.FieldDateEnd:
+		case entworkorder.FieldDateEnd:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_end", values[i])
 			} else if value.Valid {
 				_m.DateEnd = new(time.Time)
 				*_m.DateEnd = value.Time
 			}
-		case workorder.FieldDateUpdated:
+		case entworkorder.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case workorder.FieldDateErased:
+		case entworkorder.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case workorder.FieldDateCreated:
+		case entworkorder.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case workorder.FieldCost:
+		case entworkorder.FieldCost:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field cost", values[i])
 			} else if value.Valid {
 				_m.Cost = value.Int64
 			}
-		case workorder.FieldCurrency:
+		case entworkorder.FieldCurrency:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field currency", values[i])
 			} else if value.Valid {
 				_m.Currency = value.String
 			}
-		case workorder.FieldDateCompleted:
+		case entworkorder.FieldDateCompleted:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_completed", values[i])
 			} else if value.Valid {
 				_m.DateCompleted = new(time.Time)
 				*_m.DateCompleted = value.Time
 			}
-		case workorder.FieldBlocking:
+		case entworkorder.FieldBlocking:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field blocking", values[i])
 			} else if value.Valid {
 				_m.Blocking = value.Bool
 			}
-		case workorder.FieldEveryDays:
+		case entworkorder.FieldEveryDays:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field every_days", values[i])
 			} else if value.Valid {
 				_m.EveryDays = int32(value.Int64)
 			}
-		case workorder.FieldTenantId:
+		case entworkorder.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case workorder.FieldAssetId:
+		case entworkorder.FieldAssetId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field asset_id", values[i])
 			} else if value != nil {
 				_m.AssetId = *value
 			}
-		case workorder.FieldVendorId:
+		case entworkorder.FieldVendorId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field vendor_id", values[i])
 			} else if value.Valid {

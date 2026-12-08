@@ -9,11 +9,11 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/assettype"
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entasset "github.com/lesomnus/loft/internal/ent/asset"
+	entassettype "github.com/lesomnus/loft/internal/ent/assettype"
+	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -94,7 +94,7 @@ func (e AssetEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -105,7 +105,7 @@ func (e AssetEdges) TypeOrErr() (*AssetType, error) {
 	if e.Type != nil {
 		return e.Type, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: assettype.Label}
+		return nil, &NotFoundError{label: entassettype.Label}
 	}
 	return nil, &NotLoadedError{edge: "type"}
 }
@@ -116,7 +116,7 @@ func (e AssetEdges) ModelOrErr() (*ItemModel, error) {
 	if e.Model != nil {
 		return e.Model, nil
 	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: itemmodel.Label}
+		return nil, &NotFoundError{label: entitemmodel.Label}
 	}
 	return nil, &NotLoadedError{edge: "model"}
 }
@@ -127,7 +127,7 @@ func (e AssetEdges) CustodianOrErr() (*Party, error) {
 	if e.Custodian != nil {
 		return e.Custodian, nil
 	} else if e.loadedTypes[3] {
-		return nil, &NotFoundError{label: party.Label}
+		return nil, &NotFoundError{label: entparty.Label}
 	}
 	return nil, &NotLoadedError{edge: "custodian"}
 }
@@ -137,17 +137,17 @@ func (*Asset) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case asset.FieldLabels, asset.FieldAttributes:
+		case entasset.FieldLabels, entasset.FieldAttributes:
 			values[i] = new([]byte)
-		case asset.FieldContentVersion:
+		case entasset.FieldContentVersion:
 			values[i] = new(sql.NullInt64)
-		case asset.FieldName, asset.FieldDesc, asset.FieldKind, asset.FieldTag, asset.FieldSerial, asset.FieldStatus, asset.FieldCondition, asset.FieldPlacementMode, asset.FieldSlot:
+		case entasset.FieldName, entasset.FieldDesc, entasset.FieldKind, entasset.FieldTag, entasset.FieldSerial, entasset.FieldStatus, entasset.FieldCondition, entasset.FieldPlacementMode, entasset.FieldSlot:
 			values[i] = new(sql.NullString)
-		case asset.FieldDateUpdated, asset.FieldDateErased, asset.FieldDateCreated, asset.FieldDateAcquired, asset.FieldDateDisposed:
+		case entasset.FieldDateUpdated, entasset.FieldDateErased, entasset.FieldDateCreated, entasset.FieldDateAcquired, entasset.FieldDateDisposed:
 			values[i] = new(sql.NullTime)
-		case asset.FieldParentId, asset.FieldTypeId, asset.FieldModelId, asset.FieldCustodianId:
+		case entasset.FieldParentId, entasset.FieldTypeId, entasset.FieldModelId, entasset.FieldCustodianId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case asset.FieldId, asset.FieldTenantId:
+		case entasset.FieldId, entasset.FieldTenantId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -164,25 +164,25 @@ func (_m *Asset) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case asset.FieldId:
+		case entasset.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case asset.FieldName:
+		case entasset.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case asset.FieldDesc:
+		case entasset.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case asset.FieldLabels:
+		case entasset.FieldLabels:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field labels", values[i])
 			} else if value != nil && len(*value) > 0 {
@@ -190,75 +190,75 @@ func (_m *Asset) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field labels: %w", err)
 				}
 			}
-		case asset.FieldKind:
+		case entasset.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = value.String
 			}
-		case asset.FieldTag:
+		case entasset.FieldTag:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field tag", values[i])
 			} else if value.Valid {
 				_m.Tag = value.String
 			}
-		case asset.FieldSerial:
+		case entasset.FieldSerial:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field serial", values[i])
 			} else if value.Valid {
 				_m.Serial = value.String
 			}
-		case asset.FieldDateUpdated:
+		case entasset.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case asset.FieldDateErased:
+		case entasset.FieldDateErased:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_erased", values[i])
 			} else if value.Valid {
 				_m.DateErased = new(time.Time)
 				*_m.DateErased = value.Time
 			}
-		case asset.FieldDateCreated:
+		case entasset.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case asset.FieldStatus:
+		case entasset.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = value.String
 			}
-		case asset.FieldCondition:
+		case entasset.FieldCondition:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field condition", values[i])
 			} else if value.Valid {
 				_m.Condition = value.String
 			}
-		case asset.FieldParentId:
+		case entasset.FieldParentId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field parent_id", values[i])
 			} else if value.Valid {
 				_m.ParentId = new(uuid.UUID)
 				*_m.ParentId = value.V
 			}
-		case asset.FieldPlacementMode:
+		case entasset.FieldPlacementMode:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field placement_mode", values[i])
 			} else if value.Valid {
 				_m.PlacementMode = value.String
 			}
-		case asset.FieldSlot:
+		case entasset.FieldSlot:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field slot", values[i])
 			} else if value.Valid {
 				_m.Slot = value.String
 			}
-		case asset.FieldAttributes:
+		case entasset.FieldAttributes:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field attributes", values[i])
 			} else if value != nil && len(*value) > 0 {
@@ -266,45 +266,45 @@ func (_m *Asset) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field attributes: %w", err)
 				}
 			}
-		case asset.FieldDateAcquired:
+		case entasset.FieldDateAcquired:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_acquired", values[i])
 			} else if value.Valid {
 				_m.DateAcquired = new(time.Time)
 				*_m.DateAcquired = value.Time
 			}
-		case asset.FieldDateDisposed:
+		case entasset.FieldDateDisposed:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_disposed", values[i])
 			} else if value.Valid {
 				_m.DateDisposed = new(time.Time)
 				*_m.DateDisposed = value.Time
 			}
-		case asset.FieldContentVersion:
+		case entasset.FieldContentVersion:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field content_version", values[i])
 			} else if value.Valid {
 				_m.ContentVersion = uint64(value.Int64)
 			}
-		case asset.FieldTenantId:
+		case entasset.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case asset.FieldTypeId:
+		case entasset.FieldTypeId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field type_id", values[i])
 			} else if value.Valid {
 				_m.TypeId = value.V
 			}
-		case asset.FieldModelId:
+		case entasset.FieldModelId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field model_id", values[i])
 			} else if value.Valid {
 				_m.ModelId = value.V
 			}
-		case asset.FieldCustodianId:
+		case entasset.FieldCustodianId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field custodian_id", values[i])
 			} else if value.Valid {

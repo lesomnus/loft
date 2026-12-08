@@ -8,7 +8,10 @@ import (
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
-	searchstale "github.com/lesomnus/loft/internal/ent/searchstale"
+)
+
+import (
+	entSearchStale "github.com/lesomnus/loft/internal/ent/searchstale"
 )
 
 type SearchStaleServiceServer struct {
@@ -60,7 +63,7 @@ func SearchStaleNarrow(ctx context.Context, scope Scope, p predicate.SearchStale
 	case 1:
 		return ps[0], nil
 	default:
-		return searchstale.And(ps...), nil
+		return entSearchStale.And(ps...), nil
 	}
 }
 

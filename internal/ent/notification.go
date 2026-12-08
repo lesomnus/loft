@@ -8,9 +8,9 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/holder"
-	"github.com/lesomnus/loft/internal/ent/notification"
-	"github.com/lesomnus/loft/internal/ent/tenant"
+	entholder "github.com/lesomnus/loft/internal/ent/holder"
+	entnotification "github.com/lesomnus/loft/internal/ent/notification"
+	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -69,7 +69,7 @@ func (e NotificationEdges) TenantOrErr() (*Tenant, error) {
 	if e.Tenant != nil {
 		return e.Tenant, nil
 	} else if e.loadedTypes[0] {
-		return nil, &NotFoundError{label: tenant.Label}
+		return nil, &NotFoundError{label: enttenant.Label}
 	}
 	return nil, &NotLoadedError{edge: "tenant"}
 }
@@ -80,7 +80,7 @@ func (e NotificationEdges) HolderOrErr() (*Holder, error) {
 	if e.Holder != nil {
 		return e.Holder, nil
 	} else if e.loadedTypes[1] {
-		return nil, &NotFoundError{label: holder.Label}
+		return nil, &NotFoundError{label: entholder.Label}
 	}
 	return nil, &NotLoadedError{edge: "holder"}
 }
@@ -90,17 +90,17 @@ func (*Notification) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case notification.FieldMail:
+		case entnotification.FieldMail:
 			values[i] = new(sql.NullBool)
-		case notification.FieldMailTries:
+		case entnotification.FieldMailTries:
 			values[i] = new(sql.NullInt64)
-		case notification.FieldName, notification.FieldDesc, notification.FieldKind, notification.FieldLink:
+		case entnotification.FieldName, entnotification.FieldDesc, entnotification.FieldKind, entnotification.FieldLink:
 			values[i] = new(sql.NullString)
-		case notification.FieldDateRead, notification.FieldDateMailed, notification.FieldDateUpdated, notification.FieldDateCreated:
+		case entnotification.FieldDateRead, entnotification.FieldDateMailed, entnotification.FieldDateUpdated, entnotification.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case notification.FieldSubjectId:
+		case entnotification.FieldSubjectId:
 			values[i] = new(sql.Null[uuid.UUID])
-		case notification.FieldId, notification.FieldTenantId, notification.FieldHolderId:
+		case entnotification.FieldId, entnotification.FieldTenantId, entnotification.FieldHolderId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -117,88 +117,88 @@ func (_m *Notification) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case notification.FieldId:
+		case entnotification.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case notification.FieldName:
+		case entnotification.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case notification.FieldDesc:
+		case entnotification.FieldDesc:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field desc", values[i])
 			} else if value.Valid {
 				_m.Desc = value.String
 			}
-		case notification.FieldKind:
+		case entnotification.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = value.String
 			}
-		case notification.FieldSubjectId:
+		case entnotification.FieldSubjectId:
 			if value, ok := values[i].(*sql.Null[uuid.UUID]); !ok {
 				return fmt.Errorf("unexpected type %T for field subject_id", values[i])
 			} else if value.Valid {
 				_m.SubjectId = new(uuid.UUID)
 				*_m.SubjectId = value.V
 			}
-		case notification.FieldDateRead:
+		case entnotification.FieldDateRead:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_read", values[i])
 			} else if value.Valid {
 				_m.DateRead = new(time.Time)
 				*_m.DateRead = value.Time
 			}
-		case notification.FieldLink:
+		case entnotification.FieldLink:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field link", values[i])
 			} else if value.Valid {
 				_m.Link = value.String
 			}
-		case notification.FieldMail:
+		case entnotification.FieldMail:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field mail", values[i])
 			} else if value.Valid {
 				_m.Mail = value.Bool
 			}
-		case notification.FieldDateMailed:
+		case entnotification.FieldDateMailed:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_mailed", values[i])
 			} else if value.Valid {
 				_m.DateMailed = new(time.Time)
 				*_m.DateMailed = value.Time
 			}
-		case notification.FieldMailTries:
+		case entnotification.FieldMailTries:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field mail_tries", values[i])
 			} else if value.Valid {
 				_m.MailTries = uint32(value.Int64)
 			}
-		case notification.FieldDateUpdated:
+		case entnotification.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case notification.FieldDateCreated:
+		case entnotification.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case notification.FieldTenantId:
+		case entnotification.FieldTenantId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field tenant_id", values[i])
 			} else if value != nil {
 				_m.TenantId = *value
 			}
-		case notification.FieldHolderId:
+		case entnotification.FieldHolderId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field holder_id", values[i])
 			} else if value != nil {

@@ -9,9 +9,6 @@ import (
 	loft "github.com/lesomnus/loft"
 	ent "github.com/lesomnus/loft/internal/ent"
 	predicate "github.com/lesomnus/loft/internal/ent/predicate"
-	purchase "github.com/lesomnus/loft/internal/ent/purchase"
-	purchaseline "github.com/lesomnus/loft/internal/ent/purchaseline"
-	workorder "github.com/lesomnus/loft/internal/ent/workorder"
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
@@ -25,6 +22,12 @@ import (
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	uuid "uuid"
+)
+
+import (
+	entPurchase "github.com/lesomnus/loft/internal/ent/purchase"
+	entPurchaseLine "github.com/lesomnus/loft/internal/ent/purchaseline"
+	entWorkOrder "github.com/lesomnus/loft/internal/ent/workorder"
 )
 
 type WorkOrderServiceServer struct {
@@ -60,7 +63,7 @@ func WorkOrderNarrow(ctx context.Context, scope Scope, p predicate.WorkOrder) (p
 	ps := make([]predicate.WorkOrder, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, workorder.DateErasedIsNil())
+	ps = append(ps, entWorkOrder.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -80,7 +83,7 @@ func WorkOrderNarrow(ctx context.Context, scope Scope, p predicate.WorkOrder) (p
 	case 1:
 		return ps[0], nil
 	default:
-		return workorder.And(ps...), nil
+		return entWorkOrder.And(ps...), nil
 	}
 }
 
@@ -338,59 +341,59 @@ func (s WorkOrderServiceServer) Get(ctx context.Context, req *loft.WorkOrderGetR
 }
 
 func selectWorkOrderKey(q *ent.WorkOrderQuery) {
-	q.Select(workorder.FieldId)
+	q.Select(entWorkOrder.FieldId)
 }
 
 func WorkOrderSelectedFields(m *loft.WorkOrderSelect) []string {
 	if m.GetAll() {
-		return workorder.Columns
+		return entWorkOrder.Columns
 	}
 
-	vs := make([]string, 0, len(workorder.Columns))
+	vs := make([]string, 0, len(entWorkOrder.Columns))
 	{
-		vs = append(vs, workorder.FieldId)
+		vs = append(vs, entWorkOrder.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, workorder.FieldName)
+		vs = append(vs, entWorkOrder.FieldName)
 	}
 	if m.GetDesc() {
-		vs = append(vs, workorder.FieldDesc)
+		vs = append(vs, entWorkOrder.FieldDesc)
 	}
 	if m.GetKind() {
-		vs = append(vs, workorder.FieldKind)
+		vs = append(vs, entWorkOrder.FieldKind)
 	}
 	if m.GetStatus() {
-		vs = append(vs, workorder.FieldStatus)
+		vs = append(vs, entWorkOrder.FieldStatus)
 	}
 	if m.GetDateStart() {
-		vs = append(vs, workorder.FieldDateStart)
+		vs = append(vs, entWorkOrder.FieldDateStart)
 	}
 	if m.GetDateEnd() {
-		vs = append(vs, workorder.FieldDateEnd)
+		vs = append(vs, entWorkOrder.FieldDateEnd)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, workorder.FieldDateUpdated)
+		vs = append(vs, entWorkOrder.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, workorder.FieldDateErased)
+		vs = append(vs, entWorkOrder.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, workorder.FieldDateCreated)
+		vs = append(vs, entWorkOrder.FieldDateCreated)
 	}
 	if m.GetCost() {
-		vs = append(vs, workorder.FieldCost)
+		vs = append(vs, entWorkOrder.FieldCost)
 	}
 	if m.GetCurrency() {
-		vs = append(vs, workorder.FieldCurrency)
+		vs = append(vs, entWorkOrder.FieldCurrency)
 	}
 	if m.GetDateCompleted() {
-		vs = append(vs, workorder.FieldDateCompleted)
+		vs = append(vs, entWorkOrder.FieldDateCompleted)
 	}
 	if m.GetBlocking() {
-		vs = append(vs, workorder.FieldBlocking)
+		vs = append(vs, entWorkOrder.FieldBlocking)
 	}
 	if m.GetEveryDays() {
-		vs = append(vs, workorder.FieldEveryDays)
+		vs = append(vs, entWorkOrder.FieldEveryDays)
 	}
 
 	return vs
@@ -522,7 +525,7 @@ func WorkOrderGetKey(ctx context.Context, db *ent.Client, ref *loft.WorkOrderRef
 var workOrderOrmEntity = ormpatch.MustEntityOf(loft.File_loft_work_proto, "WorkOrder")
 
 var workOrderPatchColumns = entpatch.Columns{
-	1: workorder.FieldId, 2: workorder.TenantColumn, 5: workorder.FieldName, 6: workorder.FieldDesc, 8: workorder.AssetColumn, 9: workorder.FieldKind, 10: workorder.FieldStatus, 11: workorder.FieldDateStart, 12: workorder.FieldDateEnd, 13: workorder.FieldDateUpdated, 14: workorder.FieldDateErased, 15: workorder.FieldDateCreated, 16: workorder.VendorColumn, 17: workorder.FieldCost, 18: workorder.FieldCurrency, 19: workorder.FieldDateCompleted, 20: workorder.FieldBlocking, 21: workorder.FieldEveryDays}
+	1: entWorkOrder.FieldId, 2: entWorkOrder.TenantColumn, 5: entWorkOrder.FieldName, 6: entWorkOrder.FieldDesc, 8: entWorkOrder.AssetColumn, 9: entWorkOrder.FieldKind, 10: entWorkOrder.FieldStatus, 11: entWorkOrder.FieldDateStart, 12: entWorkOrder.FieldDateEnd, 13: entWorkOrder.FieldDateUpdated, 14: entWorkOrder.FieldDateErased, 15: entWorkOrder.FieldDateCreated, 16: entWorkOrder.VendorColumn, 17: entWorkOrder.FieldCost, 18: entWorkOrder.FieldCurrency, 19: entWorkOrder.FieldDateCompleted, 20: entWorkOrder.FieldBlocking, 21: entWorkOrder.FieldEveryDays}
 
 func (s WorkOrderServiceServer) apply(ctx context.Context, ref *loft.WorkOrderRef, doc *patchpb.Patch, by string) (*loft.WorkOrder, error) {
 	plan := &ormpatch.Plan{Entity: workOrderOrmEntity}
@@ -568,7 +571,7 @@ func (s WorkOrderServiceServer) apply(ctx context.Context, ref *loft.WorkOrderRe
 	}
 	at := &loft.WorkOrderRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, workorder.IdEQ(k))
+	p, err := s.narrow(ctx, entWorkOrder.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -691,7 +694,7 @@ func (s WorkOrderServiceServer) Erase(ctx context.Context, req *loft.WorkOrderRe
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.WorkOrder.Query().Where(p).Select(workorder.FieldId).Only(ctx)
+			v, err = st.Db.WorkOrder.Query().Where(p).Select(entWorkOrder.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -704,7 +707,7 @@ func (s WorkOrderServiceServer) Erase(ctx context.Context, req *loft.WorkOrderRe
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = workorder.And(p, workorder.IdEQ(v.Id))
+		p = entWorkOrder.And(p, entWorkOrder.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -749,7 +752,7 @@ func WorkOrderPick(req *loft.WorkOrderRef) (predicate.WorkOrder, error) {
 		return nil, err
 	}
 
-	return workorder.And(workorder.DateErasedIsNil(), p), nil
+	return entWorkOrder.And(entWorkOrder.DateErasedIsNil(), p), nil
 }
 
 func pickWorkOrder(req *loft.WorkOrderRef) (predicate.WorkOrder, error) {
@@ -758,7 +761,7 @@ func pickWorkOrder(req *loft.WorkOrderRef) (predicate.WorkOrder, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return workorder.IdEQ(v), nil
+			return entWorkOrder.IdEQ(v), nil
 		}
 	case loft.WorkOrderRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: WorkOrder")
@@ -800,7 +803,7 @@ func PurchaseNarrow(ctx context.Context, scope Scope, p predicate.Purchase) (pre
 	ps := make([]predicate.Purchase, 0, 3)
 
 	// A row that was erased is not a row a read answers with.
-	ps = append(ps, purchase.DateErasedIsNil())
+	ps = append(ps, entPurchase.DateErasedIsNil())
 	if p != nil {
 		ps = append(ps, p)
 	}
@@ -820,7 +823,7 @@ func PurchaseNarrow(ctx context.Context, scope Scope, p predicate.Purchase) (pre
 	case 1:
 		return ps[0], nil
 	default:
-		return purchase.And(ps...), nil
+		return entPurchase.And(ps...), nil
 	}
 }
 
@@ -1053,50 +1056,50 @@ func (s PurchaseServiceServer) Get(ctx context.Context, req *loft.PurchaseGetReq
 }
 
 func selectPurchaseKey(q *ent.PurchaseQuery) {
-	q.Select(purchase.FieldId)
+	q.Select(entPurchase.FieldId)
 }
 
 func PurchaseSelectedFields(m *loft.PurchaseSelect) []string {
 	if m.GetAll() {
-		return purchase.Columns
+		return entPurchase.Columns
 	}
 
-	vs := make([]string, 0, len(purchase.Columns))
+	vs := make([]string, 0, len(entPurchase.Columns))
 	{
-		vs = append(vs, purchase.FieldId)
+		vs = append(vs, entPurchase.FieldId)
 	}
 	if m.GetName() {
-		vs = append(vs, purchase.FieldName)
+		vs = append(vs, entPurchase.FieldName)
 	}
 	if m.GetDesc() {
-		vs = append(vs, purchase.FieldDesc)
+		vs = append(vs, entPurchase.FieldDesc)
 	}
 	if m.GetReference() {
-		vs = append(vs, purchase.FieldReference)
+		vs = append(vs, entPurchase.FieldReference)
 	}
 	if m.GetStatus() {
-		vs = append(vs, purchase.FieldStatus)
+		vs = append(vs, entPurchase.FieldStatus)
 	}
 	if m.GetDateOrdered() {
-		vs = append(vs, purchase.FieldDateOrdered)
+		vs = append(vs, entPurchase.FieldDateOrdered)
 	}
 	if m.GetDateReceived() {
-		vs = append(vs, purchase.FieldDateReceived)
+		vs = append(vs, entPurchase.FieldDateReceived)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, purchase.FieldDateUpdated)
+		vs = append(vs, entPurchase.FieldDateUpdated)
 	}
 	if m.GetDateErased() {
-		vs = append(vs, purchase.FieldDateErased)
+		vs = append(vs, entPurchase.FieldDateErased)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, purchase.FieldDateCreated)
+		vs = append(vs, entPurchase.FieldDateCreated)
 	}
 	if m.GetCurrency() {
-		vs = append(vs, purchase.FieldCurrency)
+		vs = append(vs, entPurchase.FieldCurrency)
 	}
 	if m.GetTotal() {
-		vs = append(vs, purchase.FieldTotal)
+		vs = append(vs, entPurchase.FieldTotal)
 	}
 
 	return vs
@@ -1213,7 +1216,7 @@ func PurchaseGetKey(ctx context.Context, db *ent.Client, ref *loft.PurchaseRef) 
 var purchaseOrmEntity = ormpatch.MustEntityOf(loft.File_loft_work_proto, "Purchase")
 
 var purchasePatchColumns = entpatch.Columns{
-	1: purchase.FieldId, 2: purchase.TenantColumn, 5: purchase.FieldName, 6: purchase.FieldDesc, 8: purchase.VendorColumn, 9: purchase.FieldReference, 10: purchase.FieldStatus, 11: purchase.FieldDateOrdered, 12: purchase.FieldDateReceived, 13: purchase.FieldDateUpdated, 14: purchase.FieldDateErased, 15: purchase.FieldDateCreated, 16: purchase.FieldCurrency, 17: purchase.FieldTotal}
+	1: entPurchase.FieldId, 2: entPurchase.TenantColumn, 5: entPurchase.FieldName, 6: entPurchase.FieldDesc, 8: entPurchase.VendorColumn, 9: entPurchase.FieldReference, 10: entPurchase.FieldStatus, 11: entPurchase.FieldDateOrdered, 12: entPurchase.FieldDateReceived, 13: entPurchase.FieldDateUpdated, 14: entPurchase.FieldDateErased, 15: entPurchase.FieldDateCreated, 16: entPurchase.FieldCurrency, 17: entPurchase.FieldTotal}
 
 func (s PurchaseServiceServer) apply(ctx context.Context, ref *loft.PurchaseRef, doc *patchpb.Patch, by string) (*loft.Purchase, error) {
 	plan := &ormpatch.Plan{Entity: purchaseOrmEntity}
@@ -1259,7 +1262,7 @@ func (s PurchaseServiceServer) apply(ctx context.Context, ref *loft.PurchaseRef,
 	}
 	at := &loft.PurchaseRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, purchase.IdEQ(k))
+	p, err := s.narrow(ctx, entPurchase.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -1382,7 +1385,7 @@ func (s PurchaseServiceServer) Erase(ctx context.Context, req *loft.PurchaseRef)
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Purchase.Query().Where(p).Select(purchase.FieldId).Only(ctx)
+			v, err = st.Db.Purchase.Query().Where(p).Select(entPurchase.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -1395,7 +1398,7 @@ func (s PurchaseServiceServer) Erase(ctx context.Context, req *loft.PurchaseRef)
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = purchase.And(p, purchase.IdEQ(v.Id))
+		p = entPurchase.And(p, entPurchase.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -1440,7 +1443,7 @@ func PurchasePick(req *loft.PurchaseRef) (predicate.Purchase, error) {
 		return nil, err
 	}
 
-	return purchase.And(purchase.DateErasedIsNil(), p), nil
+	return entPurchase.And(entPurchase.DateErasedIsNil(), p), nil
 }
 
 func pickPurchase(req *loft.PurchaseRef) (predicate.Purchase, error) {
@@ -1449,7 +1452,7 @@ func pickPurchase(req *loft.PurchaseRef) (predicate.Purchase, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return purchase.IdEQ(v), nil
+			return entPurchase.IdEQ(v), nil
 		}
 	case loft.PurchaseRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Purchase")
@@ -1507,7 +1510,7 @@ func PurchaseLineNarrow(ctx context.Context, scope Scope, p predicate.PurchaseLi
 	case 1:
 		return ps[0], nil
 	default:
-		return purchaseline.And(ps...), nil
+		return entPurchaseLine.And(ps...), nil
 	}
 }
 
@@ -1753,38 +1756,38 @@ func (s PurchaseLineServiceServer) Get(ctx context.Context, req *loft.PurchaseLi
 }
 
 func selectPurchaseLineKey(q *ent.PurchaseLineQuery) {
-	q.Select(purchaseline.FieldId)
+	q.Select(entPurchaseLine.FieldId)
 }
 
 func PurchaseLineSelectedFields(m *loft.PurchaseLineSelect) []string {
 	if m.GetAll() {
-		return purchaseline.Columns
+		return entPurchaseLine.Columns
 	}
 
-	vs := make([]string, 0, len(purchaseline.Columns))
+	vs := make([]string, 0, len(entPurchaseLine.Columns))
 	{
-		vs = append(vs, purchaseline.FieldId)
+		vs = append(vs, entPurchaseLine.FieldId)
 	}
 	if m.GetDesc() {
-		vs = append(vs, purchaseline.FieldDesc)
+		vs = append(vs, entPurchaseLine.FieldDesc)
 	}
 	if m.GetQuantity() {
-		vs = append(vs, purchaseline.FieldQuantity)
+		vs = append(vs, entPurchaseLine.FieldQuantity)
 	}
 	if m.GetUnitCost() {
-		vs = append(vs, purchaseline.FieldUnitCost)
+		vs = append(vs, entPurchaseLine.FieldUnitCost)
 	}
 	if m.GetReceivedQuantity() {
-		vs = append(vs, purchaseline.FieldReceivedQuantity)
+		vs = append(vs, entPurchaseLine.FieldReceivedQuantity)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, purchaseline.FieldDateUpdated)
+		vs = append(vs, entPurchaseLine.FieldDateUpdated)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, purchaseline.FieldDateCreated)
+		vs = append(vs, entPurchaseLine.FieldDateCreated)
 	}
 	if m.GetReceiveAs() {
-		vs = append(vs, purchaseline.FieldReceiveAs)
+		vs = append(vs, entPurchaseLine.FieldReceiveAs)
 	}
 
 	return vs
@@ -1916,7 +1919,7 @@ func PurchaseLineGetKey(ctx context.Context, db *ent.Client, ref *loft.PurchaseL
 var purchaseLineOrmEntity = ormpatch.MustEntityOf(loft.File_loft_work_proto, "PurchaseLine")
 
 var purchaseLinePatchColumns = entpatch.Columns{
-	1: purchaseline.FieldId, 2: purchaseline.TenantColumn, 6: purchaseline.FieldDesc, 8: purchaseline.PurchaseColumn, 9: purchaseline.ModelColumn, 10: purchaseline.FieldQuantity, 11: purchaseline.FieldUnitCost, 12: purchaseline.FieldReceivedQuantity, 13: purchaseline.FieldDateUpdated, 15: purchaseline.FieldDateCreated, 16: purchaseline.FieldReceiveAs}
+	1: entPurchaseLine.FieldId, 2: entPurchaseLine.TenantColumn, 6: entPurchaseLine.FieldDesc, 8: entPurchaseLine.PurchaseColumn, 9: entPurchaseLine.ModelColumn, 10: entPurchaseLine.FieldQuantity, 11: entPurchaseLine.FieldUnitCost, 12: entPurchaseLine.FieldReceivedQuantity, 13: entPurchaseLine.FieldDateUpdated, 15: entPurchaseLine.FieldDateCreated, 16: entPurchaseLine.FieldReceiveAs}
 
 func (s PurchaseLineServiceServer) apply(ctx context.Context, ref *loft.PurchaseLineRef, doc *patchpb.Patch, by string) (*loft.PurchaseLine, error) {
 	plan := &ormpatch.Plan{Entity: purchaseLineOrmEntity}
@@ -1962,7 +1965,7 @@ func (s PurchaseLineServiceServer) apply(ctx context.Context, ref *loft.Purchase
 	}
 	at := &loft.PurchaseLineRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, purchaseline.IdEQ(k))
+	p, err := s.narrow(ctx, entPurchaseLine.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
@@ -2085,7 +2088,7 @@ func (s PurchaseLineServiceServer) Erase(ctx context.Context, req *loft.Purchase
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.PurchaseLine.Query().Where(p).Select(purchaseline.FieldId).Only(ctx)
+			v, err = st.Db.PurchaseLine.Query().Where(p).Select(entPurchaseLine.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -2098,7 +2101,7 @@ func (s PurchaseLineServiceServer) Erase(ctx context.Context, req *loft.Purchase
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = purchaseline.And(p, purchaseline.IdEQ(v.Id))
+		p = entPurchaseLine.And(p, entPurchaseLine.IdEQ(v.Id))
 	}
 
 	tx.Writing()
@@ -2134,7 +2137,7 @@ func PurchaseLinePick(req *loft.PurchaseLineRef) (predicate.PurchaseLine, error)
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return purchaseline.IdEQ(v), nil
+			return entPurchaseLine.IdEQ(v), nil
 		}
 	case loft.PurchaseLineRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: PurchaseLine")

@@ -10,7 +10,7 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/internal/ent/reservation"
+	entreservation "github.com/lesomnus/loft/internal/ent/reservation"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -313,7 +313,7 @@ func (_u *ReservationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(reservation.Table, reservation.Columns, sqlgraph.NewFieldSpec(reservation.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entreservation.Table, entreservation.Columns, sqlgraph.NewFieldSpec(entreservation.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -322,114 +322,114 @@ func (_u *ReservationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(reservation.FieldName, field.TypeString, value)
+		_spec.SetField(entreservation.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldName); ok {
-		_spec.SetField(reservation.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldName); ok {
+		_spec.SetField(entreservation.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(reservation.FieldDesc, field.TypeString, value)
+		_spec.SetField(entreservation.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDesc); ok {
-		_spec.SetField(reservation.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDesc); ok {
+		_spec.SetField(entreservation.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.RequestedBy(); ok {
-		_spec.SetField(reservation.FieldRequestedBy, field.TypeUuid, value)
+		_spec.SetField(entreservation.FieldRequestedBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldRequestedBy); ok {
-		_spec.SetField(reservation.FieldRequestedBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldRequestedBy); ok {
+		_spec.SetField(entreservation.FieldRequestedBy, field.TypeUuid, e)
 	}
 	if _u.mutation.RequestedByCleared() {
-		_spec.ClearField(reservation.FieldRequestedBy, field.TypeUuid)
+		_spec.ClearField(entreservation.FieldRequestedBy, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(reservation.FieldStatus, field.TypeString, value)
+		_spec.SetField(entreservation.FieldStatus, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldStatus); ok {
-		_spec.SetField(reservation.FieldStatus, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldStatus); ok {
+		_spec.SetField(entreservation.FieldStatus, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateStart(); ok {
-		_spec.SetField(reservation.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateStart, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateStart); ok {
-		_spec.SetField(reservation.FieldDateStart, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDateStart); ok {
+		_spec.SetField(entreservation.FieldDateStart, field.TypeTime, e)
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(reservation.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entreservation.FieldDateStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateEnd(); ok {
-		_spec.SetField(reservation.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateEnd); ok {
-		_spec.SetField(reservation.FieldDateEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDateEnd); ok {
+		_spec.SetField(entreservation.FieldDateEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(reservation.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entreservation.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(reservation.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateUpdated); ok {
-		_spec.SetField(reservation.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDateUpdated); ok {
+		_spec.SetField(entreservation.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(reservation.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateErased); ok {
-		_spec.SetField(reservation.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDateErased); ok {
+		_spec.SetField(entreservation.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(reservation.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entreservation.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(reservation.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entreservation.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateExpired(); ok {
-		_spec.SetField(reservation.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateExpired); ok {
-		_spec.SetField(reservation.FieldDateExpired, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDateExpired); ok {
+		_spec.SetField(entreservation.FieldDateExpired, field.TypeTime, e)
 	}
 	if _u.mutation.DateExpiredCleared() {
-		_spec.ClearField(reservation.FieldDateExpired, field.TypeTime)
+		_spec.ClearField(entreservation.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Rrule(); ok {
-		_spec.SetField(reservation.FieldRrule, field.TypeString, value)
+		_spec.SetField(entreservation.FieldRrule, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldRrule); ok {
-		_spec.SetField(reservation.FieldRrule, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldRrule); ok {
+		_spec.SetField(entreservation.FieldRrule, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.SeriesId(); ok {
-		_spec.SetField(reservation.FieldSeriesId, field.TypeUuid, value)
+		_spec.SetField(entreservation.FieldSeriesId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldSeriesId); ok {
-		_spec.SetField(reservation.FieldSeriesId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldSeriesId); ok {
+		_spec.SetField(entreservation.FieldSeriesId, field.TypeUuid, e)
 	}
 	if _u.mutation.SeriesIdCleared() {
-		_spec.ClearField(reservation.FieldSeriesId, field.TypeUuid)
+		_spec.ClearField(entreservation.FieldSeriesId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DecidedBy(); ok {
-		_spec.SetField(reservation.FieldDecidedBy, field.TypeUuid, value)
+		_spec.SetField(entreservation.FieldDecidedBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDecidedBy); ok {
-		_spec.SetField(reservation.FieldDecidedBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDecidedBy); ok {
+		_spec.SetField(entreservation.FieldDecidedBy, field.TypeUuid, e)
 	}
 	if _u.mutation.DecidedByCleared() {
-		_spec.ClearField(reservation.FieldDecidedBy, field.TypeUuid)
+		_spec.ClearField(entreservation.FieldDecidedBy, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DateCheckedIn(); ok {
-		_spec.SetField(reservation.FieldDateCheckedIn, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateCheckedIn, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateCheckedIn); ok {
-		_spec.SetField(reservation.FieldDateCheckedIn, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDateCheckedIn); ok {
+		_spec.SetField(entreservation.FieldDateCheckedIn, field.TypeTime, e)
 	}
 	if _u.mutation.DateCheckedInCleared() {
-		_spec.ClearField(reservation.FieldDateCheckedIn, field.TypeTime)
+		_spec.ClearField(entreservation.FieldDateCheckedIn, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{reservation.Label}
+			err = &NotFoundError{entreservation.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -744,7 +744,7 @@ func (_u *ReservationUpdateOne) sqlSave(ctx context.Context) (_node *Reservation
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(reservation.Table, reservation.Columns, sqlgraph.NewFieldSpec(reservation.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entreservation.Table, entreservation.Columns, sqlgraph.NewFieldSpec(entreservation.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Reservation.id" for update`)}
@@ -752,12 +752,12 @@ func (_u *ReservationUpdateOne) sqlSave(ctx context.Context) (_node *Reservation
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, reservation.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entreservation.FieldId)
 		for _, f := range fields {
-			if !reservation.ValidColumn(f) {
+			if !entreservation.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != reservation.FieldId {
+			if f != entreservation.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -770,109 +770,109 @@ func (_u *ReservationUpdateOne) sqlSave(ctx context.Context) (_node *Reservation
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(reservation.FieldName, field.TypeString, value)
+		_spec.SetField(entreservation.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldName); ok {
-		_spec.SetField(reservation.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldName); ok {
+		_spec.SetField(entreservation.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(reservation.FieldDesc, field.TypeString, value)
+		_spec.SetField(entreservation.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDesc); ok {
-		_spec.SetField(reservation.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDesc); ok {
+		_spec.SetField(entreservation.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.RequestedBy(); ok {
-		_spec.SetField(reservation.FieldRequestedBy, field.TypeUuid, value)
+		_spec.SetField(entreservation.FieldRequestedBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldRequestedBy); ok {
-		_spec.SetField(reservation.FieldRequestedBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldRequestedBy); ok {
+		_spec.SetField(entreservation.FieldRequestedBy, field.TypeUuid, e)
 	}
 	if _u.mutation.RequestedByCleared() {
-		_spec.ClearField(reservation.FieldRequestedBy, field.TypeUuid)
+		_spec.ClearField(entreservation.FieldRequestedBy, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.Status(); ok {
-		_spec.SetField(reservation.FieldStatus, field.TypeString, value)
+		_spec.SetField(entreservation.FieldStatus, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldStatus); ok {
-		_spec.SetField(reservation.FieldStatus, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldStatus); ok {
+		_spec.SetField(entreservation.FieldStatus, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateStart(); ok {
-		_spec.SetField(reservation.FieldDateStart, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateStart, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateStart); ok {
-		_spec.SetField(reservation.FieldDateStart, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDateStart); ok {
+		_spec.SetField(entreservation.FieldDateStart, field.TypeTime, e)
 	}
 	if _u.mutation.DateStartCleared() {
-		_spec.ClearField(reservation.FieldDateStart, field.TypeTime)
+		_spec.ClearField(entreservation.FieldDateStart, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateEnd(); ok {
-		_spec.SetField(reservation.FieldDateEnd, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateEnd, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateEnd); ok {
-		_spec.SetField(reservation.FieldDateEnd, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDateEnd); ok {
+		_spec.SetField(entreservation.FieldDateEnd, field.TypeTime, e)
 	}
 	if _u.mutation.DateEndCleared() {
-		_spec.ClearField(reservation.FieldDateEnd, field.TypeTime)
+		_spec.ClearField(entreservation.FieldDateEnd, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(reservation.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateUpdated); ok {
-		_spec.SetField(reservation.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDateUpdated); ok {
+		_spec.SetField(entreservation.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(reservation.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateErased); ok {
-		_spec.SetField(reservation.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDateErased); ok {
+		_spec.SetField(entreservation.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(reservation.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entreservation.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(reservation.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entreservation.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateExpired(); ok {
-		_spec.SetField(reservation.FieldDateExpired, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateExpired, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateExpired); ok {
-		_spec.SetField(reservation.FieldDateExpired, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDateExpired); ok {
+		_spec.SetField(entreservation.FieldDateExpired, field.TypeTime, e)
 	}
 	if _u.mutation.DateExpiredCleared() {
-		_spec.ClearField(reservation.FieldDateExpired, field.TypeTime)
+		_spec.ClearField(entreservation.FieldDateExpired, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Rrule(); ok {
-		_spec.SetField(reservation.FieldRrule, field.TypeString, value)
+		_spec.SetField(entreservation.FieldRrule, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldRrule); ok {
-		_spec.SetField(reservation.FieldRrule, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldRrule); ok {
+		_spec.SetField(entreservation.FieldRrule, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.SeriesId(); ok {
-		_spec.SetField(reservation.FieldSeriesId, field.TypeUuid, value)
+		_spec.SetField(entreservation.FieldSeriesId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldSeriesId); ok {
-		_spec.SetField(reservation.FieldSeriesId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldSeriesId); ok {
+		_spec.SetField(entreservation.FieldSeriesId, field.TypeUuid, e)
 	}
 	if _u.mutation.SeriesIdCleared() {
-		_spec.ClearField(reservation.FieldSeriesId, field.TypeUuid)
+		_spec.ClearField(entreservation.FieldSeriesId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DecidedBy(); ok {
-		_spec.SetField(reservation.FieldDecidedBy, field.TypeUuid, value)
+		_spec.SetField(entreservation.FieldDecidedBy, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDecidedBy); ok {
-		_spec.SetField(reservation.FieldDecidedBy, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDecidedBy); ok {
+		_spec.SetField(entreservation.FieldDecidedBy, field.TypeUuid, e)
 	}
 	if _u.mutation.DecidedByCleared() {
-		_spec.ClearField(reservation.FieldDecidedBy, field.TypeUuid)
+		_spec.ClearField(entreservation.FieldDecidedBy, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.DateCheckedIn(); ok {
-		_spec.SetField(reservation.FieldDateCheckedIn, field.TypeTime, value)
+		_spec.SetField(entreservation.FieldDateCheckedIn, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(reservation.FieldDateCheckedIn); ok {
-		_spec.SetField(reservation.FieldDateCheckedIn, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entreservation.FieldDateCheckedIn); ok {
+		_spec.SetField(entreservation.FieldDateCheckedIn, field.TypeTime, e)
 	}
 	if _u.mutation.DateCheckedInCleared() {
-		_spec.ClearField(reservation.FieldDateCheckedIn, field.TypeTime)
+		_spec.ClearField(entreservation.FieldDateCheckedIn, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Reservation{config: _u.config}
@@ -880,7 +880,7 @@ func (_u *ReservationUpdateOne) sqlSave(ctx context.Context) (_node *Reservation
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{reservation.Label}
+			err = &NotFoundError{entreservation.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

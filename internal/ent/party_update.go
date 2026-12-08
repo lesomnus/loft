@@ -9,8 +9,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/loft/internal/ent/holder"
-	"github.com/lesomnus/loft/internal/ent/party"
+	entholder "github.com/lesomnus/loft/internal/ent/holder"
+	entparty "github.com/lesomnus/loft/internal/ent/party"
 	"github.com/lesomnus/loft/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -262,7 +262,7 @@ func (_u *PartyUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(party.Table, party.Columns, sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entparty.Table, entparty.Columns, sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -271,86 +271,86 @@ func (_u *PartyUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(party.FieldName, field.TypeString, value)
+		_spec.SetField(entparty.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldName); ok {
-		_spec.SetField(party.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldName); ok {
+		_spec.SetField(entparty.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(party.FieldDesc, field.TypeString, value)
+		_spec.SetField(entparty.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldDesc); ok {
-		_spec.SetField(party.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldDesc); ok {
+		_spec.SetField(entparty.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Labels(); ok {
-		_spec.SetField(party.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entparty.FieldLabels, field.TypeJson, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldLabels); ok {
-		_spec.SetField(party.FieldLabels, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldLabels); ok {
+		_spec.SetField(entparty.FieldLabels, field.TypeJson, e)
 	}
 	if _u.mutation.LabelsCleared() {
-		_spec.ClearField(party.FieldLabels, field.TypeJson)
+		_spec.ClearField(entparty.FieldLabels, field.TypeJson)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(party.FieldKind, field.TypeString, value)
+		_spec.SetField(entparty.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldKind); ok {
-		_spec.SetField(party.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldKind); ok {
+		_spec.SetField(entparty.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.ParentId(); ok {
-		_spec.SetField(party.FieldParentId, field.TypeUuid, value)
+		_spec.SetField(entparty.FieldParentId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldParentId); ok {
-		_spec.SetField(party.FieldParentId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldParentId); ok {
+		_spec.SetField(entparty.FieldParentId, field.TypeUuid, e)
 	}
 	if _u.mutation.ParentIdCleared() {
-		_spec.ClearField(party.FieldParentId, field.TypeUuid)
+		_spec.ClearField(entparty.FieldParentId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.Email(); ok {
-		_spec.SetField(party.FieldEmail, field.TypeString, value)
+		_spec.SetField(entparty.FieldEmail, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldEmail); ok {
-		_spec.SetField(party.FieldEmail, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldEmail); ok {
+		_spec.SetField(entparty.FieldEmail, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Phone(); ok {
-		_spec.SetField(party.FieldPhone, field.TypeString, value)
+		_spec.SetField(entparty.FieldPhone, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldPhone); ok {
-		_spec.SetField(party.FieldPhone, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldPhone); ok {
+		_spec.SetField(entparty.FieldPhone, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(party.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entparty.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldDateUpdated); ok {
-		_spec.SetField(party.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldDateUpdated); ok {
+		_spec.SetField(entparty.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(party.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entparty.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldDateErased); ok {
-		_spec.SetField(party.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldDateErased); ok {
+		_spec.SetField(entparty.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(party.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entparty.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(party.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entparty.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Code(); ok {
-		_spec.SetField(party.FieldCode, field.TypeString, value)
+		_spec.SetField(entparty.FieldCode, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldCode); ok {
-		_spec.SetField(party.FieldCode, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldCode); ok {
+		_spec.SetField(entparty.FieldCode, field.TypeString, e)
 	}
 	if _u.mutation.HolderCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   party.HolderTable,
-			Columns: []string{party.HolderColumn},
+			Table:   entparty.HolderTable,
+			Columns: []string{entparty.HolderColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(holder.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entholder.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -359,11 +359,11 @@ func (_u *PartyUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   party.HolderTable,
-			Columns: []string{party.HolderColumn},
+			Table:   entparty.HolderTable,
+			Columns: []string{entparty.HolderColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(holder.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entholder.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -374,7 +374,7 @@ func (_u *PartyUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{party.Label}
+			err = &NotFoundError{entparty.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -637,7 +637,7 @@ func (_u *PartyUpdateOne) sqlSave(ctx context.Context) (_node *Party, err error)
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(party.Table, party.Columns, sqlgraph.NewFieldSpec(party.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entparty.Table, entparty.Columns, sqlgraph.NewFieldSpec(entparty.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Party.id" for update`)}
@@ -645,12 +645,12 @@ func (_u *PartyUpdateOne) sqlSave(ctx context.Context) (_node *Party, err error)
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, party.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entparty.FieldId)
 		for _, f := range fields {
-			if !party.ValidColumn(f) {
+			if !entparty.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != party.FieldId {
+			if f != entparty.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -663,86 +663,86 @@ func (_u *PartyUpdateOne) sqlSave(ctx context.Context) (_node *Party, err error)
 		}
 	}
 	if value, ok := _u.mutation.Name(); ok {
-		_spec.SetField(party.FieldName, field.TypeString, value)
+		_spec.SetField(entparty.FieldName, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldName); ok {
-		_spec.SetField(party.FieldName, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldName); ok {
+		_spec.SetField(entparty.FieldName, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Desc(); ok {
-		_spec.SetField(party.FieldDesc, field.TypeString, value)
+		_spec.SetField(entparty.FieldDesc, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldDesc); ok {
-		_spec.SetField(party.FieldDesc, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldDesc); ok {
+		_spec.SetField(entparty.FieldDesc, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Labels(); ok {
-		_spec.SetField(party.FieldLabels, field.TypeJson, value)
+		_spec.SetField(entparty.FieldLabels, field.TypeJson, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldLabels); ok {
-		_spec.SetField(party.FieldLabels, field.TypeJson, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldLabels); ok {
+		_spec.SetField(entparty.FieldLabels, field.TypeJson, e)
 	}
 	if _u.mutation.LabelsCleared() {
-		_spec.ClearField(party.FieldLabels, field.TypeJson)
+		_spec.ClearField(entparty.FieldLabels, field.TypeJson)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(party.FieldKind, field.TypeString, value)
+		_spec.SetField(entparty.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldKind); ok {
-		_spec.SetField(party.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldKind); ok {
+		_spec.SetField(entparty.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.ParentId(); ok {
-		_spec.SetField(party.FieldParentId, field.TypeUuid, value)
+		_spec.SetField(entparty.FieldParentId, field.TypeUuid, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldParentId); ok {
-		_spec.SetField(party.FieldParentId, field.TypeUuid, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldParentId); ok {
+		_spec.SetField(entparty.FieldParentId, field.TypeUuid, e)
 	}
 	if _u.mutation.ParentIdCleared() {
-		_spec.ClearField(party.FieldParentId, field.TypeUuid)
+		_spec.ClearField(entparty.FieldParentId, field.TypeUuid)
 	}
 	if value, ok := _u.mutation.Email(); ok {
-		_spec.SetField(party.FieldEmail, field.TypeString, value)
+		_spec.SetField(entparty.FieldEmail, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldEmail); ok {
-		_spec.SetField(party.FieldEmail, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldEmail); ok {
+		_spec.SetField(entparty.FieldEmail, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Phone(); ok {
-		_spec.SetField(party.FieldPhone, field.TypeString, value)
+		_spec.SetField(entparty.FieldPhone, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldPhone); ok {
-		_spec.SetField(party.FieldPhone, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldPhone); ok {
+		_spec.SetField(entparty.FieldPhone, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(party.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entparty.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldDateUpdated); ok {
-		_spec.SetField(party.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldDateUpdated); ok {
+		_spec.SetField(entparty.FieldDateUpdated, field.TypeTime, e)
 	}
 	if value, ok := _u.mutation.DateErased(); ok {
-		_spec.SetField(party.FieldDateErased, field.TypeTime, value)
+		_spec.SetField(entparty.FieldDateErased, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldDateErased); ok {
-		_spec.SetField(party.FieldDateErased, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldDateErased); ok {
+		_spec.SetField(entparty.FieldDateErased, field.TypeTime, e)
 	}
 	if _u.mutation.DateErasedCleared() {
-		_spec.ClearField(party.FieldDateErased, field.TypeTime)
+		_spec.ClearField(entparty.FieldDateErased, field.TypeTime)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(party.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entparty.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Code(); ok {
-		_spec.SetField(party.FieldCode, field.TypeString, value)
+		_spec.SetField(entparty.FieldCode, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(party.FieldCode); ok {
-		_spec.SetField(party.FieldCode, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entparty.FieldCode); ok {
+		_spec.SetField(entparty.FieldCode, field.TypeString, e)
 	}
 	if _u.mutation.HolderCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   party.HolderTable,
-			Columns: []string{party.HolderColumn},
+			Table:   entparty.HolderTable,
+			Columns: []string{entparty.HolderColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(holder.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entholder.FieldId, field.TypeUuid),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
@@ -751,11 +751,11 @@ func (_u *PartyUpdateOne) sqlSave(ctx context.Context) (_node *Party, err error)
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: false,
-			Table:   party.HolderTable,
-			Columns: []string{party.HolderColumn},
+			Table:   entparty.HolderTable,
+			Columns: []string{entparty.HolderColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IdSpec: sqlgraph.NewFieldSpec(holder.FieldId, field.TypeUuid),
+				IdSpec: sqlgraph.NewFieldSpec(entholder.FieldId, field.TypeUuid),
 			},
 		}
 		for _, k := range nodes {
@@ -769,7 +769,7 @@ func (_u *PartyUpdateOne) sqlSave(ctx context.Context) (_node *Party, err error)
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{party.Label}
+			err = &NotFoundError{entparty.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
