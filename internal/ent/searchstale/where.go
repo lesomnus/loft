@@ -56,13 +56,23 @@ func IdLTE(id uuid.UUID) predicate.SearchStale {
 }
 
 // Kind applies equality check predicate on the "kind" field. It's identical to KindEQ.
-func Kind(v string) predicate.SearchStale {
+func Kind(v int32) predicate.SearchStale {
 	return predicate.SearchStale(sql.FieldEQ(FieldKind, v))
 }
 
-// Key applies equality check predicate on the "key" field. It's identical to KeyEQ.
-func Key(v uuid.UUID) predicate.SearchStale {
-	return predicate.SearchStale(sql.FieldEQ(FieldKey, v))
+// ObjectType applies equality check predicate on the "object_type" field. It's identical to ObjectTypeEQ.
+func ObjectType(v string) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldEQ(FieldObjectType, v))
+}
+
+// ObjectId applies equality check predicate on the "object_id" field. It's identical to ObjectIdEQ.
+func ObjectId(v uuid.UUID) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldEQ(FieldObjectId, v))
+}
+
+// Failed applies equality check predicate on the "failed" field. It's identical to FailedEQ.
+func Failed(v int32) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldEQ(FieldFailed, v))
 }
 
 // DateCreated applies equality check predicate on the "date_created" field. It's identical to DateCreatedEQ.
@@ -70,109 +80,204 @@ func DateCreated(v time.Time) predicate.SearchStale {
 	return predicate.SearchStale(sql.FieldEQ(FieldDateCreated, v))
 }
 
+// DateDue applies equality check predicate on the "date_due" field. It's identical to DateDueEQ.
+func DateDue(v time.Time) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldEQ(FieldDateDue, v))
+}
+
 // KindEQ applies the EQ predicate on the "kind" field.
-func KindEQ(v string) predicate.SearchStale {
+func KindEQ(v int32) predicate.SearchStale {
 	return predicate.SearchStale(sql.FieldEQ(FieldKind, v))
 }
 
 // KindNEQ applies the NEQ predicate on the "kind" field.
-func KindNEQ(v string) predicate.SearchStale {
+func KindNEQ(v int32) predicate.SearchStale {
 	return predicate.SearchStale(sql.FieldNEQ(FieldKind, v))
 }
 
 // KindIn applies the In predicate on the "kind" field.
-func KindIn(vs ...string) predicate.SearchStale {
+func KindIn(vs ...int32) predicate.SearchStale {
 	return predicate.SearchStale(sql.FieldIn(FieldKind, vs...))
 }
 
 // KindNotIn applies the NotIn predicate on the "kind" field.
-func KindNotIn(vs ...string) predicate.SearchStale {
+func KindNotIn(vs ...int32) predicate.SearchStale {
 	return predicate.SearchStale(sql.FieldNotIn(FieldKind, vs...))
 }
 
 // KindGT applies the GT predicate on the "kind" field.
-func KindGT(v string) predicate.SearchStale {
+func KindGT(v int32) predicate.SearchStale {
 	return predicate.SearchStale(sql.FieldGT(FieldKind, v))
 }
 
 // KindGTE applies the GTE predicate on the "kind" field.
-func KindGTE(v string) predicate.SearchStale {
+func KindGTE(v int32) predicate.SearchStale {
 	return predicate.SearchStale(sql.FieldGTE(FieldKind, v))
 }
 
 // KindLT applies the LT predicate on the "kind" field.
-func KindLT(v string) predicate.SearchStale {
+func KindLT(v int32) predicate.SearchStale {
 	return predicate.SearchStale(sql.FieldLT(FieldKind, v))
 }
 
 // KindLTE applies the LTE predicate on the "kind" field.
-func KindLTE(v string) predicate.SearchStale {
+func KindLTE(v int32) predicate.SearchStale {
 	return predicate.SearchStale(sql.FieldLTE(FieldKind, v))
 }
 
-// KindContains applies the Contains predicate on the "kind" field.
-func KindContains(v string) predicate.SearchStale {
-	return predicate.SearchStale(sql.FieldContains(FieldKind, v))
+// ObjectTypeEQ applies the EQ predicate on the "object_type" field.
+func ObjectTypeEQ(v string) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldEQ(FieldObjectType, v))
 }
 
-// KindHasPrefix applies the HasPrefix predicate on the "kind" field.
-func KindHasPrefix(v string) predicate.SearchStale {
-	return predicate.SearchStale(sql.FieldHasPrefix(FieldKind, v))
+// ObjectTypeNEQ applies the NEQ predicate on the "object_type" field.
+func ObjectTypeNEQ(v string) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldNEQ(FieldObjectType, v))
 }
 
-// KindHasSuffix applies the HasSuffix predicate on the "kind" field.
-func KindHasSuffix(v string) predicate.SearchStale {
-	return predicate.SearchStale(sql.FieldHasSuffix(FieldKind, v))
+// ObjectTypeIn applies the In predicate on the "object_type" field.
+func ObjectTypeIn(vs ...string) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldIn(FieldObjectType, vs...))
 }
 
-// KindEqualFold applies the EqualFold predicate on the "kind" field.
-func KindEqualFold(v string) predicate.SearchStale {
-	return predicate.SearchStale(sql.FieldEqualFold(FieldKind, v))
+// ObjectTypeNotIn applies the NotIn predicate on the "object_type" field.
+func ObjectTypeNotIn(vs ...string) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldNotIn(FieldObjectType, vs...))
 }
 
-// KindContainsFold applies the ContainsFold predicate on the "kind" field.
-func KindContainsFold(v string) predicate.SearchStale {
-	return predicate.SearchStale(sql.FieldContainsFold(FieldKind, v))
+// ObjectTypeGT applies the GT predicate on the "object_type" field.
+func ObjectTypeGT(v string) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldGT(FieldObjectType, v))
 }
 
-// KeyEQ applies the EQ predicate on the "key" field.
-func KeyEQ(v uuid.UUID) predicate.SearchStale {
-	return predicate.SearchStale(sql.FieldEQ(FieldKey, v))
+// ObjectTypeGTE applies the GTE predicate on the "object_type" field.
+func ObjectTypeGTE(v string) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldGTE(FieldObjectType, v))
 }
 
-// KeyNEQ applies the NEQ predicate on the "key" field.
-func KeyNEQ(v uuid.UUID) predicate.SearchStale {
-	return predicate.SearchStale(sql.FieldNEQ(FieldKey, v))
+// ObjectTypeLT applies the LT predicate on the "object_type" field.
+func ObjectTypeLT(v string) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldLT(FieldObjectType, v))
 }
 
-// KeyIn applies the In predicate on the "key" field.
-func KeyIn(vs ...uuid.UUID) predicate.SearchStale {
-	return predicate.SearchStale(sql.FieldIn(FieldKey, vs...))
+// ObjectTypeLTE applies the LTE predicate on the "object_type" field.
+func ObjectTypeLTE(v string) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldLTE(FieldObjectType, v))
 }
 
-// KeyNotIn applies the NotIn predicate on the "key" field.
-func KeyNotIn(vs ...uuid.UUID) predicate.SearchStale {
-	return predicate.SearchStale(sql.FieldNotIn(FieldKey, vs...))
+// ObjectTypeContains applies the Contains predicate on the "object_type" field.
+func ObjectTypeContains(v string) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldContains(FieldObjectType, v))
 }
 
-// KeyGT applies the GT predicate on the "key" field.
-func KeyGT(v uuid.UUID) predicate.SearchStale {
-	return predicate.SearchStale(sql.FieldGT(FieldKey, v))
+// ObjectTypeHasPrefix applies the HasPrefix predicate on the "object_type" field.
+func ObjectTypeHasPrefix(v string) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldHasPrefix(FieldObjectType, v))
 }
 
-// KeyGTE applies the GTE predicate on the "key" field.
-func KeyGTE(v uuid.UUID) predicate.SearchStale {
-	return predicate.SearchStale(sql.FieldGTE(FieldKey, v))
+// ObjectTypeHasSuffix applies the HasSuffix predicate on the "object_type" field.
+func ObjectTypeHasSuffix(v string) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldHasSuffix(FieldObjectType, v))
 }
 
-// KeyLT applies the LT predicate on the "key" field.
-func KeyLT(v uuid.UUID) predicate.SearchStale {
-	return predicate.SearchStale(sql.FieldLT(FieldKey, v))
+// ObjectTypeEqualFold applies the EqualFold predicate on the "object_type" field.
+func ObjectTypeEqualFold(v string) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldEqualFold(FieldObjectType, v))
 }
 
-// KeyLTE applies the LTE predicate on the "key" field.
-func KeyLTE(v uuid.UUID) predicate.SearchStale {
-	return predicate.SearchStale(sql.FieldLTE(FieldKey, v))
+// ObjectTypeContainsFold applies the ContainsFold predicate on the "object_type" field.
+func ObjectTypeContainsFold(v string) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldContainsFold(FieldObjectType, v))
+}
+
+// ObjectIdEQ applies the EQ predicate on the "object_id" field.
+func ObjectIdEQ(v uuid.UUID) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldEQ(FieldObjectId, v))
+}
+
+// ObjectIdNEQ applies the NEQ predicate on the "object_id" field.
+func ObjectIdNEQ(v uuid.UUID) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldNEQ(FieldObjectId, v))
+}
+
+// ObjectIdIn applies the In predicate on the "object_id" field.
+func ObjectIdIn(vs ...uuid.UUID) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldIn(FieldObjectId, vs...))
+}
+
+// ObjectIdNotIn applies the NotIn predicate on the "object_id" field.
+func ObjectIdNotIn(vs ...uuid.UUID) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldNotIn(FieldObjectId, vs...))
+}
+
+// ObjectIdGT applies the GT predicate on the "object_id" field.
+func ObjectIdGT(v uuid.UUID) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldGT(FieldObjectId, v))
+}
+
+// ObjectIdGTE applies the GTE predicate on the "object_id" field.
+func ObjectIdGTE(v uuid.UUID) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldGTE(FieldObjectId, v))
+}
+
+// ObjectIdLT applies the LT predicate on the "object_id" field.
+func ObjectIdLT(v uuid.UUID) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldLT(FieldObjectId, v))
+}
+
+// ObjectIdLTE applies the LTE predicate on the "object_id" field.
+func ObjectIdLTE(v uuid.UUID) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldLTE(FieldObjectId, v))
+}
+
+// FailedEQ applies the EQ predicate on the "failed" field.
+func FailedEQ(v int32) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldEQ(FieldFailed, v))
+}
+
+// FailedNEQ applies the NEQ predicate on the "failed" field.
+func FailedNEQ(v int32) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldNEQ(FieldFailed, v))
+}
+
+// FailedIn applies the In predicate on the "failed" field.
+func FailedIn(vs ...int32) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldIn(FieldFailed, vs...))
+}
+
+// FailedNotIn applies the NotIn predicate on the "failed" field.
+func FailedNotIn(vs ...int32) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldNotIn(FieldFailed, vs...))
+}
+
+// FailedGT applies the GT predicate on the "failed" field.
+func FailedGT(v int32) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldGT(FieldFailed, v))
+}
+
+// FailedGTE applies the GTE predicate on the "failed" field.
+func FailedGTE(v int32) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldGTE(FieldFailed, v))
+}
+
+// FailedLT applies the LT predicate on the "failed" field.
+func FailedLT(v int32) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldLT(FieldFailed, v))
+}
+
+// FailedLTE applies the LTE predicate on the "failed" field.
+func FailedLTE(v int32) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldLTE(FieldFailed, v))
+}
+
+// FailedIsNil applies the IsNil predicate on the "failed" field.
+func FailedIsNil() predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldIsNull(FieldFailed))
+}
+
+// FailedNotNil applies the NotNil predicate on the "failed" field.
+func FailedNotNil() predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldNotNull(FieldFailed))
 }
 
 // DateCreatedEQ applies the EQ predicate on the "date_created" field.
@@ -223,6 +328,56 @@ func DateCreatedIsNil() predicate.SearchStale {
 // DateCreatedNotNil applies the NotNil predicate on the "date_created" field.
 func DateCreatedNotNil() predicate.SearchStale {
 	return predicate.SearchStale(sql.FieldNotNull(FieldDateCreated))
+}
+
+// DateDueEQ applies the EQ predicate on the "date_due" field.
+func DateDueEQ(v time.Time) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldEQ(FieldDateDue, v))
+}
+
+// DateDueNEQ applies the NEQ predicate on the "date_due" field.
+func DateDueNEQ(v time.Time) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldNEQ(FieldDateDue, v))
+}
+
+// DateDueIn applies the In predicate on the "date_due" field.
+func DateDueIn(vs ...time.Time) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldIn(FieldDateDue, vs...))
+}
+
+// DateDueNotIn applies the NotIn predicate on the "date_due" field.
+func DateDueNotIn(vs ...time.Time) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldNotIn(FieldDateDue, vs...))
+}
+
+// DateDueGT applies the GT predicate on the "date_due" field.
+func DateDueGT(v time.Time) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldGT(FieldDateDue, v))
+}
+
+// DateDueGTE applies the GTE predicate on the "date_due" field.
+func DateDueGTE(v time.Time) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldGTE(FieldDateDue, v))
+}
+
+// DateDueLT applies the LT predicate on the "date_due" field.
+func DateDueLT(v time.Time) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldLT(FieldDateDue, v))
+}
+
+// DateDueLTE applies the LTE predicate on the "date_due" field.
+func DateDueLTE(v time.Time) predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldLTE(FieldDateDue, v))
+}
+
+// DateDueIsNil applies the IsNil predicate on the "date_due" field.
+func DateDueIsNil() predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldIsNull(FieldDateDue))
+}
+
+// DateDueNotNil applies the NotNil predicate on the "date_due" field.
+func DateDueNotNil() predicate.SearchStale {
+	return predicate.SearchStale(sql.FieldNotNull(FieldDateDue))
 }
 
 // And groups predicates with the AND operator between them.

@@ -13,13 +13,14 @@ import (
 
 // TestAKeyThatNamedAFileIsRefusedWhereTheFileIsRead: a certificate or a CA
 // is a value now, the PEM or `${file:…}` (payday's `tls` blocks, and Loft's
-// own `auth.roster.ca` and `app.search.opensearch.ca`), and until launch no
-// word is kept for an earlier build (CLAUDE.md, epoch 8). A file that still
-// names one by its path is refused as it is read, by the key it wrote.
+// own `auth.roster.ca`), and until launch no word is kept for an earlier
+// build (CLAUDE.md, epoch 8). A file that still names one by its path is
+// refused as it is read, by the key it wrote -- and the block a search engine
+// was named in before payday's `search` (epoch 11) by the block's.
 func TestAKeyThatNamedAFileIsRefusedWhereTheFileIsRead(t *testing.T) {
 	for _, v := range []struct{ yaml, key string }{
 		{"auth:\n  roster:\n    ca_file: /etc/loft/roster-ca.pem\n", "auth.roster.ca_file"},
-		{"app:\n  search:\n    opensearch:\n      ca_file: /etc/loft/search-ca.pem\n", "app.search.opensearch.ca_file"},
+		{"app:\n  search:\n    opensearch:\n      ca_file: /etc/loft/search-ca.pem\n", "app.search"},
 		{"app:\n  billing:\n    levyan:\n      tls:\n        ca_file: /etc/loft/levyan-ca.pem\n", "app.billing.levyan.tls.ca_file"},
 		{"server:\n  tls:\n    cert_file: /etc/loft/tls.crt\n", "server.tls.cert_file"},
 	} {
@@ -31,4 +32,31 @@ func TestAKeyThatNamedAFileIsRefusedWhereTheFileIsRead(t *testing.T) {
 			require.ErrorContains(t, err, v.key+": nothing reads this key")
 		})
 	}
+}
+
+// TestTheSearchBlockIsPaydays: `search` names the engine and what it is told
+// (D93), as a deployment wrote it -- a password by reference, printed as the
+// reference -- and `every_word` is Loft's to say, never the file's.
+func TestTheSearchBlockIsPaydays(t *testing.T) {
+	x := require.New(t)
+	t.Setenv("SEARCH_PASSWORD", "hunter2-hunter2")
+	p := filepath.Join(t.TempDir(), "loft.yaml")
+	x.NoError(os.WriteFile(p, []byte(`search:
+  engine: opensearch
+  options:
+    addrs: [https://search-0:9200]
+    index: loft
+    username: loft
+    password: ${env:SEARCH_PASSWORD}
+`), 0o600))
+	out := run(t, root(), "--config", p, "config")
+	x.Contains(out, "engine: opensearch")
+	x.Contains(out, "index: loft")
+	x.Contains(out, "${env:SEARCH_PASSWORD}")
+	x.NotContains(out, "hunter2", "the password itself is never printed")
+	x.NotContains(out, "every_word", "what Loft adds is not the file's")
+
+	env := run(t, root(), "config", "env")
+	x.Contains(env, "LOFT_SEARCH_ENGINE")
+	x.Contains(env, "LOFT_SEARCH_OPTIONS")
 }

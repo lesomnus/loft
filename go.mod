@@ -38,6 +38,7 @@ require (
 	github.com/lesomnus/mkot/otlp v0.0.0-20261130071542-6644580dec1f
 	github.com/lesomnus/otx v0.0.0-20261017184159-4cba7a26b155
 	github.com/lesomnus/payday v0.0.0-20261208155814-876dcbd0034d
+	github.com/lesomnus/payday/search/searchopensearch v0.0.0-20261208155814-876dcbd0034d
 	github.com/lesomnus/protobuf-patch v0.0.0-20260907061053-07bbf2b842da
 	github.com/lesomnus/roster v0.1.2-0.20261208165614-b365270ab4f4
 	github.com/lesomnus/xli v0.0.0-20261009121920-4ce270c7448c

@@ -3,6 +3,7 @@ package cmd_test
 import (
 	"testing"
 
+	"github.com/lesomnus/payday/config"
 	"github.com/stretchr/testify/require"
 
 	"github.com/lesomnus/loft/cmd"
@@ -113,5 +114,52 @@ func TestTheRosterInThisProcessIsSaidInProduction(t *testing.T) {
 			c.Auth.Roster.Addr = v.addr
 			require.Equal(t, v.want, c.EmbeddedInProduction())
 		})
+	}
+}
+
+// TestLoftAsksTheEngineForEveryWord: Loft's searches find what has every word
+// typed (D93), so it tells an OpenSearch engine so itself -- on a copy, the
+// file left as it was written -- and refuses a deployment that says it.
+func TestLoftAsksTheEngineForEveryWord(t *testing.T) {
+	x := require.New(t)
+	c := cmd.Config{}
+	c.Search = config.SearchConfig{Engine: "opensearch", Options: map[string]any{"addrs": []any{"https://search-0:9200"}, "index": "loft"}}
+	s, err := c.SearchEngine()
+	x.NoError(err)
+	x.Equal(true, s.Options["every_word"])
+	x.NotContains(c.Search.Options, "every_word", "the deployment's own block is left as it was written")
+
+	c.Search.Options["every_word"] = false
+	_, err = c.SearchEngine()
+	x.ErrorContains(err, "search.options: says every_word, which is Loft's to set")
+
+	c = cmd.Config{}
+	s, err = c.SearchEngine()
+	x.NoError(err)
+	x.Empty(s.Engine, "no engine is the database's search")
+	e, err := s.Build(t.Context())
+	x.NoError(err)
+	x.Nil(e)
+}
+
+// TestASearchBlockTheEngineDoesNotReadIsRefused as the server starts: an
+// option the engine does not know, a password in the address, options with
+// no engine to give them to.
+func TestASearchBlockTheEngineDoesNotReadIsRefused(t *testing.T) {
+	for _, v := range []struct {
+		s    config.SearchConfig
+		says string
+	}{
+		{config.SearchConfig{Engine: "opensearch", Options: map[string]any{"addrs": []any{"https://search-0:9200"}, "index": "loft", "ca_file": "/etc/loft/ca.pem"}}, "ca_file"},
+		{config.SearchConfig{Engine: "opensearch", Options: map[string]any{"addrs": []any{"https://loft:secret@search-0:9200"}, "index": "loft"}}, "username and password"},
+		{config.SearchConfig{Options: map[string]any{"index": "loft"}}, "search.engine"},
+		{config.SearchConfig{Engine: "elastic"}, "elastic"},
+	} {
+		c := cmd.Config{Search: v.s}
+		s, err := c.SearchEngine()
+		if err == nil {
+			_, err = s.Build(t.Context())
+		}
+		require.ErrorContains(t, err, v.says, "%+v", v.s)
 	}
 }

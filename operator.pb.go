@@ -4032,10 +4032,16 @@ func (b0 OperatorSearchStatusRequest_builder) Build() *OperatorSearchStatusReque
 }
 
 type OperatorSearchStatusResponse struct {
-	state              protoimpl.MessageState  `protogen:"opaque.v1"`
-	xxx_hidden_Indexes *[]*OperatorSearchIndex `protobuf:"bytes,1,rep,name=indexes"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Types          *[]*OperatorSearchType `protobuf:"bytes,1,rep,name=types"`
+	xxx_hidden_Shape          string                 `protobuf:"bytes,2,opt,name=shape"`
+	xxx_hidden_Known          bool                   `protobuf:"varint,3,opt,name=known"`
+	xxx_hidden_Answering      bool                   `protobuf:"varint,4,opt,name=answering"`
+	xxx_hidden_ShapeAnswering string                 `protobuf:"bytes,5,opt,name=shape_answering,json=shapeAnswering"`
+	xxx_hidden_Beside         bool                   `protobuf:"varint,6,opt,name=beside"`
+	xxx_hidden_Queue          *OperatorSearchQueue   `protobuf:"bytes,7,opt,name=queue"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *OperatorSearchStatusResponse) Reset() {
@@ -4063,61 +4069,157 @@ func (x *OperatorSearchStatusResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-func (x *OperatorSearchStatusResponse) GetIndexes() []*OperatorSearchIndex {
+func (x *OperatorSearchStatusResponse) GetTypes() []*OperatorSearchType {
 	if x != nil {
-		if x.xxx_hidden_Indexes != nil {
-			return *x.xxx_hidden_Indexes
+		if x.xxx_hidden_Types != nil {
+			return *x.xxx_hidden_Types
 		}
 	}
 	return nil
 }
 
-func (x *OperatorSearchStatusResponse) SetIndexes(v []*OperatorSearchIndex) {
-	x.xxx_hidden_Indexes = &v
+func (x *OperatorSearchStatusResponse) GetShape() string {
+	if x != nil {
+		return x.xxx_hidden_Shape
+	}
+	return ""
+}
+
+func (x *OperatorSearchStatusResponse) GetKnown() bool {
+	if x != nil {
+		return x.xxx_hidden_Known
+	}
+	return false
+}
+
+func (x *OperatorSearchStatusResponse) GetAnswering() bool {
+	if x != nil {
+		return x.xxx_hidden_Answering
+	}
+	return false
+}
+
+func (x *OperatorSearchStatusResponse) GetShapeAnswering() string {
+	if x != nil {
+		return x.xxx_hidden_ShapeAnswering
+	}
+	return ""
+}
+
+func (x *OperatorSearchStatusResponse) GetBeside() bool {
+	if x != nil {
+		return x.xxx_hidden_Beside
+	}
+	return false
+}
+
+func (x *OperatorSearchStatusResponse) GetQueue() *OperatorSearchQueue {
+	if x != nil {
+		return x.xxx_hidden_Queue
+	}
+	return nil
+}
+
+func (x *OperatorSearchStatusResponse) SetTypes(v []*OperatorSearchType) {
+	x.xxx_hidden_Types = &v
+}
+
+func (x *OperatorSearchStatusResponse) SetShape(v string) {
+	x.xxx_hidden_Shape = v
+}
+
+func (x *OperatorSearchStatusResponse) SetKnown(v bool) {
+	x.xxx_hidden_Known = v
+}
+
+func (x *OperatorSearchStatusResponse) SetAnswering(v bool) {
+	x.xxx_hidden_Answering = v
+}
+
+func (x *OperatorSearchStatusResponse) SetShapeAnswering(v string) {
+	x.xxx_hidden_ShapeAnswering = v
+}
+
+func (x *OperatorSearchStatusResponse) SetBeside(v bool) {
+	x.xxx_hidden_Beside = v
+}
+
+func (x *OperatorSearchStatusResponse) SetQueue(v *OperatorSearchQueue) {
+	x.xxx_hidden_Queue = v
+}
+
+func (x *OperatorSearchStatusResponse) HasQueue() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Queue != nil
+}
+
+func (x *OperatorSearchStatusResponse) ClearQueue() {
+	x.xxx_hidden_Queue = nil
 }
 
 type OperatorSearchStatusResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	Indexes []*OperatorSearchIndex
+	// Each type searched, in payday's order of them.
+	Types []*OperatorSearchType
+	// The shape this build makes an index for (payday's `search.ShapeOf`): the
+	// types searched, how each finds its tenant and the fields it is found by.
+	Shape string
+	// Whether the engine can say what index it has. Without, the three below
+	// say nothing.
+	Known bool
+	// Whether an index answers, and the shape it was made for: another than
+	// `shape` is made again as a server starts, or by a reindex.
+	Answering      bool
+	ShapeAnswering string
+	// Whether another index is beside the one that answers: a reindex running,
+	// or one that stopped part way, which the next removes. The second write of
+	// each removal waits until it is gone.
+	Beside bool
+	// What the queue holds: what the index is behind the database by.
+	Queue *OperatorSearchQueue
 }
 
 func (b0 OperatorSearchStatusResponse_builder) Build() *OperatorSearchStatusResponse {
 	m0 := &OperatorSearchStatusResponse{}
 	b, x := &b0, m0
 	_, _ = b, x
-	x.xxx_hidden_Indexes = &b.Indexes
+	x.xxx_hidden_Types = &b.Types
+	x.xxx_hidden_Shape = b.Shape
+	x.xxx_hidden_Known = b.Known
+	x.xxx_hidden_Answering = b.Answering
+	x.xxx_hidden_ShapeAnswering = b.ShapeAnswering
+	x.xxx_hidden_Beside = b.Beside
+	x.xxx_hidden_Queue = b.Queue
 	return m0
 }
 
-type OperatorSearchIndex struct {
+type OperatorSearchType struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Name    string                 `protobuf:"bytes,1,opt,name=name"`
-	xxx_hidden_Alias   string                 `protobuf:"bytes,2,opt,name=alias"`
-	xxx_hidden_Index   string                 `protobuf:"bytes,3,opt,name=index"`
-	xxx_hidden_Docs    uint64                 `protobuf:"varint,4,opt,name=docs"`
-	xxx_hidden_Held    uint64                 `protobuf:"varint,5,opt,name=held"`
-	xxx_hidden_Version int32                  `protobuf:"varint,6,opt,name=version"`
-	xxx_hidden_Built   int32                  `protobuf:"varint,7,opt,name=built"`
-	xxx_hidden_Others  []string               `protobuf:"bytes,8,rep,name=others"`
+	xxx_hidden_Type    string                 `protobuf:"bytes,1,opt,name=type"`
+	xxx_hidden_Rows    uint64                 `protobuf:"varint,2,opt,name=rows"`
+	xxx_hidden_Docs    uint64                 `protobuf:"varint,3,opt,name=docs"`
+	xxx_hidden_Counted bool                   `protobuf:"varint,4,opt,name=counted"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
-func (x *OperatorSearchIndex) Reset() {
-	*x = OperatorSearchIndex{}
+func (x *OperatorSearchType) Reset() {
+	*x = OperatorSearchType{}
 	mi := &file_loft_operator_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *OperatorSearchIndex) String() string {
+func (x *OperatorSearchType) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*OperatorSearchIndex) ProtoMessage() {}
+func (*OperatorSearchType) ProtoMessage() {}
 
-func (x *OperatorSearchIndex) ProtoReflect() protoreflect.Message {
+func (x *OperatorSearchType) ProtoReflect() protoreflect.Message {
 	mi := &file_loft_operator_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4129,124 +4231,297 @@ func (x *OperatorSearchIndex) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-func (x *OperatorSearchIndex) GetName() string {
+func (x *OperatorSearchType) GetType() string {
 	if x != nil {
-		return x.xxx_hidden_Name
+		return x.xxx_hidden_Type
 	}
 	return ""
 }
 
-func (x *OperatorSearchIndex) GetAlias() string {
+func (x *OperatorSearchType) GetRows() uint64 {
 	if x != nil {
-		return x.xxx_hidden_Alias
+		return x.xxx_hidden_Rows
 	}
-	return ""
+	return 0
 }
 
-func (x *OperatorSearchIndex) GetIndex() string {
-	if x != nil {
-		return x.xxx_hidden_Index
-	}
-	return ""
-}
-
-func (x *OperatorSearchIndex) GetDocs() uint64 {
+func (x *OperatorSearchType) GetDocs() uint64 {
 	if x != nil {
 		return x.xxx_hidden_Docs
 	}
 	return 0
 }
 
-func (x *OperatorSearchIndex) GetHeld() uint64 {
+func (x *OperatorSearchType) GetCounted() bool {
 	if x != nil {
-		return x.xxx_hidden_Held
+		return x.xxx_hidden_Counted
 	}
-	return 0
+	return false
 }
 
-func (x *OperatorSearchIndex) GetVersion() int32 {
-	if x != nil {
-		return x.xxx_hidden_Version
-	}
-	return 0
+func (x *OperatorSearchType) SetType(v string) {
+	x.xxx_hidden_Type = v
 }
 
-func (x *OperatorSearchIndex) GetBuilt() int32 {
-	if x != nil {
-		return x.xxx_hidden_Built
-	}
-	return 0
+func (x *OperatorSearchType) SetRows(v uint64) {
+	x.xxx_hidden_Rows = v
 }
 
-func (x *OperatorSearchIndex) GetOthers() []string {
+func (x *OperatorSearchType) SetDocs(v uint64) {
+	x.xxx_hidden_Docs = v
+}
+
+func (x *OperatorSearchType) SetCounted(v bool) {
+	x.xxx_hidden_Counted = v
+}
+
+type OperatorSearchType_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// As payday names it: its table's name, such as `asset`.
+	Type string
+	// The rows the database holds of it, not erased: the documents an index
+	// that is current holds.
+	Rows uint64
+	// The documents of it the index that answers holds, when the engine could
+	// count them (`counted`). More than the rows is a document of something
+	// gone, which a reindex clears.
+	Docs    uint64
+	Counted bool
+}
+
+func (b0 OperatorSearchType_builder) Build() *OperatorSearchType {
+	m0 := &OperatorSearchType{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Type = b.Type
+	x.xxx_hidden_Rows = b.Rows
+	x.xxx_hidden_Docs = b.Docs
+	x.xxx_hidden_Counted = b.Counted
+	return m0
+}
+
+type OperatorSearchQueue struct {
+	state                       protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_DateNow          *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=date_now,json=dateNow"`
+	xxx_hidden_Due              uint64                 `protobuf:"varint,2,opt,name=due"`
+	xxx_hidden_DateOldest       *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=date_oldest,json=dateOldest"`
+	xxx_hidden_PutOff           uint64                 `protobuf:"varint,4,opt,name=put_off,json=putOff"`
+	xxx_hidden_DatePutOffOldest *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=date_put_off_oldest,json=datePutOffOldest"`
+	xxx_hidden_PutOffMost       uint32                 `protobuf:"varint,6,opt,name=put_off_most,json=putOffMost"`
+	xxx_hidden_Waiting          uint64                 `protobuf:"varint,7,opt,name=waiting"`
+	xxx_hidden_WaitingOnFill    uint64                 `protobuf:"varint,8,opt,name=waiting_on_fill,json=waitingOnFill"`
+	xxx_hidden_DateUnkept       *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=date_unkept,json=dateUnkept"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
+}
+
+func (x *OperatorSearchQueue) Reset() {
+	*x = OperatorSearchQueue{}
+	mi := &file_loft_operator_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OperatorSearchQueue) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OperatorSearchQueue) ProtoMessage() {}
+
+func (x *OperatorSearchQueue) ProtoReflect() protoreflect.Message {
+	mi := &file_loft_operator_proto_msgTypes[39]
 	if x != nil {
-		return x.xxx_hidden_Others
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *OperatorSearchQueue) GetDateNow() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_DateNow
 	}
 	return nil
 }
 
-func (x *OperatorSearchIndex) SetName(v string) {
-	x.xxx_hidden_Name = v
+func (x *OperatorSearchQueue) GetDue() uint64 {
+	if x != nil {
+		return x.xxx_hidden_Due
+	}
+	return 0
 }
 
-func (x *OperatorSearchIndex) SetAlias(v string) {
-	x.xxx_hidden_Alias = v
+func (x *OperatorSearchQueue) GetDateOldest() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_DateOldest
+	}
+	return nil
 }
 
-func (x *OperatorSearchIndex) SetIndex(v string) {
-	x.xxx_hidden_Index = v
+func (x *OperatorSearchQueue) GetPutOff() uint64 {
+	if x != nil {
+		return x.xxx_hidden_PutOff
+	}
+	return 0
 }
 
-func (x *OperatorSearchIndex) SetDocs(v uint64) {
-	x.xxx_hidden_Docs = v
+func (x *OperatorSearchQueue) GetDatePutOffOldest() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_DatePutOffOldest
+	}
+	return nil
 }
 
-func (x *OperatorSearchIndex) SetHeld(v uint64) {
-	x.xxx_hidden_Held = v
+func (x *OperatorSearchQueue) GetPutOffMost() uint32 {
+	if x != nil {
+		return x.xxx_hidden_PutOffMost
+	}
+	return 0
 }
 
-func (x *OperatorSearchIndex) SetVersion(v int32) {
-	x.xxx_hidden_Version = v
+func (x *OperatorSearchQueue) GetWaiting() uint64 {
+	if x != nil {
+		return x.xxx_hidden_Waiting
+	}
+	return 0
 }
 
-func (x *OperatorSearchIndex) SetBuilt(v int32) {
-	x.xxx_hidden_Built = v
+func (x *OperatorSearchQueue) GetWaitingOnFill() uint64 {
+	if x != nil {
+		return x.xxx_hidden_WaitingOnFill
+	}
+	return 0
 }
 
-func (x *OperatorSearchIndex) SetOthers(v []string) {
-	x.xxx_hidden_Others = v
+func (x *OperatorSearchQueue) GetDateUnkept() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_DateUnkept
+	}
+	return nil
 }
 
-type OperatorSearchIndex_builder struct {
+func (x *OperatorSearchQueue) SetDateNow(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateNow = v
+}
+
+func (x *OperatorSearchQueue) SetDue(v uint64) {
+	x.xxx_hidden_Due = v
+}
+
+func (x *OperatorSearchQueue) SetDateOldest(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateOldest = v
+}
+
+func (x *OperatorSearchQueue) SetPutOff(v uint64) {
+	x.xxx_hidden_PutOff = v
+}
+
+func (x *OperatorSearchQueue) SetDatePutOffOldest(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DatePutOffOldest = v
+}
+
+func (x *OperatorSearchQueue) SetPutOffMost(v uint32) {
+	x.xxx_hidden_PutOffMost = v
+}
+
+func (x *OperatorSearchQueue) SetWaiting(v uint64) {
+	x.xxx_hidden_Waiting = v
+}
+
+func (x *OperatorSearchQueue) SetWaitingOnFill(v uint64) {
+	x.xxx_hidden_WaitingOnFill = v
+}
+
+func (x *OperatorSearchQueue) SetDateUnkept(v *timestamppb.Timestamp) {
+	x.xxx_hidden_DateUnkept = v
+}
+
+func (x *OperatorSearchQueue) HasDateNow() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_DateNow != nil
+}
+
+func (x *OperatorSearchQueue) HasDateOldest() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_DateOldest != nil
+}
+
+func (x *OperatorSearchQueue) HasDatePutOffOldest() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_DatePutOffOldest != nil
+}
+
+func (x *OperatorSearchQueue) HasDateUnkept() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_DateUnkept != nil
+}
+
+func (x *OperatorSearchQueue) ClearDateNow() {
+	x.xxx_hidden_DateNow = nil
+}
+
+func (x *OperatorSearchQueue) ClearDateOldest() {
+	x.xxx_hidden_DateOldest = nil
+}
+
+func (x *OperatorSearchQueue) ClearDatePutOffOldest() {
+	x.xxx_hidden_DatePutOffOldest = nil
+}
+
+func (x *OperatorSearchQueue) ClearDateUnkept() {
+	x.xxx_hidden_DateUnkept = nil
+}
+
+type OperatorSearchQueue_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// What it is of: assets, parties, models.
-	Name  string
-	Alias string
-	// What the alias points at; empty is nothing yet.
-	Index string
-	Docs  uint64
-	// The rows the database has of what it holds, not erased.
-	Held uint64
-	// The shape the index was made in, and the one this build makes.
-	Version int32
-	Built   int32
-	// What a reindex that stopped left behind, which the next deletes.
-	Others []string
+	// The database's clock, which every moment here is on.
+	DateNow *timestamppb.Timestamp
+	// Lines due now -- written and not yet taken, or put off and due again --
+	// and when the oldest of them was written.
+	Due        uint64
+	DateOldest *timestamppb.Timestamp
+	// Lines put off for failing -- a row whose document could not be made or
+	// was refused, a kind this build does not know, what the engine cannot do
+	// -- when the oldest was written, and the most times any was put off.
+	PutOff           uint64
+	DatePutOffOldest *timestamppb.Timestamp
+	PutOffMost       uint32
+	// Removals written once and waiting their second write, a grace later.
+	Waiting uint64
+	// Second writes of removals waiting for the index beside the one that
+	// answers to be swapped in or removed.
+	WaitingOnFill uint64
+	// When a server with no engine last said it runs, for the index to be
+	// made again once none has for some minutes; unset with none.
+	DateUnkept *timestamppb.Timestamp
 }
 
-func (b0 OperatorSearchIndex_builder) Build() *OperatorSearchIndex {
-	m0 := &OperatorSearchIndex{}
+func (b0 OperatorSearchQueue_builder) Build() *OperatorSearchQueue {
+	m0 := &OperatorSearchQueue{}
 	b, x := &b0, m0
 	_, _ = b, x
-	x.xxx_hidden_Name = b.Name
-	x.xxx_hidden_Alias = b.Alias
-	x.xxx_hidden_Index = b.Index
-	x.xxx_hidden_Docs = b.Docs
-	x.xxx_hidden_Held = b.Held
-	x.xxx_hidden_Version = b.Version
-	x.xxx_hidden_Built = b.Built
-	x.xxx_hidden_Others = b.Others
+	x.xxx_hidden_DateNow = b.DateNow
+	x.xxx_hidden_Due = b.Due
+	x.xxx_hidden_DateOldest = b.DateOldest
+	x.xxx_hidden_PutOff = b.PutOff
+	x.xxx_hidden_DatePutOffOldest = b.DatePutOffOldest
+	x.xxx_hidden_PutOffMost = b.PutOffMost
+	x.xxx_hidden_Waiting = b.Waiting
+	x.xxx_hidden_WaitingOnFill = b.WaitingOnFill
+	x.xxx_hidden_DateUnkept = b.DateUnkept
 	return m0
 }
 
@@ -4258,7 +4533,7 @@ type OperatorSearchReindexRequest struct {
 
 func (x *OperatorSearchReindexRequest) Reset() {
 	*x = OperatorSearchReindexRequest{}
-	mi := &file_loft_operator_proto_msgTypes[39]
+	mi := &file_loft_operator_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4270,7 +4545,7 @@ func (x *OperatorSearchReindexRequest) String() string {
 func (*OperatorSearchReindexRequest) ProtoMessage() {}
 
 func (x *OperatorSearchReindexRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[39]
+	mi := &file_loft_operator_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4303,7 +4578,7 @@ type OperatorSearchReindexResponse struct {
 
 func (x *OperatorSearchReindexResponse) Reset() {
 	*x = OperatorSearchReindexResponse{}
-	mi := &file_loft_operator_proto_msgTypes[40]
+	mi := &file_loft_operator_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4315,7 +4590,7 @@ func (x *OperatorSearchReindexResponse) String() string {
 func (*OperatorSearchReindexResponse) ProtoMessage() {}
 
 func (x *OperatorSearchReindexResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[40]
+	mi := &file_loft_operator_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4363,7 +4638,7 @@ type OperatorSearchReindexResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	Progress string
-	// One for each index, as it is made.
+	// Last, what it made.
 	Made *OperatorSearchReindexed
 }
 
@@ -4377,19 +4652,16 @@ func (b0 OperatorSearchReindexResponse_builder) Build() *OperatorSearchReindexRe
 }
 
 type OperatorSearchReindexed struct {
-	state               protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Name     string                 `protobuf:"bytes,1,opt,name=name"`
-	xxx_hidden_Index    string                 `protobuf:"bytes,2,opt,name=index"`
-	xxx_hidden_Alias    string                 `protobuf:"bytes,3,opt,name=alias"`
-	xxx_hidden_Docs     uint64                 `protobuf:"varint,4,opt,name=docs"`
-	xxx_hidden_Replaced []string               `protobuf:"bytes,5,rep,name=replaced"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Shape string                 `protobuf:"bytes,1,opt,name=shape"`
+	xxx_hidden_Types *[]*OperatorSearchType `protobuf:"bytes,2,rep,name=types"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *OperatorSearchReindexed) Reset() {
 	*x = OperatorSearchReindexed{}
-	mi := &file_loft_operator_proto_msgTypes[41]
+	mi := &file_loft_operator_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4401,7 +4673,7 @@ func (x *OperatorSearchReindexed) String() string {
 func (*OperatorSearchReindexed) ProtoMessage() {}
 
 func (x *OperatorSearchReindexed) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[41]
+	mi := &file_loft_operator_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4412,80 +4684,46 @@ func (x *OperatorSearchReindexed) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-func (x *OperatorSearchReindexed) GetName() string {
+func (x *OperatorSearchReindexed) GetShape() string {
 	if x != nil {
-		return x.xxx_hidden_Name
+		return x.xxx_hidden_Shape
 	}
 	return ""
 }
 
-func (x *OperatorSearchReindexed) GetIndex() string {
+func (x *OperatorSearchReindexed) GetTypes() []*OperatorSearchType {
 	if x != nil {
-		return x.xxx_hidden_Index
-	}
-	return ""
-}
-
-func (x *OperatorSearchReindexed) GetAlias() string {
-	if x != nil {
-		return x.xxx_hidden_Alias
-	}
-	return ""
-}
-
-func (x *OperatorSearchReindexed) GetDocs() uint64 {
-	if x != nil {
-		return x.xxx_hidden_Docs
-	}
-	return 0
-}
-
-func (x *OperatorSearchReindexed) GetReplaced() []string {
-	if x != nil {
-		return x.xxx_hidden_Replaced
+		if x.xxx_hidden_Types != nil {
+			return *x.xxx_hidden_Types
+		}
 	}
 	return nil
 }
 
-func (x *OperatorSearchReindexed) SetName(v string) {
-	x.xxx_hidden_Name = v
+func (x *OperatorSearchReindexed) SetShape(v string) {
+	x.xxx_hidden_Shape = v
 }
 
-func (x *OperatorSearchReindexed) SetIndex(v string) {
-	x.xxx_hidden_Index = v
-}
-
-func (x *OperatorSearchReindexed) SetAlias(v string) {
-	x.xxx_hidden_Alias = v
-}
-
-func (x *OperatorSearchReindexed) SetDocs(v uint64) {
-	x.xxx_hidden_Docs = v
-}
-
-func (x *OperatorSearchReindexed) SetReplaced(v []string) {
-	x.xxx_hidden_Replaced = v
+func (x *OperatorSearchReindexed) SetTypes(v []*OperatorSearchType) {
+	x.xxx_hidden_Types = &v
 }
 
 type OperatorSearchReindexed_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	Name     string
-	Index    string
-	Alias    string
-	Docs     uint64
-	Replaced []string
+	// The shape the index swapped in was made for.
+	Shape string
+	// How many documents of each type it wrote, in payday's order of them:
+	// one for each row that is not erased.
+	Types []*OperatorSearchType
 }
 
 func (b0 OperatorSearchReindexed_builder) Build() *OperatorSearchReindexed {
 	m0 := &OperatorSearchReindexed{}
 	b, x := &b0, m0
 	_, _ = b, x
-	x.xxx_hidden_Name = b.Name
-	x.xxx_hidden_Index = b.Index
-	x.xxx_hidden_Alias = b.Alias
-	x.xxx_hidden_Docs = b.Docs
-	x.xxx_hidden_Replaced = b.Replaced
+	x.xxx_hidden_Shape = b.Shape
+	x.xxx_hidden_Types = &b.Types
 	return m0
 }
 
@@ -4498,7 +4736,7 @@ type OperatorSearchRemoveRequest struct {
 
 func (x *OperatorSearchRemoveRequest) Reset() {
 	*x = OperatorSearchRemoveRequest{}
-	mi := &file_loft_operator_proto_msgTypes[42]
+	mi := &file_loft_operator_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4510,7 +4748,7 @@ func (x *OperatorSearchRemoveRequest) String() string {
 func (*OperatorSearchRemoveRequest) ProtoMessage() {}
 
 func (x *OperatorSearchRemoveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[42]
+	mi := &file_loft_operator_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4548,15 +4786,16 @@ func (b0 OperatorSearchRemoveRequest_builder) Build() *OperatorSearchRemoveReque
 }
 
 type OperatorSearchRemoveResponse struct {
-	state              protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Indexes []string               `protobuf:"bytes,1,rep,name=indexes"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	state            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Had   bool                   `protobuf:"varint,1,opt,name=had"`
+	xxx_hidden_Types *[]*OperatorSearchType `protobuf:"bytes,2,rep,name=types"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *OperatorSearchRemoveResponse) Reset() {
 	*x = OperatorSearchRemoveResponse{}
-	mi := &file_loft_operator_proto_msgTypes[43]
+	mi := &file_loft_operator_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4568,7 +4807,7 @@ func (x *OperatorSearchRemoveResponse) String() string {
 func (*OperatorSearchRemoveResponse) ProtoMessage() {}
 
 func (x *OperatorSearchRemoveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[43]
+	mi := &file_loft_operator_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4579,29 +4818,46 @@ func (x *OperatorSearchRemoveResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-func (x *OperatorSearchRemoveResponse) GetIndexes() []string {
+func (x *OperatorSearchRemoveResponse) GetHad() bool {
 	if x != nil {
-		return x.xxx_hidden_Indexes
+		return x.xxx_hidden_Had
+	}
+	return false
+}
+
+func (x *OperatorSearchRemoveResponse) GetTypes() []*OperatorSearchType {
+	if x != nil {
+		if x.xxx_hidden_Types != nil {
+			return *x.xxx_hidden_Types
+		}
 	}
 	return nil
 }
 
-func (x *OperatorSearchRemoveResponse) SetIndexes(v []string) {
-	x.xxx_hidden_Indexes = v
+func (x *OperatorSearchRemoveResponse) SetHad(v bool) {
+	x.xxx_hidden_Had = v
+}
+
+func (x *OperatorSearchRemoveResponse) SetTypes(v []*OperatorSearchType) {
+	x.xxx_hidden_Types = &v
 }
 
 type OperatorSearchRemoveResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// The indexes deleted, or that would be.
-	Indexes []string
+	// Whether the deployment had an index in its engine -- one that answers,
+	// or one beside it -- and the documents of each type the one that answered
+	// held.
+	Had   bool
+	Types []*OperatorSearchType
 }
 
 func (b0 OperatorSearchRemoveResponse_builder) Build() *OperatorSearchRemoveResponse {
 	m0 := &OperatorSearchRemoveResponse{}
 	b, x := &b0, m0
 	_, _ = b, x
-	x.xxx_hidden_Indexes = b.Indexes
+	x.xxx_hidden_Had = b.Had
+	x.xxx_hidden_Types = &b.Types
 	return m0
 }
 
@@ -4614,7 +4870,7 @@ type OperatorSearchAnalyzeRequest struct {
 
 func (x *OperatorSearchAnalyzeRequest) Reset() {
 	*x = OperatorSearchAnalyzeRequest{}
-	mi := &file_loft_operator_proto_msgTypes[44]
+	mi := &file_loft_operator_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4626,7 +4882,7 @@ func (x *OperatorSearchAnalyzeRequest) String() string {
 func (*OperatorSearchAnalyzeRequest) ProtoMessage() {}
 
 func (x *OperatorSearchAnalyzeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[44]
+	mi := &file_loft_operator_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4672,7 +4928,7 @@ type OperatorSearchAnalyzeResponse struct {
 
 func (x *OperatorSearchAnalyzeResponse) Reset() {
 	*x = OperatorSearchAnalyzeResponse{}
-	mi := &file_loft_operator_proto_msgTypes[45]
+	mi := &file_loft_operator_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4684,7 +4940,7 @@ func (x *OperatorSearchAnalyzeResponse) String() string {
 func (*OperatorSearchAnalyzeResponse) ProtoMessage() {}
 
 func (x *OperatorSearchAnalyzeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[45]
+	mi := &file_loft_operator_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4743,7 +4999,7 @@ type OperatorRetentionRequest struct {
 
 func (x *OperatorRetentionRequest) Reset() {
 	*x = OperatorRetentionRequest{}
-	mi := &file_loft_operator_proto_msgTypes[46]
+	mi := &file_loft_operator_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4755,7 +5011,7 @@ func (x *OperatorRetentionRequest) String() string {
 func (*OperatorRetentionRequest) ProtoMessage() {}
 
 func (x *OperatorRetentionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[46]
+	mi := &file_loft_operator_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4815,7 +5071,7 @@ type OperatorRetentionResponse struct {
 
 func (x *OperatorRetentionResponse) Reset() {
 	*x = OperatorRetentionResponse{}
-	mi := &file_loft_operator_proto_msgTypes[47]
+	mi := &file_loft_operator_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4827,7 +5083,7 @@ func (x *OperatorRetentionResponse) String() string {
 func (*OperatorRetentionResponse) ProtoMessage() {}
 
 func (x *OperatorRetentionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[47]
+	mi := &file_loft_operator_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4931,7 +5187,7 @@ type OperatorRetentionTaken struct {
 
 func (x *OperatorRetentionTaken) Reset() {
 	*x = OperatorRetentionTaken{}
-	mi := &file_loft_operator_proto_msgTypes[48]
+	mi := &file_loft_operator_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4943,7 +5199,7 @@ func (x *OperatorRetentionTaken) String() string {
 func (*OperatorRetentionTaken) ProtoMessage() {}
 
 func (x *OperatorRetentionTaken) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[48]
+	mi := &file_loft_operator_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5103,7 +5359,7 @@ type OperatorRetentionTrail struct {
 
 func (x *OperatorRetentionTrail) Reset() {
 	*x = OperatorRetentionTrail{}
-	mi := &file_loft_operator_proto_msgTypes[49]
+	mi := &file_loft_operator_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5115,7 +5371,7 @@ func (x *OperatorRetentionTrail) String() string {
 func (*OperatorRetentionTrail) ProtoMessage() {}
 
 func (x *OperatorRetentionTrail) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[49]
+	mi := &file_loft_operator_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5199,7 +5455,7 @@ type OperatorIdentityLinkRequest struct {
 
 func (x *OperatorIdentityLinkRequest) Reset() {
 	*x = OperatorIdentityLinkRequest{}
-	mi := &file_loft_operator_proto_msgTypes[50]
+	mi := &file_loft_operator_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5211,7 +5467,7 @@ func (x *OperatorIdentityLinkRequest) String() string {
 func (*OperatorIdentityLinkRequest) ProtoMessage() {}
 
 func (x *OperatorIdentityLinkRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[50]
+	mi := &file_loft_operator_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5259,7 +5515,7 @@ type OperatorIdentityLinkResponse struct {
 
 func (x *OperatorIdentityLinkResponse) Reset() {
 	*x = OperatorIdentityLinkResponse{}
-	mi := &file_loft_operator_proto_msgTypes[51]
+	mi := &file_loft_operator_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5271,7 +5527,7 @@ func (x *OperatorIdentityLinkResponse) String() string {
 func (*OperatorIdentityLinkResponse) ProtoMessage() {}
 
 func (x *OperatorIdentityLinkResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[51]
+	mi := &file_loft_operator_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5356,7 +5612,7 @@ type OperatorIdentityAdopted struct {
 
 func (x *OperatorIdentityAdopted) Reset() {
 	*x = OperatorIdentityAdopted{}
-	mi := &file_loft_operator_proto_msgTypes[52]
+	mi := &file_loft_operator_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5368,7 +5624,7 @@ func (x *OperatorIdentityAdopted) String() string {
 func (*OperatorIdentityAdopted) ProtoMessage() {}
 
 func (x *OperatorIdentityAdopted) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[52]
+	mi := &file_loft_operator_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5478,7 +5734,7 @@ type OperatorIdentityLinked struct {
 
 func (x *OperatorIdentityLinked) Reset() {
 	*x = OperatorIdentityLinked{}
-	mi := &file_loft_operator_proto_msgTypes[53]
+	mi := &file_loft_operator_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5490,7 +5746,7 @@ func (x *OperatorIdentityLinked) String() string {
 func (*OperatorIdentityLinked) ProtoMessage() {}
 
 func (x *OperatorIdentityLinked) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[53]
+	mi := &file_loft_operator_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5620,7 +5876,7 @@ type OperatorIdentityDepartRequest struct {
 
 func (x *OperatorIdentityDepartRequest) Reset() {
 	*x = OperatorIdentityDepartRequest{}
-	mi := &file_loft_operator_proto_msgTypes[54]
+	mi := &file_loft_operator_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5632,7 +5888,7 @@ func (x *OperatorIdentityDepartRequest) String() string {
 func (*OperatorIdentityDepartRequest) ProtoMessage() {}
 
 func (x *OperatorIdentityDepartRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[54]
+	mi := &file_loft_operator_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5699,7 +5955,7 @@ type OperatorIdentityDepartResponse struct {
 
 func (x *OperatorIdentityDepartResponse) Reset() {
 	*x = OperatorIdentityDepartResponse{}
-	mi := &file_loft_operator_proto_msgTypes[55]
+	mi := &file_loft_operator_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5711,7 +5967,7 @@ func (x *OperatorIdentityDepartResponse) String() string {
 func (*OperatorIdentityDepartResponse) ProtoMessage() {}
 
 func (x *OperatorIdentityDepartResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[55]
+	mi := &file_loft_operator_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5843,7 +6099,7 @@ type OperatorIdentityReconcileRequest struct {
 
 func (x *OperatorIdentityReconcileRequest) Reset() {
 	*x = OperatorIdentityReconcileRequest{}
-	mi := &file_loft_operator_proto_msgTypes[56]
+	mi := &file_loft_operator_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5855,7 +6111,7 @@ func (x *OperatorIdentityReconcileRequest) String() string {
 func (*OperatorIdentityReconcileRequest) ProtoMessage() {}
 
 func (x *OperatorIdentityReconcileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[56]
+	mi := &file_loft_operator_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5905,7 +6161,7 @@ type OperatorIdentityReconcileResponse struct {
 
 func (x *OperatorIdentityReconcileResponse) Reset() {
 	*x = OperatorIdentityReconcileResponse{}
-	mi := &file_loft_operator_proto_msgTypes[57]
+	mi := &file_loft_operator_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5917,7 +6173,7 @@ func (x *OperatorIdentityReconcileResponse) String() string {
 func (*OperatorIdentityReconcileResponse) ProtoMessage() {}
 
 func (x *OperatorIdentityReconcileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[57]
+	mi := &file_loft_operator_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6022,7 +6278,7 @@ type OperatorIdentityMember struct {
 
 func (x *OperatorIdentityMember) Reset() {
 	*x = OperatorIdentityMember{}
-	mi := &file_loft_operator_proto_msgTypes[58]
+	mi := &file_loft_operator_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6034,7 +6290,7 @@ func (x *OperatorIdentityMember) String() string {
 func (*OperatorIdentityMember) ProtoMessage() {}
 
 func (x *OperatorIdentityMember) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[58]
+	mi := &file_loft_operator_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6097,7 +6353,7 @@ type OperatorRoleWidenRequest struct {
 
 func (x *OperatorRoleWidenRequest) Reset() {
 	*x = OperatorRoleWidenRequest{}
-	mi := &file_loft_operator_proto_msgTypes[59]
+	mi := &file_loft_operator_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6109,7 +6365,7 @@ func (x *OperatorRoleWidenRequest) String() string {
 func (*OperatorRoleWidenRequest) ProtoMessage() {}
 
 func (x *OperatorRoleWidenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[59]
+	mi := &file_loft_operator_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6175,7 +6431,7 @@ type OperatorRoleWidenResponse struct {
 
 func (x *OperatorRoleWidenResponse) Reset() {
 	*x = OperatorRoleWidenResponse{}
-	mi := &file_loft_operator_proto_msgTypes[60]
+	mi := &file_loft_operator_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6187,7 +6443,7 @@ func (x *OperatorRoleWidenResponse) String() string {
 func (*OperatorRoleWidenResponse) ProtoMessage() {}
 
 func (x *OperatorRoleWidenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[60]
+	mi := &file_loft_operator_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6294,7 +6550,7 @@ type OperatorRoleWidened struct {
 
 func (x *OperatorRoleWidened) Reset() {
 	*x = OperatorRoleWidened{}
-	mi := &file_loft_operator_proto_msgTypes[61]
+	mi := &file_loft_operator_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6306,7 +6562,7 @@ func (x *OperatorRoleWidened) String() string {
 func (*OperatorRoleWidened) ProtoMessage() {}
 
 func (x *OperatorRoleWidened) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[61]
+	mi := &file_loft_operator_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6385,7 +6641,7 @@ type OperatorHolderAddRequest struct {
 
 func (x *OperatorHolderAddRequest) Reset() {
 	*x = OperatorHolderAddRequest{}
-	mi := &file_loft_operator_proto_msgTypes[62]
+	mi := &file_loft_operator_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6397,7 +6653,7 @@ func (x *OperatorHolderAddRequest) String() string {
 func (*OperatorHolderAddRequest) ProtoMessage() {}
 
 func (x *OperatorHolderAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[62]
+	mi := &file_loft_operator_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6501,7 +6757,7 @@ type OperatorHolderAddResponse struct {
 
 func (x *OperatorHolderAddResponse) Reset() {
 	*x = OperatorHolderAddResponse{}
-	mi := &file_loft_operator_proto_msgTypes[63]
+	mi := &file_loft_operator_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6513,7 +6769,7 @@ func (x *OperatorHolderAddResponse) String() string {
 func (*OperatorHolderAddResponse) ProtoMessage() {}
 
 func (x *OperatorHolderAddResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[63]
+	mi := &file_loft_operator_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6603,7 +6859,7 @@ type OperatorHolderPasswordRequest struct {
 
 func (x *OperatorHolderPasswordRequest) Reset() {
 	*x = OperatorHolderPasswordRequest{}
-	mi := &file_loft_operator_proto_msgTypes[64]
+	mi := &file_loft_operator_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6615,7 +6871,7 @@ func (x *OperatorHolderPasswordRequest) String() string {
 func (*OperatorHolderPasswordRequest) ProtoMessage() {}
 
 func (x *OperatorHolderPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[64]
+	mi := &file_loft_operator_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6676,7 +6932,7 @@ type OperatorHolderPasswordResponse struct {
 
 func (x *OperatorHolderPasswordResponse) Reset() {
 	*x = OperatorHolderPasswordResponse{}
-	mi := &file_loft_operator_proto_msgTypes[65]
+	mi := &file_loft_operator_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6688,7 +6944,7 @@ func (x *OperatorHolderPasswordResponse) String() string {
 func (*OperatorHolderPasswordResponse) ProtoMessage() {}
 
 func (x *OperatorHolderPasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[65]
+	mi := &file_loft_operator_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6764,7 +7020,7 @@ type OperatorEventRedactionRequest struct {
 
 func (x *OperatorEventRedactionRequest) Reset() {
 	*x = OperatorEventRedactionRequest{}
-	mi := &file_loft_operator_proto_msgTypes[66]
+	mi := &file_loft_operator_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6776,7 +7032,7 @@ func (x *OperatorEventRedactionRequest) String() string {
 func (*OperatorEventRedactionRequest) ProtoMessage() {}
 
 func (x *OperatorEventRedactionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[66]
+	mi := &file_loft_operator_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6861,7 +7117,7 @@ type OperatorEventRedactionResponse struct {
 
 func (x *OperatorEventRedactionResponse) Reset() {
 	*x = OperatorEventRedactionResponse{}
-	mi := &file_loft_operator_proto_msgTypes[67]
+	mi := &file_loft_operator_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6873,7 +7129,7 @@ func (x *OperatorEventRedactionResponse) String() string {
 func (*OperatorEventRedactionResponse) ProtoMessage() {}
 
 func (x *OperatorEventRedactionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[67]
+	mi := &file_loft_operator_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7100,7 +7356,7 @@ type OperatorEventRedactionAct struct {
 
 func (x *OperatorEventRedactionAct) Reset() {
 	*x = OperatorEventRedactionAct{}
-	mi := &file_loft_operator_proto_msgTypes[68]
+	mi := &file_loft_operator_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7112,7 +7368,7 @@ func (x *OperatorEventRedactionAct) String() string {
 func (*OperatorEventRedactionAct) ProtoMessage() {}
 
 func (x *OperatorEventRedactionAct) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[68]
+	mi := &file_loft_operator_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7221,7 +7477,7 @@ type OperatorAccessListRequest struct {
 
 func (x *OperatorAccessListRequest) Reset() {
 	*x = OperatorAccessListRequest{}
-	mi := &file_loft_operator_proto_msgTypes[69]
+	mi := &file_loft_operator_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7233,7 +7489,7 @@ func (x *OperatorAccessListRequest) String() string {
 func (*OperatorAccessListRequest) ProtoMessage() {}
 
 func (x *OperatorAccessListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[69]
+	mi := &file_loft_operator_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7402,7 +7658,7 @@ type OperatorAccessListResponse struct {
 
 func (x *OperatorAccessListResponse) Reset() {
 	*x = OperatorAccessListResponse{}
-	mi := &file_loft_operator_proto_msgTypes[70]
+	mi := &file_loft_operator_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7414,7 +7670,7 @@ func (x *OperatorAccessListResponse) String() string {
 func (*OperatorAccessListResponse) ProtoMessage() {}
 
 func (x *OperatorAccessListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[70]
+	mi := &file_loft_operator_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7470,7 +7726,7 @@ type OperatorAccessRow struct {
 
 func (x *OperatorAccessRow) Reset() {
 	*x = OperatorAccessRow{}
-	mi := &file_loft_operator_proto_msgTypes[71]
+	mi := &file_loft_operator_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7482,7 +7738,7 @@ func (x *OperatorAccessRow) String() string {
 func (*OperatorAccessRow) ProtoMessage() {}
 
 func (x *OperatorAccessRow) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[71]
+	mi := &file_loft_operator_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7658,7 +7914,7 @@ type OperatorAuthWhoamiRequest struct {
 
 func (x *OperatorAuthWhoamiRequest) Reset() {
 	*x = OperatorAuthWhoamiRequest{}
-	mi := &file_loft_operator_proto_msgTypes[72]
+	mi := &file_loft_operator_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7670,7 +7926,7 @@ func (x *OperatorAuthWhoamiRequest) String() string {
 func (*OperatorAuthWhoamiRequest) ProtoMessage() {}
 
 func (x *OperatorAuthWhoamiRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[72]
+	mi := &file_loft_operator_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7703,7 +7959,7 @@ type OperatorAuthWhoamiResponse struct {
 
 func (x *OperatorAuthWhoamiResponse) Reset() {
 	*x = OperatorAuthWhoamiResponse{}
-	mi := &file_loft_operator_proto_msgTypes[73]
+	mi := &file_loft_operator_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7715,7 +7971,7 @@ func (x *OperatorAuthWhoamiResponse) String() string {
 func (*OperatorAuthWhoamiResponse) ProtoMessage() {}
 
 func (x *OperatorAuthWhoamiResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_operator_proto_msgTypes[73]
+	mi := &file_loft_operator_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7965,32 +8221,45 @@ const file_loft_operator_proto_rawDesc = "" +
 	"\fdate_retired\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\vdateRetired\x12B\n" +
 	"\x0fdate_kept_until\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\rdateKeptUntil\x12\x16\n" +
 	"\x06people\x18\x0e \x01(\rR\x06people\"\x1d\n" +
-	"\x1bOperatorSearchStatusRequest\"S\n" +
-	"\x1cOperatorSearchStatusResponse\x123\n" +
-	"\aindexes\x18\x01 \x03(\v2\x19.loft.OperatorSearchIndexR\aindexes\"\xc5\x01\n" +
-	"\x13OperatorSearchIndex\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
-	"\x05alias\x18\x02 \x01(\tR\x05alias\x12\x14\n" +
-	"\x05index\x18\x03 \x01(\tR\x05index\x12\x12\n" +
-	"\x04docs\x18\x04 \x01(\x04R\x04docs\x12\x12\n" +
-	"\x04held\x18\x05 \x01(\x04R\x04held\x12\x18\n" +
-	"\aversion\x18\x06 \x01(\x05R\aversion\x12\x14\n" +
-	"\x05built\x18\a \x01(\x05R\x05built\x12\x16\n" +
-	"\x06others\x18\b \x03(\tR\x06others\"\x1e\n" +
+	"\x1bOperatorSearchStatusRequest\"\x8a\x02\n" +
+	"\x1cOperatorSearchStatusResponse\x12.\n" +
+	"\x05types\x18\x01 \x03(\v2\x18.loft.OperatorSearchTypeR\x05types\x12\x14\n" +
+	"\x05shape\x18\x02 \x01(\tR\x05shape\x12\x14\n" +
+	"\x05known\x18\x03 \x01(\bR\x05known\x12\x1c\n" +
+	"\tanswering\x18\x04 \x01(\bR\tanswering\x12'\n" +
+	"\x0fshape_answering\x18\x05 \x01(\tR\x0eshapeAnswering\x12\x16\n" +
+	"\x06beside\x18\x06 \x01(\bR\x06beside\x12/\n" +
+	"\x05queue\x18\a \x01(\v2\x19.loft.OperatorSearchQueueR\x05queue\"j\n" +
+	"\x12OperatorSearchType\x12\x12\n" +
+	"\x04type\x18\x01 \x01(\tR\x04type\x12\x12\n" +
+	"\x04rows\x18\x02 \x01(\x04R\x04rows\x12\x12\n" +
+	"\x04docs\x18\x03 \x01(\x04R\x04docs\x12\x18\n" +
+	"\acounted\x18\x04 \x01(\bR\acounted\"\xa0\x03\n" +
+	"\x13OperatorSearchQueue\x125\n" +
+	"\bdate_now\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\adateNow\x12\x10\n" +
+	"\x03due\x18\x02 \x01(\x04R\x03due\x12;\n" +
+	"\vdate_oldest\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"dateOldest\x12\x17\n" +
+	"\aput_off\x18\x04 \x01(\x04R\x06putOff\x12I\n" +
+	"\x13date_put_off_oldest\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x10datePutOffOldest\x12 \n" +
+	"\fput_off_most\x18\x06 \x01(\rR\n" +
+	"putOffMost\x12\x18\n" +
+	"\awaiting\x18\a \x01(\x04R\awaiting\x12&\n" +
+	"\x0fwaiting_on_fill\x18\b \x01(\x04R\rwaitingOnFill\x12;\n" +
+	"\vdate_unkept\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"dateUnkept\"\x1e\n" +
 	"\x1cOperatorSearchReindexRequest\"n\n" +
 	"\x1dOperatorSearchReindexResponse\x12\x1a\n" +
 	"\bprogress\x18\x01 \x01(\tR\bprogress\x121\n" +
-	"\x04made\x18\x02 \x01(\v2\x1d.loft.OperatorSearchReindexedR\x04made\"\x89\x01\n" +
-	"\x17OperatorSearchReindexed\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
-	"\x05index\x18\x02 \x01(\tR\x05index\x12\x14\n" +
-	"\x05alias\x18\x03 \x01(\tR\x05alias\x12\x12\n" +
-	"\x04docs\x18\x04 \x01(\x04R\x04docs\x12\x1a\n" +
-	"\breplaced\x18\x05 \x03(\tR\breplaced\"6\n" +
+	"\x04made\x18\x02 \x01(\v2\x1d.loft.OperatorSearchReindexedR\x04made\"_\n" +
+	"\x17OperatorSearchReindexed\x12\x14\n" +
+	"\x05shape\x18\x01 \x01(\tR\x05shape\x12.\n" +
+	"\x05types\x18\x02 \x03(\v2\x18.loft.OperatorSearchTypeR\x05types\"6\n" +
 	"\x1bOperatorSearchRemoveRequest\x12\x17\n" +
-	"\adry_run\x18\x01 \x01(\bR\x06dryRun\"8\n" +
-	"\x1cOperatorSearchRemoveResponse\x12\x18\n" +
-	"\aindexes\x18\x01 \x03(\tR\aindexes\"2\n" +
+	"\adry_run\x18\x01 \x01(\bR\x06dryRun\"`\n" +
+	"\x1cOperatorSearchRemoveResponse\x12\x10\n" +
+	"\x03had\x18\x01 \x01(\bR\x03had\x12.\n" +
+	"\x05types\x18\x02 \x03(\v2\x18.loft.OperatorSearchTypeR\x05types\"2\n" +
 	"\x1cOperatorSearchAnalyzeRequest\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\"I\n" +
 	"\x1dOperatorSearchAnalyzeResponse\x12\x12\n" +
@@ -8192,7 +8461,7 @@ const file_loft_operator_proto_rawDesc = "" +
 	"\x13OperatorAuthService\x12K\n" +
 	"\x06Whoami\x12\x1f.loft.OperatorAuthWhoamiRequest\x1a .loft.OperatorAuthWhoamiResponseB\x1fZ\x18github.com/lesomnus/loft\x92\x03\x02\b\x02b\beditionsp\xe8\a"
 
-var file_loft_operator_proto_msgTypes = make([]protoimpl.MessageInfo, 81)
+var file_loft_operator_proto_msgTypes = make([]protoimpl.MessageInfo, 82)
 var file_loft_operator_proto_goTypes = []any{
 	(*OperatorTenantRef)(nil),                 // 0: loft.OperatorTenantRef
 	(*OperatorTenantShowRequest)(nil),         // 1: loft.OperatorTenantShowRequest
@@ -8232,74 +8501,75 @@ var file_loft_operator_proto_goTypes = []any{
 	(*OperatorTrailExported)(nil),             // 35: loft.OperatorTrailExported
 	(*OperatorSearchStatusRequest)(nil),       // 36: loft.OperatorSearchStatusRequest
 	(*OperatorSearchStatusResponse)(nil),      // 37: loft.OperatorSearchStatusResponse
-	(*OperatorSearchIndex)(nil),               // 38: loft.OperatorSearchIndex
-	(*OperatorSearchReindexRequest)(nil),      // 39: loft.OperatorSearchReindexRequest
-	(*OperatorSearchReindexResponse)(nil),     // 40: loft.OperatorSearchReindexResponse
-	(*OperatorSearchReindexed)(nil),           // 41: loft.OperatorSearchReindexed
-	(*OperatorSearchRemoveRequest)(nil),       // 42: loft.OperatorSearchRemoveRequest
-	(*OperatorSearchRemoveResponse)(nil),      // 43: loft.OperatorSearchRemoveResponse
-	(*OperatorSearchAnalyzeRequest)(nil),      // 44: loft.OperatorSearchAnalyzeRequest
-	(*OperatorSearchAnalyzeResponse)(nil),     // 45: loft.OperatorSearchAnalyzeResponse
-	(*OperatorRetentionRequest)(nil),          // 46: loft.OperatorRetentionRequest
-	(*OperatorRetentionResponse)(nil),         // 47: loft.OperatorRetentionResponse
-	(*OperatorRetentionTaken)(nil),            // 48: loft.OperatorRetentionTaken
-	(*OperatorRetentionTrail)(nil),            // 49: loft.OperatorRetentionTrail
-	(*OperatorIdentityLinkRequest)(nil),       // 50: loft.OperatorIdentityLinkRequest
-	(*OperatorIdentityLinkResponse)(nil),      // 51: loft.OperatorIdentityLinkResponse
-	(*OperatorIdentityAdopted)(nil),           // 52: loft.OperatorIdentityAdopted
-	(*OperatorIdentityLinked)(nil),            // 53: loft.OperatorIdentityLinked
-	(*OperatorIdentityDepartRequest)(nil),     // 54: loft.OperatorIdentityDepartRequest
-	(*OperatorIdentityDepartResponse)(nil),    // 55: loft.OperatorIdentityDepartResponse
-	(*OperatorIdentityReconcileRequest)(nil),  // 56: loft.OperatorIdentityReconcileRequest
-	(*OperatorIdentityReconcileResponse)(nil), // 57: loft.OperatorIdentityReconcileResponse
-	(*OperatorIdentityMember)(nil),            // 58: loft.OperatorIdentityMember
-	(*OperatorRoleWidenRequest)(nil),          // 59: loft.OperatorRoleWidenRequest
-	(*OperatorRoleWidenResponse)(nil),         // 60: loft.OperatorRoleWidenResponse
-	(*OperatorRoleWidened)(nil),               // 61: loft.OperatorRoleWidened
-	(*OperatorHolderAddRequest)(nil),          // 62: loft.OperatorHolderAddRequest
-	(*OperatorHolderAddResponse)(nil),         // 63: loft.OperatorHolderAddResponse
-	(*OperatorHolderPasswordRequest)(nil),     // 64: loft.OperatorHolderPasswordRequest
-	(*OperatorHolderPasswordResponse)(nil),    // 65: loft.OperatorHolderPasswordResponse
-	(*OperatorEventRedactionRequest)(nil),     // 66: loft.OperatorEventRedactionRequest
-	(*OperatorEventRedactionResponse)(nil),    // 67: loft.OperatorEventRedactionResponse
-	(*OperatorEventRedactionAct)(nil),         // 68: loft.OperatorEventRedactionAct
-	(*OperatorAccessListRequest)(nil),         // 69: loft.OperatorAccessListRequest
-	(*OperatorAccessListResponse)(nil),        // 70: loft.OperatorAccessListResponse
-	(*OperatorAccessRow)(nil),                 // 71: loft.OperatorAccessRow
-	(*OperatorAuthWhoamiRequest)(nil),         // 72: loft.OperatorAuthWhoamiRequest
-	(*OperatorAuthWhoamiResponse)(nil),        // 73: loft.OperatorAuthWhoamiResponse
-	nil,                                       // 74: loft.OperatorTenantDestroyed.RowsEntry
-	nil,                                       // 75: loft.OperatorTenantDestroyed.KeptEntry
-	nil,                                       // 76: loft.OperatorTenantImportResponse.RowsEntry
-	nil,                                       // 77: loft.OperatorRetentionTaken.TakenEntry
-	nil,                                       // 78: loft.OperatorEventRedactionResponse.CopiesEntry
-	nil,                                       // 79: loft.OperatorEventRedactionResponse.ToldEntry
-	nil,                                       // 80: loft.OperatorEventRedactionResponse.KeptEntry
-	(*Tenant)(nil),                            // 81: loft.Tenant
-	(*Holder)(nil),                            // 82: loft.Holder
-	(*TenantContract)(nil),                    // 83: loft.TenantContract
-	(*LegalHold)(nil),                         // 84: loft.LegalHold
-	(*timestamppb.Timestamp)(nil),             // 85: google.protobuf.Timestamp
+	(*OperatorSearchType)(nil),                // 38: loft.OperatorSearchType
+	(*OperatorSearchQueue)(nil),               // 39: loft.OperatorSearchQueue
+	(*OperatorSearchReindexRequest)(nil),      // 40: loft.OperatorSearchReindexRequest
+	(*OperatorSearchReindexResponse)(nil),     // 41: loft.OperatorSearchReindexResponse
+	(*OperatorSearchReindexed)(nil),           // 42: loft.OperatorSearchReindexed
+	(*OperatorSearchRemoveRequest)(nil),       // 43: loft.OperatorSearchRemoveRequest
+	(*OperatorSearchRemoveResponse)(nil),      // 44: loft.OperatorSearchRemoveResponse
+	(*OperatorSearchAnalyzeRequest)(nil),      // 45: loft.OperatorSearchAnalyzeRequest
+	(*OperatorSearchAnalyzeResponse)(nil),     // 46: loft.OperatorSearchAnalyzeResponse
+	(*OperatorRetentionRequest)(nil),          // 47: loft.OperatorRetentionRequest
+	(*OperatorRetentionResponse)(nil),         // 48: loft.OperatorRetentionResponse
+	(*OperatorRetentionTaken)(nil),            // 49: loft.OperatorRetentionTaken
+	(*OperatorRetentionTrail)(nil),            // 50: loft.OperatorRetentionTrail
+	(*OperatorIdentityLinkRequest)(nil),       // 51: loft.OperatorIdentityLinkRequest
+	(*OperatorIdentityLinkResponse)(nil),      // 52: loft.OperatorIdentityLinkResponse
+	(*OperatorIdentityAdopted)(nil),           // 53: loft.OperatorIdentityAdopted
+	(*OperatorIdentityLinked)(nil),            // 54: loft.OperatorIdentityLinked
+	(*OperatorIdentityDepartRequest)(nil),     // 55: loft.OperatorIdentityDepartRequest
+	(*OperatorIdentityDepartResponse)(nil),    // 56: loft.OperatorIdentityDepartResponse
+	(*OperatorIdentityReconcileRequest)(nil),  // 57: loft.OperatorIdentityReconcileRequest
+	(*OperatorIdentityReconcileResponse)(nil), // 58: loft.OperatorIdentityReconcileResponse
+	(*OperatorIdentityMember)(nil),            // 59: loft.OperatorIdentityMember
+	(*OperatorRoleWidenRequest)(nil),          // 60: loft.OperatorRoleWidenRequest
+	(*OperatorRoleWidenResponse)(nil),         // 61: loft.OperatorRoleWidenResponse
+	(*OperatorRoleWidened)(nil),               // 62: loft.OperatorRoleWidened
+	(*OperatorHolderAddRequest)(nil),          // 63: loft.OperatorHolderAddRequest
+	(*OperatorHolderAddResponse)(nil),         // 64: loft.OperatorHolderAddResponse
+	(*OperatorHolderPasswordRequest)(nil),     // 65: loft.OperatorHolderPasswordRequest
+	(*OperatorHolderPasswordResponse)(nil),    // 66: loft.OperatorHolderPasswordResponse
+	(*OperatorEventRedactionRequest)(nil),     // 67: loft.OperatorEventRedactionRequest
+	(*OperatorEventRedactionResponse)(nil),    // 68: loft.OperatorEventRedactionResponse
+	(*OperatorEventRedactionAct)(nil),         // 69: loft.OperatorEventRedactionAct
+	(*OperatorAccessListRequest)(nil),         // 70: loft.OperatorAccessListRequest
+	(*OperatorAccessListResponse)(nil),        // 71: loft.OperatorAccessListResponse
+	(*OperatorAccessRow)(nil),                 // 72: loft.OperatorAccessRow
+	(*OperatorAuthWhoamiRequest)(nil),         // 73: loft.OperatorAuthWhoamiRequest
+	(*OperatorAuthWhoamiResponse)(nil),        // 74: loft.OperatorAuthWhoamiResponse
+	nil,                                       // 75: loft.OperatorTenantDestroyed.RowsEntry
+	nil,                                       // 76: loft.OperatorTenantDestroyed.KeptEntry
+	nil,                                       // 77: loft.OperatorTenantImportResponse.RowsEntry
+	nil,                                       // 78: loft.OperatorRetentionTaken.TakenEntry
+	nil,                                       // 79: loft.OperatorEventRedactionResponse.CopiesEntry
+	nil,                                       // 80: loft.OperatorEventRedactionResponse.ToldEntry
+	nil,                                       // 81: loft.OperatorEventRedactionResponse.KeptEntry
+	(*Tenant)(nil),                            // 82: loft.Tenant
+	(*Holder)(nil),                            // 83: loft.Holder
+	(*TenantContract)(nil),                    // 84: loft.TenantContract
+	(*LegalHold)(nil),                         // 85: loft.LegalHold
+	(*timestamppb.Timestamp)(nil),             // 86: google.protobuf.Timestamp
 }
 var file_loft_operator_proto_depIdxs = []int32{
 	0,  // 0: loft.OperatorTenantShowRequest.ref:type_name -> loft.OperatorTenantRef
-	81, // 1: loft.OperatorTenantShowResponse.tenant:type_name -> loft.Tenant
-	82, // 2: loft.OperatorTenantShowResponse.members:type_name -> loft.Holder
-	83, // 3: loft.OperatorTenantShowResponse.contracts:type_name -> loft.TenantContract
-	84, // 4: loft.OperatorTenantShowResponse.holds:type_name -> loft.LegalHold
+	82, // 1: loft.OperatorTenantShowResponse.tenant:type_name -> loft.Tenant
+	83, // 2: loft.OperatorTenantShowResponse.members:type_name -> loft.Holder
+	84, // 3: loft.OperatorTenantShowResponse.contracts:type_name -> loft.TenantContract
+	85, // 4: loft.OperatorTenantShowResponse.holds:type_name -> loft.LegalHold
 	3,  // 5: loft.OperatorTenantShowResponse.window:type_name -> loft.OperatorTenantWindow
-	85, // 6: loft.OperatorTenantWindow.date_kept_until:type_name -> google.protobuf.Timestamp
-	85, // 7: loft.OperatorTenantWindow.date_access_kept_until:type_name -> google.protobuf.Timestamp
+	86, // 6: loft.OperatorTenantWindow.date_kept_until:type_name -> google.protobuf.Timestamp
+	86, // 7: loft.OperatorTenantWindow.date_access_kept_until:type_name -> google.protobuf.Timestamp
 	6,  // 8: loft.OperatorTenantRetiredResponse.items:type_name -> loft.OperatorTenantRetirement
-	85, // 9: loft.OperatorTenantRetirement.date_retired:type_name -> google.protobuf.Timestamp
-	85, // 10: loft.OperatorTenantRetirement.date_kept_until:type_name -> google.protobuf.Timestamp
+	86, // 9: loft.OperatorTenantRetirement.date_retired:type_name -> google.protobuf.Timestamp
+	86, // 10: loft.OperatorTenantRetirement.date_kept_until:type_name -> google.protobuf.Timestamp
 	0,  // 11: loft.OperatorTenantDestroyRequest.ref:type_name -> loft.OperatorTenantRef
 	9,  // 12: loft.OperatorTenantDestroyResponse.destroyed:type_name -> loft.OperatorTenantDestroyed
-	74, // 13: loft.OperatorTenantDestroyed.rows:type_name -> loft.OperatorTenantDestroyed.RowsEntry
-	75, // 14: loft.OperatorTenantDestroyed.kept:type_name -> loft.OperatorTenantDestroyed.KeptEntry
-	85, // 15: loft.OperatorTenantDestroyed.date_kept_until:type_name -> google.protobuf.Timestamp
+	75, // 13: loft.OperatorTenantDestroyed.rows:type_name -> loft.OperatorTenantDestroyed.RowsEntry
+	76, // 14: loft.OperatorTenantDestroyed.kept:type_name -> loft.OperatorTenantDestroyed.KeptEntry
+	86, // 15: loft.OperatorTenantDestroyed.date_kept_until:type_name -> google.protobuf.Timestamp
 	11, // 16: loft.OperatorTenantImportRequest.options:type_name -> loft.OperatorTenantImportOptions
-	76, // 17: loft.OperatorTenantImportResponse.rows:type_name -> loft.OperatorTenantImportResponse.RowsEntry
+	77, // 17: loft.OperatorTenantImportResponse.rows:type_name -> loft.OperatorTenantImportResponse.RowsEntry
 	17, // 18: loft.OperatorTrailVerifyResponse.verified:type_name -> loft.OperatorTrailVerified
 	18, // 19: loft.OperatorTrailVerified.findings:type_name -> loft.OperatorTrailFinding
 	21, // 20: loft.OperatorTrailAcceptResponse.accepted:type_name -> loft.OperatorTrailAccepted
@@ -8308,95 +8578,102 @@ var file_loft_operator_proto_depIdxs = []int32{
 	25, // 23: loft.OperatorTrailRowsChecked.findings:type_name -> loft.OperatorTrailRowFinding
 	26, // 24: loft.OperatorTrailRowsChecked.skipped:type_name -> loft.OperatorTrailSkipped
 	29, // 25: loft.OperatorTrailAcceptRowsResponse.accepted:type_name -> loft.OperatorTrailRowsAccepted
-	85, // 26: loft.OperatorTrailOwedResponse.date_oldest:type_name -> google.protobuf.Timestamp
+	86, // 26: loft.OperatorTrailOwedResponse.date_oldest:type_name -> google.protobuf.Timestamp
 	32, // 27: loft.OperatorTrailOwedResponse.held:type_name -> loft.OperatorTrailHeld
 	35, // 28: loft.OperatorTrailExportResponse.exported:type_name -> loft.OperatorTrailExported
-	85, // 29: loft.OperatorTrailExported.date_retired:type_name -> google.protobuf.Timestamp
-	85, // 30: loft.OperatorTrailExported.date_kept_until:type_name -> google.protobuf.Timestamp
-	38, // 31: loft.OperatorSearchStatusResponse.indexes:type_name -> loft.OperatorSearchIndex
-	41, // 32: loft.OperatorSearchReindexResponse.made:type_name -> loft.OperatorSearchReindexed
-	0,  // 33: loft.OperatorRetentionRequest.ref:type_name -> loft.OperatorTenantRef
-	48, // 34: loft.OperatorRetentionResponse.taken:type_name -> loft.OperatorRetentionTaken
-	85, // 35: loft.OperatorRetentionTaken.date_before:type_name -> google.protobuf.Timestamp
-	77, // 36: loft.OperatorRetentionTaken.taken:type_name -> loft.OperatorRetentionTaken.TakenEntry
-	49, // 37: loft.OperatorRetentionTaken.trail:type_name -> loft.OperatorRetentionTrail
-	52, // 38: loft.OperatorIdentityLinkResponse.adopted:type_name -> loft.OperatorIdentityAdopted
-	53, // 39: loft.OperatorIdentityLinkResponse.done:type_name -> loft.OperatorIdentityLinked
-	58, // 40: loft.OperatorIdentityReconcileResponse.gone:type_name -> loft.OperatorIdentityMember
-	58, // 41: loft.OperatorIdentityReconcileResponse.back:type_name -> loft.OperatorIdentityMember
-	61, // 42: loft.OperatorRoleWidenResponse.roles:type_name -> loft.OperatorRoleWidened
-	0,  // 43: loft.OperatorEventRedactionRequest.tenant:type_name -> loft.OperatorTenantRef
-	85, // 44: loft.OperatorEventRedactionResponse.date_occurred:type_name -> google.protobuf.Timestamp
-	85, // 45: loft.OperatorEventRedactionResponse.date_recorded:type_name -> google.protobuf.Timestamp
-	78, // 46: loft.OperatorEventRedactionResponse.copies:type_name -> loft.OperatorEventRedactionResponse.CopiesEntry
-	79, // 47: loft.OperatorEventRedactionResponse.told:type_name -> loft.OperatorEventRedactionResponse.ToldEntry
-	80, // 48: loft.OperatorEventRedactionResponse.kept:type_name -> loft.OperatorEventRedactionResponse.KeptEntry
-	68, // 49: loft.OperatorEventRedactionResponse.acts:type_name -> loft.OperatorEventRedactionAct
-	85, // 50: loft.OperatorEventRedactionAct.date_recorded:type_name -> google.protobuf.Timestamp
-	0,  // 51: loft.OperatorAccessListRequest.tenant:type_name -> loft.OperatorTenantRef
-	85, // 52: loft.OperatorAccessListRequest.date_from:type_name -> google.protobuf.Timestamp
-	85, // 53: loft.OperatorAccessListRequest.date_to:type_name -> google.protobuf.Timestamp
-	71, // 54: loft.OperatorAccessListResponse.items:type_name -> loft.OperatorAccessRow
-	85, // 55: loft.OperatorAccessRow.date_created:type_name -> google.protobuf.Timestamp
-	1,  // 56: loft.OperatorTenantService.Show:input_type -> loft.OperatorTenantShowRequest
-	4,  // 57: loft.OperatorTenantService.Retired:input_type -> loft.OperatorTenantRetiredRequest
-	7,  // 58: loft.OperatorTenantService.Retire:input_type -> loft.OperatorTenantDestroyRequest
-	7,  // 59: loft.OperatorTenantService.Purge:input_type -> loft.OperatorTenantDestroyRequest
-	10, // 60: loft.OperatorTenantService.Import:input_type -> loft.OperatorTenantImportRequest
-	13, // 61: loft.OperatorTrailService.Keys:input_type -> loft.OperatorTrailKeysRequest
-	15, // 62: loft.OperatorTrailService.Verify:input_type -> loft.OperatorTrailVerifyRequest
-	19, // 63: loft.OperatorTrailService.Accept:input_type -> loft.OperatorTrailAcceptRequest
-	22, // 64: loft.OperatorTrailService.Rows:input_type -> loft.OperatorTrailRowsRequest
-	27, // 65: loft.OperatorTrailService.AcceptRows:input_type -> loft.OperatorTrailAcceptRowsRequest
-	30, // 66: loft.OperatorTrailService.Owed:input_type -> loft.OperatorTrailOwedRequest
-	33, // 67: loft.OperatorTrailService.Export:input_type -> loft.OperatorTrailExportRequest
-	36, // 68: loft.OperatorSearchService.Status:input_type -> loft.OperatorSearchStatusRequest
-	39, // 69: loft.OperatorSearchService.Reindex:input_type -> loft.OperatorSearchReindexRequest
-	42, // 70: loft.OperatorSearchService.Remove:input_type -> loft.OperatorSearchRemoveRequest
-	44, // 71: loft.OperatorSearchService.Analyze:input_type -> loft.OperatorSearchAnalyzeRequest
-	46, // 72: loft.OperatorRetentionService.Plan:input_type -> loft.OperatorRetentionRequest
-	46, // 73: loft.OperatorRetentionService.Run:input_type -> loft.OperatorRetentionRequest
-	50, // 74: loft.OperatorIdentityService.Link:input_type -> loft.OperatorIdentityLinkRequest
-	54, // 75: loft.OperatorIdentityService.Depart:input_type -> loft.OperatorIdentityDepartRequest
-	56, // 76: loft.OperatorIdentityService.Reconcile:input_type -> loft.OperatorIdentityReconcileRequest
-	59, // 77: loft.OperatorRoleService.Widen:input_type -> loft.OperatorRoleWidenRequest
-	62, // 78: loft.OperatorHolderService.Add:input_type -> loft.OperatorHolderAddRequest
-	64, // 79: loft.OperatorHolderService.Password:input_type -> loft.OperatorHolderPasswordRequest
-	66, // 80: loft.OperatorEventService.Redaction:input_type -> loft.OperatorEventRedactionRequest
-	69, // 81: loft.OperatorAccessService.List:input_type -> loft.OperatorAccessListRequest
-	72, // 82: loft.OperatorAuthService.Whoami:input_type -> loft.OperatorAuthWhoamiRequest
-	2,  // 83: loft.OperatorTenantService.Show:output_type -> loft.OperatorTenantShowResponse
-	5,  // 84: loft.OperatorTenantService.Retired:output_type -> loft.OperatorTenantRetiredResponse
-	8,  // 85: loft.OperatorTenantService.Retire:output_type -> loft.OperatorTenantDestroyResponse
-	8,  // 86: loft.OperatorTenantService.Purge:output_type -> loft.OperatorTenantDestroyResponse
-	12, // 87: loft.OperatorTenantService.Import:output_type -> loft.OperatorTenantImportResponse
-	14, // 88: loft.OperatorTrailService.Keys:output_type -> loft.OperatorTrailKeysResponse
-	16, // 89: loft.OperatorTrailService.Verify:output_type -> loft.OperatorTrailVerifyResponse
-	20, // 90: loft.OperatorTrailService.Accept:output_type -> loft.OperatorTrailAcceptResponse
-	23, // 91: loft.OperatorTrailService.Rows:output_type -> loft.OperatorTrailRowsResponse
-	28, // 92: loft.OperatorTrailService.AcceptRows:output_type -> loft.OperatorTrailAcceptRowsResponse
-	31, // 93: loft.OperatorTrailService.Owed:output_type -> loft.OperatorTrailOwedResponse
-	34, // 94: loft.OperatorTrailService.Export:output_type -> loft.OperatorTrailExportResponse
-	37, // 95: loft.OperatorSearchService.Status:output_type -> loft.OperatorSearchStatusResponse
-	40, // 96: loft.OperatorSearchService.Reindex:output_type -> loft.OperatorSearchReindexResponse
-	43, // 97: loft.OperatorSearchService.Remove:output_type -> loft.OperatorSearchRemoveResponse
-	45, // 98: loft.OperatorSearchService.Analyze:output_type -> loft.OperatorSearchAnalyzeResponse
-	47, // 99: loft.OperatorRetentionService.Plan:output_type -> loft.OperatorRetentionResponse
-	47, // 100: loft.OperatorRetentionService.Run:output_type -> loft.OperatorRetentionResponse
-	51, // 101: loft.OperatorIdentityService.Link:output_type -> loft.OperatorIdentityLinkResponse
-	55, // 102: loft.OperatorIdentityService.Depart:output_type -> loft.OperatorIdentityDepartResponse
-	57, // 103: loft.OperatorIdentityService.Reconcile:output_type -> loft.OperatorIdentityReconcileResponse
-	60, // 104: loft.OperatorRoleService.Widen:output_type -> loft.OperatorRoleWidenResponse
-	63, // 105: loft.OperatorHolderService.Add:output_type -> loft.OperatorHolderAddResponse
-	65, // 106: loft.OperatorHolderService.Password:output_type -> loft.OperatorHolderPasswordResponse
-	67, // 107: loft.OperatorEventService.Redaction:output_type -> loft.OperatorEventRedactionResponse
-	70, // 108: loft.OperatorAccessService.List:output_type -> loft.OperatorAccessListResponse
-	73, // 109: loft.OperatorAuthService.Whoami:output_type -> loft.OperatorAuthWhoamiResponse
-	83, // [83:110] is the sub-list for method output_type
-	56, // [56:83] is the sub-list for method input_type
-	56, // [56:56] is the sub-list for extension type_name
-	56, // [56:56] is the sub-list for extension extendee
-	0,  // [0:56] is the sub-list for field type_name
+	86, // 29: loft.OperatorTrailExported.date_retired:type_name -> google.protobuf.Timestamp
+	86, // 30: loft.OperatorTrailExported.date_kept_until:type_name -> google.protobuf.Timestamp
+	38, // 31: loft.OperatorSearchStatusResponse.types:type_name -> loft.OperatorSearchType
+	39, // 32: loft.OperatorSearchStatusResponse.queue:type_name -> loft.OperatorSearchQueue
+	86, // 33: loft.OperatorSearchQueue.date_now:type_name -> google.protobuf.Timestamp
+	86, // 34: loft.OperatorSearchQueue.date_oldest:type_name -> google.protobuf.Timestamp
+	86, // 35: loft.OperatorSearchQueue.date_put_off_oldest:type_name -> google.protobuf.Timestamp
+	86, // 36: loft.OperatorSearchQueue.date_unkept:type_name -> google.protobuf.Timestamp
+	42, // 37: loft.OperatorSearchReindexResponse.made:type_name -> loft.OperatorSearchReindexed
+	38, // 38: loft.OperatorSearchReindexed.types:type_name -> loft.OperatorSearchType
+	38, // 39: loft.OperatorSearchRemoveResponse.types:type_name -> loft.OperatorSearchType
+	0,  // 40: loft.OperatorRetentionRequest.ref:type_name -> loft.OperatorTenantRef
+	49, // 41: loft.OperatorRetentionResponse.taken:type_name -> loft.OperatorRetentionTaken
+	86, // 42: loft.OperatorRetentionTaken.date_before:type_name -> google.protobuf.Timestamp
+	78, // 43: loft.OperatorRetentionTaken.taken:type_name -> loft.OperatorRetentionTaken.TakenEntry
+	50, // 44: loft.OperatorRetentionTaken.trail:type_name -> loft.OperatorRetentionTrail
+	53, // 45: loft.OperatorIdentityLinkResponse.adopted:type_name -> loft.OperatorIdentityAdopted
+	54, // 46: loft.OperatorIdentityLinkResponse.done:type_name -> loft.OperatorIdentityLinked
+	59, // 47: loft.OperatorIdentityReconcileResponse.gone:type_name -> loft.OperatorIdentityMember
+	59, // 48: loft.OperatorIdentityReconcileResponse.back:type_name -> loft.OperatorIdentityMember
+	62, // 49: loft.OperatorRoleWidenResponse.roles:type_name -> loft.OperatorRoleWidened
+	0,  // 50: loft.OperatorEventRedactionRequest.tenant:type_name -> loft.OperatorTenantRef
+	86, // 51: loft.OperatorEventRedactionResponse.date_occurred:type_name -> google.protobuf.Timestamp
+	86, // 52: loft.OperatorEventRedactionResponse.date_recorded:type_name -> google.protobuf.Timestamp
+	79, // 53: loft.OperatorEventRedactionResponse.copies:type_name -> loft.OperatorEventRedactionResponse.CopiesEntry
+	80, // 54: loft.OperatorEventRedactionResponse.told:type_name -> loft.OperatorEventRedactionResponse.ToldEntry
+	81, // 55: loft.OperatorEventRedactionResponse.kept:type_name -> loft.OperatorEventRedactionResponse.KeptEntry
+	69, // 56: loft.OperatorEventRedactionResponse.acts:type_name -> loft.OperatorEventRedactionAct
+	86, // 57: loft.OperatorEventRedactionAct.date_recorded:type_name -> google.protobuf.Timestamp
+	0,  // 58: loft.OperatorAccessListRequest.tenant:type_name -> loft.OperatorTenantRef
+	86, // 59: loft.OperatorAccessListRequest.date_from:type_name -> google.protobuf.Timestamp
+	86, // 60: loft.OperatorAccessListRequest.date_to:type_name -> google.protobuf.Timestamp
+	72, // 61: loft.OperatorAccessListResponse.items:type_name -> loft.OperatorAccessRow
+	86, // 62: loft.OperatorAccessRow.date_created:type_name -> google.protobuf.Timestamp
+	1,  // 63: loft.OperatorTenantService.Show:input_type -> loft.OperatorTenantShowRequest
+	4,  // 64: loft.OperatorTenantService.Retired:input_type -> loft.OperatorTenantRetiredRequest
+	7,  // 65: loft.OperatorTenantService.Retire:input_type -> loft.OperatorTenantDestroyRequest
+	7,  // 66: loft.OperatorTenantService.Purge:input_type -> loft.OperatorTenantDestroyRequest
+	10, // 67: loft.OperatorTenantService.Import:input_type -> loft.OperatorTenantImportRequest
+	13, // 68: loft.OperatorTrailService.Keys:input_type -> loft.OperatorTrailKeysRequest
+	15, // 69: loft.OperatorTrailService.Verify:input_type -> loft.OperatorTrailVerifyRequest
+	19, // 70: loft.OperatorTrailService.Accept:input_type -> loft.OperatorTrailAcceptRequest
+	22, // 71: loft.OperatorTrailService.Rows:input_type -> loft.OperatorTrailRowsRequest
+	27, // 72: loft.OperatorTrailService.AcceptRows:input_type -> loft.OperatorTrailAcceptRowsRequest
+	30, // 73: loft.OperatorTrailService.Owed:input_type -> loft.OperatorTrailOwedRequest
+	33, // 74: loft.OperatorTrailService.Export:input_type -> loft.OperatorTrailExportRequest
+	36, // 75: loft.OperatorSearchService.Status:input_type -> loft.OperatorSearchStatusRequest
+	40, // 76: loft.OperatorSearchService.Reindex:input_type -> loft.OperatorSearchReindexRequest
+	43, // 77: loft.OperatorSearchService.Remove:input_type -> loft.OperatorSearchRemoveRequest
+	45, // 78: loft.OperatorSearchService.Analyze:input_type -> loft.OperatorSearchAnalyzeRequest
+	47, // 79: loft.OperatorRetentionService.Plan:input_type -> loft.OperatorRetentionRequest
+	47, // 80: loft.OperatorRetentionService.Run:input_type -> loft.OperatorRetentionRequest
+	51, // 81: loft.OperatorIdentityService.Link:input_type -> loft.OperatorIdentityLinkRequest
+	55, // 82: loft.OperatorIdentityService.Depart:input_type -> loft.OperatorIdentityDepartRequest
+	57, // 83: loft.OperatorIdentityService.Reconcile:input_type -> loft.OperatorIdentityReconcileRequest
+	60, // 84: loft.OperatorRoleService.Widen:input_type -> loft.OperatorRoleWidenRequest
+	63, // 85: loft.OperatorHolderService.Add:input_type -> loft.OperatorHolderAddRequest
+	65, // 86: loft.OperatorHolderService.Password:input_type -> loft.OperatorHolderPasswordRequest
+	67, // 87: loft.OperatorEventService.Redaction:input_type -> loft.OperatorEventRedactionRequest
+	70, // 88: loft.OperatorAccessService.List:input_type -> loft.OperatorAccessListRequest
+	73, // 89: loft.OperatorAuthService.Whoami:input_type -> loft.OperatorAuthWhoamiRequest
+	2,  // 90: loft.OperatorTenantService.Show:output_type -> loft.OperatorTenantShowResponse
+	5,  // 91: loft.OperatorTenantService.Retired:output_type -> loft.OperatorTenantRetiredResponse
+	8,  // 92: loft.OperatorTenantService.Retire:output_type -> loft.OperatorTenantDestroyResponse
+	8,  // 93: loft.OperatorTenantService.Purge:output_type -> loft.OperatorTenantDestroyResponse
+	12, // 94: loft.OperatorTenantService.Import:output_type -> loft.OperatorTenantImportResponse
+	14, // 95: loft.OperatorTrailService.Keys:output_type -> loft.OperatorTrailKeysResponse
+	16, // 96: loft.OperatorTrailService.Verify:output_type -> loft.OperatorTrailVerifyResponse
+	20, // 97: loft.OperatorTrailService.Accept:output_type -> loft.OperatorTrailAcceptResponse
+	23, // 98: loft.OperatorTrailService.Rows:output_type -> loft.OperatorTrailRowsResponse
+	28, // 99: loft.OperatorTrailService.AcceptRows:output_type -> loft.OperatorTrailAcceptRowsResponse
+	31, // 100: loft.OperatorTrailService.Owed:output_type -> loft.OperatorTrailOwedResponse
+	34, // 101: loft.OperatorTrailService.Export:output_type -> loft.OperatorTrailExportResponse
+	37, // 102: loft.OperatorSearchService.Status:output_type -> loft.OperatorSearchStatusResponse
+	41, // 103: loft.OperatorSearchService.Reindex:output_type -> loft.OperatorSearchReindexResponse
+	44, // 104: loft.OperatorSearchService.Remove:output_type -> loft.OperatorSearchRemoveResponse
+	46, // 105: loft.OperatorSearchService.Analyze:output_type -> loft.OperatorSearchAnalyzeResponse
+	48, // 106: loft.OperatorRetentionService.Plan:output_type -> loft.OperatorRetentionResponse
+	48, // 107: loft.OperatorRetentionService.Run:output_type -> loft.OperatorRetentionResponse
+	52, // 108: loft.OperatorIdentityService.Link:output_type -> loft.OperatorIdentityLinkResponse
+	56, // 109: loft.OperatorIdentityService.Depart:output_type -> loft.OperatorIdentityDepartResponse
+	58, // 110: loft.OperatorIdentityService.Reconcile:output_type -> loft.OperatorIdentityReconcileResponse
+	61, // 111: loft.OperatorRoleService.Widen:output_type -> loft.OperatorRoleWidenResponse
+	64, // 112: loft.OperatorHolderService.Add:output_type -> loft.OperatorHolderAddResponse
+	66, // 113: loft.OperatorHolderService.Password:output_type -> loft.OperatorHolderPasswordResponse
+	68, // 114: loft.OperatorEventService.Redaction:output_type -> loft.OperatorEventRedactionResponse
+	71, // 115: loft.OperatorAccessService.List:output_type -> loft.OperatorAccessListResponse
+	74, // 116: loft.OperatorAuthService.Whoami:output_type -> loft.OperatorAuthWhoamiResponse
+	90, // [90:117] is the sub-list for method output_type
+	63, // [63:90] is the sub-list for method input_type
+	63, // [63:63] is the sub-list for extension type_name
+	63, // [63:63] is the sub-list for extension extendee
+	0,  // [0:63] is the sub-list for field type_name
 }
 
 func init() { file_loft_operator_proto_init() }
@@ -8421,7 +8698,7 @@ func file_loft_operator_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_operator_proto_rawDesc), len(file_loft_operator_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   81,
+			NumMessages:   82,
 			NumExtensions: 0,
 			NumServices:   10,
 		},

@@ -32,6 +32,7 @@ import (
 	"github.com/lesomnus/payday/gate"
 	"github.com/lesomnus/payday/past"
 	"github.com/lesomnus/payday/pdid"
+	"github.com/lesomnus/payday/search"
 	"github.com/protobuf-orm/ent/dialect"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/protoc-gen-orm-ent/runtime/enttx"
@@ -47,7 +48,6 @@ import (
 	"github.com/lesomnus/loft/internal/ent/treelock"
 	"github.com/lesomnus/loft/internal/moment"
 	"github.com/lesomnus/loft/server/mail"
-	"github.com/lesomnus/loft/server/opensearch"
 	"github.com/lesomnus/loft/server/operator"
 	"github.com/lesomnus/loft/server/pd"
 	"github.com/lesomnus/loft/server/retention"
@@ -83,7 +83,7 @@ type Deps struct {
 
 	// Finder is the search engine a search asks, when the deployment names
 	// one (D31); nil asks the database (`internal/search`).
-	Finder *opensearch.Client
+	Finder search.Engine
 
 	// Retention is the windows of a tenant with no contract (design 8). The
 	// zero value shows all of the history.

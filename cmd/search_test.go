@@ -13,9 +13,9 @@ import (
 // it there before it answered -- which is what a page that saves and then searches, as
 // receiving a purchase does, waits on (D31).
 func TestWhatACallWroteIsFoundByTheNextSearch(t *testing.T) {
-	w := newWorldWith(t, func(c *cmd.Config) { c.App.Search.Opensearch = opensearchtest.Config(t) })
+	w := newWorldWith(t, func(c *cmd.Config) { c.Search = opensearchtest.Config(t) })
 	x := w.x
-	opensearchtest.Made(t, w.s.Search, w.s.Ent)
+	opensearchtest.Made(t, w.s.Index)
 
 	assets := app.NewAssetServiceClient(w.conn)
 	_, err := assets.Add(w.owner, app.AssetAddRequest_builder{Name: "고성능GPU서버", Kind: "item", Tag: "SV-1"}.Build())

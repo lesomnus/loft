@@ -93,6 +93,7 @@ message Asset {
   };
   option (payday.entity) = {
     domain: 7
+    search: {fields: ["name", "tag", "serial"]}
     list: {
       order: [{field: {name: "date_created"}}, {field: {name: "id"}}]
       by: [

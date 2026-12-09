@@ -230,7 +230,7 @@ func TestAReadOnlyWorkspaceIsReadAndPaidFor(t *testing.T) {
 	x.NoError(err)
 	_, err = assets.Census(w.owner, &app.AssetCensusRequest{})
 	x.NoError(err)
-	_, err = parties.Search(w.owner, app.PartySearchRequest_builder{Q: "김"}.Build())
+	_, err = parties.Search(w.owner, app.PartySearchRequest_builder{Q: "김민"}.Build())
 	x.NoError(err)
 	_, err = reservations.Calendar(asBooker, app.ReservationCalendarRequest_builder{DateFrom: timestamppb.New(at.Add(-time.Hour)), DateTo: timestamppb.New(at.Add(2 * time.Hour))}.Build())
 	x.NoError(err)

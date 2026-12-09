@@ -2,157 +2,174 @@ package admin
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
+	"github.com/lesomnus/payday/search"
 
 	app "github.com/lesomnus/loft"
-	"github.com/lesomnus/loft/internal/ent"
-	"github.com/lesomnus/loft/internal/ent/asset"
-	"github.com/lesomnus/loft/internal/ent/itemmodel"
-	"github.com/lesomnus/loft/internal/ent/party"
-	"github.com/lesomnus/loft/server/opensearch"
 )
 
 // operatorSearch is `OperatorSearchService`: the index a search is answered
-// from, when the deployment names an OpenSearch cluster (D31) -- what the
-// shell's `loft search` did on the box.
+// from, when the deployment names a search engine (D31, D93). The index is
+// payday's, and each of these is its indexer's -- `Indexer.Status`,
+// `Reindex`, `RemoveIndexes` -- or the engine's own `Analyze`, built from the
+// deployment's configuration as the serving processes are, so the engine,
+// the lease and the shape are theirs.
 type operatorSearch struct {
 	app.UnimplementedOperatorSearchServiceServer
 	a Routes
 }
 
-// cluster is the cluster the deployment names, or a refusal saying it names
-// none: such a deployment searches its database, and has no index.
-func (s operatorSearch) cluster() (*opensearch.Client, error) {
-	if s.a.S.Search == nil {
-		return nil, status.Error(codes.FailedPrecondition, "app.search.opensearch.addrs names no cluster: this deployment searches its database, and has no index (LOFT_APP_SEARCH_OPENSEARCH_ADDRS)")
+// noEngine is what each says in a deployment that names no search engine.
+var noEngine = status.Error(codes.FailedPrecondition,
+	"search.engine names no engine: this deployment searches its database, and has no index (LOFT_SEARCH_ENGINE)")
+
+// indexer is the indexer the deployment keeps, or the refusal of one that
+// names no engine.
+func (s operatorSearch) indexer() (*search.Indexer, error) {
+	if s.a.S.Index == nil {
+		return nil, noEngine
 	}
-	return s.a.S.Search, nil
+	return s.a.S.Index, nil
 }
 
-// held is how many rows of what ix holds documents of the database has, not
-// erased.
-func held(ctx context.Context, db *ent.Client, ix *opensearch.Index) (int, error) {
-	switch ix {
-	case opensearch.Parties:
-		return db.Party.Query().Where(party.DateErasedIsNil()).Count(ctx)
-	case opensearch.Models:
-		return db.ItemModel.Query().Where(itemmodel.DateErasedIsNil()).Count(ctx)
+// types is each type's line of a status, as the message says it.
+func types(vs []search.TypeStatus) []*app.OperatorSearchType {
+	out := make([]*app.OperatorSearchType, 0, len(vs))
+	for _, v := range vs {
+		out = append(out, app.OperatorSearchType_builder{
+			Type:    v.Type,
+			Rows:    uint64(v.Rows),
+			Docs:    uint64(v.Docs),
+			Counted: v.Counted,
+		}.Build())
 	}
-	return db.Asset.Query().Where(asset.DateErasedIsNil()).Count(ctx)
+	return out
 }
 
-// Status is each index against what the database holds.
+// at is a moment of the queue's, and nil for none.
+func at(v time.Time) *timestamppb.Timestamp {
+	if v.IsZero() {
+		return nil
+	}
+	return timestamppb.New(v)
+}
+
+// Status is how the index stands, as payday's indexer says it.
 func (s operatorSearch) Status(ctx context.Context, _ *app.OperatorSearchStatusRequest) (*app.OperatorSearchStatusResponse, error) {
-	o, err := s.cluster()
+	ix, err := s.indexer()
 	if err != nil {
 		return nil, err
 	}
-	out := &app.OperatorSearchStatusResponse{}
-	for _, ix := range opensearch.Indexes {
-		st, err := o.Status(ctx, ix)
-		if err != nil {
-			return nil, err
-		}
-		n, err := held(ctx, s.a.S.Ent, ix)
-		if err != nil {
-			return nil, err
-		}
-		out.SetIndexes(append(out.GetIndexes(), app.OperatorSearchIndex_builder{
-			Name:    ix.Name,
-			Alias:   st.Alias,
-			Index:   st.Index,
-			Docs:    uint64(st.Docs),
-			Held:    uint64(n),
-			Version: int32(st.Version),
-			Built:   int32(ix.Version),
-			Others:  st.Others,
-		}.Build()))
+	st, err := ix.Status(ctx)
+	if err != nil {
+		return nil, err
 	}
-	return out, nil
+	now, err := ix.Queue.Now(ctx)
+	if err != nil {
+		return nil, err
+	}
+	b := st.Behind
+	return app.OperatorSearchStatusResponse_builder{
+		Types:          types(st.Types),
+		Shape:          st.Shape,
+		Known:          st.Known,
+		Answering:      st.Index.Exists,
+		ShapeAnswering: st.Index.Shape,
+		Beside:         st.Reindexing(),
+		Queue: app.OperatorSearchQueue_builder{
+			DateNow:          timestamppb.New(now),
+			Due:              uint64(b.Due),
+			DateOldest:       at(b.Oldest),
+			PutOff:           uint64(b.PutOff),
+			DatePutOffOldest: at(b.PutOffOldest),
+			PutOffMost:       uint32(b.PutOffMost),
+			Waiting:          uint64(b.Waiting),
+			WaitingOnFill:    uint64(b.WaitingOnFill),
+			DateUnkept:       at(b.Unkept),
+		}.Build(),
+	}.Build(), nil
 }
 
-// Reindex makes each index again from the database (`opensearch.Reindex`),
-// saying every ten thousand documents how far it has got and every heartbeat
-// that it is still at it, and each index as it is made.
+// Reindex makes the index again from the database (`Indexer.Reindex`),
+// saying every heartbeat that it is still at it, and last what it made.
 func (s operatorSearch) Reindex(_ *app.OperatorSearchReindexRequest, out grpc.ServerStreamingServer[app.OperatorSearchReindexResponse]) error {
 	ctx := out.Context()
-	o, err := s.cluster()
+	ix, err := s.indexer()
 	if err != nil {
 		return err
 	}
 	say := func(m string) error { return out.Send(app.OperatorSearchReindexResponse_builder{Progress: m}.Build()) }
-	for _, ix := range opensearch.Indexes {
-		var r opensearch.Reindexed
-		if err := working(ctx, "reindexing "+ix.Name, say, func(ctx context.Context, p progress) error {
-			var err error
-			r, err = opensearch.Reindex(ctx, o, s.a.S.Ent, ix, time.Now(), func(n int) {
-				if n%10000 == 0 {
-					p.say("%d %s", n, ix.Name)
-				}
-			})
-			return err
-		}); err != nil {
-			return err
-		}
-		if err := out.Send(app.OperatorSearchReindexResponse_builder{Made: app.OperatorSearchReindexed_builder{
-			Name:     ix.Name,
-			Index:    r.Index,
-			Alias:    o.Alias(ix),
-			Docs:     uint64(r.Docs),
-			Replaced: r.Replaced,
-		}.Build()}.Build()); err != nil {
-			return err
-		}
+	var r search.Reindexed
+	if err := working(ctx, "reindexing", say, func(ctx context.Context, _ progress) error {
+		var err error
+		r, err = ix.Reindex(ctx)
+		return err
+	}); err != nil {
+		return err
 	}
-	return nil
+	made := []*app.OperatorSearchType{}
+	for _, typ := range ix.Rows.Types() {
+		made = append(made, app.OperatorSearchType_builder{Type: typ, Docs: uint64(r.Docs[typ]), Counted: true}.Build())
+	}
+	return out.Send(app.OperatorSearchReindexResponse_builder{Made: app.OperatorSearchReindexed_builder{
+		Shape: r.Shape,
+		Types: made,
+	}.Build()}.Build())
 }
 
-// Remove deletes every index this deployment made, the aliases with them --
-// or says which it would.
+// Remove deletes every index this deployment made in its engine
+// (`Indexer.RemoveIndexes`), or says what it would.
 func (s operatorSearch) Remove(ctx context.Context, req *app.OperatorSearchRemoveRequest) (*app.OperatorSearchRemoveResponse, error) {
-	o, err := s.cluster()
+	ix, err := s.indexer()
 	if err != nil {
 		return nil, err
 	}
-	names := []string{}
-	for _, ix := range opensearch.Indexes {
-		st, err := o.Status(ctx, ix)
-		if err != nil {
-			return nil, err
-		}
-		if st.Index != "" {
-			names = append(names, st.Index)
-		}
-		names = append(names, st.Others...)
+	st, err := ix.Status(ctx)
+	if err != nil {
+		return nil, err
 	}
-	if len(names) > 0 && !req.GetDryRun() {
-		if err := o.Remove(ctx); err != nil {
+	// An engine that cannot say what index it has may have one.
+	had := !st.Known || st.Index.Exists || st.Index.Filling
+	if had && !req.GetDryRun() {
+		if err := ix.RemoveIndexes(ctx); err != nil {
 			return nil, err
 		}
 	}
-	return app.OperatorSearchRemoveResponse_builder{Indexes: names}.Build(), nil
+	return app.OperatorSearchRemoveResponse_builder{Had: had, Types: types(st.Types)}.Build(), nil
 }
 
-// Analyze is the words the index makes of a text, as a name is kept and as a
-// search asks.
+// analyzer is an engine that can say how it splits a text: payday's
+// OpenSearch adapter is one.
+type analyzer interface {
+	Analyze(ctx context.Context, analyzer, text string) ([]string, error)
+}
+
+// Analyze is the words the engine makes of a text, as a name is kept (`ko`)
+// and as a search asks (`ko_search`).
 func (s operatorSearch) Analyze(ctx context.Context, req *app.OperatorSearchAnalyzeRequest) (*app.OperatorSearchAnalyzeResponse, error) {
-	o, err := s.cluster()
-	if err != nil {
+	if _, err := s.indexer(); err != nil {
 		return nil, err
+	}
+	a, ok := s.a.S.Search.(analyzer)
+	if !ok {
+		return nil, status.Errorf(codes.Unimplemented, "%T cannot say how it splits a text", s.a.S.Search)
 	}
 	out := &app.OperatorSearchAnalyzeResponse{}
 	for _, v := range []struct {
 		analyzer string
 		set      func([]string)
 	}{{"ko", out.SetKept}, {"ko_search", out.SetAsked}} {
-		words, err := o.Analyze(ctx, v.analyzer, req.GetText())
+		words, err := a.Analyze(ctx, v.analyzer, req.GetText())
 		if err != nil {
-			if opensearch.IsNotFound(err) {
-				return nil, status.Errorf(codes.FailedPrecondition, "%s points at no index: `search reindex` makes one", o.Alias(opensearch.Assets))
+			if errors.Is(err, search.ErrNoIndex) {
+				return nil, status.Error(codes.FailedPrecondition, "no index answers: `loft search reindex` makes one")
 			}
 			return nil, err
 		}

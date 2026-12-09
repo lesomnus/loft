@@ -68,8 +68,8 @@ func (e *env) models(q string, of []byte) []string {
 }
 
 // TestTheDatabaseFindsPeopleAndModels, in a deployment that names no search
-// engine: a name in part, a code, one letter by the start of a name, a kind,
-// a maker, a type -- and never another workspace's.
+// engine: a name in part, a code, a kind, a maker, a type -- and never
+// another workspace's; one letter is refused.
 func TestTheDatabaseFindsPeopleAndModels(t *testing.T) {
 	e := newEnv(t)
 	x := e.x
@@ -80,7 +80,8 @@ func TestTheDatabaseFindsPeopleAndModels(t *testing.T) {
 
 	x.ElementsMatch([]string{"김민수", "박민수"}, e.people("민수", ""), "a name in part, and not another workspace's")
 	x.Equal([]string{"김민수"}, e.people("e-1001", ""), "a code, folded")
-	x.Equal([]string{"김민수"}, e.people("김", ""), "one letter: the start of a name")
+	_, err = e.app().Party().Search(e.owner, app.PartySearchRequest_builder{Q: "김"}.Build())
+	e.tooShort(err, "김")
 	x.Equal([]string{"개발팀"}, e.people("", "team"))
 	x.Equal([]string{"델코리아"}, e.people("", "vendor"))
 	x.Empty(e.people("민수", "vendor"))

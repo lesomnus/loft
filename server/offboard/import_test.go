@@ -17,6 +17,7 @@ import (
 	"slices"
 	"testing"
 	"time"
+	"uuid"
 
 	"github.com/lesomnus/payday/frame"
 	"github.com/lesomnus/payday/past"
@@ -31,11 +32,9 @@ import (
 	"github.com/lesomnus/loft/internal/ent"
 	"github.com/lesomnus/loft/internal/ent/event"
 	"github.com/lesomnus/loft/internal/ent/holder"
-	"github.com/lesomnus/loft/internal/ent/searchstale"
 	"github.com/lesomnus/loft/internal/identity"
 	"github.com/lesomnus/loft/server/domain"
 	"github.com/lesomnus/loft/server/offboard"
-	"github.com/lesomnus/loft/server/opensearch"
 	"github.com/lesomnus/loft/server/pd"
 )
 
@@ -511,7 +510,9 @@ func TestAMemberRosterDoesNotHaveIsSaid(t *testing.T) {
 }
 
 // TestARestoreIsSearchedOnceItIsBack: the rows go past the recorders, so the
-// restore says itself what the index is to make.
+// restore says itself what the index is to make: one line of payday's queue
+// for the whole workspace. A line is written only for a deployment that names
+// an engine, so this one's content is told it does.
 func TestARestoreIsSearchedOnceItIsBack(t *testing.T) {
 	e, _ := signed(t)
 	x := e.x
@@ -524,19 +525,17 @@ func TestARestoreIsSearchedOnceItIsBack(t *testing.T) {
 	x.NoError(err)
 
 	d := e.s.Offboard(e.c)
-	d.Reindex = opensearch.Remember
+	content := e.s.Deps.Audit
+	content.Search = true
+	d.Reindex = func(ctx context.Context, db *ent.Client, tenant uuid.UUID) error {
+		return pd.SearchTenantRestored(ctx, db, content, pdid.Id(tenant))
+	}
 	_, err = d.Import(ctx, bytes.NewReader(b), int64(len(b)), offboard.ImportOptions{})
 	x.NoError(err)
 
-	kinds := map[string]int{}
 	vs, err := e.s.Ent.SearchStale.Query().All(ctx)
 	x.NoError(err)
-	for _, v := range vs {
-		kinds[v.Kind]++
-	}
-	x.Equal(map[string]int{opensearch.KindAsset: 2, opensearch.KindParty: 1}, kinds)
-
-	n, err := e.s.Ent.SearchStale.Query().Where(searchstale.KindIn(opensearch.KindAsset)).Count(ctx)
-	x.NoError(err)
-	x.Equal(2, n)
+	x.Len(vs, 1)
+	x.Equal(int32(app.SearchStaleKind_SEARCH_STALE_KIND_TENANT_RESTORED), vs[0].Kind, "every document of the workspace, made again from its rows")
+	x.Equal(acme.id.Uuid(), vs[0].ObjectId)
 }

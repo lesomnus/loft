@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 	"uuid"
 
 	"github.com/lesomnus/loft/internal/ent/predicate"
@@ -30,30 +31,98 @@ func (_u *SearchStaleUpdate) Where(ps ...predicate.SearchStale) *SearchStaleUpda
 }
 
 // SetKind sets the "kind" field.
-func (_u *SearchStaleUpdate) SetKind(v string) *SearchStaleUpdate {
+func (_u *SearchStaleUpdate) SetKind(v int32) *SearchStaleUpdate {
+	_u.mutation.ResetKind()
 	_u.mutation.SetKind(v)
 	return _u
 }
 
 // SetNillableKind sets the "kind" field if the given value is not nil.
-func (_u *SearchStaleUpdate) SetNillableKind(v *string) *SearchStaleUpdate {
+func (_u *SearchStaleUpdate) SetNillableKind(v *int32) *SearchStaleUpdate {
 	if v != nil {
 		_u.SetKind(*v)
 	}
 	return _u
 }
 
-// SetKey sets the "key" field.
-func (_u *SearchStaleUpdate) SetKey(v uuid.UUID) *SearchStaleUpdate {
-	_u.mutation.SetKey(v)
+// AddKind adds value to the "kind" field.
+func (_u *SearchStaleUpdate) AddKind(v int32) *SearchStaleUpdate {
+	_u.mutation.AddKind(v)
 	return _u
 }
 
-// SetNillableKey sets the "key" field if the given value is not nil.
-func (_u *SearchStaleUpdate) SetNillableKey(v *uuid.UUID) *SearchStaleUpdate {
+// SetObjectType sets the "object_type" field.
+func (_u *SearchStaleUpdate) SetObjectType(v string) *SearchStaleUpdate {
+	_u.mutation.SetObjectType(v)
+	return _u
+}
+
+// SetNillableObjectType sets the "object_type" field if the given value is not nil.
+func (_u *SearchStaleUpdate) SetNillableObjectType(v *string) *SearchStaleUpdate {
 	if v != nil {
-		_u.SetKey(*v)
+		_u.SetObjectType(*v)
 	}
+	return _u
+}
+
+// SetObjectId sets the "object_id" field.
+func (_u *SearchStaleUpdate) SetObjectId(v uuid.UUID) *SearchStaleUpdate {
+	_u.mutation.SetObjectId(v)
+	return _u
+}
+
+// SetNillableObjectId sets the "object_id" field if the given value is not nil.
+func (_u *SearchStaleUpdate) SetNillableObjectId(v *uuid.UUID) *SearchStaleUpdate {
+	if v != nil {
+		_u.SetObjectId(*v)
+	}
+	return _u
+}
+
+// SetFailed sets the "failed" field.
+func (_u *SearchStaleUpdate) SetFailed(v int32) *SearchStaleUpdate {
+	_u.mutation.ResetFailed()
+	_u.mutation.SetFailed(v)
+	return _u
+}
+
+// SetNillableFailed sets the "failed" field if the given value is not nil.
+func (_u *SearchStaleUpdate) SetNillableFailed(v *int32) *SearchStaleUpdate {
+	if v != nil {
+		_u.SetFailed(*v)
+	}
+	return _u
+}
+
+// AddFailed adds value to the "failed" field.
+func (_u *SearchStaleUpdate) AddFailed(v int32) *SearchStaleUpdate {
+	_u.mutation.AddFailed(v)
+	return _u
+}
+
+// ClearFailed clears the value of the "failed" field.
+func (_u *SearchStaleUpdate) ClearFailed() *SearchStaleUpdate {
+	_u.mutation.ClearFailed()
+	return _u
+}
+
+// SetDateDue sets the "date_due" field.
+func (_u *SearchStaleUpdate) SetDateDue(v time.Time) *SearchStaleUpdate {
+	_u.mutation.SetDateDue(v)
+	return _u
+}
+
+// SetNillableDateDue sets the "date_due" field if the given value is not nil.
+func (_u *SearchStaleUpdate) SetNillableDateDue(v *time.Time) *SearchStaleUpdate {
+	if v != nil {
+		_u.SetDateDue(*v)
+	}
+	return _u
+}
+
+// ClearDateDue clears the value of the "date_due" field.
+func (_u *SearchStaleUpdate) ClearDateDue() *SearchStaleUpdate {
+	_u.mutation.ClearDateDue()
 	return _u
 }
 
@@ -105,19 +174,49 @@ func (_u *SearchStaleUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		}
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(entsearchstale.FieldKind, field.TypeString, value)
+		_spec.SetField(entsearchstale.FieldKind, field.TypeInt32, value)
 	}
 	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldKind); ok {
-		_spec.SetField(entsearchstale.FieldKind, field.TypeString, e)
+		_spec.SetField(entsearchstale.FieldKind, field.TypeInt32, e)
 	}
-	if value, ok := _u.mutation.Key(); ok {
-		_spec.SetField(entsearchstale.FieldKey, field.TypeUuid, value)
+	if value, ok := _u.mutation.AddedKind(); ok {
+		_spec.AddField(entsearchstale.FieldKind, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldKey); ok {
-		_spec.SetField(entsearchstale.FieldKey, field.TypeUuid, e)
+	if value, ok := _u.mutation.ObjectType(); ok {
+		_spec.SetField(entsearchstale.FieldObjectType, field.TypeString, value)
+	}
+	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldObjectType); ok {
+		_spec.SetField(entsearchstale.FieldObjectType, field.TypeString, e)
+	}
+	if value, ok := _u.mutation.ObjectId(); ok {
+		_spec.SetField(entsearchstale.FieldObjectId, field.TypeUuid, value)
+	}
+	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldObjectId); ok {
+		_spec.SetField(entsearchstale.FieldObjectId, field.TypeUuid, e)
+	}
+	if value, ok := _u.mutation.Failed(); ok {
+		_spec.SetField(entsearchstale.FieldFailed, field.TypeInt32, value)
+	}
+	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldFailed); ok {
+		_spec.SetField(entsearchstale.FieldFailed, field.TypeInt32, e)
+	}
+	if value, ok := _u.mutation.AddedFailed(); ok {
+		_spec.AddField(entsearchstale.FieldFailed, field.TypeInt32, value)
+	}
+	if _u.mutation.FailedCleared() {
+		_spec.ClearField(entsearchstale.FieldFailed, field.TypeInt32)
 	}
 	if _u.mutation.DateCreatedCleared() {
 		_spec.ClearField(entsearchstale.FieldDateCreated, field.TypeTime)
+	}
+	if value, ok := _u.mutation.DateDue(); ok {
+		_spec.SetField(entsearchstale.FieldDateDue, field.TypeTime, value)
+	}
+	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldDateDue); ok {
+		_spec.SetField(entsearchstale.FieldDateDue, field.TypeTime, e)
+	}
+	if _u.mutation.DateDueCleared() {
+		_spec.ClearField(entsearchstale.FieldDateDue, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -142,30 +241,98 @@ type SearchStaleUpdateOne struct {
 }
 
 // SetKind sets the "kind" field.
-func (_u *SearchStaleUpdateOne) SetKind(v string) *SearchStaleUpdateOne {
+func (_u *SearchStaleUpdateOne) SetKind(v int32) *SearchStaleUpdateOne {
+	_u.mutation.ResetKind()
 	_u.mutation.SetKind(v)
 	return _u
 }
 
 // SetNillableKind sets the "kind" field if the given value is not nil.
-func (_u *SearchStaleUpdateOne) SetNillableKind(v *string) *SearchStaleUpdateOne {
+func (_u *SearchStaleUpdateOne) SetNillableKind(v *int32) *SearchStaleUpdateOne {
 	if v != nil {
 		_u.SetKind(*v)
 	}
 	return _u
 }
 
-// SetKey sets the "key" field.
-func (_u *SearchStaleUpdateOne) SetKey(v uuid.UUID) *SearchStaleUpdateOne {
-	_u.mutation.SetKey(v)
+// AddKind adds value to the "kind" field.
+func (_u *SearchStaleUpdateOne) AddKind(v int32) *SearchStaleUpdateOne {
+	_u.mutation.AddKind(v)
 	return _u
 }
 
-// SetNillableKey sets the "key" field if the given value is not nil.
-func (_u *SearchStaleUpdateOne) SetNillableKey(v *uuid.UUID) *SearchStaleUpdateOne {
+// SetObjectType sets the "object_type" field.
+func (_u *SearchStaleUpdateOne) SetObjectType(v string) *SearchStaleUpdateOne {
+	_u.mutation.SetObjectType(v)
+	return _u
+}
+
+// SetNillableObjectType sets the "object_type" field if the given value is not nil.
+func (_u *SearchStaleUpdateOne) SetNillableObjectType(v *string) *SearchStaleUpdateOne {
 	if v != nil {
-		_u.SetKey(*v)
+		_u.SetObjectType(*v)
 	}
+	return _u
+}
+
+// SetObjectId sets the "object_id" field.
+func (_u *SearchStaleUpdateOne) SetObjectId(v uuid.UUID) *SearchStaleUpdateOne {
+	_u.mutation.SetObjectId(v)
+	return _u
+}
+
+// SetNillableObjectId sets the "object_id" field if the given value is not nil.
+func (_u *SearchStaleUpdateOne) SetNillableObjectId(v *uuid.UUID) *SearchStaleUpdateOne {
+	if v != nil {
+		_u.SetObjectId(*v)
+	}
+	return _u
+}
+
+// SetFailed sets the "failed" field.
+func (_u *SearchStaleUpdateOne) SetFailed(v int32) *SearchStaleUpdateOne {
+	_u.mutation.ResetFailed()
+	_u.mutation.SetFailed(v)
+	return _u
+}
+
+// SetNillableFailed sets the "failed" field if the given value is not nil.
+func (_u *SearchStaleUpdateOne) SetNillableFailed(v *int32) *SearchStaleUpdateOne {
+	if v != nil {
+		_u.SetFailed(*v)
+	}
+	return _u
+}
+
+// AddFailed adds value to the "failed" field.
+func (_u *SearchStaleUpdateOne) AddFailed(v int32) *SearchStaleUpdateOne {
+	_u.mutation.AddFailed(v)
+	return _u
+}
+
+// ClearFailed clears the value of the "failed" field.
+func (_u *SearchStaleUpdateOne) ClearFailed() *SearchStaleUpdateOne {
+	_u.mutation.ClearFailed()
+	return _u
+}
+
+// SetDateDue sets the "date_due" field.
+func (_u *SearchStaleUpdateOne) SetDateDue(v time.Time) *SearchStaleUpdateOne {
+	_u.mutation.SetDateDue(v)
+	return _u
+}
+
+// SetNillableDateDue sets the "date_due" field if the given value is not nil.
+func (_u *SearchStaleUpdateOne) SetNillableDateDue(v *time.Time) *SearchStaleUpdateOne {
+	if v != nil {
+		_u.SetDateDue(*v)
+	}
+	return _u
+}
+
+// ClearDateDue clears the value of the "date_due" field.
+func (_u *SearchStaleUpdateOne) ClearDateDue() *SearchStaleUpdateOne {
+	_u.mutation.ClearDateDue()
 	return _u
 }
 
@@ -247,19 +414,49 @@ func (_u *SearchStaleUpdateOne) sqlSave(ctx context.Context) (_node *SearchStale
 		}
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(entsearchstale.FieldKind, field.TypeString, value)
+		_spec.SetField(entsearchstale.FieldKind, field.TypeInt32, value)
 	}
 	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldKind); ok {
-		_spec.SetField(entsearchstale.FieldKind, field.TypeString, e)
+		_spec.SetField(entsearchstale.FieldKind, field.TypeInt32, e)
 	}
-	if value, ok := _u.mutation.Key(); ok {
-		_spec.SetField(entsearchstale.FieldKey, field.TypeUuid, value)
+	if value, ok := _u.mutation.AddedKind(); ok {
+		_spec.AddField(entsearchstale.FieldKind, field.TypeInt32, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldKey); ok {
-		_spec.SetField(entsearchstale.FieldKey, field.TypeUuid, e)
+	if value, ok := _u.mutation.ObjectType(); ok {
+		_spec.SetField(entsearchstale.FieldObjectType, field.TypeString, value)
+	}
+	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldObjectType); ok {
+		_spec.SetField(entsearchstale.FieldObjectType, field.TypeString, e)
+	}
+	if value, ok := _u.mutation.ObjectId(); ok {
+		_spec.SetField(entsearchstale.FieldObjectId, field.TypeUuid, value)
+	}
+	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldObjectId); ok {
+		_spec.SetField(entsearchstale.FieldObjectId, field.TypeUuid, e)
+	}
+	if value, ok := _u.mutation.Failed(); ok {
+		_spec.SetField(entsearchstale.FieldFailed, field.TypeInt32, value)
+	}
+	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldFailed); ok {
+		_spec.SetField(entsearchstale.FieldFailed, field.TypeInt32, e)
+	}
+	if value, ok := _u.mutation.AddedFailed(); ok {
+		_spec.AddField(entsearchstale.FieldFailed, field.TypeInt32, value)
+	}
+	if _u.mutation.FailedCleared() {
+		_spec.ClearField(entsearchstale.FieldFailed, field.TypeInt32)
 	}
 	if _u.mutation.DateCreatedCleared() {
 		_spec.ClearField(entsearchstale.FieldDateCreated, field.TypeTime)
+	}
+	if value, ok := _u.mutation.DateDue(); ok {
+		_spec.SetField(entsearchstale.FieldDateDue, field.TypeTime, value)
+	}
+	if e, ok := _u.mutation.FieldExpr(entsearchstale.FieldDateDue); ok {
+		_spec.SetField(entsearchstale.FieldDateDue, field.TypeTime, e)
+	}
+	if _u.mutation.DateDueCleared() {
+		_spec.ClearField(entsearchstale.FieldDateDue, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &SearchStale{config: _u.config}

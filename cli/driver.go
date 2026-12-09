@@ -14,9 +14,13 @@ package cli
 // database and nothing else: `watch.broker: postgres` (`LISTEN`/`NOTIFY`, so a
 // watch hears a write another process made) and `spin.lease: postgres` (an
 // advisory lock, so one process runs each loop).
+//
+// And the search engine a deployment may name, `search.engine: opensearch`
+// (D31, D93): payday's adapter, which keeps the index on OpenSearch with nori.
 import (
 	_ "github.com/lesomnus/payday/config/brokerpg"
 	_ "github.com/lesomnus/payday/config/dbpgx"
 	_ "github.com/lesomnus/payday/config/dbsqlite3"
 	_ "github.com/lesomnus/payday/config/leasepg"
+	_ "github.com/lesomnus/payday/search/searchopensearch"
 )

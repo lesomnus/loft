@@ -16,7 +16,6 @@ import (
 	"github.com/lesomnus/loft/internal/ent/itemmodel"
 	"github.com/lesomnus/loft/internal/ent/party"
 	"github.com/lesomnus/loft/internal/ent/predicate"
-	"github.com/lesomnus/loft/server/opensearch"
 )
 
 // The searches of what an asset takes a name from -- people, teams and the
@@ -27,17 +26,14 @@ import (
 // alone, and the database answers it either way.
 
 // page is what a search asked for, within what it may: fifty if it said
-// nothing, five hundred at most, and no further into what the engine finds
-// than it pages.
-func page(size, offset uint32, engine bool) (int, int, error) {
+// nothing, five hundred at most. The database pages what the engine found
+// too, so there is no window past which it cannot.
+func page(size, offset uint32) (int, int) {
 	n := int(size)
 	if n <= 0 || n > 500 {
 		n = 50
 	}
-	if engine && int(offset)+n > opensearch.Window {
-		return 0, 0, invalid("offset", "검색은 앞의 %d건까지만 넘겨 볼 수 있습니다", opensearch.Window)
-	}
-	return n, int(offset), nil
+	return n, int(offset)
 }
 
 // unanswered is what a search the engine did not answer says: the engine's
@@ -50,6 +46,7 @@ func (t *Tx) unanswered(err error) error {
 
 // Search finds people, teams, organizations and vendors by a name or part of
 // it, a code, or the team one is in.
+// A text too short is refused, as [domainAsset.Search] refuses it.
 func (s domainParty) Search(ctx context.Context, req *app.PartySearchRequest) (*app.PartySearchResponse, error) {
 	t, err := s.read(ctx)
 	if err != nil {
@@ -59,21 +56,21 @@ func (s domainParty) Search(ctx context.Context, req *app.PartySearchRequest) (*
 	if kind != "" && !slices.Contains(PartyKinds, kind) {
 		return nil, invalid("kind", "구분이 올바르지 않습니다 (%s)", strings.Join(PartyKinds, ", "))
 	}
-	q := strings.TrimSpace(req.GetQ())
-	engine := q != "" && t.deps.Finder != nil
-	size, offset, err := page(req.GetSize(), req.GetOffset(), engine)
+	q, err := query(req.GetQ())
 	if err != nil {
 		return nil, err
 	}
+	engine := q != "" && t.deps.Finder != nil
+	size, offset := page(req.GetSize(), req.GetOffset())
 
 	var keys []uuid.UUID
 	var total int
 	if engine {
-		ks, n, err := t.deps.Finder.SearchParties(t.ctx, opensearch.PartyQuery{Tenant: t.tenant.Uuid(), Q: q, Kind: kind, Offset: offset, Size: size})
+		ks, n, err := t.searchPartiesEngine(q, kind, offset, size)
 		if err != nil {
-			return nil, t.unanswered(err)
+			return nil, err
 		}
-		keys, total = ks, int(n)
+		keys, total = ks, n
 	} else {
 		ps := []predicate.Party{party.TenantId(t.tenant.Uuid()), party.DateErasedIsNil()}
 		if kind != "" {
@@ -105,18 +102,18 @@ func (s domainParty) Search(ctx context.Context, req *app.PartySearchRequest) (*
 }
 
 // Search finds models by a name, who makes it, a code, or what it is a model
-// of.
+// of. A text too short is refused, as [domainAsset.Search] refuses it.
 func (s domainItemModel) Search(ctx context.Context, req *app.ItemModelSearchRequest) (*app.ItemModelSearchResponse, error) {
 	t, err := s.read(ctx)
 	if err != nil {
 		return nil, err
 	}
-	q := strings.TrimSpace(req.GetQ())
-	engine := q != "" && t.deps.Finder != nil
-	size, offset, err := page(req.GetSize(), req.GetOffset(), engine)
+	q, err := query(req.GetQ())
 	if err != nil {
 		return nil, err
 	}
+	engine := q != "" && t.deps.Finder != nil
+	size, offset := page(req.GetSize(), req.GetOffset())
 	var kind uuid.UUID
 	if req.HasType() {
 		kind = uuidOf(req.GetType().GetId())
@@ -125,11 +122,11 @@ func (s domainItemModel) Search(ctx context.Context, req *app.ItemModelSearchReq
 	var keys []uuid.UUID
 	var total int
 	if engine {
-		ks, n, err := t.deps.Finder.SearchModels(t.ctx, opensearch.ModelQuery{Tenant: t.tenant.Uuid(), Q: q, Type: kind, Offset: offset, Size: size})
+		ks, n, err := t.searchModelsEngine(q, kind, offset, size)
 		if err != nil {
-			return nil, t.unanswered(err)
+			return nil, err
 		}
-		keys, total = ks, int(n)
+		keys, total = ks, n
 	} else {
 		ps := []predicate.ItemModel{itemmodel.TenantId(t.tenant.Uuid()), itemmodel.DateErasedIsNil()}
 		if kind != uuid.Nil() {

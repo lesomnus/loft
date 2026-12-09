@@ -4,6 +4,10 @@ import (
 	"slices"
 	"testing"
 
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
 	app "github.com/lesomnus/loft"
 )
 
@@ -19,6 +23,29 @@ func (e *env) searched(q string) []string {
 	slices.Sort(out)
 	e.x.Equal(len(out), int(v.GetTotal()), "the total counts what was found")
 	return out
+}
+
+// tooShort holds `err` to the refusal of a text too short to be a search:
+// InvalidArgument, of `q`, saying the rule (D93).
+func (e *env) tooShort(err error, q string) {
+	e.t.Helper()
+	e.x.Equal(codes.InvalidArgument, status.Code(err), "%q is too short to be a search: %v", q, err)
+	st, _ := status.FromError(err)
+	e.x.Contains(st.Message(), "두 글자부터", q)
+	for _, d := range st.Details() {
+		if v, ok := d.(*errdetails.BadRequest); ok {
+			e.x.Equal("q", v.GetFieldViolations()[0].GetField(), q)
+			return
+		}
+	}
+	e.x.Fail("the refusal names no field", "%q: %v", q, err)
+}
+
+// searchOf is a search of assets for `q`, as it was answered.
+func (e *env) searchOf(q string) error {
+	e.t.Helper()
+	_, err := e.app().Asset().Search(e.owner, app.AssetSearchRequest_builder{Q: q, Size: 500}.Build())
+	return err
 }
 
 // shelf is a few things to look for: by name, by tag, by serial, and by what
@@ -79,22 +106,21 @@ func TestASearchFindsWhatWasTyped(t *testing.T) {
 	// What a LIKE pattern means is not what a person typed.
 	x.Equal([]string{"A_B 케이블"}, e.searched("a_b"), "an underscore is an underscore, and not any letter")
 	x.Empty(e.searched("0%_"), "nor a percent sign any letters")
-	x.Empty(e.searched("%"), "and a percent sign alone is not everything")
+	x.Empty(e.searched("%%%"), "and percent signs alone are not everything")
 }
 
-// TestTwoLettersAreASearchAndOneIsAPrefix: `의자` is two syllables and a
-// search; a single letter is not a search anybody meant, and goes by prefix on
-// the tag and the name.
-func TestTwoLettersAreASearchAndOneIsAPrefix(t *testing.T) {
+// TestTwoLettersOfHangulAreASearchAndOneLetterIsRefused: `의자` is two
+// syllables and a search; a single letter is not a search anybody meant, and
+// is refused rather than asked (the owner's, D93).
+func TestTwoLettersOfHangulAreASearchAndOneLetterIsRefused(t *testing.T) {
 	e := newEnv(t)
 	x := e.x
 	e.shelf()
 
 	x.Equal([]string{"사무용 의자"}, e.searched("의자"), "two syllables in the middle of a name")
 
-	x.Equal([]string{"Mac 미니"}, e.searched("m"), "one letter: the start of a name or a tag")
-	x.ElementsMatch([]string{"사무용 의자", "ＡＢＣ 카메라", "A_B 케이블"}, e.searched("c"),
-		"C as the start of CH-001, CM-1 and CB-1 -- and not the c in Mac")
+	e.tooShort(e.searchOf("m"), "m")
+	e.tooShort(e.searchOf("c"), "c")
 }
 
 // TestFullWidthAndHalfWidthAreTheSame: what is kept and what is typed are both

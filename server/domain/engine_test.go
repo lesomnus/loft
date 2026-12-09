@@ -9,34 +9,34 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	"github.com/lesomnus/payday/search/searchopensearch"
+
 	app "github.com/lesomnus/loft"
 	"github.com/lesomnus/loft/cmd"
 	"github.com/lesomnus/loft/internal/opensearchtest"
-	"github.com/lesomnus/loft/server/opensearch"
 )
 
 // newSearchingEnv is [newEnv] searching on the cluster PDTEST_OPENSEARCH
 // names (D31), with its index made: a test of what the engine finds.
 func newSearchingEnv(t *testing.T) *env {
 	t.Helper()
-	e := newEnvWith(t, func(c *cmd.Config) { c.App.Search.Opensearch = opensearchtest.Config(t) })
-	opensearchtest.Made(t, e.s.Search, e.s.Ent)
+	e := newEnvWith(t, func(c *cmd.Config) { c.Search = opensearchtest.Config(t) })
+	opensearchtest.Made(t, e.s.Index)
 	return e
 }
 
-// indexed works off what was written down since, as the loop does, and makes
-// it searchable at once rather than at the index's next refresh.
+// indexed works off what was written down since, as the loop does; payday's
+// adapter answers a write once it is searchable.
 func (e *env) indexed() {
 	e.t.Helper()
 	ctx := context.Background()
 	for {
-		n, err := opensearch.Indexer{Client: e.s.Search, Db: e.s.Ent}.Pass(ctx)
+		n, err := e.s.Index.Pass(ctx)
 		e.x.NoError(err)
 		if n == 0 {
 			break
 		}
 	}
-	e.x.NoError(e.s.Search.Refresh(ctx))
 }
 
 // ranked is the names of what a search finds, best first.
@@ -75,7 +75,7 @@ func TestTheEngineFindsWhatWasTyped(t *testing.T) {
 	x.Equal([]string{"공용 키보드"}, e.searched("김민수"), "who has it")
 	x.Empty(e.searched("없는 물건"))
 	x.Equal([]string{"ＡＢＣ 카메라"}, e.searched("abc"), "full width, folded")
-	x.Equal([]string{"Mac 미니"}, e.searched("m"), "one letter: the start of a word or a tag")
+	e.tooShort(e.searchOf("m"), "m")
 }
 
 // TestTheEngineFindsTheWordsKoreanIsWrittenIn: a compound by the word at its
@@ -167,10 +167,11 @@ func TestASearchTheEngineCannotAnswerIsUnavailable(t *testing.T) {
 
 	l, err := net.Listen("tcp", "127.0.0.1:0")
 	x.NoError(err)
-	cfg := e.cfg.App.Search.Opensearch
+	var cfg searchopensearch.Config
+	x.NoError(e.cfg.Search.Decode(&cfg))
 	cfg.Addrs = []string{"http://" + l.Addr().String()}
 	x.NoError(l.Close())
-	nobody, err := opensearch.New(cfg, func(s string) (string, error) { return s, nil })
+	nobody, err := searchopensearch.New(cfg)
 	x.NoError(err)
 	e.s.Deps.Finder = nobody
 
