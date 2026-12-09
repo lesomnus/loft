@@ -123,8 +123,10 @@ queue of what is to be indexed is payday's `SearchStale` (domain 52, in
 an epoch-10 store keeps that one's `searchstale.key`, NOT NULL, and its
 `kind` as text: in it every write to a searched row would fail once an
 engine is named, and nothing drops them. An epoch-10 configuration that
-says `app.search.opensearch` (or `LOFT_APP_SEARCH_OPENSEARCH_*`) is refused:
-the engine is payday's `search` block (`search.engine`, `search.options`).
+says `app.search.opensearch` is refused as it is read, and its variables,
+`LOFT_APP_SEARCH_OPENSEARCH_*`, are read by nothing -- which a process
+says as it starts, and then its database answers a search: the engine is
+payday's `search` block (`search.engine`, `search.options`).
 The indexes an epoch-10 build made in a cluster, `<index>-assets`,
 `-parties` and `-models` and theirs, are no epoch-11 build's to remove.
 
