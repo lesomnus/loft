@@ -99,8 +99,8 @@ resources:
 9. **검색(선택).** OpenSearch와 한국어 분석기 nori가 검색에 답하게 합니다(D31).
    - 클러스터는 이 구성에 들어 있지 않습니다. 공식 Helm 차트나 OpenSearch Kubernetes Operator로 따로 띄웁니다. 이미지는 nori를 넣은 `deploy/opensearch`를 씁니다.
    - 클러스터에 Loft의 role과 사용자를 만듭니다. role은 bulk 쓰기와 자기 인덱스뿐입니다([검색 엔진](../../docs/dev/search.md#운영-구성에서-켜기)).
-   - Secret `loft-search`에 그 사용자의 `password`와 클러스터의 `ca.pem`을 넣습니다. 파드의 세 컨테이너(migrate, loft, loft-admin)가 모두 받습니다. 운영자가 파기한 워크스페이스도 색인에서 빠져야 하기 때문입니다.
-   - `config.yaml`의 `app.search.opensearch` 주석을 풀어 주소를 넣습니다.
+   - Secret `loft-search`에 그 사용자의 `password`와 클러스터의 `ca.pem`을 넣습니다. 파드의 세 컨테이너(migrate, loft, loft-admin)가 모두 `/run/secrets/loft-search`에 붙여 받습니다. 운영자가 파기한 워크스페이스도 색인에서 빠져야 하기 때문입니다.
+   - `config.yaml`의 `search` 주석을 풀어 주소를 넣습니다(payday의 `search` 블록, D93). 비밀번호와 CA는 붙인 파일에서 `password_file`, `ca_file`로 읽습니다(엔진을 만들 때 한 번).
    - 색인은 서버가 처음 뜰 때 DB로 만들고, 그다음부터 바뀐 것을 따라갑니다. 색인은 사본이라 클러스터의 데이터를 백업하지 않아도 됩니다.
    - NetworkPolicy는 들어오는 것만 막으므로, 파드에서 클러스터로 나가는 길은 열려 있습니다. 클러스터 쪽에서 Loft의 파드만 받도록 좁힙니다.
 10. **수집기(선택).** `config.yaml`의 `otel:`이 로그·추적·지표를 OTLP로 수집기에 보냅니다. 없으면 요청 로그는 표준 출력에만 나옵니다.

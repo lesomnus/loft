@@ -63,6 +63,7 @@ func (nopWriteCloser) Close() error { return nil }
 const mcpInstructions = `Loft is the register of a workspace's tangible assets: what there is, where it is, who has it, and what happened to it.
 
 - Names are mostly Korean. search_assets understands Korean words: a compound by its last word, a word with a particle on it, a letter wrong.
+- A query is at least two letters when any is Korean, Chinese or Japanese, and three otherwise, spaces not counted; a shorter one is refused. To list, leave the query out.
 - An asset is an item, a space (a room, a shelf, a rack), a kit or a group, and is inside another: "where" is the chain of what it is in, the outermost first.
 - Tools take the ids other tools answer with. An asset may also be named by its tag.
 - Times are RFC 3339; a date alone is midnight in this machine's zone, but for a report's period it is the workspace's day.
@@ -658,7 +659,7 @@ func (t mcpTools) whoami(ctx context.Context, _ *mcp.CallToolRequest, _ mcpWhoam
 }
 
 type mcpSearchIn struct {
-	Query     string `json:"query,omitempty" jsonschema:"what to look for: a name or words of it, a tag, a serial, what it is, its model or maker, who has it"`
+	Query     string `json:"query,omitempty" jsonschema:"what to look for: a name or words of it, a tag, a serial, what it is, its model or maker, who has it; two letters of Korean, Chinese or Japanese or three of anything else at least"`
 	Kind      string `json:"kind,omitempty" jsonschema:"only assets of this kind"`
 	Status    string `json:"status,omitempty" jsonschema:"only assets in this status"`
 	Within    string `json:"within,omitempty" jsonschema:"only what is inside this asset now, at any depth: its id or its tag"`
@@ -1346,7 +1347,7 @@ func (t mcpTools) reservationHistory(ctx context.Context, _ *mcp.CallToolRequest
 }
 
 type mcpPeopleIn struct {
-	Query  string `json:"query,omitempty" jsonschema:"a name or part of it, a code, or a team's name; every one of the kind if left out"`
+	Query  string `json:"query,omitempty" jsonschema:"a name or part of it, a code, or a team's name, two letters of Korean, Chinese or Japanese or three of anything else at least; every one of the kind if left out"`
 	Kind   string `json:"kind,omitempty" jsonschema:"only this kind"`
 	Limit  int    `json:"limit,omitempty" jsonschema:"how many: 20 if left out, 100 at most"`
 	Offset int    `json:"offset,omitempty" jsonschema:"how many to skip, for the next page"`
@@ -1404,7 +1405,7 @@ func (t mcpTools) findPeople(ctx context.Context, _ *mcp.CallToolRequest, in mcp
 }
 
 type mcpModelsIn struct {
-	Query  string `json:"query,omitempty" jsonschema:"a name, who makes it, a code, or what it is a model of; every one if left out"`
+	Query  string `json:"query,omitempty" jsonschema:"a name, who makes it, a code, or what it is a model of, two letters of Korean, Chinese or Japanese or three of anything else at least; every one if left out"`
 	Type   string `json:"type,omitempty" jsonschema:"only models of this type: a type id another answer gave"`
 	Limit  int    `json:"limit,omitempty" jsonschema:"how many: 20 if left out, 100 at most"`
 	Offset int    `json:"offset,omitempty" jsonschema:"how many to skip, for the next page"`

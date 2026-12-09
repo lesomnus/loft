@@ -10,6 +10,7 @@ package cmd
 
 import (
 	"fmt"
+	"maps"
 	"net"
 	"net/url"
 	"path/filepath"
@@ -24,7 +25,6 @@ import (
 	"github.com/lesomnus/loft/server/domain"
 	"github.com/lesomnus/loft/server/levyan"
 	"github.com/lesomnus/loft/server/mail"
-	"github.com/lesomnus/loft/server/opensearch"
 	"github.com/lesomnus/loft/server/pd"
 	"github.com/lesomnus/loft/server/retention"
 	"github.com/lesomnus/loft/server/sso"
@@ -64,6 +64,11 @@ type Config struct {
 	// may -- the sweeps, the mail, the outbox -- named rather than defaulted
 	// for the reason the watch broker is (payday#54).
 	Spin config.SpinConfig `yaml:"spin"`
+
+	// Search is the engine a search asks and the index it keeps, payday's
+	// (D31, D93): `engine: opensearch` and its options, the adapter's, or
+	// nothing, which searches the database. See [Config.SearchEngine].
+	Search config.SearchConfig `yaml:"search"`
 
 	// App is what loft is configured with beyond payday's pieces.
 	App AppConfig `yaml:"app"`
@@ -167,6 +172,58 @@ func (c Config) Replicas() error {
 
 	return nil
 }
+
+// SearchEngine is the search block as the engine is built from it: the
+// deployment's, and, for payday's OpenSearch adapter, `every_word: true` and,
+// unless the deployment says, `force_refresh: true`.
+//
+// That option leaves out what the adapter's unspecified mode finds a value by
+// when it holds only some of the words a text splits into -- `E2E-ABC12` found
+// by its piece `2`, `kb-1` finding `KB-2`, a team found by the `팀` of a name
+// it never had -- and Loft asks each word of a search on its own and wants a
+// row to hold the whole of it (D93). It is how Loft searches, not how a
+// deployment is run, so it is Loft's to set: a block that says `every_word`
+// itself, either way, is refused as the process starts.
+//
+// And `force_refresh: true` when the block does not say it: the adapter's
+// write then refreshes what it wrote at once, where by default it answers at
+// the index's next scheduled refresh. A person waits on a call that saves a
+// searched row -- the call answers once its row can be found (`search.Fresh`)
+// -- and without it each such call answers up to the refresh interval later,
+// a second. That is how the cluster is loaded and not how Loft searches, so a
+// deployment may say it, either way, and is left as it wrote it: one that
+// writes searched rows many times a second says `false`, and each call that
+// saves then waits for the next refresh.
+//
+// The options are a copy, so `loft config` prints what the deployment wrote.
+func (c Config) SearchEngine() (config.SearchConfig, error) {
+	s := c.Search
+	if _, ok := s.Options[everyWord]; ok {
+		return s, fmt.Errorf("search.options: says %s, which is Loft's to set and not a deployment's: "+
+			"Loft asks the engine for every word of what was typed (D93); take it out", everyWord)
+	}
+	if s.Engine != opensearchEngine {
+		return s, nil
+	}
+	s.Options = maps.Clone(s.Options)
+	if s.Options == nil {
+		s.Options = map[string]any{}
+	}
+	s.Options[everyWord] = true
+	if _, ok := s.Options[forceRefresh]; !ok {
+		s.Options[forceRefresh] = true
+	}
+	return s, nil
+}
+
+const (
+	// opensearchEngine is what payday's OpenSearch adapter registers itself
+	// as (`searchopensearch.Name`), named here rather than imported: `cmd` is
+	// what a sandbox links, and the adapter is the process's (`cli/driver.go`).
+	opensearchEngine = "opensearch"
+	everyWord        = "every_word"
+	forceRefresh     = "force_refresh"
+)
 
 // EmbeddedInProduction says why this deployment looks like production while
 // it runs roster in this process (`auth.roster.addr` empty): the PostgreSQL
@@ -275,9 +332,6 @@ type AppConfig struct {
 	// 9.10).
 	Members MembersConfig `yaml:"members"`
 
-	// Search is what answers a search (D31, design 9.5).
-	Search SearchConfig `yaml:"search"`
-
 	// Billing is what this deployment's workspaces are billed by (design 7,
 	// D59). Unset bills nobody, and measures nothing.
 	Billing BillingConfig `yaml:"billing"`
@@ -289,13 +343,6 @@ type AppConfig struct {
 // destroyed (`meter.Reader`, `server/closing`).
 type BillingConfig struct {
 	Levyan levyan.Config `yaml:"levyan"`
-}
-
-// SearchConfig is what answers a search: the OpenSearch cluster it names, or
-// -- naming none -- the database, which is a checkout and a deployment small
-// enough not to need one.
-type SearchConfig struct {
-	Opensearch opensearch.Config `yaml:"opensearch"`
 }
 
 // MembersConfig is how long a member whose holder roster erased waits before

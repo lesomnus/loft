@@ -11,6 +11,7 @@ import (
 	entevent "github.com/lesomnus/loft/internal/ent/event"
 	entitemmodel "github.com/lesomnus/loft/internal/ent/itemmodel"
 	"github.com/lesomnus/loft/internal/ent/schema"
+	entsearchstale "github.com/lesomnus/loft/internal/ent/searchstale"
 	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	enttenantcontract "github.com/lesomnus/loft/internal/ent/tenantcontract"
 	"google.golang.org/protobuf/types/known/anypb"
@@ -54,6 +55,12 @@ func init() {
 	// itemmodelDescSpec is the schema descriptor for spec field.
 	itemmodelDescSpec := itemmodelFields[6].Descriptor()
 	entitemmodel.ValueScanner.Spec = itemmodelDescSpec.ValueScanner.(field.TypeValueScanner[*loft.ModelSpec])
+	searchstaleFields := schema.SearchStale{}.Fields()
+	_ = searchstaleFields
+	// searchstaleDescFailed is the schema descriptor for failed field.
+	searchstaleDescFailed := searchstaleFields[4].Descriptor()
+	// entsearchstale.DefaultFailed holds the default value on creation for the failed field.
+	entsearchstale.DefaultFailed = searchstaleDescFailed.Default.(int32)
 	tenantFields := schema.Tenant{}.Fields()
 	_ = tenantFields
 	// tenantDescTimezone is the schema descriptor for timezone field.

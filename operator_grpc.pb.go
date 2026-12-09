@@ -743,25 +743,28 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// OperatorSearchService is the search index, for a deployment that names an
-// OpenSearch cluster (D31): what each index is, making it again, taking it
-// out, and how it splits a text. A deployment that names none searches its
+// OperatorSearchService is the search index, for a deployment that names a
+// search engine (`search.engine`, D31, D93): how it stands, making it again,
+// taking it out, and how the engine splits a text. The index is payday's --
+// its loop keeps it from the queue (`search.Indexer`) -- and these say what
+// payday says of it. A deployment that names no engine searches its
 // database, has no index, and answers each FailedPrecondition.
 type OperatorSearchServiceClient interface {
-	// Status is what each index is -- of assets, parties and models -- against
-	// what the database holds.
+	// Status is how the index stands: each type's rows against its documents,
+	// the shape the index that answers was made for against the one this build
+	// makes, whether another index is beside it, and what the queue holds.
 	Status(ctx context.Context, in *OperatorSearchStatusRequest, opts ...grpc.CallOption) (*OperatorSearchStatusResponse, error)
-	// Reindex makes each index again from the database, and points its alias
-	// at it once it is whole: what it is at while it writes, and last what it
-	// made. A reindex that stops leaves the alias where it was, and the next
-	// deletes what it left.
+	// Reindex makes the index again from the database, beside the one that
+	// answers, and swaps it in once it is whole: what it is at while it writes,
+	// and last what it made. One that stops leaves the old one answering, and
+	// the next removes what it left.
 	Reindex(ctx context.Context, in *OperatorSearchReindexRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[OperatorSearchReindexResponse], error)
-	// Remove deletes every index this deployment made, and the aliases with
-	// them: for a deployment that stops searching with OpenSearch, and one that
-	// wants nothing of its people left in a copy it does not keep.
+	// Remove deletes every index this deployment made in its engine: for a
+	// deployment that stops searching with one, and one that wants nothing of
+	// its people left in a copy it does not keep.
 	Remove(ctx context.Context, in *OperatorSearchRemoveRequest, opts ...grpc.CallOption) (*OperatorSearchRemoveResponse, error)
-	// Analyze is the words the index makes of a text: as a name is kept, and
-	// as a search asks.
+	// Analyze is the words the engine makes of a text: as a name is kept, and
+	// as a search asks. Unimplemented for an engine that cannot say.
 	Analyze(ctx context.Context, in *OperatorSearchAnalyzeRequest, opts ...grpc.CallOption) (*OperatorSearchAnalyzeResponse, error)
 }
 
@@ -826,25 +829,28 @@ func (c *operatorSearchServiceClient) Analyze(ctx context.Context, in *OperatorS
 // All implementations must embed UnimplementedOperatorSearchServiceServer
 // for forward compatibility.
 //
-// OperatorSearchService is the search index, for a deployment that names an
-// OpenSearch cluster (D31): what each index is, making it again, taking it
-// out, and how it splits a text. A deployment that names none searches its
+// OperatorSearchService is the search index, for a deployment that names a
+// search engine (`search.engine`, D31, D93): how it stands, making it again,
+// taking it out, and how the engine splits a text. The index is payday's --
+// its loop keeps it from the queue (`search.Indexer`) -- and these say what
+// payday says of it. A deployment that names no engine searches its
 // database, has no index, and answers each FailedPrecondition.
 type OperatorSearchServiceServer interface {
-	// Status is what each index is -- of assets, parties and models -- against
-	// what the database holds.
+	// Status is how the index stands: each type's rows against its documents,
+	// the shape the index that answers was made for against the one this build
+	// makes, whether another index is beside it, and what the queue holds.
 	Status(context.Context, *OperatorSearchStatusRequest) (*OperatorSearchStatusResponse, error)
-	// Reindex makes each index again from the database, and points its alias
-	// at it once it is whole: what it is at while it writes, and last what it
-	// made. A reindex that stops leaves the alias where it was, and the next
-	// deletes what it left.
+	// Reindex makes the index again from the database, beside the one that
+	// answers, and swaps it in once it is whole: what it is at while it writes,
+	// and last what it made. One that stops leaves the old one answering, and
+	// the next removes what it left.
 	Reindex(*OperatorSearchReindexRequest, grpc.ServerStreamingServer[OperatorSearchReindexResponse]) error
-	// Remove deletes every index this deployment made, and the aliases with
-	// them: for a deployment that stops searching with OpenSearch, and one that
-	// wants nothing of its people left in a copy it does not keep.
+	// Remove deletes every index this deployment made in its engine: for a
+	// deployment that stops searching with one, and one that wants nothing of
+	// its people left in a copy it does not keep.
 	Remove(context.Context, *OperatorSearchRemoveRequest) (*OperatorSearchRemoveResponse, error)
-	// Analyze is the words the index makes of a text: as a name is kept, and
-	// as a search asks.
+	// Analyze is the words the engine makes of a text: as a name is kept, and
+	// as a search asks. Unimplemented for an engine that cannot say.
 	Analyze(context.Context, *OperatorSearchAnalyzeRequest) (*OperatorSearchAnalyzeResponse, error)
 	mustEmbedUnimplementedOperatorSearchServiceServer()
 }

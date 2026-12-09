@@ -466,67 +466,107 @@ message OperatorTrailExported {
   uint32 people = 14;
 }
 
-// OperatorSearchService is the search index, for a deployment that names an
-// OpenSearch cluster (D31): what each index is, making it again, taking it
-// out, and how it splits a text. A deployment that names none searches its
+// OperatorSearchService is the search index, for a deployment that names a
+// search engine (`search.engine`, D31, D93): how it stands, making it again,
+// taking it out, and how the engine splits a text. The index is payday's --
+// its loop keeps it from the queue (`search.Indexer`) -- and these say what
+// payday says of it. A deployment that names no engine searches its
 // database, has no index, and answers each FailedPrecondition.
 service OperatorSearchService {
-  // Status is what each index is -- of assets, parties and models -- against
-  // what the database holds.
+  // Status is how the index stands: each type's rows against its documents,
+  // the shape the index that answers was made for against the one this build
+  // makes, whether another index is beside it, and what the queue holds.
   rpc Status(OperatorSearchStatusRequest) returns (OperatorSearchStatusResponse);
 
-  // Reindex makes each index again from the database, and points its alias
-  // at it once it is whole: what it is at while it writes, and last what it
-  // made. A reindex that stops leaves the alias where it was, and the next
-  // deletes what it left.
+  // Reindex makes the index again from the database, beside the one that
+  // answers, and swaps it in once it is whole: what it is at while it writes,
+  // and last what it made. One that stops leaves the old one answering, and
+  // the next removes what it left.
   rpc Reindex(OperatorSearchReindexRequest) returns (stream OperatorSearchReindexResponse);
 
-  // Remove deletes every index this deployment made, and the aliases with
-  // them: for a deployment that stops searching with OpenSearch, and one that
-  // wants nothing of its people left in a copy it does not keep.
+  // Remove deletes every index this deployment made in its engine: for a
+  // deployment that stops searching with one, and one that wants nothing of
+  // its people left in a copy it does not keep.
   rpc Remove(OperatorSearchRemoveRequest) returns (OperatorSearchRemoveResponse);
 
-  // Analyze is the words the index makes of a text: as a name is kept, and
-  // as a search asks.
+  // Analyze is the words the engine makes of a text: as a name is kept, and
+  // as a search asks. Unimplemented for an engine that cannot say.
   rpc Analyze(OperatorSearchAnalyzeRequest) returns (OperatorSearchAnalyzeResponse);
 }
 
 message OperatorSearchStatusRequest {}
 
 message OperatorSearchStatusResponse {
-  repeated OperatorSearchIndex indexes = 1;
+  // Each type searched, in payday's order of them.
+  repeated OperatorSearchType types = 1;
+  // The shape this build makes an index for (payday's `search.ShapeOf`): the
+  // types searched, how each finds its tenant and the fields it is found by.
+  string shape = 2;
+  // Whether the engine can say what index it has. Without, the three below
+  // say nothing.
+  bool known = 3;
+  // Whether an index answers, and the shape it was made for: another than
+  // `shape` is made again as a server starts, or by a reindex.
+  bool answering = 4;
+  string shape_answering = 5;
+  // Whether another index is beside the one that answers: a reindex running,
+  // or one that stopped part way, which the next removes. The second write of
+  // each removal waits until it is gone.
+  bool beside = 6;
+  // What the queue holds: what the index is behind the database by.
+  OperatorSearchQueue queue = 7;
 }
 
-message OperatorSearchIndex {
-  // What it is of: assets, parties, models.
-  string name = 1;
-  string alias = 2;
-  // What the alias points at; empty is nothing yet.
-  string index = 3;
-  uint64 docs = 4;
-  // The rows the database has of what it holds, not erased.
-  uint64 held = 5;
-  // The shape the index was made in, and the one this build makes.
-  int32 version = 6;
-  int32 built = 7;
-  // What a reindex that stopped left behind, which the next deletes.
-  repeated string others = 8;
+message OperatorSearchType {
+  // As payday names it: its table's name, such as `asset`.
+  string type = 1;
+  // The rows the database holds of it, not erased: the documents an index
+  // that is current holds.
+  uint64 rows = 2;
+  // The documents of it the index that answers holds, when the engine could
+  // count them (`counted`). More than the rows is a document of something
+  // gone, which a reindex clears.
+  uint64 docs = 3;
+  bool counted = 4;
+}
+
+message OperatorSearchQueue {
+  // The database's clock, which every moment here is on.
+  google.protobuf.Timestamp date_now = 1;
+  // Lines due now -- written and not yet taken, or put off and due again --
+  // and when the oldest of them was written.
+  uint64 due = 2;
+  google.protobuf.Timestamp date_oldest = 3;
+  // Lines put off for failing -- a row whose document could not be made or
+  // was refused, a kind this build does not know, what the engine cannot do
+  // -- when the oldest was written, and the most times any was put off.
+  uint64 put_off = 4;
+  google.protobuf.Timestamp date_put_off_oldest = 5;
+  uint32 put_off_most = 6;
+  // Removals written once and waiting their second write, a grace later.
+  uint64 waiting = 7;
+  // Second writes of removals waiting for the index beside the one that
+  // answers to be swapped in or removed.
+  uint64 waiting_on_fill = 8;
+  // When a server with no engine last said it runs, for the index to be
+  // made again once none has for some minutes; unset with none.
+  google.protobuf.Timestamp date_unkept = 9;
 }
 
 message OperatorSearchReindexRequest {}
 
 message OperatorSearchReindexResponse {
   string progress = 1;
-  // One for each index, as it is made.
+  // Last, what it made.
   OperatorSearchReindexed made = 2;
 }
 
 message OperatorSearchReindexed {
-  string name = 1;
-  string index = 2;
-  string alias = 3;
-  uint64 docs = 4;
-  repeated string replaced = 5;
+  // The shape the index swapped in was made for.
+  string shape = 1;
+  // How many documents of each type it wrote, in payday's order of them:
+  // one for each row that is not erased.
+  repeated OperatorSearchType types = 2;
 }
 
 message OperatorSearchRemoveRequest {
@@ -535,8 +575,11 @@ message OperatorSearchRemoveRequest {
 }
 
 message OperatorSearchRemoveResponse {
-  // The indexes deleted, or that would be.
-  repeated string indexes = 1;
+  // Whether the deployment had an index in its engine -- one that answers,
+  // or one beside it -- and the documents of each type the one that answered
+  // held.
+  bool had = 1;
+  repeated OperatorSearchType types = 2;
 }
 
 message OperatorSearchAnalyzeRequest {

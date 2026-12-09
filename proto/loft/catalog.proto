@@ -52,6 +52,7 @@ message AssetType {
   };
   option (payday.entity) = {
     domain: 8
+    search: {fields: ["name"]}
     list: {
       order: [{field: {name: "date_created"}}, {field: {name: "id"}}]
       by: [{name: "ref"}, {name: "kind"}, {name: "parent_id"}]
@@ -117,6 +118,7 @@ message ItemModel {
   };
   option (payday.entity) = {
     domain: 9
+    search: {fields: ["name", "maker", "code"]}
     list: {
       order: [{field: {name: "date_created"}}, {field: {name: "id"}}]
       by: [{name: "ref"}, {name: "type"}]

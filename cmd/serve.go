@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"uuid"
 
 	"github.com/lesomnus/otx/log"
 	"github.com/protobuf-orm/ent/dialect"
@@ -32,6 +33,7 @@ import (
 	"github.com/lesomnus/payday/grpcx"
 	"github.com/lesomnus/payday/meter"
 	"github.com/lesomnus/payday/pdid"
+	"github.com/lesomnus/payday/search"
 	"github.com/lesomnus/payday/spin"
 	"github.com/lesomnus/payday/trail"
 	"github.com/lesomnus/payday/watch"
@@ -50,7 +52,6 @@ import (
 	"github.com/lesomnus/loft/server/lifecycle"
 	"github.com/lesomnus/loft/server/mail"
 	"github.com/lesomnus/loft/server/offboard"
-	"github.com/lesomnus/loft/server/opensearch"
 	"github.com/lesomnus/loft/server/payment"
 	"github.com/lesomnus/loft/server/pd"
 	"github.com/lesomnus/loft/server/policy"
@@ -170,9 +171,14 @@ type Server struct {
 	// while no levyan is named.
 	Payment payment.Service
 
-	// Search is the OpenSearch cluster the index of assets is kept on, and
-	// nil when the configuration names none (D31, `server/opensearch`).
-	Search *opensearch.Client
+	// Search is the engine the deployment names (D31, D93) -- payday's
+	// OpenSearch adapter, `search.engine: opensearch` -- and nil when it names
+	// none. Index is payday's loop that keeps its index from the queue, and
+	// Fresh what puts a call's own writes in it before the call answers; both
+	// nil with no engine.
+	Search search.Engine
+	Index  *search.Indexer
+	Fresh  *search.Fresh
 
 	// Sso is this deployment as a relying party of roster's issuer, and what
 	// the sign-in page is told about the ways in.
@@ -272,7 +278,7 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// lesomnus/shale#344 and levyan's Build do).
 	var (
 		w      *watch.Watch
-		engine *opensearch.Client
+		engine search.Engine
 		people *identity.Store
 		s      *Server
 		built  bool
@@ -284,7 +290,7 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 		if s != nil {
 			s.Levyan.Close()
 		}
-		engine.Close()
+		closeEngine(engine)
 		if people != nil {
 			people.Close()
 		}
@@ -329,22 +335,27 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	if err != nil {
 		return nil, err
 	}
-	// The access record's after the publish (loft#136): what it writes at the
-	// commit is of the people the call's writes wrote, so it is told of each
-	// and writes once, in the same transaction.
-	rec := bare.Recorders{pd.Recorder(content), pd.WatchRecorder(w), pd.AccessRecorder()}
-
-	// The search engine, when one is named (D31). What makes a document of
-	// its index stale is written down with the write itself, and a loop below
-	// makes it again.
-	engine, err = opensearch.New(c.App.Search.Opensearch, identity.ResolveRef)
+	// The search engine, when the deployment names one (D31, D93): payday's,
+	// as `search:` names it, with what Loft adds to its options. Whether a
+	// write is queued for its index is said on the content, which the trail's
+	// recorder, pd.Record and the queue's recorder all read -- so it is set
+	// before any of them is made.
+	sc, err := c.SearchEngine()
 	if err != nil {
 		return nil, err
 	}
-	if engine != nil {
-		rec = append(rec, opensearch.Recorder())
-		log.From(ctx).InfoContext(ctx, "search: OpenSearch answers, from the indexes of assets, parties and models", "assets", engine.Alias(opensearch.Assets))
+	if engine, err = sc.Build(ctx); err != nil {
+		return nil, err
 	}
+	content.Search = engine != nil
+	if engine != nil {
+		log.From(ctx).InfoContext(ctx, "search: the engine answers, from the index payday keeps", "engine", sc.Engine)
+	}
+	// The access record's after the publish (loft#136): what it writes at the
+	// commit is of the people the call's writes wrote, so it is told of each
+	// and writes once, in the same transaction. The search queue's beside
+	// the trail's: a line for each write of a row that is searched.
+	rec := bare.Recorders{pd.Recorder(content), pd.SearchRecorder(content), pd.WatchRecorder(w), pd.AccessRecorder()}
 	// What levyan is to be told became of a workspace, for a deployment
 	// that bills (design 7.8).
 	var notices *levyan.Notices
@@ -534,8 +545,23 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 		s.Spin = append(s.Spin, domain.Expirer{Server: base, Drv: drv, Deps: deps, Every: c.App.Retention.Every})
 	}
 	if s.Search != nil {
-		// What the recorder wrote down, into the index (D31).
-		s.Spin = append(s.Spin, opensearch.Indexer{Client: s.Search, Db: client, Now: deps.Clock})
+		// What the queue's recorder wrote down, into the index (D31), by
+		// payday's loop under the lease; it makes the index itself when there
+		// is none, or one of another shape.
+		s.Index = &search.Indexer{
+			Queue:  pd.SearchQueue(client),
+			Rows:   pd.SearchRows(client),
+			Engine: s.Search,
+			Shape:  search.ShapeOf(pd.SearchNames),
+			Log:    log.From(ctx),
+		}
+		s.Spin = append(s.Spin, s.Index)
+		s.Fresh = &search.Fresh{Indexer: *s.Index}
+	} else {
+		// With no engine, each process says so on the queue -- a loop of its
+		// own, not leased -- so that an engine named later makes its index
+		// again.
+		s.Spin = append(s.Spin, search.Unkept{Queue: pd.SearchQueue(client), Log: log.From(ctx)})
 	}
 	if c.Watch.Outbox && b != nil {
 		// The loop that makes an event durable. It is not a layer and not a
@@ -595,6 +621,11 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// are asked whether or not the windows may destroy: a hold outweighs an
 	// erasure either way.
 	s.Trail = p
+	// The same lease keeps a reindex an operator asks for apart from the
+	// loop's own (`search.ReindexName`).
+	if s.Index != nil {
+		s.Index.Lease = p.Lease
+	}
 	s.Trail.Tenants = retention.Trail(client, p, RetentionDefaults(c, p))
 	// After the trail's policy, which a destroy purges by.
 	s.Closing = closing.Closing{
@@ -675,8 +706,16 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 // Close gives back what Build took: the search engine's client, levyan's
 // connection, roster, the Watch's broker and the database.
 func (s *Server) Close() error {
-	s.Search.Close()
+	closeEngine(s.Search)
 	return errors.Join(s.Levyan.Close(), s.Identity.Close(), s.Watch.Close(), s.Db.Close())
+}
+
+// closeEngine gives back a search engine's client, when it holds one: payday's
+// contract has no Close, and its OpenSearch adapter's has one.
+func closeEngine(e search.Engine) {
+	if c, ok := e.(interface{ Close() }); ok {
+		c.Close()
+	}
 }
 
 // Follow makes the workspace's address the tenant's at roster as roster has
@@ -750,11 +789,15 @@ func (s *Server) Offboard(c Config) offboard.Deployment {
 		Retention: RetentionDefaults(c, s.Trail),
 		Now:       s.Deps.Clock,
 	}
-	if s.Search != nil {
-		// A purge's rows go past the recorder, and a restore's, so each says
-		// itself that the workspace's documents go, or are to be made.
-		d.Unindex = opensearch.Forget
-		d.Reindex = opensearch.Remember
+	// A purge's rows go past the recorder, and a restore's, so each says
+	// itself that the workspace's documents go, or are to be made: one line on
+	// payday's queue, which writes none when no engine is named.
+	content := s.Deps.Audit
+	d.Unindex = func(ctx context.Context, db *ent.Client, tenant uuid.UUID) error {
+		return pd.SearchTenantErased(ctx, db, content, pdid.Id(tenant))
+	}
+	d.Reindex = func(ctx context.Context, db *ent.Client, tenant uuid.UUID) error {
+		return pd.SearchTenantRestored(ctx, db, content, pdid.Id(tenant))
 	}
 	if s.Identity != nil {
 		// The tenant at roster a restore is of, and the address it is at
@@ -811,9 +854,10 @@ func (s *Server) Grpc(ctx context.Context, c Config, opts ...grpc.ServerOption) 
 		With(s.accessed().Interceptor()).
 		With(gate.Interceptor(s.Policy)).
 		With(s.Watch.Interceptor())
-	if s.Search != nil {
-		// What a call wrote, searchable once it answers (D31).
-		chain = chain.WithUnary(opensearch.Indexer{Client: s.Search, Db: s.Ent}.Interceptor())
+	if s.Fresh != nil {
+		// What a call wrote, searchable once it answers (D31): payday's,
+		// inside the gate and the watch's interceptor.
+		chain = chain.WithUnary(s.Fresh.Unary())
 	}
 	chain = chain.WithUnary(grpcx.ClosedUnary(c.Server.Closed()))
 

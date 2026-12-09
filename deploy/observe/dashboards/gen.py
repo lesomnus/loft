@@ -207,7 +207,7 @@ def service():
                      "short", "payday spin의 리스(advisory lock) 수 = 돌고 있는 루프 수. 0이면 아무 루프도 돌지 않습니다(DB를 기다리는 중)", legend="list", decimals=0), 12, 7)
     b.add(timeseries("검색 대기열",
                      series(GAUGE, "cnpg_loft_search_stale", "ResourceAttributes['k8s.namespace.name']"),
-                     "short", "색인기를 기다리는 SearchStale 행(추정치). 가져오기 직후 잠깐 늘고 1초쯤 안에 줄어야 합니다", legend="list", decimals=0), 12, 7)
+                     "short", "payday 검색 큐의 줄(추정치): 색인할 것, 실패해서 미룬 것, 두 번째 쓰기를 기다리는 지우기. 가져오기 직후 잠깐 늘고 1초쯤 안에 몇 줄로 줄어야 합니다. 줄지 않으면 loft search status", legend="list", decimals=0), 12, 7)
     return b.json()
 
 

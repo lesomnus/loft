@@ -66,3 +66,38 @@ test('the register is exported as a CSV to read', async ({ page }, info) => {
 	// And nothing reads one back: the sheet import is gone (design D34).
 	await expect(page.getByRole('button', { name: '가져오기', exact: true })).toHaveCount(0)
 })
+
+test('a search too short to mean anything is not sent, and the page says why', async ({ page, as }) => {
+	await signIn(page, people.assets.login)
+	await page.goto(`/assets`)
+	const box = page.getByPlaceholder('이름, 태그, 시리얼, 모델, 사용자', { exact: true })
+	const rule = page.getByRole('note').filter({ hasText: '세 글자부터 찾습니다' })
+
+	// Two Latin letters: the filters alone, and the rule beside the box.
+	await box.fill('NB')
+	await expect(rule).toBeVisible()
+	await expect(box).toHaveAccessibleDescription(/두 글자부터, 그 밖의 글자는 세 글자부터/)
+	await expect(page.getByRole('row').nth(1)).toBeVisible()
+
+	// Long enough, it is a search, and the rule goes.
+	await box.fill('NB-052')
+	await expect(rule).toHaveCount(0)
+	await expect(page.getByRole('row').filter({ hasText: 'NB-052' }).first()).toBeVisible()
+
+	// Two letters of Hangul are a search.
+	await box.fill('창고')
+	await expect(rule).toHaveCount(0)
+
+	// A picker asks nothing until it is long enough, and says so.
+	const desk = await as(people.custody.login)
+	await desk.goto(`/custody`)
+	await desk.getByRole('button', { name: '+ 지급·대여' }).click()
+	const add = field(desk.getByRole('dialog'), '자산 추가')
+	await add.getByRole('searchbox').fill('N')
+	await expect(add.getByRole('note')).toContainText('세 글자부터 찾습니다')
+	await expect(add.getByRole('searchbox')).toHaveAccessibleDescription(/세 글자부터/)
+	await expect(add.getByRole('button', { name: /^NB-/ })).toHaveCount(0)
+	await add.getByRole('searchbox').fill('NB-052')
+	await expect(add.getByRole('note')).toHaveCount(0)
+	await expect(add.getByRole('button', { name: /^NB-052 / })).toBeVisible()
+})

@@ -11,10 +11,10 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/lesomnus/payday/pdid"
+	"github.com/lesomnus/payday/search"
 
 	app "github.com/lesomnus/loft"
 	"github.com/lesomnus/loft/internal/money"
-	"github.com/lesomnus/loft/internal/search"
 )
 
 // The rest of the register the assistant changes (D33, loft#94): stock,

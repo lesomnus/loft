@@ -4,11 +4,11 @@
  * @module
  */
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import type { Asset } from '../gen/loft/asset_pb.js'
-import { AssetService, idBytes, idStr } from './api.js'
+import { AssetService, idBytes, idStr, searchable, searchRule, searchTooShort } from './api.js'
 import { modelName, useCatalog } from './catalog.js'
 import { read, useEpoch, useLive, useRpc } from './rpc.js'
 import { useDebounced, type Labelled } from './ui.js'
@@ -37,7 +37,10 @@ export function AssetPicker(props: {
 }): ReactNode {
 	const [q, setQ] = useState('')
 	const d = useDebounced(q)
-	const found = useRpc(AssetService.method.search, d.trim() === '' ? null : { q: d.trim(), kind: props.kind ?? '', size: 12 })
+	const rule = useId()
+	// Nothing is asked until what is typed is long enough to be a search.
+	const asked = searchable(d)
+	const found = useRpc(AssetService.method.search, asked === '' ? null : { q: asked, kind: props.kind ?? '', size: 12 })
 	const ex = new Set((props.exclude ?? []).map(idStr))
 
 	if (props.value !== undefined) {
@@ -59,8 +62,14 @@ export function AssetPicker(props: {
 				value={q}
 				onChange={(e) => setQ(e.target.value)}
 				placeholder={props.placeholder ?? '태그, 이름, 시리얼로 찾기'}
+				aria-describedby={searchTooShort(d) ? rule : undefined}
 			/>
-			{d.trim() !== '' && (
+			{searchTooShort(d) && (
+				<p className="mute" role="note" id={rule}>
+					{searchRule}
+				</p>
+			)}
+			{asked !== '' && (
 				<ul className="options">
 					{(found.data?.items ?? [])
 						.filter((a) => !ex.has(idStr(a.id)))

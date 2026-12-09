@@ -21,6 +21,7 @@ import (
 	"github.com/lesomnus/loft/internal/ent"
 	"github.com/lesomnus/loft/internal/opensearchtest"
 	"github.com/lesomnus/loft/server/admin"
+	"github.com/lesomnus/loft/server/pd"
 )
 
 // slow is a database whose every query takes a while -- as a check of every
@@ -163,7 +164,7 @@ func TestAReindexSaysItIsAtItAndStopsWithItsCall(t *testing.T) {
 	c.Watch.Broker = "memory"
 	c.App.Files = t.TempDir()
 	c.Auth.Roster.Db.Driver, c.Auth.Roster.Db.Dsn = pdtest.DB(t)
-	c.App.Search.Opensearch = opensearchtest.Config(t)
+	c.Search = opensearchtest.Config(t)
 	c.Auth.Roster.Tenant = "acme"
 	x.NoError(run(t, cli.NewCmdInit(&c), "--login", "owner", "--password", "owner1234", "--demo"))
 	s, err := cmd.Build(t.Context(), c)
@@ -173,6 +174,11 @@ func TestAReindexSaysItIsAtItAndStopsWithItsCall(t *testing.T) {
 	db := lag(s.Drv, 60*time.Millisecond)
 	lagging := *s
 	lagging.Ent = ent.NewClient(ent.Driver(db))
+	// The reindex is payday's indexer's, which reads through the queue and
+	// the rows it is built on.
+	ix := *s.Index
+	ix.Queue, ix.Rows = pd.SearchQueue(lagging.Ent), pd.SearchRows(lagging.Ent)
+	lagging.Index = &ix
 	ops, err := admin.Operators(map[string]string{"alice": key})
 	x.NoError(err)
 	g, err := admin.Routes{S: &lagging, C: c, Operators: ops}.Grpc(t.Context())
@@ -181,7 +187,7 @@ func TestAReindexSaysItIsAtItAndStopsWithItsCall(t *testing.T) {
 
 	stream, err := app.NewOperatorSearchServiceClient(conn).Reindex(as(key), &app.OperatorSearchReindexRequest{})
 	x.NoError(err)
-	beats, made := 0, 0
+	beats, made, types := 0, 0, 0
 	for {
 		m, err := stream.Recv()
 		if err != nil {
@@ -193,9 +199,13 @@ func TestAReindexSaysItIsAtItAndStopsWithItsCall(t *testing.T) {
 		}
 		if m.HasMade() {
 			made++
+			types = len(m.GetMade().GetTypes())
 		}
 	}
-	x.Equal(3, made, "every index, made")
+	// One index, of every type searched: asset, assettype, itemmodel and
+	// party, said once it is swapped in.
+	x.Equal(1, made, "the index, made")
+	x.Equal(4, types, "every type, made")
 	x.Positive(beats, "a reindex that took longer than a heartbeat said nothing while it ran")
 
 	ctx, cancel := context.WithCancel(as(key))

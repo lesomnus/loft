@@ -117,6 +117,19 @@ workspace, `Holder.dateLeaving` in `rows/holder.jsonl` for a member
 leaving, and `dateDestroy` in the `workspace.close` events of
 `rows/event.jsonl`, and a restore refuses each.
 
+Epoch 11 is D93 (Claude's, 2026-12-09): the search index is payday's. The
+queue of what is to be indexed is payday's `SearchStale` (domain 52, in
+`proto/loft/search.proto`), in the table Loft's own of domain 46 had, and
+an epoch-10 store keeps that one's `searchstale.key`, NOT NULL, and its
+`kind` as text: in it every write to a searched row would fail once an
+engine is named, and nothing drops them. An epoch-10 configuration that
+says `app.search.opensearch` is refused as it is read, and its variables,
+`LOFT_APP_SEARCH_OPENSEARCH_*`, are read by nothing -- which a process
+says as it starts, and then its database answers a search: the engine is
+payday's `search` block (`search.engine`, `search.options`).
+The indexes an epoch-10 build made in a cluster, `<index>-assets`,
+`-parties` and `-models` and theirs, are no epoch-11 build's to remove.
+
 From launch the rules below that keep an earlier build's data readable
 apply, and the epoch does not move without the owner's word.
 
@@ -927,36 +940,48 @@ An operator reads the deployment's with `loft access list` and `loft access-revi
 
 ## Search
 
-Search is OpenSearch with nori, for a deployment whose
-`app.search.opensearch` names a cluster (D31, loft#83); one that names none
-asks the database (`internal/search`), which reads the tenant's rows with no
-index -- pg_bigm is gone, and the database's search is not made faster. The
-engine is `server/opensearch`: the client (its HTTP API, no library), and an
-`Index` for each kind of thing searched -- `Assets`, `Parties`, `Models`
-(loft#91), each with its own shape (`assets.json`, `parties.json`,
-`models.json`, and its `Version`: bump it with any change), its own alias
-`<index>-<name>` and `Reindex`, which fills a new index and moves the alias
-onto it in one step; and `loft search status|reindex|remove|analyze`, which
-go over all of them. The indexes are kept current by `opensearch.Recorder`,
-which writes a `SearchStale` row in the transaction of any write to an asset,
-a party or a model or to what their documents take a name from (type, model,
-party, a party's team), and `opensearch.Indexer`, the loop that makes those
-documents again from the database. A purge goes past the recorders, so it
-writes its own row (`offboard.Deployment.Unindex`). The loop also makes an
-index when there is none, or none of this build's `Version`. A call's own
-writes are in the index before it answers (`Indexer.Interceptor`, in the gRPC
-chain): save and search finds it; anything else is the loop's, a second or so
-later. `AssetService.Search`, `PartyService.Search` and
-`ItemModelService.Search` with text ask it (`Deps.Finder`), and read what it
-found through the wall, in its order; a search with filters only, or a
-deployment with no cluster, is the database's. The index is a copy: it is
-never asked who may see what, and holds no person's email or phone.
+Search is OpenSearch with nori, for a deployment whose `search:` block --
+payday's (`config.SearchConfig`) -- names an engine (D31, D93, loft#83); one
+that names none asks the database (`internal/search`), which reads the
+tenant's rows with no index -- pg_bigm is gone, and the database's search is
+not made faster. The index is payday's: the schema says what an asset, a
+type, a model and a party are found by (`search: {fields: [...]}`), payday's
+queue (`proto/loft/search.proto`) is written in the transaction of every
+write to one (`pd.SearchRecorder`), and payday's loop
+(`search.Indexer`, `payday.search.index`) writes it to the engine and makes
+the index again when there is none or none of this build's shape. A purge
+and a restore go past the recorders, so each writes its own line
+(`offboard.Deployment.Unindex`, `Reindex`: `pd.SearchTenantErased`,
+`pd.SearchTenantRestored`). A call's own writes are in the index before it
+answers (`search.Fresh`, in the gRPC chain): save and search finds it;
+anything else is the loop's, a second or so later. The engine is payday's
+OpenSearch adapter (`searchopensearch`, imported in `cli/driver.go`);
+`every_word` is Loft's to set (`Config.SearchEngine`), never a
+deployment's, and `force_refresh` Loft's default -- a write refreshed at
+once, for the person waiting on a save -- which a deployment may say
+otherwise.
+
+What is Loft's is the three searches (`server/domain/engine.go`):
+`AssetService.Search`, `PartyService.Search` and `ItemModelService.Search`
+with text ask the engine (`Deps.Finder`) for each of the first five words,
+a name by its words and a code, tag or serial in part, at most 5,000
+candidates a word and type; join what a row borrows a name from -- its
+type, its model, who has it, a person's team -- in one statement on the
+database, so a rename makes one document again; rank, and read what they
+found through the wall in that order. A search with filters only, or a
+deployment with no engine, is the database's. A text shorter than two
+letters of Hangul, Han or kana, or three of anything else, is refused on
+both (`internal/search.Enough`; the page's `searchable` is the same rule).
+The index is a copy: it is never asked who may see what, and holds no
+person's email or phone. `loft search status|reindex|remove|analyze` are
+payday's indexer as an operator asks it.
 
 A test that needs a cluster takes `internal/opensearchtest.Config(t)`
 (`PDTEST_OPENSEARCH`, and `PDTEST_OPENSEARCH_CA` for TLS) and skips without
-one, and makes every index with `opensearchtest.Made`. CI's `opensearch` job runs every such package on `deploy/opensearch`
-with the security plugin on, signed in with the role `docs/dev/search.md` gives an
-operator -- a call that needs more than that role fails there.
+one, and makes the index with `opensearchtest.Made`. CI's `opensearch` job
+runs every such package on `deploy/opensearch` with the security plugin on,
+signed in with the role `docs/dev/search.md` gives an operator -- a call
+that needs more than that role fails there.
 
 ## Reference
 

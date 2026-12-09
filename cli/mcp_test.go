@@ -337,6 +337,11 @@ func TestAnAssistantReadsTheWorkspaceAsItsPerson(t *testing.T) {
 		x.Len(m.Items, 1)
 		x.Equal("ThinkPad X1", m.Items[0].Name)
 		x.Equal(&ref{notebook, "노트북"}, m.Items[0].Type)
+
+		// Too short to be a search, and the assistant is told why.
+		for tool, q := range map[string]string{"search_assets": "nb", "find_people": "김", "find_models": "x1"} {
+			x.Contains(a.refused(tool, map[string]any{"query": q}), "세 글자부터", tool)
+		}
 	}
 
 	// Reservations.

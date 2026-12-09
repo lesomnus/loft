@@ -1,6 +1,7 @@
-# Search on OpenSearch with nori (D31), for a deployment that says so: read
-# after compose.yaml, which this adds the cluster to, and tells every loft
-# about it. README.md says how to turn it on:
+# Search on OpenSearch with nori (D31, D93), for a deployment that says so:
+# read after compose.yaml, which this adds the cluster to, and tells every
+# loft about it -- payday's `search` block, through the environment. README.md
+# says how to turn it on:
 #
 #   ./search-init.sh                                          # once
 #   echo COMPOSE_FILE=compose.yaml:compose.search.yaml >> .env
@@ -9,12 +10,15 @@
 # What the cluster holds is a copy the database makes again, so its volume is
 # never anything to keep: the servers make the index when there is none.
 
+# The password and the CA are the secrets below, named by the adapter's
+# `password_file` and `ca_file` and read once as the engine is built: a value
+# in the environment is read as it is, and a reference to a file is not read
+# inside `search.options`.
 x-search: &search
-  LOFT_APP_SEARCH_OPENSEARCH_ADDRS: https://opensearch:9200
-  LOFT_APP_SEARCH_OPENSEARCH_USERNAME: loft
-  LOFT_APP_SEARCH_OPENSEARCH_PASSWORD: file:/run/secrets/search_password
-  # A value, the PEM or a reference to it; `$$` is compose's `$`.
-  LOFT_APP_SEARCH_OPENSEARCH_CA: $${file:/run/secrets/search-ca.pem}
+  LOFT_SEARCH_ENGINE: opensearch
+  LOFT_SEARCH_OPTIONS: >-
+    {"addrs": ["https://opensearch:9200"], "index": "loft", "username": "loft",
+    "password_file": "/run/secrets/search_password", "ca_file": "/run/secrets/search-ca.pem"}
 
 services:
   opensearch:

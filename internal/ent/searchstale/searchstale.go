@@ -13,10 +13,16 @@ const (
 	FieldId = "id"
 	// FieldKind holds the string denoting the kind field in the database.
 	FieldKind = "kind"
-	// FieldKey holds the string denoting the key field in the database.
-	FieldKey = "key"
+	// FieldObjectType holds the string denoting the object_type field in the database.
+	FieldObjectType = "object_type"
+	// FieldObjectId holds the string denoting the object_id field in the database.
+	FieldObjectId = "object_id"
+	// FieldFailed holds the string denoting the failed field in the database.
+	FieldFailed = "failed"
 	// FieldDateCreated holds the string denoting the date_created field in the database.
 	FieldDateCreated = "date_created"
+	// FieldDateDue holds the string denoting the date_due field in the database.
+	FieldDateDue = "date_due"
 	// Table holds the table name of the searchstale in the database.
 	Table = "searchstale"
 )
@@ -25,8 +31,11 @@ const (
 var Columns = []string{
 	FieldId,
 	FieldKind,
-	FieldKey,
+	FieldObjectType,
+	FieldObjectId,
+	FieldFailed,
 	FieldDateCreated,
+	FieldDateDue,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -38,6 +47,11 @@ func ValidColumn(column string) bool {
 	}
 	return false
 }
+
+var (
+	// DefaultFailed holds the default value on creation for the "failed" field.
+	DefaultFailed int32
+)
 
 // OrderOption defines the ordering options for the SearchStale queries.
 type OrderOption func(*sql.Selector)
@@ -52,12 +66,27 @@ func ByKind(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldKind, opts...).ToFunc()
 }
 
-// ByKey orders the results by the key field.
-func ByKey(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldKey, opts...).ToFunc()
+// ByObjectType orders the results by the object_type field.
+func ByObjectType(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldObjectType, opts...).ToFunc()
+}
+
+// ByObjectId orders the results by the object_id field.
+func ByObjectId(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldObjectId, opts...).ToFunc()
+}
+
+// ByFailed orders the results by the failed field.
+func ByFailed(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFailed, opts...).ToFunc()
 }
 
 // ByDateCreated orders the results by the date_created field.
 func ByDateCreated(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDateCreated, opts...).ToFunc()
+}
+
+// ByDateDue orders the results by the date_due field.
+func ByDateDue(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDateDue, opts...).ToFunc()
 }

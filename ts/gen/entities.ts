@@ -33,7 +33,7 @@ import { OutboxSchema } from './loft/payday/outbox_pb.js'
 import { OwedSchema } from './loft/payday/owed_pb.js'
 import { PurchaseSchema, PurchaseLineSchema, WorkOrderSchema } from './loft/work_pb.js'
 import { RowSealSchema } from './loft/payday/rowseal_pb.js'
-import { SearchStaleSchema } from './loft/search_pb.js'
+import { SearchStaleSchema } from './loft/payday/searchstale_pb.js'
 import { StockSchema, StockMovementSchema } from './loft/stock_pb.js'
 import { TenantSchema } from './loft/payday/tenant_pb.js'
 import { AccessService } from './loft/payday/access_svc_pb.js'
@@ -56,7 +56,7 @@ import { OutboxService } from './loft/payday/outbox_svc_pb.js'
 import { OwedService } from './loft/payday/owed_svc_pb.js'
 import { PurchaseService, PurchaseLineService, WorkOrderService } from './loft/work_svc_pb.js'
 import { RowSealService } from './loft/payday/rowseal_svc_pb.js'
-import { SearchStaleService } from './loft/search_svc_pb.js'
+import { SearchStaleService } from './loft/payday/searchstale_svc_pb.js'
 import { StockService, StockMovementService } from './loft/stock_svc_pb.js'
 import { TenantService } from './loft/payday/tenant_svc_pb.js'
 
@@ -446,9 +446,9 @@ export const RowSeal = {
 export const SearchStale = {
 	typeName: "loft.SearchStale",
 	schema: SearchStaleSchema,
-	domain: 46,
+	domain: 52,
 	key: "id",
-	ids: ["id", "key"],
+	ids: ["id", "objectId"],
 	service: SearchStaleService,
 } as const satisfies EntityDesc
 

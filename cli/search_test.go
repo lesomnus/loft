@@ -12,85 +12,111 @@ import (
 	app "github.com/lesomnus/loft"
 	"github.com/lesomnus/loft/cmd"
 	"github.com/lesomnus/loft/internal/ent"
-	"github.com/lesomnus/loft/internal/ent/asset"
 	"github.com/lesomnus/loft/internal/ent/event"
 	"github.com/lesomnus/loft/internal/ent/holder"
 	"github.com/lesomnus/loft/internal/ent/placement"
 	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/lesomnus/loft/internal/opensearchtest"
-	"github.com/lesomnus/loft/server/opensearch"
 	"github.com/lesomnus/loft/server/operator"
 )
 
-// TestASearchCommandSaysWhenNoClusterIsNamed: a deployment that names none
+// TestASearchCommandSaysWhenNoEngineIsNamed: a deployment that names none
 // searches its database, and has no index to tell anybody about.
-func TestASearchCommandSaysWhenNoClusterIsNamed(t *testing.T) {
+func TestASearchCommandSaysWhenNoEngineIsNamed(t *testing.T) {
 	d := deploy(t)
 	for _, v := range [][]string{{"status"}, {"reindex"}, {"remove", "--yes"}, {"analyze", "웹서버"}} {
 		_, err := d.loft(t, append([]string{"search"}, v...)...)
-		require.ErrorContains(t, err, "LOFT_APP_SEARCH_OPENSEARCH_ADDRS", "%v", v)
+		require.ErrorContains(t, err, "search.engine names no engine", "%v", v)
+		require.ErrorContains(t, err, "LOFT_SEARCH_ENGINE", "%v", v)
 	}
 }
 
-// TestAReindexMakesTheIndexAndPointsTheAliasAtIt: the assets, every one of
-// them a document, in an index that splits a Korean name into its words. A
-// second reindex makes another index, moves the alias onto it and deletes
-// the first; a removal says what it would delete before it does.
-func TestAReindexMakesTheIndexAndPointsTheAliasAtIt(t *testing.T) {
+// TestAReindexMakesTheIndexAndSwapsItIn: no index until a reindex makes one;
+// then every type in it with the documents the database holds, the status
+// healthy, and a Korean name split into its words. A row written past the
+// servers is missing from it, and the status says so; a second reindex makes
+// the index again from the rows as they are -- the index that answers then
+// holds that row too, and nothing is left beside it. A removal says what it
+// would delete before it does.
+//
+// Which index answers is the adapter's, and payday says only its shape and
+// whether another is beside it: that the second reindex made a new index
+// rather than wrote into the first is seen by the row only the rows had.
+func TestAReindexMakesTheIndexAndSwapsItIn(t *testing.T) {
 	x := require.New(t)
 	ctx := context.Background()
-	d := deployWith(t, func(c *cmd.Config) { c.App.Search.Opensearch = opensearchtest.Config(t) })
-	o := d.s.Search
-	x.NotNil(o)
+	d := deployWith(t, func(c *cmd.Config) { c.Search = opensearchtest.Config(t) })
+	x.NotNil(d.s.Index)
 	acme, err := d.s.Ent.Tenant.Query().Where(enttenant.Alias("acme")).Only(ctx)
 	x.NoError(err)
 	as := ownerOf(t, d, acme.Id)
 	_, err = d.s.Ungated.Asset().Add(as, app.AssetAddRequest_builder{Name: "고성능GPU서버", Tag: "SV-1"}.Build())
 	x.NoError(err)
-	assets, err := d.s.Ent.Asset.Query().Where(asset.DateErasedIsNil()).Count(ctx)
-	x.NoError(err)
+	// whole holds the index to what the database holds: one of this build's
+	// shape answering, nothing beside it, and a document for each row.
+	whole := func() {
+		st, err := d.s.Index.Status(ctx)
+		x.NoError(err)
+		x.True(st.Index.Exists)
+		x.Equal(st.Shape, st.Index.Shape)
+		x.False(st.Reindexing(), "nothing is left beside the index that answers")
+		x.Len(st.Types, 4, "asset, assettype, itemmodel, party")
+		for _, v := range st.Types {
+			x.True(v.Counted)
+			x.Equal(v.Rows, v.Docs, "%s: a document for each row", v.Type)
+		}
+	}
 
 	out, err := d.loft(t, "search", "status")
 	x.NoError(err)
-	x.Contains(out, "points at no index")
+	x.Contains(out, "not healthy")
+	x.Contains(out, "no index answers")
 
 	out, err = d.loft(t, "search", "reindex")
 	x.NoError(err, out)
-	x.Contains(out, "points at it")
-	for _, ix := range opensearch.Indexes {
-		x.Contains(out, " "+ix.Name+", and ", "every index, made: %s", out)
+	x.Contains(out, "made the index again, of shape "+d.s.Index.Shape+", and it answers now")
+	for _, typ := range []string{"asset", "assettype", "itemmodel", "party"} {
+		x.Regexp(`(?m)^  `+typ+` +\d+ documents$`, out, "every type, made")
 	}
-	first, err := o.Status(ctx, opensearch.Assets)
-	x.NoError(err)
-	x.NotEmpty(first.Index)
-	x.EqualValues(assets, first.Docs)
+	whole()
 	out, err = d.loft(t, "search", "status")
 	x.NoError(err)
-	x.Contains(out, first.Index)
+	x.Contains(out, "healthy: an index of this build's shape answers, and it is current")
+	x.NotContains(out, "not healthy")
 
 	out, err = d.loft(t, "search", "analyze", "GPU서버")
 	x.NoError(err)
 	x.Contains(out, "gpu · 서버")
 
+	// A row whose line on the queue is gone, as one written past the servers
+	// has none: no document, and nothing to make one.
+	_, err = d.s.Ungated.Asset().Add(as, app.AssetAddRequest_builder{Name: "서버 랙", Tag: "RK-1"}.Build())
+	x.NoError(err)
+	_, err = d.s.Ent.SearchStale.Delete().Exec(ctx)
+	x.NoError(err)
+	out, err = d.loft(t, "search", "status")
+	x.NoError(err)
+	x.Contains(out, "asset has 1 rows with no document and nothing in the queue")
+
 	out, err = d.loft(t, "search", "reindex")
-	x.NoError(err)
-	x.Contains(out, "deleted "+first.Index)
-	second, err := o.Status(ctx, opensearch.Assets)
-	x.NoError(err)
-	x.NotEqual(first.Index, second.Index)
+	x.NoError(err, out)
+	whole()
 
 	out, err = d.loft(t, "search", "remove")
 	x.NoError(err)
-	x.Contains(out, "would delete "+second.Index)
-	still, err := o.Status(ctx, opensearch.Assets)
+	x.Contains(out, "would delete every index this deployment made (documents: ")
+	still, err := d.s.Index.Status(ctx)
 	x.NoError(err)
-	x.Equal(second.Index, still.Index, "a removal asked about deleted something")
+	x.True(still.Index.Exists, "a removal asked about deleted something")
 	out, err = d.loft(t, "search", "remove", "--yes")
 	x.NoError(err)
-	x.Contains(out, "deleted "+second.Index)
+	x.Contains(out, "deleted every index this deployment made")
 	out, err = d.loft(t, "search", "status")
 	x.NoError(err)
-	x.Contains(out, "points at no index")
+	x.Contains(out, "no index answers")
+	out, err = d.loft(t, "search", "remove", "--yes")
+	x.NoError(err)
+	x.Contains(out, "this deployment has no index to delete")
 }
 
 // ownerOf is a context framed as acme's owner, for what a test writes

@@ -112,7 +112,7 @@ export const ReservationItemDomain = 27
 export const RowSealDomain = 255
 
 /** The domain identifiers of loft.SearchStale carry. */
-export const SearchStaleDomain = 46
+export const SearchStaleDomain = 52
 
 /** The domain identifiers of loft.Session carry. */
 export const SessionDomain = 38

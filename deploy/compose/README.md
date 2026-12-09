@@ -105,7 +105,7 @@ docker compose up -d --build
 docker compose exec loft-admin /usr/local/bin/loft --url http://127.0.0.1:8081 --key file:/run/secrets/admin_key search status
 ```
 
-- **색인은 서버가 만듭니다.** 처음 뜰 때 색인이 없으면 DB의 자산으로 만들고, 그다음부터 바뀐 것을 1초쯤 안에 반영합니다. `loft search reindex`를 따로 할 필요는 없습니다.
+- **색인은 서버가 만듭니다.** 처음 뜰 때 색인이 없으면 DB로 만들고, 그다음부터 바뀐 것을 1초쯤 안에 반영합니다. `loft search reindex`를 따로 할 필요는 없습니다. `search status` 의 첫 줄이 `healthy` 면 됩니다.
 - **`search-init.sh`가 `secrets/`에 만드는 것:**
   - 이 배포만의 CA와, 그 CA가 서명한 `opensearch`의 인증서
   - Loft가 로그인할 비밀번호

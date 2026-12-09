@@ -431,6 +431,42 @@ export function ago(t: Timestamp | Date | undefined): string {
 	return rtf.format(Math.round(s / 86400 / 365), 'year')
 }
 
+/**
+ * The fewest letters a search is of, once folded (NFKC, lower case) and with
+ * its white space out: two when any is Hangul, Han, hiragana or katakana, and
+ * three otherwise (D93). The server's `internal/search.Enough` is the same
+ * rule and refuses a shorter one; change both.
+ */
+export function enoughToSearch(q: string): boolean {
+	let n = 0
+	let wide = false
+	for (const r of q.normalize('NFKC').toLowerCase()) {
+		if (/\s/u.test(r)) continue
+		n++
+		wide ||= /[\p{Script=Hangul}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(r)
+	}
+	return n >= (wide ? 2 : 3)
+}
+
+/**
+ * What a search box sends: the text, trimmed, once it is long enough to be a
+ * search ([enoughToSearch]), and '' -- nothing typed -- until then. A page
+ * that sends '' for text it holds back says so beside the box
+ * ([searchTooShort], [searchRule]).
+ */
+export function searchable(q: string): string {
+	const t = q.trim()
+	return enoughToSearch(t) ? t : ''
+}
+
+/** Whether something is typed that is too short to be sent. */
+export function searchTooShort(q: string): boolean {
+	return q.trim() !== '' && !enoughToSearch(q)
+}
+
+/** What a page says beside a search box while what is typed is too short. */
+export const searchRule = '한글·한자·가나는 두 글자부터, 그 밖의 글자는 세 글자부터 찾습니다.'
+
 /** What went wrong, for a person. */
 export function errorText(err: unknown): string {
 	if (unreachable(err)) return '서버에 연결할 수 없습니다. 오프라인에서는 전에 본 화면만 볼 수 있습니다.'

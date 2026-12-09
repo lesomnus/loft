@@ -196,7 +196,7 @@ func TestATerminalSignsInByBeingApproved(t *testing.T) {
 	x.Contains(out, "노트북")
 	out = run(t, root(), "asset", "search", "-o", "json", `{"q": "노트"}`)
 	x.Contains(out, "NB-1", "a domain operation, beside the verbs")
-	out = run(t, root(), "call", "loft.AssetService.Search", `{"q": "NB"}`)
+	out = run(t, root(), "call", "loft.AssetService.Search", `{"q": "NB-1"}`)
 	x.Contains(out, "노트북", "any method by name")
 	out = run(t, root(), "party", "me", "-o", "json")
 	x.Contains(out, "owner")

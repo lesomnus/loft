@@ -18,7 +18,7 @@ import (
 )
 
 // searchWritten is `loft search`, the index a search is answered from when
-// the deployment names an OpenSearch cluster (D31), and `loft retention`,
+// the deployment names a search engine (D31, D93), and `loft retention`,
 // what the keep windows take out of the history: the operator's.
 func searchWritten() []written {
 	return append(group(newCmdSearch(), map[string][]string{
@@ -35,11 +35,11 @@ func searchWritten() []written {
 func newCmdSearch() *xli.Command {
 	return &xli.Command{
 		Name:  "search",
-		Brief: "the search index: what it holds, making it again or taking it out, and how it splits a text",
+		Brief: "the search index: how it stands, making it again or taking it out, and how the engine splits a text",
 		Commands: xli.Commands{
 			{
 				Name:  "status",
-				Brief: "what each index is -- of assets, parties and models -- against what the database holds",
+				Brief: "whether the index is whole and current: each type's documents against its rows, its shape, and the queue",
 				Handler: xli.OnRun(func(ctx context.Context, self *xli.Command, next xli.Next) error {
 					conn, err := operatorFor(ctx, self)
 					if err != nil {
@@ -49,26 +49,13 @@ func newCmdSearch() *xli.Command {
 					if err != nil {
 						return err
 					}
-					for _, ix := range v.GetIndexes() {
-						if ix.GetIndex() == "" {
-							self.Printf("%s points at no index: `loft search reindex` makes one (%d %s)\n", ix.GetAlias(), ix.GetHeld(), ix.GetName())
-						} else {
-							self.Printf("%s → %s\n", ix.GetAlias(), ix.GetIndex())
-							self.Printf("  %d documents, %d %s in the database\n", ix.GetDocs(), ix.GetHeld(), ix.GetName())
-							if ix.GetVersion() != ix.GetBuilt() {
-								self.Printf("  made in shape %d, and this build makes %d: `loft search reindex` makes it again\n", ix.GetVersion(), ix.GetBuilt())
-							}
-						}
-						if len(ix.GetOthers()) > 0 {
-							self.Printf("  left by a reindex that stopped, and deleted by the next: %s\n", strings.Join(ix.GetOthers(), ", "))
-						}
-					}
+					printStatus(self, v)
 					return next(ctx)
 				}),
 			},
 			{
 				Name:  "reindex",
-				Brief: "make each index again from the database, and search it once it is whole",
+				Brief: "make the index again from the database, beside the one that answers, and swap it in once it is whole",
 				Handler: xli.OnRun(func(ctx context.Context, self *xli.Command, next xli.Next) error {
 					conn, err := operatorFor(ctx, self)
 					if err != nil {
@@ -80,9 +67,9 @@ func newCmdSearch() *xli.Command {
 					}
 					if err := each(stream, self, func(m *app.OperatorSearchReindexResponse) string {
 						if r := m.GetMade(); m.HasMade() {
-							self.Printf("made %s with %d %s, and %s points at it\n", r.GetIndex(), r.GetDocs(), r.GetName(), r.GetAlias())
-							for _, v := range r.GetReplaced() {
-								self.Printf("deleted %s\n", v)
+							self.Printf("made the index again, of shape %s, and it answers now\n", r.GetShape())
+							for _, t := range r.GetTypes() {
+								self.Printf("  %-10s %d documents\n", t.GetType(), t.GetDocs())
 							}
 						}
 						return m.GetProgress()
@@ -94,7 +81,7 @@ func newCmdSearch() *xli.Command {
 			},
 			{
 				Name:  "remove",
-				Brief: "delete every index this deployment made, and the aliases with them",
+				Brief: "delete every index this deployment made in its engine",
 				Flags: flg.Flags{&flg.Switch{Name: "yes", Brief: "do it; without this it only says what it would do"}},
 				Handler: xli.OnRun(func(ctx context.Context, self *xli.Command, next xli.Next) error {
 					conn, err := operatorFor(ctx, self)
@@ -105,20 +92,30 @@ func newCmdSearch() *xli.Command {
 					if err != nil {
 						return err
 					}
+					held := []string{}
+					for _, t := range v.GetTypes() {
+						if t.GetCounted() {
+							held = append(held, fmt.Sprintf("%d %s", t.GetDocs(), t.GetType()))
+						}
+					}
+					what := "every index this deployment made"
+					if len(held) > 0 {
+						what += " (documents: " + strings.Join(held, ", ") + ")"
+					}
 					switch {
-					case len(v.GetIndexes()) == 0:
+					case !v.GetHad():
 						self.Printf("this deployment has no index to delete\n")
 					case !yes(self):
-						self.Printf("would delete %s (--yes deletes)\n", strings.Join(v.GetIndexes(), ", "))
+						self.Printf("would delete %s (--yes deletes)\n", what)
 					default:
-						self.Printf("deleted %s\n", strings.Join(v.GetIndexes(), ", "))
+						self.Printf("deleted %s\n", what)
 					}
 					return next(ctx)
 				}),
 			},
 			{
 				Name:  "analyze",
-				Brief: "the words the index makes of a text: as a name is kept, and as a search asks",
+				Brief: "the words the engine makes of a text: as a name is kept, and as a search asks",
 				Args:  arg.Args{&arg.String{Name: "TEXT", Brief: "such as 웹서버"}},
 				Handler: xli.OnRun(func(ctx context.Context, self *xli.Command, next xli.Next) error {
 					text, _ := arg.Get[string](self, "TEXT")
@@ -138,6 +135,83 @@ func newCmdSearch() *xli.Command {
 		},
 		Handler: xli.RequireSubcommand(),
 	}
+}
+
+// printStatus says how the index stands as an operator reads it to know
+// whether search is healthy: first a line that says whether it is, then
+// what says why -- each type, the shape, what is beside it, the queue.
+func printStatus(self *xli.Command, v *app.OperatorSearchStatusResponse) {
+	q := v.GetQueue()
+	now := q.GetDateNow().AsTime()
+	ago := func(t interface{ AsTime() time.Time }) string {
+		return now.Sub(t.AsTime()).Round(time.Second).String()
+	}
+
+	wrong := []string{}
+	switch {
+	case v.GetKnown() && !v.GetAnswering():
+		wrong = append(wrong, "no index answers: a search that asks the engine is refused until one does; `loft search reindex` makes one")
+	case v.GetKnown() && v.GetShapeAnswering() != v.GetShape():
+		wrong = append(wrong, fmt.Sprintf("the index that answers was made for shape %s, and this build makes %s: a server makes it again as it starts, or `loft search reindex`", v.GetShapeAnswering(), v.GetShape()))
+	}
+	for _, t := range v.GetTypes() {
+		switch {
+		case !t.GetCounted():
+		case t.GetDocs() > t.GetRows():
+			wrong = append(wrong, fmt.Sprintf("%s has %d documents more than rows: documents of something gone, which `loft search reindex` clears", t.GetType(), t.GetDocs()-t.GetRows()))
+		case t.GetDocs() < t.GetRows() && q.GetDue() == 0 && v.GetAnswering():
+			wrong = append(wrong, fmt.Sprintf("%s has %d rows with no document and nothing in the queue: written past the servers, which `loft search reindex` makes whole", t.GetType(), t.GetRows()-t.GetDocs()))
+		}
+	}
+	if q.GetPutOff() > 0 {
+		wrong = append(wrong, fmt.Sprintf("%d lines put off for failing, the oldest written %s ago, one put off %d times: the server's log says why", q.GetPutOff(), ago(q.GetDatePutOffOldest()), q.GetPutOffMost()))
+	}
+	if q.HasDateUnkept() {
+		wrong = append(wrong, fmt.Sprintf("a server with no engine said it runs %s ago: what it writes is not indexed, and the index is made again once none has for some minutes", ago(q.GetDateUnkept())))
+	}
+	if v.GetBeside() {
+		wrong = append(wrong, "another index is beside the one that answers: a reindex running, or one that stopped part way, which the next removes; the second write of each removal waits until it is gone")
+	}
+	behind := q.GetDue() > 0 && now.Sub(q.GetDateOldest().AsTime()) > time.Minute
+	if behind {
+		wrong = append(wrong, fmt.Sprintf("behind the database: %d lines due, the oldest written %s ago", q.GetDue(), ago(q.GetDateOldest())))
+	}
+
+	switch {
+	case len(wrong) == 0 && v.GetKnown():
+		self.Printf("healthy: an index of this build's shape answers, and it is current\n")
+	case len(wrong) == 0:
+		self.Printf("current, as far as the queue says: the engine cannot say what index it has\n")
+	default:
+		self.Printf("not healthy:\n")
+		for _, w := range wrong {
+			self.Printf("  - %s\n", w)
+		}
+	}
+
+	self.Printf("\n%-10s %10s %10s\n", "type", "documents", "rows")
+	for _, t := range v.GetTypes() {
+		docs := "?"
+		if t.GetCounted() {
+			docs = fmt.Sprint(t.GetDocs())
+		}
+		self.Printf("%-10s %10s %10d\n", t.GetType(), docs, t.GetRows())
+	}
+	self.Printf("\nshape      this build %s", v.GetShape())
+	switch {
+	case !v.GetKnown():
+		self.Printf("; the engine cannot say what its index was made for\n")
+	case v.GetAnswering():
+		self.Printf(", the index that answers %s\n", v.GetShapeAnswering())
+	default:
+		self.Printf(", and no index answers\n")
+	}
+	self.Printf("queue      %d due", q.GetDue())
+	if q.GetDue() > 0 {
+		self.Printf(" (the oldest written %s ago)", ago(q.GetDateOldest()))
+	}
+	self.Printf(", %d put off for failing, %d removals waiting their second write, %d second writes waiting on another index\n",
+		q.GetPutOff(), q.GetWaiting(), q.GetWaitingOnFill())
 }
 
 // newCmdRetention is `loft retention`: what the keep windows take out of the

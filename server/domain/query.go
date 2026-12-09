@@ -28,7 +28,6 @@ import (
 	"github.com/lesomnus/loft/internal/ent/stock"
 	"github.com/lesomnus/loft/internal/ent/workorder"
 	"github.com/lesomnus/loft/internal/money"
-	"github.com/lesomnus/loft/server/opensearch"
 )
 
 // visible narrows time rows to what was recorded by `known` and not yet
@@ -611,22 +610,27 @@ func unionKeys(a, b map[string]string) []string {
 // Search finds assets by what a person types: a name, a tag, a serial, in
 // part.
 //
-// A deployment that names a search engine asks it (D31), and what it finds
-// is read through the wall like anything else, best first. One that names
-// none asks the database, which reads every row of the tenant ([found]). A
-// search with nothing typed is the filters alone, and the database answers it
-// either way.
+// A deployment that names a search engine asks it (D31, D93), and what it
+// finds is read through the wall like anything else, best first. One that
+// names none asks the database, which reads every row of the tenant
+// ([found]). A search with nothing typed is the filters alone, and the
+// database answers it either way; one too short to mean anything is refused
+// on both ([query]).
 func (s domainAsset) Search(ctx context.Context, req *app.AssetSearchRequest) (*app.AssetSearchResponse, error) {
 	t, err := s.read(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if q := strings.TrimSpace(req.GetQ()); q != "" && t.deps.Finder != nil {
+	q, err := query(req.GetQ())
+	if err != nil {
+		return nil, err
+	}
+	if q != "" && t.deps.Finder != nil {
 		return t.searchEngine(req, q)
 	}
 	tid := t.tenant.Uuid()
 	ps := []predicate.Asset{asset.TenantId(tid), asset.DateErasedIsNil()}
-	if q := strings.TrimSpace(req.GetQ()); q != "" {
+	if q != "" {
 		// What a person would type: a name, a tag, a serial, or what it is,
 		// who made it and who has it.
 		ps = append(ps, predicate.Asset(found(t.postgres(), tid, q)))
@@ -655,8 +659,8 @@ func (s domainAsset) Search(ctx context.Context, req *app.AssetSearchRequest) (*
 		ps = append(ps, asset.IdIn(ids...))
 	}
 
-	q := t.db.Asset.Query().Where(ps...)
-	total, err := q.Clone().Count(ctx)
+	rows := t.db.Asset.Query().Where(ps...)
+	total, err := rows.Clone().Count(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -664,12 +668,12 @@ func (s domainAsset) Search(ctx context.Context, req *app.AssetSearchRequest) (*
 	if size <= 0 || size > 500 {
 		size = 50
 	}
-	rows, err := q.Order(asset.ByTag()).Offset(int(req.GetOffset())).Limit(size).Ids(ctx)
+	keys, err := rows.Order(asset.ByTag()).Offset(int(req.GetOffset())).Limit(size).Ids(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	return t.found(rows, total), nil
+	return t.found(keys, total), nil
 }
 
 // found is the assets keys name, read through the wall in that order, and
@@ -685,46 +689,6 @@ func (t *Tx) found(keys []uuid.UUID, total int) *app.AssetSearchResponse {
 		items = append(items, v)
 	}
 	return app.AssetSearchResponse_builder{Items: items, Total: uint32(total)}.Build()
-}
-
-// searchEngine is a search the engine answers (D31): the same request, asked
-// of the index, and what it finds read as [Tx.found] reads it.
-func (t *Tx) searchEngine(req *app.AssetSearchRequest, q string) (*app.AssetSearchResponse, error) {
-	f := opensearch.Query{
-		Tenant: t.tenant.Uuid(),
-		Q:      q,
-		Kind:   req.GetKind(),
-		Status: req.GetStatus(),
-		Offset: int(req.GetOffset()),
-		Size:   int(req.GetSize()),
-	}
-	if f.Size <= 0 || f.Size > 500 {
-		f.Size = 50
-	}
-	if f.Offset+f.Size > opensearch.Window {
-		return nil, invalid("offset", "검색은 앞의 %d건까지만 넘겨 볼 수 있습니다", opensearch.Window)
-	}
-	if req.HasType() {
-		f.Type = uuidOf(req.GetType().GetId())
-	}
-	if req.HasCustodian() {
-		f.Custodian = uuidOf(req.GetCustodian().GetId())
-	}
-	if req.HasWithin() {
-		_, root, err := t.get(req.GetWithin(), "within")
-		if err != nil {
-			return nil, err
-		}
-		if f.Within, err = t.descendants(root.Uuid()); err != nil {
-			return nil, err
-		}
-	}
-
-	keys, total, err := t.deps.Finder.Search(t.ctx, f)
-	if err != nil {
-		return nil, t.unanswered(err)
-	}
-	return t.found(keys, int(total)), nil
 }
 
 // descendants answers what is inside an asset now, at any depth, by the

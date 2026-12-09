@@ -265,7 +265,7 @@ func (_q *SearchStaleQuery) Clone() *SearchStaleQuery {
 // Example:
 //
 //	var v []struct {
-//		Kind string `json:"kind,omitempty"`
+//		Kind int32 `json:"kind,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
@@ -288,7 +288,7 @@ func (_q *SearchStaleQuery) GroupBy(field string, fields ...string) *SearchStale
 // Example:
 //
 //	var v []struct {
-//		Kind string `json:"kind,omitempty"`
+//		Kind int32 `json:"kind,omitempty"`
 //	}
 //
 //	client.SearchStale.Query().

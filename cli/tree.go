@@ -110,6 +110,17 @@ func mount(root *xli.Command) error {
 	// written or read, a sheet shown before it is registered, what says what
 	// it would do until `--yes`, a stream -- and the operator's own services,
 	// which are no entity's.
+	//
+	// pdcmd mounts `search`, payday's `ResourceService.Search`, beside the
+	// entities once one declares what it is found by. Loft serves no
+	// `ResourceService.Search` -- its searches are the three of its own
+	// services (D93) -- and `loft search` is the operator's index, so
+	// payday's goes before the operator's is mounted at that word.
+	if t.Command("search") != nil {
+		if err := t.Drop("search"); err != nil {
+			return err
+		}
+	}
 	for _, w := range handwritten() {
 		var err error
 		if w.replace {

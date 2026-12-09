@@ -8,10 +8,8 @@ package loft
 
 import (
 	_ "github.com/lesomnus/payday/pdpb"
-	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	unsafe "unsafe"
 )
@@ -23,164 +21,19 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// SearchStale is something whose documents in the search index no longer say
-// what the database does (D31, design 9.5).
-//
-// It is written in the transaction of the change that made them so, by the
-// recorder `server/opensearch` installs, and taken out by the loop that makes
-// them again -- so a change that commits is one the index hears of, and one
-// that is rolled back is not. The deployment's (`global`), written only
-// through ent, and nobody's to call: no role has its RPCs.
-//
-// It names what changed and not the documents, since one change can make many
-// stale -- a model renamed is every asset of that model -- and which they are
-// is for the loop to find out when it gets there.
-type SearchStale struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Id          []byte                 `protobuf:"bytes,1,opt,name=id"`
-	xxx_hidden_Kind        string                 `protobuf:"bytes,8,opt,name=kind"`
-	xxx_hidden_Key         []byte                 `protobuf:"bytes,9,opt,name=key"`
-	xxx_hidden_DateCreated *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
-}
-
-func (x *SearchStale) Reset() {
-	*x = SearchStale{}
-	mi := &file_loft_search_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SearchStale) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SearchStale) ProtoMessage() {}
-
-func (x *SearchStale) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_search_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *SearchStale) GetId() []byte {
-	if x != nil {
-		return x.xxx_hidden_Id
-	}
-	return nil
-}
-
-func (x *SearchStale) GetKind() string {
-	if x != nil {
-		return x.xxx_hidden_Kind
-	}
-	return ""
-}
-
-func (x *SearchStale) GetKey() []byte {
-	if x != nil {
-		return x.xxx_hidden_Key
-	}
-	return nil
-}
-
-func (x *SearchStale) GetDateCreated() *timestamppb.Timestamp {
-	if x != nil {
-		return x.xxx_hidden_DateCreated
-	}
-	return nil
-}
-
-func (x *SearchStale) SetId(v []byte) {
-	if v == nil {
-		v = []byte{}
-	}
-	x.xxx_hidden_Id = v
-}
-
-func (x *SearchStale) SetKind(v string) {
-	x.xxx_hidden_Kind = v
-}
-
-func (x *SearchStale) SetKey(v []byte) {
-	if v == nil {
-		v = []byte{}
-	}
-	x.xxx_hidden_Key = v
-}
-
-func (x *SearchStale) SetDateCreated(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateCreated = v
-}
-
-func (x *SearchStale) HasDateCreated() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_DateCreated != nil
-}
-
-func (x *SearchStale) ClearDateCreated() {
-	x.xxx_hidden_DateCreated = nil
-}
-
-type SearchStale_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Id []byte
-	// What changed: `asset`; or what an asset's document takes a name from --
-	// `asset_type`, `item_model`, `party`; or `tenant`, a workspace destroyed,
-	// every document of which goes.
-	Kind string
-	// Which one.
-	Key         []byte
-	DateCreated *timestamppb.Timestamp
-}
-
-func (b0 SearchStale_builder) Build() *SearchStale {
-	m0 := &SearchStale{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Id = b.Id
-	x.xxx_hidden_Kind = b.Kind
-	x.xxx_hidden_Key = b.Key
-	x.xxx_hidden_DateCreated = b.DateCreated
-	return m0
-}
-
 var File_loft_search_proto protoreflect.FileDescriptor
 
 const file_loft_search_proto_rawDesc = "" +
 	"\n" +
-	"\x11loft/search.proto\x12\x04loft\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xc2\x02\n" +
-	"\vSearchStale\x12\x1b\n" +
-	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12\x12\n" +
-	"\x04kind\x18\b \x01(\tR\x04kind\x12\x18\n" +
-	"\x03key\x18\t \x01(\fB\x06\xea\x82\x16\x02\x10@R\x03key\x12H\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated:\x9d\x01\xca\xfc\x15\"\x1a \x12\fdate_created\x1a\x10\n" +
-	"\fdate_created\x10\x0f\x8a\xbb\x16s\b.B\x02\n" +
-	"\x00Ri\x12g\n" +
-	"ethe search index's queue: that a document is to be made again, which the indexer takes within seconds*\x00B\x1fZ\x18github.com/lesomnus/loft\x92\x03\x02\b\x02b\beditionsp\xe8\a"
+	"\x11loft/search.proto\x12\x04loft\x1a\fpayday.protoB'\xca\xc7\x16\x04:\x02\b4Z\x18github.com/lesomnus/loft\x92\x03\x02\b\x02b\beditionsp\xe8\a"
 
-var file_loft_search_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
-var file_loft_search_proto_goTypes = []any{
-	(*SearchStale)(nil),           // 0: loft.SearchStale
-	(*timestamppb.Timestamp)(nil), // 1: google.protobuf.Timestamp
-}
+var file_loft_search_proto_goTypes = []any{}
 var file_loft_search_proto_depIdxs = []int32{
-	1, // 0: loft.SearchStale.date_created:type_name -> google.protobuf.Timestamp
-	1, // [1:1] is the sub-list for method output_type
-	1, // [1:1] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	0, // [0:0] is the sub-list for method output_type
+	0, // [0:0] is the sub-list for method input_type
+	0, // [0:0] is the sub-list for extension type_name
+	0, // [0:0] is the sub-list for extension extendee
+	0, // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_loft_search_proto_init() }
@@ -194,13 +47,12 @@ func file_loft_search_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_search_proto_rawDesc), len(file_loft_search_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   0,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_loft_search_proto_goTypes,
 		DependencyIndexes: file_loft_search_proto_depIdxs,
-		MessageInfos:      file_loft_search_proto_msgTypes,
 	}.Build()
 	File_loft_search_proto = out.File
 	file_loft_search_proto_goTypes = nil

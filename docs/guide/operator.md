@@ -100,13 +100,13 @@ loft identity link                                          # roster에 없는 �
 
 ## 검색 엔진 켜기
 
-설정에 클러스터가 없으면 검색은 데이터베이스가 답합니다. OpenSearch를 붙이면 한국어 분석기 nori가 답합니다. 설정과 클러스터의 role, 이미지는 [검색 엔진](../dev/search.md)에, 켜는 순서는 `deploy/compose/README.md` 의 "검색을 켜려면"과 `deploy/k8s/README.md` 의 9에 있습니다.
+설정의 `search` 블록이 엔진을 말하지 않으면 검색은 데이터베이스가 답합니다. `search.engine: opensearch` 로 OpenSearch를 붙이면 한국어 분석기 nori가 답합니다. 색인은 payday가 지킵니다(D93). 설정과 클러스터의 role, 이미지는 [검색 엔진](../dev/search.md)에, 켜는 순서는 `deploy/compose/README.md` 의 "검색을 켜려면"과 `deploy/k8s/README.md` 의 9에 있습니다.
 
 ```sh
-loft search status           # 색인마다 별칭이 가리키는 인덱스, 문서 수와 DB의 행 수
+loft search status           # 첫 줄이 healthy인지, 아니면 까닭. 유형마다 문서 수와 DB의 행 수, 모양, 큐
 loft search reindex          # 지금 다시 만들기 (보통은 서버가 알아서 만듦). 진행을 stderr에 씀
 loft search analyze 웹서버    # 그 글을 어떤 낱말로 나누는지
-loft search remove --yes     # 이 배포가 만든 인덱스와 별칭을 모두 지움
+loft search remove --yes     # 이 배포가 만든 인덱스를 모두 지움
 ```
 
 ## 과금 붙이기
@@ -155,9 +155,9 @@ loft --reason "사건 2026-4" trail export --to keeper.pub --out acme.trail acme
 loft trail verify-export --file acme.trail --identity keeper.key                 # 묶음과 열쇠는 여기에 있고, 진입점은 공개 열쇠만 답함
 
 # 검색 색인과 보존
-loft search status                                  # 색인마다 별칭이 가리키는 인덱스, 문서 수와 DB의 행 수
+loft search status                                  # 건강한지, 유형마다 문서 수와 DB의 행 수, 모양, 큐
 loft search reindex                                 # 지금 다시 만들기. 진행을 stderr에 씀
-loft search remove --yes                            # 이 배포가 만든 인덱스와 별칭을 모두 지움
+loft search remove --yes                            # 이 배포가 만든 인덱스를 모두 지움
 loft retention plan --tenant loft                   # 보관 기간이 지금 가져갈 것 (아무것도 바꾸지 않음)
 loft retention run                                  # app.retention.apply가 켜져 있을 때만 가져감
 

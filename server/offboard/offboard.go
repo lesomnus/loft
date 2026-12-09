@@ -55,13 +55,14 @@ type Deployment struct {
 
 	// Unindex is told, in the transaction that deletes a tenant's rows, that
 	// the tenant is going: what keeps a copy of its rows elsewhere -- the
-	// search index (`opensearch.Forget`) -- and would not hear of it, since
-	// the rows go past the recorders. Nil is nothing elsewhere.
+	// search index, a line on payday's queue (`pd.SearchTenantErased`) --
+	// and would not hear of it, since the rows go past the recorders. Nil is
+	// nothing elsewhere.
 	Unindex func(ctx context.Context, db *ent.Client, tenant uuid.UUID) error
 
 	// Reindex is [Deployment.Unindex] of a restore: told, in the transaction
 	// that puts a tenant's rows back, that they are there
-	// (`opensearch.Remember`).
+	// (`pd.SearchTenantRestored`).
 	Reindex func(ctx context.Context, db *ent.Client, tenant uuid.UUID) error
 
 	// Serves is the tenant at roster this deployment serves (D85): its

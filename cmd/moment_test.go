@@ -13,7 +13,7 @@ import (
 	app "github.com/lesomnus/loft"
 	entsession "github.com/lesomnus/loft/internal/ent/session"
 	"github.com/lesomnus/loft/internal/moment"
-	"github.com/lesomnus/loft/server/opensearch"
+	"github.com/lesomnus/loft/server/pd"
 	"github.com/lesomnus/loft/server/session"
 )
 
@@ -57,7 +57,11 @@ func TestATimeLoftWritesItselfIsWhatTheDatabaseKeeps(t *testing.T) {
 		{"a document gone stale", func(t *testing.T) []time.Time {
 			tenant, err := pdid.From(w.tenant.GetId())
 			require.NoError(t, err)
-			require.NoError(t, opensearch.Forget(ctx, w.s.Ent, tenant.Uuid()))
+			// payday's queue writes a line only for a deployment with an
+			// engine: this one names none, so its content is told it has.
+			content := w.s.Deps.Audit
+			content.Search = true
+			require.NoError(t, pd.SearchTenantErased(ctx, w.s.Ent, content, tenant))
 			vs, err := w.s.Ent.SearchStale.Query().All(ctx)
 			require.NoError(t, err)
 			out := []time.Time{}
