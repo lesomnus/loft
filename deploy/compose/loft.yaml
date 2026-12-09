@@ -26,20 +26,6 @@ watch:
 spin:
   lease: postgres
 
-# Search on OpenSearch with nori (D31, D93), for a deployment that runs
-# compose.search.yaml (README.md, "검색을 켜려면"): its secrets are mounted at
-# /run/secrets. Uncomment it with that file. Unset, the database answers a
-# search.
-#
-# search:
-#   engine: opensearch
-#   options:
-#     addrs: ["https://opensearch:9200"]
-#     username: loft
-#     password: ${file:/run/secrets/search_password}
-#     ca: ${file:/run/secrets/search-ca.pem}
-#     index: loft
-
 # roster beside Loft (compose.yaml), on the compose network: plain gRPC to
 # its data plane, with the tenant's own key (design 9.10, D85).
 auth:

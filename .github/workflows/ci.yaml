@@ -366,8 +366,6 @@ jobs:
           # Search on, as deploy/compose/README.md's "검색을 켜려면" turns it on.
           ./search-init.sh
           echo 'COMPOSE_FILE=compose.yaml:compose.search.yaml' >> .env
-          sed -i '/^# search:$/,/^#     index: loft$/ s/^# //' loft.yaml
-          grep -q '^search:' loft.yaml
       - name: roster first, and the tenant at it Loft is installed in
         run: |
           # As README.md's "처음 띄우기" goes: roster beside Loft, its first

@@ -42,14 +42,15 @@
     options:
       addrs: ["https://search-0:9200"]   # 노드 여럿. 답하지 않는 노드는 건너뜁니다
       username: loft
-      password: ${env:SEARCH_PASSWORD}   # 또는 ${file:경로}(아래). 값 그대로 쓰지 마세요
-      ca: ${env:SEARCH_CA}   # PEM 그대로, 또는 ${env:이름}·${file:경로}
+      password_file: /run/secrets/search_password   # 또는 password: ${env:이름}. 값 그대로 쓰지 마세요
+      ca_file: /run/secrets/search-ca.pem   # 또는 ca: PEM 그대로나 ${env:이름}
       index: loft   # 인덱스 이름의 앞부분. 기본값이 없습니다
   ```
 
-  환경변수로는 `LOFT_SEARCH_ENGINE=opensearch` 와 `LOFT_SEARCH_OPTIONS='{"addrs": ["https://search-0:9200"], "index": "loft"}'` 처럼 씁니다(`loft config env`). 주소는 따옴표로 감쌉니다(감싸지 않으면 YAML의 흐름 모양이 `https://search-0:9200` 을 `https://search-0` 과 `9200` 의 쌍으로 읽습니다). 환경변수의 값은 그대로 읽혀서 그 안의 `${env:...}`, `${file:...}` 는 읽지 않으므로, 비밀번호와 CA가 있으면 설정 파일에 씁니다. 주소에 사용자와 비밀번호를 넣으면 거절합니다. `loft config` 는 비밀번호를 참조(`${env:...}`)나 `<redacted>` 로만 보여 줍니다.
-  - **지금은 `options` 안의 `${file:...}` 를 payday가 거절합니다**(payday `876dcbd`: "a file is only read into a ref.String or a cfg.Secret field"). payday가 고칠 때까지는 `${env:...}` 로 씁니다. `deploy/k8s` 는 Secret을 환경변수로 받아 그렇게 씁니다. `deploy/compose` 의 `loft.yaml` 은 비밀을 파일로만 받으므로 `${file:...}` 로 적어 두었고, payday가 고치기 전에는 뜨지 않습니다.
+  환경변수로는 `LOFT_SEARCH_ENGINE=opensearch` 와 `LOFT_SEARCH_OPTIONS='{"addrs": ["https://search-0:9200"], "index": "loft", "username": "loft", "password_file": "/run/secrets/search_password", "ca_file": "/run/secrets/search-ca.pem"}'` 처럼 씁니다(`loft config env`, `deploy/compose/compose.search.yaml`). 주소는 따옴표로 감쌉니다(감싸지 않으면 YAML의 흐름 모양이 `https://search-0:9200` 을 `https://search-0` 과 `9200` 의 쌍으로 읽습니다). 주소에 사용자와 비밀번호를 넣으면 거절합니다. `loft config` 는 비밀번호를 참조(`${env:...}`)나 `<redacted>` 로만 보여 줍니다. 파일의 경로는 그대로 보여 줍니다.
+  - **비밀은 파일로 줍니다**: `password_file` 과 `ca_file` 은 어댑터가 엔진을 만들 때 한 번 읽습니다(끝의 줄바꿈 하나는 뺍니다. 빈 파일, 없는 파일은 그 옵션과 경로를 말하며 거절합니다). `password` 와 `password_file`, `ca` 와 `ca_file` 을 함께 쓰면 거절합니다. `options` 안에서는 `${env:이름}` 만 읽고 `${file:...}` 는 거절합니다. 환경변수의 값(`LOFT_SEARCH_OPTIONS`)은 그대로 읽혀서 그 안의 `${...}` 는 읽지 않습니다. `deploy/compose` 는 Docker의 secret을, `deploy/k8s` 는 붙인 Secret `loft-search` 를 이렇게 읽습니다.
   - `every_word` 는 Loft가 스스로 켭니다. 배포의 설정에 쓰면 거절합니다.
+  - `force_refresh` 는 배포가 말하지 않으면 Loft가 켭니다. 저장하는 호출은 그 행을 찾을 수 있게 된 뒤에 답하는데(`search.Fresh`), 켜면 쓴 것을 곧바로 새로 고쳐서 수십 ms에 답합니다. `false` 라고 쓰면 색인의 다음 새로 고침(1초 간격)을 기다려서, 검색되는 행을 저장하는 호출마다 1초까지 늦게 답합니다. 검색되는 행을 1초에 여러 번 쓰는 배포라면 클러스터의 짐을 덜려고 `false` 를 씁니다. 배포가 쓴 값은 그대로 둡니다.
   - `index` 는 배포마다 다르게, 서로의 앞부분이 되지 않게 줍니다(`loft` 와 `loft-eu` 는 안 되고, `loft-main` 과 `loft-eu` 는 됩니다).
   - 인덱스 이름은 어댑터가 정합니다: 유형마다 `<index>-<유형>` 별칭과 그 세대의 인덱스, 그리고 `<index>-_answering` 같은 어댑터의 별칭입니다.
 - **Loft 계정의 role:** 클러스터 권한은 bulk 쓰기 하나이고, 인덱스 권한은 자기 이름(`<index>-*`)에만 줍니다. 그 이상은 필요 없습니다. CI가 이 role로 테스트를 돌립니다.

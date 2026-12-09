@@ -101,7 +101,6 @@ curl https://$LOFT_DOMAIN/healthz     # ok
 ```sh
 ./search-init.sh                                               # 한 번. secrets/에 인증서와 비밀번호를 만듭니다
 echo 'COMPOSE_FILE=compose.yaml:compose.search.yaml' >> .env
-sed -i '/^# search:$/,/^#     index: loft$/ s/^# //' loft.yaml       # loft.yaml의 search: 주석을 풉니다 (payday의 search 블록, D93)
 docker compose up -d --build
 docker compose exec loft-admin /usr/local/bin/loft --url http://127.0.0.1:8081 --key file:/run/secrets/admin_key search status
 ```
@@ -121,7 +120,7 @@ docker compose exec loft-admin /usr/local/bin/loft --url http://127.0.0.1:8081 -
   docker compose up -d
   ```
 
-- **끄려면** `loft.yaml`의 `search:`를 다시 주석으로 돌리고, `.env`에서 `COMPOSE_FILE` 줄을 지우고 `docker compose up -d --remove-orphans`를 합니다. 검색은 다시 데이터베이스가 답합니다.
+- **끄려면** `.env`에서 `COMPOSE_FILE` 줄을 지우고 `docker compose up -d --remove-orphans`를 합니다. 검색은 다시 데이터베이스가 답합니다.
 - `loft`, `loft-admin`, `migrate` 모두 같은 검색 설정을 받습니다. 운영자가 워크스페이스를 파기한 것도 색인에 닿아야 하기 때문입니다.
 
 ## 운영자 진입점

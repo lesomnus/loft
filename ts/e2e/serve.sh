@@ -86,9 +86,9 @@ else
 	export LOFT_DB_DSN="file:$dir/loft.db?_pragma=foreign_keys(1)&_pragma=journal_mode(wal)&_pragma=busy_timeout(10000)"
 fi
 if [ -n "${E2E_OPENSEARCH:-}" ]; then
-	# payday's `search` block (D93). Its options are one value here, as JSON,
-	# and what a variable holds is taken as it is -- no `${file:...}` is read
-	# from it -- so the password and the CA are written into it.
+	# payday's `search` block (D93). Its options are one value here, as JSON:
+	# the user and the password from the address, escaped, and the CA by its
+	# path, which the engine reads as it is built (`ca_file`).
 	json() { sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | awk 'NR > 1 { printf "\\n" } { printf "%s", $0 }'; }
 	scheme=${E2E_OPENSEARCH%%://*}
 	node=${E2E_OPENSEARCH#*://}
@@ -102,7 +102,7 @@ if [ -n "${E2E_OPENSEARCH:-}" ]; then
 	esac
 	ca=
 	if [ -n "${E2E_OPENSEARCH_CA:-}" ]; then
-		ca=", \"ca\": \"$(json <"$E2E_OPENSEARCH_CA")\""
+		ca=", \"ca_file\": \"$(printf '%s' "$E2E_OPENSEARCH_CA" | json)\""
 	fi
 	export LOFT_SEARCH_ENGINE=opensearch
 	export LOFT_SEARCH_OPTIONS="{\"addrs\": [\"$scheme://$node\"], \"index\": \"e2e-$port\"$who$ca}"

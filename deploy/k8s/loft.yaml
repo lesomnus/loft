@@ -145,13 +145,6 @@ spec:
             # (README.md, 12).
             - name: LOFT_AUTH_ROSTER_DB_DSN
               valueFrom: { secretKeyRef: { name: loft, key: roster-db-dsn, optional: true } }
-            # What Loft signs in to its search cluster with and the CA its
-            # certificate chains to, when the configuration names an engine
-            # (`search`, config.yaml, README.md 9): read by `${env:...}`.
-            - name: SEARCH_PASSWORD
-              valueFrom: { secretKeyRef: { name: loft-search, key: password, optional: true } }
-            - name: SEARCH_CA
-              valueFrom: { secretKeyRef: { name: loft-search, key: ca.pem, optional: true } }
             # Here too, though it sends nothing: the file is read whole, and an
             # `${env:...}` it names that is not set is refused.
             - name: HOST_IP
@@ -165,6 +158,7 @@ spec:
             capabilities: { drop: ["ALL"] }
           volumeMounts:
             - { name: config, mountPath: /etc/loft, readOnly: true }
+            - { name: search, mountPath: /run/secrets/loft-search, readOnly: true }
             - { name: roster, mountPath: /run/secrets/loft-roster, readOnly: true }
             - { name: tmp, mountPath: /tmp }
 
@@ -179,13 +173,6 @@ spec:
             # none beside roster (README.md, 12).
             - name: LOFT_AUTH_ROSTER_DB_DSN
               valueFrom: { secretKeyRef: { name: loft, key: roster-db-dsn, optional: true } }
-            # What Loft signs in to its search cluster with and the CA its
-            # certificate chains to, when the configuration names an engine
-            # (`search`, config.yaml, README.md 9): read by `${env:...}`.
-            - name: SEARCH_PASSWORD
-              valueFrom: { secretKeyRef: { name: loft-search, key: password, optional: true } }
-            - name: SEARCH_CA
-              valueFrom: { secretKeyRef: { name: loft-search, key: ca.pem, optional: true } }
             # What download links are signed with: one for every process.
             - name: LOFT_APP_SIGNING_KEY
               valueFrom: { secretKeyRef: { name: loft, key: signing-key } }
@@ -217,6 +204,7 @@ spec:
             - { name: audit, mountPath: /var/lib/loft/audit }
             - { name: checkpoints, mountPath: /var/lib/loft/checkpoints }
             - { name: keys, mountPath: /run/secrets/loft, readOnly: true }
+            - { name: search, mountPath: /run/secrets/loft-search, readOnly: true }
             - { name: levyan, mountPath: /run/secrets/loft-levyan, readOnly: true }
             - { name: roster, mountPath: /run/secrets/loft-roster, readOnly: true }
             - { name: tmp, mountPath: /tmp }
@@ -234,13 +222,6 @@ spec:
               valueFrom: { secretKeyRef: { name: loft, key: db-dsn } }
             - name: LOFT_AUTH_ROSTER_DB_DSN
               valueFrom: { secretKeyRef: { name: loft, key: roster-db-dsn, optional: true } }
-            # What Loft signs in to its search cluster with and the CA its
-            # certificate chains to, when the configuration names an engine
-            # (`search`, config.yaml, README.md 9): read by `${env:...}`.
-            - name: SEARCH_PASSWORD
-              valueFrom: { secretKeyRef: { name: loft-search, key: password, optional: true } }
-            - name: SEARCH_CA
-              valueFrom: { secretKeyRef: { name: loft-search, key: ca.pem, optional: true } }
             - name: LOFT_APP_SIGNING_KEY
               valueFrom: { secretKeyRef: { name: loft, key: signing-key } }
             - name: LOFT_APP_MAIL_PASSWORD
@@ -267,6 +248,7 @@ spec:
             - { name: checkpoints, mountPath: /var/lib/loft/checkpoints }
             - { name: keys, mountPath: /run/secrets/loft, readOnly: true }
             - { name: operators, mountPath: /run/secrets/loft-admin, readOnly: true }
+            - { name: search, mountPath: /run/secrets/loft-search, readOnly: true }
             - { name: levyan, mountPath: /run/secrets/loft-levyan, readOnly: true }
             - { name: roster, mountPath: /run/secrets/loft-roster, readOnly: true }
             - { name: tmp, mountPath: /tmp }
@@ -287,6 +269,16 @@ spec:
         # A file per operator, named as `admin.keys` names them.
         - name: operators
           secret: { secretName: loft-admin, defaultMode: 288 }
+        # What Loft signs in to its search cluster with, `password`, and the
+        # CA the cluster's certificate chains to, `ca.pem`, read as the
+        # engine is built (`password_file`, `ca_file`; config.yaml's
+        # `search`); none when the deployment searches its database.
+        - name: search
+          secret:
+            secretName: loft-search
+            optional: true
+            items: [{ key: password, path: password }, { key: ca.pem, path: ca.pem }]
+            defaultMode: 288
         # The product key levyan issued this deployment, `key`, for the
         # readings of what each workspace holds (`app.billing.levyan`): in the
         # server, which measures, and in the entry point, which builds the same

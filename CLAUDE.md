@@ -955,7 +955,9 @@ answers (`search.Fresh`, in the gRPC chain): save and search finds it;
 anything else is the loop's, a second or so later. The engine is payday's
 OpenSearch adapter (`searchopensearch`, imported in `cli/driver.go`);
 `every_word` is Loft's to set (`Config.SearchEngine`), never a
-deployment's.
+deployment's, and `force_refresh` Loft's default -- a write refreshed at
+once, for the person waiting on a save -- which a deployment may say
+otherwise.
 
 What is Loft's is the three searches (`server/domain/engine.go`):
 `AssetService.Search`, `PartyService.Search` and `ItemModelService.Search`

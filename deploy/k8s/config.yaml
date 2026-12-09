@@ -51,16 +51,16 @@ spin:
 
 # Search on OpenSearch with nori (D31, D93), on a cluster this deployment
 # does not run (README.md, 9): its role, its user and the Secret
-# `loft-search`, whose password and CA every container is given as
-# SEARCH_PASSWORD and SEARCH_CA. Unset, the database answers a search.
+# `loft-search`, which every container mounts at /run/secrets/loft-search.
+# Unset, the database answers a search.
 #
 # search:
 #   engine: opensearch
 #   options:
 #     addrs: ["https://opensearch.search.svc:9200"]
 #     username: loft
-#     password: ${env:SEARCH_PASSWORD}
-#     ca: ${env:SEARCH_CA}
+#     password_file: /run/secrets/loft-search/password
+#     ca_file: /run/secrets/loft-search/ca.pem
 #     index: loft
 
 # roster, deployed beside Loft (README.md, 12): the people, how they sign in,
