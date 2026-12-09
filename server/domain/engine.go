@@ -241,7 +241,11 @@ func (t *Tx) candidates(b *sql.Builder, cs []candidate) {
 		pairs[i] = [2]any{c.w, c.id.Uuid().String()}
 	}
 	j, _ := json.Marshal(pairs)
-	b.S("SELECT json_extract(value, '$[0]') AS w, json_extract(value, '$[1]') AS id FROM json_each(")
+	// Typed, so that the identifier has the column's affinity: SQLite then
+	// looks a candidate up by an index it makes of the relation, where an
+	// untyped json_extract is compared with every row of the table instead
+	// -- a borrowed name found in five thousand parties, against every asset.
+	b.S("SELECT CAST(json_extract(value, '$[0]') AS INTEGER) AS w, CAST(json_extract(value, '$[1]') AS TEXT) AS id FROM json_each(")
 	b.Arg(string(j))
 	b.S(")")
 }
@@ -300,7 +304,13 @@ func (t *Tx) ranked(table string, where func(b *sql.Builder), typed string, foun
 	b := t.q()
 	b.S("WITH ")
 	for i, v := range asked {
-		b.S("c" + strconv.Itoa(i) + " (w, id) AS (")
+		// Made once: SQLite would otherwise read the JSON again for every
+		// row it joins (PostgreSQL makes a function's rows once either way).
+		b.S("c" + strconv.Itoa(i) + " (w, id) AS ")
+		if !t.postgres() {
+			b.S("MATERIALIZED ")
+		}
+		b.S("(")
 		t.candidates(b, found[v.role.name])
 		b.S("), ")
 	}
