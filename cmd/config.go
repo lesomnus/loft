@@ -174,7 +174,8 @@ func (c Config) Replicas() error {
 }
 
 // SearchEngine is the search block as the engine is built from it: the
-// deployment's, and, for payday's OpenSearch adapter, `every_word: true`.
+// deployment's, and, for payday's OpenSearch adapter, `every_word: true` and,
+// unless the deployment says, `force_refresh: true`.
 //
 // That option leaves out what the adapter's unspecified mode finds a value by
 // when it holds only some of the words a text splits into -- `E2E-ABC12` found
@@ -182,8 +183,19 @@ func (c Config) Replicas() error {
 // it never had -- and Loft asks each word of a search on its own and wants a
 // row to hold the whole of it (D93). It is how Loft searches, not how a
 // deployment is run, so it is Loft's to set: a block that says `every_word`
-// itself, either way, is refused as the process starts. The options are a
-// copy, so `loft config` prints what the deployment wrote.
+// itself, either way, is refused as the process starts.
+//
+// And `force_refresh: true` when the block does not say it: the adapter's
+// write then refreshes what it wrote at once, where by default it answers at
+// the index's next scheduled refresh. A person waits on a call that saves a
+// searched row -- the call answers once its row can be found (`search.Fresh`)
+// -- and without it each such call answers up to the refresh interval later,
+// a second. That is how the cluster is loaded and not how Loft searches, so a
+// deployment may say it, either way, and is left as it wrote it: one that
+// writes searched rows many times a second says `false`, and each call that
+// saves then waits for the next refresh.
+//
+// The options are a copy, so `loft config` prints what the deployment wrote.
 func (c Config) SearchEngine() (config.SearchConfig, error) {
 	s := c.Search
 	if _, ok := s.Options[everyWord]; ok {
@@ -198,6 +210,9 @@ func (c Config) SearchEngine() (config.SearchConfig, error) {
 		s.Options = map[string]any{}
 	}
 	s.Options[everyWord] = true
+	if _, ok := s.Options[forceRefresh]; !ok {
+		s.Options[forceRefresh] = true
+	}
 	return s, nil
 }
 
@@ -207,6 +222,7 @@ const (
 	// what a sandbox links, and the adapter is the process's (`cli/driver.go`).
 	opensearchEngine = "opensearch"
 	everyWord        = "every_word"
+	forceRefresh     = "force_refresh"
 )
 
 // EmbeddedInProduction says why this deployment looks like production while

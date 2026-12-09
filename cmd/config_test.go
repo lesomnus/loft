@@ -1,6 +1,7 @@
 package cmd_test
 
 import (
+	"path/filepath"
 	"testing"
 
 	"github.com/lesomnus/payday/config"
@@ -137,20 +138,48 @@ func TestLoftAsksTheEngineForEveryWord(t *testing.T) {
 	s, err = c.SearchEngine()
 	x.NoError(err)
 	x.Empty(s.Engine, "no engine is the database's search")
+	x.NotContains(s.Options, "force_refresh", "nor is a database told to refresh")
 	e, err := s.Build(t.Context())
 	x.NoError(err)
 	x.Nil(e)
 }
 
+// TestLoftRefreshesWhatACallWroteUnlessTheDeploymentSays: a person waits on a
+// call that saves, so Loft has the engine refresh what a call wrote at once
+// when the deployment does not say -- and leaves a block that says it, either
+// way, as it is: how the cluster is loaded is the deployment's to say.
+func TestLoftRefreshesWhatACallWroteUnlessTheDeploymentSays(t *testing.T) {
+	x := require.New(t)
+	c := cmd.Config{}
+	c.Search = config.SearchConfig{Engine: "opensearch", Options: map[string]any{"addrs": []any{"https://search-0:9200"}, "index": "loft"}}
+	s, err := c.SearchEngine()
+	x.NoError(err)
+	x.Equal(true, s.Options["force_refresh"])
+	x.NotContains(c.Search.Options, "force_refresh", "the deployment's own block is left as it was written")
+
+	for _, said := range []bool{false, true} {
+		c.Search.Options["force_refresh"] = said
+		s, err = c.SearchEngine()
+		x.NoError(err)
+		x.Equal(said, s.Options["force_refresh"])
+	}
+}
+
 // TestASearchBlockTheEngineDoesNotReadIsRefused as the server starts: an
-// option the engine does not know, a password in the address, options with
-// no engine to give them to.
+// option the engine does not know, a password in the address or said two
+// ways, a password file that is not there, options with no engine to give
+// them to.
 func TestASearchBlockTheEngineDoesNotReadIsRefused(t *testing.T) {
+	missing := filepath.Join(t.TempDir(), "search_password")
 	for _, v := range []struct {
 		s    config.SearchConfig
 		says string
 	}{
-		{config.SearchConfig{Engine: "opensearch", Options: map[string]any{"addrs": []any{"https://search-0:9200"}, "index": "loft", "ca_file": "/etc/loft/ca.pem"}}, "ca_file"},
+		{config.SearchConfig{Engine: "opensearch", Options: map[string]any{"addrs": []any{"https://search-0:9200"}, "index": "loft", "no_such_option": true}}, "no_such_option"},
+		{config.SearchConfig{Engine: "opensearch", Options: map[string]any{"addrs": []any{"https://search-0:9200"}, "index": "loft", "username": "loft",
+			"password": "secret", "password_file": missing}}, "password and password_file"},
+		{config.SearchConfig{Engine: "opensearch", Options: map[string]any{"addrs": []any{"https://search-0:9200"}, "index": "loft", "username": "loft",
+			"password_file": missing}}, "password_file: "},
 		{config.SearchConfig{Engine: "opensearch", Options: map[string]any{"addrs": []any{"https://loft:secret@search-0:9200"}, "index": "loft"}}, "username and password"},
 		{config.SearchConfig{Options: map[string]any{"index": "loft"}}, "search.engine"},
 		{config.SearchConfig{Engine: "elastic"}, "elastic"},

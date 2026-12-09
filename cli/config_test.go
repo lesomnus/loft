@@ -36,7 +36,8 @@ func TestAKeyThatNamedAFileIsRefusedWhereTheFileIsRead(t *testing.T) {
 
 // TestTheSearchBlockIsPaydays: `search` names the engine and what it is told
 // (D93), as a deployment wrote it -- a password by reference, printed as the
-// reference -- and `every_word` is Loft's to say, never the file's.
+// reference -- and what Loft adds, `every_word` and `force_refresh`, is never
+// printed as if the file had said it.
 func TestTheSearchBlockIsPaydays(t *testing.T) {
 	x := require.New(t)
 	t.Setenv("SEARCH_PASSWORD", "hunter2-hunter2")
@@ -44,7 +45,7 @@ func TestTheSearchBlockIsPaydays(t *testing.T) {
 	x.NoError(os.WriteFile(p, []byte(`search:
   engine: opensearch
   options:
-    addrs: [https://search-0:9200]
+    addrs: ["https://search-0:9200"]
     index: loft
     username: loft
     password: ${env:SEARCH_PASSWORD}
@@ -55,6 +56,7 @@ func TestTheSearchBlockIsPaydays(t *testing.T) {
 	x.Contains(out, "${env:SEARCH_PASSWORD}")
 	x.NotContains(out, "hunter2", "the password itself is never printed")
 	x.NotContains(out, "every_word", "what Loft adds is not the file's")
+	x.NotContains(out, "force_refresh", "nor is what Loft adds unless the file says it")
 
 	env := run(t, root(), "config", "env")
 	x.Contains(env, "LOFT_SEARCH_ENGINE")
