@@ -1,20 +1,15 @@
-# Search on OpenSearch with nori (D31), for a deployment that says so: read
-# after compose.yaml, which this adds the cluster to, and tells every loft
-# about it. README.md says how to turn it on:
+# Search on OpenSearch with nori (D31, D93), for a deployment that says so:
+# read after compose.yaml, which this adds the cluster to, and hands every
+# loft the secrets the `search` block of loft.yaml names -- uncommented with
+# this. README.md says how to turn it on:
 #
 #   ./search-init.sh                                          # once
 #   echo COMPOSE_FILE=compose.yaml:compose.search.yaml >> .env
+#   # and uncomment `search:` in loft.yaml
 #   docker compose up -d --build
 #
 # What the cluster holds is a copy the database makes again, so its volume is
 # never anything to keep: the servers make the index when there is none.
-
-x-search: &search
-  LOFT_APP_SEARCH_OPENSEARCH_ADDRS: https://opensearch:9200
-  LOFT_APP_SEARCH_OPENSEARCH_USERNAME: loft
-  LOFT_APP_SEARCH_OPENSEARCH_PASSWORD: file:/run/secrets/search_password
-  # A value, the PEM or a reference to it; `$$` is compose's `$`.
-  LOFT_APP_SEARCH_OPENSEARCH_CA: $${file:/run/secrets/search-ca.pem}
 
 services:
   opensearch:
@@ -50,11 +45,9 @@ services:
     restart: unless-stopped
 
   migrate:
-    environment: *search
     secrets: [search_password, search-ca.pem]
 
   loft:
-    environment: *search
     secrets: [search_password, search-ca.pem]
     depends_on:
       opensearch: { condition: service_healthy }
@@ -62,7 +55,6 @@ services:
   # The operator's changes have to reach the index too: a workspace an
   # operator purges goes from it the way it goes from the database.
   loft-admin:
-    environment: *search
     secrets: [search_password, search-ca.pem]
     depends_on:
       opensearch: { condition: service_healthy }

@@ -52,7 +52,7 @@ go tool pd gen --check .  # 생성물이 스키마와 같은지 (CI가 하는 �
 
 ## 백그라운드 작업
 
-예약 만료, 노쇼 해제, 연체 알림, 메일, 탈퇴 처리, 워크스페이스 파기, 색인, levyan에 알리는 일 같은 백그라운드 작업은 `cmd/serve.go` 가 띄우는 루프이고, 배포에서 한 프로세스만 돌립니다(`spin.lease`, payday#54). 루프마다 이름이 있습니다(`loft.search.index`, `loft.levyan.notices`, `payday.meter.read` 등). 리스는 장애가 넘어가는 순간에는 둘일 수 있어서, 루프는 두 번 돌아도 괜찮게 짜여 있습니다.
+예약 만료, 노쇼 해제, 연체 알림, 메일, 탈퇴 처리, 워크스페이스 파기, 색인, levyan에 알리는 일 같은 백그라운드 작업은 `cmd/serve.go` 가 띄우는 루프이고, 배포에서 한 프로세스만 돌립니다(`spin.lease`, payday#54). 루프마다 이름이 있습니다(`payday.search.index`, `loft.levyan.notices`, `payday.meter.read` 등). 리스는 장애가 넘어가는 순간에는 둘일 수 있어서, 루프는 두 번 돌아도 괜찮게 짜여 있습니다.
 
 ## 터미널과 비서
 

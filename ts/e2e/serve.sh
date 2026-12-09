@@ -86,22 +86,26 @@ else
 	export LOFT_DB_DSN="file:$dir/loft.db?_pragma=foreign_keys(1)&_pragma=journal_mode(wal)&_pragma=busy_timeout(10000)"
 fi
 if [ -n "${E2E_OPENSEARCH:-}" ]; then
+	# payday's `search` block (D93). Its options are one value here, as JSON,
+	# and what a variable holds is taken as it is -- no `${file:...}` is read
+	# from it -- so the password and the CA are written into it.
+	json() { sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | awk 'NR > 1 { printf "\\n" } { printf "%s", $0 }'; }
 	scheme=${E2E_OPENSEARCH%%://*}
 	node=${E2E_OPENSEARCH#*://}
+	who=
 	case $node in
 	*@*)
 		auth=${node%%@*}
 		node=${node#*@}
-		export LOFT_APP_SEARCH_OPENSEARCH_USERNAME="${auth%%:*}"
-		export LOFT_APP_SEARCH_OPENSEARCH_PASSWORD="${auth#*:}"
+		who=", \"username\": \"$(printf '%s' "${auth%%:*}" | json)\", \"password\": \"$(printf '%s' "${auth#*:}" | json)\""
 		;;
 	esac
-	export LOFT_APP_SEARCH_OPENSEARCH_ADDRS="$scheme://$node"
-	# The CA as a value (`app.search.opensearch.ca`): a reference to its file.
+	ca=
 	if [ -n "${E2E_OPENSEARCH_CA:-}" ]; then
-		export LOFT_APP_SEARCH_OPENSEARCH_CA="\${file:${E2E_OPENSEARCH_CA}}"
+		ca=", \"ca\": \"$(json <"$E2E_OPENSEARCH_CA")\""
 	fi
-	export LOFT_APP_SEARCH_OPENSEARCH_INDEX="e2e-$port"
+	export LOFT_SEARCH_ENGINE=opensearch
+	export LOFT_SEARCH_OPTIONS="{\"addrs\": [\"$scheme://$node\"], \"index\": \"e2e-$port\"$who$ca}"
 fi
 export LOFT_DB_MIGRATE=true
 # The roster tenant it serves, which is its workspace (D85).

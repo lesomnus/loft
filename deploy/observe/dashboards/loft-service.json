@@ -738,7 +738,7 @@
     {
       "type": "timeseries",
       "title": "검색 대기열",
-      "description": "색인기를 기다리는 SearchStale 행(추정치). 가져오기 직후 잠깐 늘고 1초쯤 안에 줄어야 합니다",
+      "description": "payday 검색 큐의 줄(추정치): 색인할 것, 실패해서 미룬 것, 두 번째 쓰기를 기다리는 지우기. 가져오기 직후 잠깐 늘고 1초쯤 안에 몇 줄로 줄어야 합니다. 줄지 않으면 loft search status",
       "datasource": {
         "type": "grafana-clickhouse-datasource",
         "uid": "clickhouse"

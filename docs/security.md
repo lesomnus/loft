@@ -7,7 +7,7 @@
 | 항목 | 결과 | 어디서 지키나 |
 | --- | --- | --- |
 | `auth.Plain`을 아무도 닿는 곳에 두지 않는다 | 문제없음 | 공개 서버는 세션 쿠키로 읽습니다(`cmd.Build`가 `Server.Auth`를 채움). Plain은 내장 roster를 프로세스 안에서(bufconn) 부를 때만 씁니다(`internal/identity`) |
-| 벽 밖(`global: {}`)의 엔티티 목록을 읽는다 | 6개, 모두 RPC로 열려 있지 않음 | Session, CliLogin, SignInFailure, SearchStale, Outbox, Archived(Consent는 roster의 동의 원장으로 가며 지웠고, 약관 동의는 D84가, 주소 보류 AliasHold는 D86이 걷어냈습니다). 어느 역할에도 이들의 RPC를 줄 수 없고(`policy.Grantable`), 처음 역할에 넣으면 `TestNothingBeyondTheWallMayBeGiven` 이 실패합니다 |
+| 벽 밖(`global: {}`)의 엔티티 목록을 읽는다 | 6개, 모두 RPC로 열려 있지 않음 | Session, CliLogin, SignInFailure, SearchStale(payday의 검색 큐), Outbox, Archived(Consent는 roster의 동의 원장으로 가며 지웠고, 약관 동의는 D84가, 주소 보류 AliasHold는 D86이 걷어냈습니다). 어느 역할에도 이들의 RPC를 줄 수 없고(`policy.Grantable`), 처음 역할에 넣으면 `TestNothingBeyondTheWallMayBeGiven` 이 실패합니다 |
 | 서빙하는 서버는 벽이 있는 것이고, 벽 없는 것은 서빙하지 않는다 | 문제없음 | `app.RegisterServer(g, s.Walled)`(`cmd/serve.go`) |
 | `gate.Interceptor`가 `auth.Interceptor` 뒤에 있다 | 문제없음 | `Server.Grpc`의 순서: auth → 호출 제한 → gate → watch → 닫힌 워크스페이스 |
 | 정책이 gate에, 그리고 `ResourceService`를 서빙한다면 그 Guard에도 간다 | 문제없음 | `gate.Interceptor(s.Policy)`. 행을 보내는 `ResourceService`는 서빙하지 않아 Guard가 갈 곳이 없고, 엔티티의 Watch는 RPC라 gate를 지납니다. 서빙되는 스택이 표대로인지는 `TestEveryMethodIsAsTheTableSaysForEveryRole`이 봅니다 |
@@ -42,10 +42,10 @@
   - 계정 잠금은 roster가 합니다.
   - 이 제한은 `app.trusted_proxies`가 맞아야 맞게 셉니다(`deploy/k8s/README.md`).
 
-- **검색 색인**(D31, loft#83).
-  - 색인은 DB의 사본입니다. 자산의 이름, 태그, 시리얼과 함께 보유자 이름이 들어갑니다.
-  - 개인정보 삭제(가명화)로 사람 이름이 바뀌면 그 사람이 가진 자산의 문서도 다시 만듭니다. 워크스페이스를 파기하면 그 문서도 모두 지웁니다(`TestTheIndexHearsOfWhatChanged`).
-  - Loft는 TLS(`ca`)로 접속하고, 클러스터 권한은 bulk 쓰기 하나뿐인 role로 로그인합니다. CI의 `opensearch` 작업이 그 role로 돌아서, 권한이 더 필요한 호출은 거기서 실패합니다.
+- **검색 색인**(D31, D93, loft#83).
+  - 색인은 DB의 사본이고, payday가 지킵니다. 자산의 이름, 태그, 시리얼, 유형·모델의 이름, 사람·팀·거래처의 이름과 코드가 들어갑니다. 사람의 이름과 코드는 `personal` 이라 색인도 개인정보를 담는 곳입니다. 이메일과 전화번호는 넣지 않습니다. 자산의 문서는 보유자 이름을 담지 않습니다(검색할 때 DB에서 잇습니다).
+  - 개인정보 삭제(가명화)로 사람의 이름과 코드가 바뀌면 그 사람의 문서를 다시 만들고, 옛 이름으로는 그 사람도 그가 가진 자산도 찾지 못합니다. 지운 자산의 문서는 지웁니다. 워크스페이스를 파기하면 그 문서도 모두 지웁니다(`cmd/search_test.go`, `TestTheIndexHearsOfWhatChanged`).
+  - Loft는 TLS(`ca`)로 접속하고, 클러스터 권한은 bulk 쓰기 하나뿐인 role로 로그인합니다. 비밀번호는 주소에 넣지 못하고(어댑터가 거절), `loft config` 는 참조로만 보여 줍니다. CI의 `opensearch` 작업이 그 role로 돌아서, 권한이 더 필요한 호출은 거기서 실패합니다.
   - 검색 결과는 ID일 뿐이고, 행은 벽을 거쳐 읽습니다. 브라우저는 OpenSearch에 닿지 않습니다.
 
 ## 이번 점검에서 고친 것
