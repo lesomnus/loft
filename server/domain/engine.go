@@ -314,7 +314,12 @@ func (t *Tx) ranked(table string, where func(b *sql.Builder), typed string, foun
 		t.candidates(b, found[v.role.name])
 		b.S("), ")
 	}
-	b.S("hit (id, w, own) AS (")
+	// Made once too: it is read twice, by row and by word.
+	b.S("hit (id, w, own) AS ")
+	if !t.postgres() {
+		b.S("MATERIALIZED ")
+	}
+	b.S("(")
 	for i, v := range asked {
 		if i > 0 {
 			b.S(" UNION ALL ")
