@@ -46,7 +46,7 @@ const (
 	// mostCandidates is how many rows the engine is asked for, of one word,
 	// one type and one mode. What is past it is not found, and the total is
 	// of what was found: a word common to most of a large workspace finds
-	// its best five thousand, and counts those (D93, L3). Nothing says a
+	// its best five thousand, and counts those (D93). Nothing says a
 	// search was cut there -- totals need not be exact (the owner's,
 	// 2026-12-09) -- and the request's filters do not narrow what the engine
 	// is asked, which would be a second way to search for a case that is
@@ -54,7 +54,7 @@ const (
 	mostCandidates = 5000
 
 	// mostWords is how many of the words typed are asked, the first of them
-	// that differ (L5): each is a call to the engine for each type and mode.
+	// that differ (D93): each is a call to the engine for each type and mode.
 	mostWords = 5
 
 	// askWithin is how long the engine is waited for, every call of one
@@ -66,7 +66,7 @@ const (
 // A role is what the engine is asked of one type for a search: which of its
 // fields, in which mode. A name is asked in the engine's own matching -- its
 // words, a word begun, a letter wrong -- and a code, a tag or a serial
-// literally (`Contains`), where a piece of one is not the thing (L2).
+// literally (`Contains`), where a piece of one is not the thing (D93).
 type role struct {
 	name string
 	typ  string
