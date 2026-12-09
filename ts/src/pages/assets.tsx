@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import type { AssetType } from '../../gen/loft/catalog_pb.js'
-import { AssetService, download, errorText, fromInput, idBytes, idStr, raw, ref, ts } from '../api.js'
+import { AssetService, download, errorText, fromInput, idBytes, idStr, raw, ref, searchable, searchRule, searchTooShort, ts } from '../api.js'
 import { modelName, useCatalog } from '../catalog.js'
 import { ModelSelect, SpaceSelect, TypeSelect, Where } from '../pickers.js'
 import { useAct, useRpc } from '../rpc.js'
@@ -17,6 +17,7 @@ export function Assets(): ReactNode {
 	const [sp, setSp] = useSearchParams()
 	const [q, setQ] = useState(sp.get('q') ?? '')
 	const dq = useDebounced(q)
+	const rule = useId()
 	const kind = sp.get('kind') ?? ''
 	const status = sp.get('status') ?? ''
 	const type = sp.get('type') ?? ''
@@ -36,7 +37,8 @@ export function Assets(): ReactNode {
 	}
 
 	const found = useRpc(AssetService.method.search, {
-		q: dq.trim(),
+		// Too short to be a search is the filters alone, and the page says why.
+		q: searchable(dq),
 		kind,
 		status,
 		type: type === '' ? undefined : ref(idBytes(type)),
@@ -83,12 +85,25 @@ export function Assets(): ReactNode {
 				}
 			/>
 			<div className="filters">
-				<Search value={q} onChange={(v) => { setQ(v); set('q', v) }} placeholder="이름, 태그, 시리얼, 모델, 사용자" />
+				<Search
+					value={q}
+					onChange={(v) => {
+						setQ(v)
+						set('q', v)
+					}}
+					placeholder="이름, 태그, 시리얼, 모델, 사용자"
+					aria-describedby={searchTooShort(dq) ? rule : undefined}
+				/>
 				<Select value={kind} onChange={(v) => set('kind', v)} empty="모든 종류" options={Object.entries(kindWord).map(([value, label]) => ({ value, label }))} />
 				<Select value={status} onChange={(v) => set('status', v)} empty="모든 상태" options={Object.entries(statusWord).map(([value, label]) => ({ value, label }))} />
 				<TypeSelect value={type} onChange={(v) => set('type', v)} empty="모든 유형" />
 				<SpaceSelect value={within} onChange={(v) => set('within', v)} empty="모든 위치" />
 			</div>
+			{searchTooShort(dq) && (
+				<p className="note warn" role="note" id={rule}>
+					{searchRule} 지금은 검색어 없이 보여 줍니다.
+				</p>
+			)}
 			<Load q={found}>
 				{(d) =>
 					d.items.length === 0 ? (

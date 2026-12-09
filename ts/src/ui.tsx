@@ -421,11 +421,18 @@ export function Pager(props: { at: number; pages: number; go: (n: number) => voi
 	)
 }
 
-export function Search(props: { value: string; onChange: (v: string) => void; placeholder?: string; autoFocus?: boolean }): ReactNode {
+export function Search(props: {
+	value: string
+	onChange: (v: string) => void
+	placeholder?: string
+	autoFocus?: boolean
+	'aria-describedby'?: string
+}): ReactNode {
 	return (
 		<input
 			type="search"
 			className="search"
+			aria-describedby={props['aria-describedby']}
 			value={props.value}
 			placeholder={props.placeholder ?? '검색'}
 			onChange={(e) => props.onChange(e.target.value)}
