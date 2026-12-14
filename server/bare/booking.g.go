@@ -141,7 +141,11 @@ func (s BookableServiceServer) image(v *loft.Bookable) *loft.Bookable {
 func (s BookableServiceServer) stamp(ctx context.Context, p predicate.Bookable) (time.Time, error) {
 	q := s.Db.Bookable.Query().Where(p).Select(entBookable.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})
@@ -899,7 +903,11 @@ func (s ReservationServiceServer) image(v *loft.Reservation) *loft.Reservation {
 func (s ReservationServiceServer) stamp(ctx context.Context, p predicate.Reservation) (time.Time, error) {
 	q := s.Db.Reservation.Query().Where(p).Select(entReservation.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})
@@ -1671,7 +1679,11 @@ func (s ReservationItemServiceServer) image(v *loft.ReservationItem) *loft.Reser
 func (s ReservationItemServiceServer) stamp(ctx context.Context, p predicate.ReservationItem) (time.Time, error) {
 	q := s.Db.ReservationItem.Query().Where(p).Select(entReservationItem.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})
@@ -2357,7 +2369,11 @@ func (s AllocationServiceServer) image(v *loft.Allocation) *loft.Allocation {
 func (s AllocationServiceServer) stamp(ctx context.Context, p predicate.Allocation) (time.Time, error) {
 	q := s.Db.Allocation.Query().Where(p).Select(entAllocation.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

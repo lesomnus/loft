@@ -155,7 +155,11 @@ func (s WorkOrderServiceServer) image(v *loft.WorkOrder) *loft.WorkOrder {
 func (s WorkOrderServiceServer) stamp(ctx context.Context, p predicate.WorkOrder) (time.Time, error) {
 	q := s.Db.WorkOrder.Query().Where(p).Select(entWorkOrder.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})
@@ -928,7 +932,11 @@ func (s PurchaseServiceServer) image(v *loft.Purchase) *loft.Purchase {
 func (s PurchaseServiceServer) stamp(ctx context.Context, p predicate.Purchase) (time.Time, error) {
 	q := s.Db.Purchase.Query().Where(p).Select(entPurchase.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})
@@ -1676,7 +1684,11 @@ func (s PurchaseLineServiceServer) image(v *loft.PurchaseLine) *loft.PurchaseLin
 func (s PurchaseLineServiceServer) stamp(ctx context.Context, p predicate.PurchaseLine) (time.Time, error) {
 	q := s.Db.PurchaseLine.Query().Where(p).Select(entPurchaseLine.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

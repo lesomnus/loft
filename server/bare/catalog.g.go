@@ -126,7 +126,11 @@ func (s AssetTypeServiceServer) image(v *loft.AssetType) *loft.AssetType {
 func (s AssetTypeServiceServer) stamp(ctx context.Context, p predicate.AssetType) (time.Time, error) {
 	q := s.Db.AssetType.Query().Where(p).Select(entAssetType.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})
@@ -829,7 +833,11 @@ func (s ItemModelServiceServer) image(v *loft.ItemModel) *loft.ItemModel {
 func (s ItemModelServiceServer) stamp(ctx context.Context, p predicate.ItemModel) (time.Time, error) {
 	q := s.Db.ItemModel.Query().Where(p).Select(entItemModel.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

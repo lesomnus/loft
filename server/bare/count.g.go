@@ -139,7 +139,11 @@ func (s InventoryCountServiceServer) image(v *loft.InventoryCount) *loft.Invento
 func (s InventoryCountServiceServer) stamp(ctx context.Context, p predicate.InventoryCount) (time.Time, error) {
 	q := s.Db.InventoryCount.Query().Where(p).Select(entInventoryCount.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})
@@ -881,7 +885,11 @@ func (s CountFindingServiceServer) image(v *loft.CountFinding) *loft.CountFindin
 func (s CountFindingServiceServer) stamp(ctx context.Context, p predicate.CountFinding) (time.Time, error) {
 	q := s.Db.CountFinding.Query().Where(p).Select(entCountFinding.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

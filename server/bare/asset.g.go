@@ -171,7 +171,11 @@ func (s AssetServiceServer) image(v *loft.Asset) *loft.Asset {
 func (s AssetServiceServer) stamp(ctx context.Context, p predicate.Asset) (time.Time, error) {
 	q := s.Db.Asset.Query().Where(p).Select(entAsset.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})
@@ -1259,7 +1263,11 @@ func (s LabelServiceServer) image(v *loft.Label) *loft.Label {
 func (s LabelServiceServer) stamp(ctx context.Context, p predicate.Label) (time.Time, error) {
 	q := s.Db.Label.Query().Where(p).Select(entLabel.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})
@@ -1948,7 +1956,11 @@ func (s AttachmentServiceServer) image(v *loft.Attachment) *loft.Attachment {
 func (s AttachmentServiceServer) stamp(ctx context.Context, p predicate.Attachment) (time.Time, error) {
 	q := s.Db.Attachment.Query().Where(p).Select(entAttachment.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

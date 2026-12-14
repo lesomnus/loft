@@ -150,7 +150,11 @@ func (s PlacementServiceServer) image(v *loft.Placement) *loft.Placement {
 func (s PlacementServiceServer) stamp(ctx context.Context, p predicate.Placement) (time.Time, error) {
 	q := s.Db.Placement.Query().Where(p).Select(entPlacement.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})
@@ -1028,7 +1032,11 @@ func (s LinkServiceServer) image(v *loft.Link) *loft.Link {
 func (s LinkServiceServer) stamp(ctx context.Context, p predicate.Link) (time.Time, error) {
 	q := s.Db.Link.Query().Where(p).Select(entLink.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})
@@ -1776,7 +1784,11 @@ func (s StewardshipServiceServer) image(v *loft.Stewardship) *loft.Stewardship {
 func (s StewardshipServiceServer) stamp(ctx context.Context, p predicate.Stewardship) (time.Time, error) {
 	q := s.Db.Stewardship.Query().Where(p).Select(entStewardship.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

@@ -137,7 +137,11 @@ func (s NotificationServiceServer) image(v *loft.Notification) *loft.Notificatio
 func (s NotificationServiceServer) stamp(ctx context.Context, p predicate.Notification) (time.Time, error) {
 	q := s.Db.Notification.Query().Where(p).Select(entNotification.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

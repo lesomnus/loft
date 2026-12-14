@@ -153,7 +153,11 @@ func (s StockServiceServer) image(v *loft.Stock) *loft.Stock {
 func (s StockServiceServer) stamp(ctx context.Context, p predicate.Stock) (time.Time, error) {
 	q := s.Db.Stock.Query().Where(p).Select(entStock.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})
@@ -882,7 +886,11 @@ func (s StockMovementServiceServer) image(v *loft.StockMovement) *loft.StockMove
 func (s StockMovementServiceServer) stamp(ctx context.Context, p predicate.StockMovement) (time.Time, error) {
 	q := s.Db.StockMovement.Query().Where(p).Select(entStockMovement.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})

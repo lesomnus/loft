@@ -139,7 +139,11 @@ func (s CustodyServiceServer) image(v *loft.Custody) *loft.Custody {
 func (s CustodyServiceServer) stamp(ctx context.Context, p predicate.Custody) (time.Time, error) {
 	q := s.Db.Custody.Query().Where(p).Select(entCustody.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})
@@ -913,7 +917,11 @@ func (s CustodyLineServiceServer) image(v *loft.CustodyLine) *loft.CustodyLine {
 func (s CustodyLineServiceServer) stamp(ctx context.Context, p predicate.CustodyLine) (time.Time, error) {
 	q := s.Db.CustodyLine.Query().Where(p).Select(entCustodyLine.FieldDateUpdated)
 	q.Modify(func(q *sql.Selector) {
-		if s.Db.Dialect() != dialect.SQLite {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
 			q.ForUpdate()
 		}
 	})
