@@ -157,9 +157,9 @@ func (s operatorSearch) Analyze(ctx context.Context, req *app.OperatorSearchAnal
 	if _, err := s.indexer(); err != nil {
 		return nil, err
 	}
-	a, ok := s.a.S.Search.(analyzer)
+	a, ok := s.a.S.Engine().(analyzer)
 	if !ok {
-		return nil, status.Errorf(codes.Unimplemented, "%T cannot say how it splits a text", s.a.S.Search)
+		return nil, status.Errorf(codes.Unimplemented, "%T cannot say how it splits a text", s.a.S.Engine())
 	}
 	out := &app.OperatorSearchAnalyzeResponse{}
 	for _, v := range []struct {

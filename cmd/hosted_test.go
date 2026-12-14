@@ -72,5 +72,5 @@ func (w *hosted) rowOf(c *http.Cookie) *ent.Session {
 // webNew is the HTTP listener's handler, as `serve` makes it: the page's
 // calls transcoded to the gRPC server.
 func webNew(g *grpc.Server) (*web.Mux, error) {
-	return web.New(config.HttpConfig{AllowWeb: true}, g)
+	return web.New(config.ServerConfig{Http: config.HttpConfig{AllowWeb: true}}, g)
 }

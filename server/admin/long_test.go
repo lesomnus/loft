@@ -178,7 +178,9 @@ func TestAReindexSaysItIsAtItAndStopsWithItsCall(t *testing.T) {
 	// the rows it is built on.
 	ix := *s.Index
 	ix.Queue, ix.Rows = pd.SearchQueue(lagging.Ent), pd.SearchRows(lagging.Ent)
-	lagging.Index = &ix
+	searcher := *s.Searcher
+	searcher.Index = &ix
+	lagging.Searcher = &searcher
 	ops, err := admin.Operators(map[string]string{"alice": key})
 	x.NoError(err)
 	g, err := admin.Routes{S: &lagging, C: c, Operators: ops}.Grpc(t.Context())

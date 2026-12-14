@@ -20,6 +20,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -134,6 +135,22 @@ func (s InventoryCountServiceServer) image(v *loft.InventoryCount) *loft.Invento
 		}
 	}
 	return out
+}
+func (s InventoryCountServiceServer) stamp(ctx context.Context, p predicate.InventoryCount) (time.Time, error) {
+	q := s.Db.InventoryCount.Query().Where(p).Select(entInventoryCount.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -293,11 +310,7 @@ func (s inventoryCountAddRuled) Add(ctx context.Context, req *loft.InventoryCoun
 }
 
 func (s InventoryCountServiceServer) Get(ctx context.Context, req *loft.InventoryCountGetRequest) (*loft.InventoryCount, error) {
-	p, err := InventoryCountPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := InventoryCountPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -470,6 +483,25 @@ var inventoryCountOrmEntity = ormpatch.MustEntityOf(loft.File_loft_count_proto, 
 var inventoryCountPatchColumns = entpatch.Columns{
 	1: entInventoryCount.FieldId, 2: entInventoryCount.TenantColumn, 5: entInventoryCount.FieldName, 6: entInventoryCount.FieldDesc, 8: entInventoryCount.ScopeColumn, 9: entInventoryCount.FieldStatus, 10: entInventoryCount.FieldDateStarted, 11: entInventoryCount.FieldDateClosed, 12: entInventoryCount.FieldStartedBy, 13: entInventoryCount.FieldDateUpdated, 14: entInventoryCount.FieldDateErased, 15: entInventoryCount.FieldDateCreated, 16: entInventoryCount.FieldSelfService, 17: entInventoryCount.FieldFindingsVersion}
 
+func (s InventoryCountServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.InventoryCountRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return InventoryCountGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := InventoryCountPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.InventoryCount.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "InventoryCount not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s InventoryCountServiceServer) apply(ctx context.Context, ref *loft.InventoryCountRef, doc *patchpb.Patch, by string) (*loft.InventoryCount, error) {
 	plan := &ormpatch.Plan{Entity: inventoryCountOrmEntity}
 	if doc != nil {
@@ -508,7 +540,7 @@ func (s InventoryCountServiceServer) apply(ctx context.Context, ref *loft.Invent
 	st := s
 	st.Db = tx.Db
 
-	k, err := InventoryCountGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -555,7 +587,11 @@ func (s InventoryCountServiceServer) apply(ctx context.Context, ref *loft.Invent
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -610,16 +646,12 @@ func (s InventoryCountServiceServer) Erase(ctx context.Context, req *loft.Invent
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := InventoryCountPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := InventoryCountPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -653,10 +685,14 @@ func (s InventoryCountServiceServer) Erase(ctx context.Context, req *loft.Invent
 		p = entInventoryCount.And(p, entInventoryCount.IdEQ(v.Id))
 	}
 
+	at, err := st.stamp(ctx, p)
+	if err != nil {
+		return nil, err
+	}
 	tx.Writing()
 	u := st.Db.InventoryCount.Update().Where(p)
-	u.SetDateErased(st.now())
-	u.SetDateUpdated(st.now())
+	u.SetDateErased(at)
+	u.SetDateUpdated(at)
 	n, err := u.Save(ctx)
 	if err != nil {
 		return nil, err
@@ -711,6 +747,18 @@ func pickInventoryCount(req *loft.InventoryCountRef) (predicate.InventoryCount, 
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// InventoryCountPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a InventoryCount is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func InventoryCountPickWithin(ctx context.Context, scope Scope, req *loft.InventoryCountRef) (predicate.InventoryCount, error) {
+	p, err := InventoryCountPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return InventoryCountNarrow(ctx, scope, p)
 }
 
 type CountFindingServiceServer struct {
@@ -829,6 +877,22 @@ func (s CountFindingServiceServer) image(v *loft.CountFinding) *loft.CountFindin
 		}
 	}
 	return out
+}
+func (s CountFindingServiceServer) stamp(ctx context.Context, p predicate.CountFinding) (time.Time, error) {
+	q := s.Db.CountFinding.Query().Where(p).Select(entCountFinding.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -1017,11 +1081,7 @@ func (s countFindingAddRuled) Add(ctx context.Context, req *loft.CountFindingAdd
 }
 
 func (s CountFindingServiceServer) Get(ctx context.Context, req *loft.CountFindingGetRequest) (*loft.CountFinding, error) {
-	p, err := CountFindingPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := CountFindingPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -1209,6 +1269,25 @@ var countFindingOrmEntity = ormpatch.MustEntityOf(loft.File_loft_count_proto, "C
 var countFindingPatchColumns = entpatch.Columns{
 	1: entCountFinding.FieldId, 2: entCountFinding.TenantColumn, 6: entCountFinding.FieldDesc, 8: entCountFinding.CountColumn, 9: entCountFinding.AssetColumn, 10: entCountFinding.FieldLabelId, 11: entCountFinding.FieldKind, 12: entCountFinding.FieldObservedParentId, 13: entCountFinding.FieldDateUpdated, 15: entCountFinding.FieldDateCreated, 16: entCountFinding.FieldExpectedParentId, 17: entCountFinding.FieldDateSeen, 18: entCountFinding.FieldRecordedBy, 19: entCountFinding.FieldResolution, 20: entCountFinding.FieldDateResolved}
 
+func (s CountFindingServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.CountFindingRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return CountFindingGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := CountFindingPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.CountFinding.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "CountFinding not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s CountFindingServiceServer) apply(ctx context.Context, ref *loft.CountFindingRef, doc *patchpb.Patch, by string) (*loft.CountFinding, error) {
 	plan := &ormpatch.Plan{Entity: countFindingOrmEntity}
 	if doc != nil {
@@ -1247,7 +1326,7 @@ func (s CountFindingServiceServer) apply(ctx context.Context, ref *loft.CountFin
 	st := s
 	st.Db = tx.Db
 
-	k, err := CountFindingGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -1294,7 +1373,11 @@ func (s CountFindingServiceServer) apply(ctx context.Context, ref *loft.CountFin
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -1349,11 +1432,7 @@ func (s CountFindingServiceServer) Erase(ctx context.Context, req *loft.CountFin
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := CountFindingPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := CountFindingPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -1432,4 +1511,16 @@ func CountFindingPick(req *loft.CountFindingRef) (predicate.CountFinding, error)
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// CountFindingPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a CountFinding is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func CountFindingPickWithin(ctx context.Context, scope Scope, req *loft.CountFindingRef) (predicate.CountFinding, error) {
+	p, err := CountFindingPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return CountFindingNarrow(ctx, scope, p)
 }

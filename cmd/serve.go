@@ -171,14 +171,14 @@ type Server struct {
 	// while no levyan is named.
 	Payment payment.Service
 
-	// Search is the engine the deployment names (D31, D93) -- payday's
-	// OpenSearch adapter, `search.engine: opensearch` -- and nil when it names
-	// none. Index is payday's loop that keeps its index from the queue, and
-	// Fresh what puts a call's own writes in it before the call answers; both
-	// nil with no engine.
-	Search search.Engine
-	Index  *search.Indexer
-	Fresh  *search.Fresh
+	// Searcher is the search as the deployment's `search:` block makes it
+	// (D31, D93; `pd.NewSearcher`): the engine it names -- payday's
+	// OpenSearch adapter, `search.engine: opensearch` -- or none
+	// ([pd.Searcher.Engine]), and everything decided from that one value.
+	// Index is payday's loop that keeps the engine's index from the queue,
+	// and Fresh what puts a call's own writes in it before the call answers;
+	// both nil with no engine.
+	*pd.Searcher
 
 	// Sso is this deployment as a relying party of roster's issuer, and what
 	// the sign-in page is told about the ways in.
@@ -277,11 +277,11 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// line too few was a pool or a roster left open (as lesomnus/roster#650,
 	// lesomnus/shale#344 and levyan's Build do).
 	var (
-		w      *watch.Watch
-		engine search.Engine
-		people *identity.Store
-		s      *Server
-		built  bool
+		w        *watch.Watch
+		searcher *pd.Searcher
+		people   *identity.Store
+		s        *Server
+		built    bool
 	)
 	defer func() {
 		if built {
@@ -290,7 +290,9 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 		if s != nil {
 			s.Levyan.Close()
 		}
-		closeEngine(engine)
+		if searcher != nil {
+			closeEngine(searcher.Engine())
+		}
 		if people != nil {
 			people.Close()
 		}
@@ -336,26 +338,26 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 		return nil, err
 	}
 	// The search engine, when the deployment names one (D31, D93): payday's,
-	// as `search:` names it, with what Loft adds to its options. Whether a
-	// write is queued for its index is said on the content, which the trail's
-	// recorder, pd.Record and the queue's recorder all read -- so it is set
-	// before any of them is made.
+	// as `search:` names it, with what Loft adds to its options, and
+	// everything decided from it (`pd.NewSearcher`). Whether a write is
+	// queued for its index is said on the content, which the trail's
+	// recorder, pd.Record and the queue's recorder all read -- so it is made
+	// before any of them is.
 	sc, err := c.SearchEngine()
 	if err != nil {
 		return nil, err
 	}
-	if engine, err = sc.Build(ctx); err != nil {
+	if searcher, err = pd.NewSearcher(ctx, sc, client, &content); err != nil {
 		return nil, err
 	}
-	content.Search = engine != nil
-	if engine != nil {
+	if searcher.Engine() != nil {
 		log.From(ctx).InfoContext(ctx, "search: the engine answers, from the index payday keeps", "engine", sc.Engine)
 	}
 	// The access record's after the publish (loft#136): what it writes at the
 	// commit is of the people the call's writes wrote, so it is told of each
 	// and writes once, in the same transaction. The search queue's beside
 	// the trail's: a line for each write of a row that is searched.
-	rec := bare.Recorders{pd.Recorder(content), pd.SearchRecorder(content), pd.WatchRecorder(w), pd.AccessRecorder()}
+	rec := bare.Recorders{pd.Recorder(content), searcher.Recorder(), pd.WatchRecorder(w), pd.AccessRecorder()}
 	// What levyan is to be told became of a workspace, for a deployment
 	// that bills (design 7.8).
 	var notices *levyan.Notices
@@ -432,9 +434,9 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	}
 	ungated := domain.New(base, drv, deps)
 
-	s = &Server{Db: db, Ent: client, Drv: drv, Dialect: dialect, Watch: w, Walled: stacked, Ungated: ungated, Base: base, Deps: deps, Identity: people, Search: engine, Notices: notices}
+	s = &Server{Db: db, Ent: client, Drv: drv, Dialect: dialect, Watch: w, Walled: stacked, Ungated: ungated, Base: base, Deps: deps, Identity: people, Searcher: searcher, Notices: notices}
 	s.Contents = func() (audit.Contents, error) { return content, nil }
-	deps.Finder = engine
+	deps.Finder = searcher.Engine()
 	// Who somebody roster vouched for is here: a member, made the first time
 	// they sign in (D85), and taken up again by one ended here (D88).
 	s.Members = tenancy.Members{Base: base, Drv: drv, People: people, Audit: content}
@@ -544,25 +546,6 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	if c.App.Retention.Apply {
 		s.Spin = append(s.Spin, domain.Expirer{Server: base, Drv: drv, Deps: deps, Every: c.App.Retention.Every})
 	}
-	if s.Search != nil {
-		// What the queue's recorder wrote down, into the index (D31), by
-		// payday's loop under the lease; it makes the index itself when there
-		// is none, or one of another shape.
-		s.Index = &search.Indexer{
-			Queue:  pd.SearchQueue(client),
-			Rows:   pd.SearchRows(client),
-			Engine: s.Search,
-			Shape:  search.ShapeOf(pd.SearchNames),
-			Log:    log.From(ctx),
-		}
-		s.Spin = append(s.Spin, s.Index)
-		s.Fresh = &search.Fresh{Indexer: *s.Index}
-	} else {
-		// With no engine, each process says so on the queue -- a loop of its
-		// own, not leased -- so that an engine named later makes its index
-		// again.
-		s.Spin = append(s.Spin, search.Unkept{Queue: pd.SearchQueue(client), Log: log.From(ctx)})
-	}
 	if c.Watch.Outbox && b != nil {
 		// The loop that makes an event durable. It is not a layer and not a
 		// method on any server -- `spin.Run` finds it in whatever is handed
@@ -621,11 +604,14 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	// are asked whether or not the windows may destroy: a hold outweighs an
 	// erasure either way.
 	s.Trail = p
-	// The same lease keeps a reindex an operator asks for apart from the
-	// loop's own (`search.ReindexName`).
-	if s.Index != nil {
-		s.Index.Lease = p.Lease
-	}
+	// What the queue's recorder wrote down, into the index (D31), by
+	// payday's loop under the lease; it makes the index itself when there is
+	// none, or one of another shape. The same lease keeps a reindex an
+	// operator asks for apart from the loop's own (`search.ReindexName`).
+	// With no engine, each process says so on the queue instead -- a loop of
+	// its own, not leased -- so that an engine named later makes its index
+	// again.
+	s.Spin = append(s.Spin, s.Loops(p.Lease)...)
 	s.Trail.Tenants = retention.Trail(client, p, RetentionDefaults(c, p))
 	// After the trail's policy, which a destroy purges by.
 	s.Closing = closing.Closing{
@@ -706,7 +692,9 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 // Close gives back what Build took: the search engine's client, levyan's
 // connection, roster, the Watch's broker and the database.
 func (s *Server) Close() error {
-	closeEngine(s.Search)
+	if s.Searcher != nil {
+		closeEngine(s.Engine())
+	}
 	return errors.Join(s.Levyan.Close(), s.Identity.Close(), s.Watch.Close(), s.Db.Close())
 }
 
@@ -854,11 +842,10 @@ func (s *Server) Grpc(ctx context.Context, c Config, opts ...grpc.ServerOption) 
 		With(s.accessed().Interceptor()).
 		With(gate.Interceptor(s.Policy)).
 		With(s.Watch.Interceptor())
-	if s.Fresh != nil {
-		// What a call wrote, searchable once it answers (D31): payday's,
-		// inside the gate and the watch's interceptor.
-		chain = chain.WithUnary(s.Fresh.Unary())
-	}
+	// What a call wrote, searchable once it answers (D31): payday's,
+	// inside the gate and the watch's interceptor, and nothing with no
+	// engine.
+	chain = chain.WithUnary(s.Unary()...)
 	chain = chain.WithUnary(grpcx.ClosedUnary(c.Server.Closed()))
 
 	os := append(opts, chain.ServerOptions()...)
@@ -930,7 +917,7 @@ func (s *Server) serveHttp(ctx context.Context, c Config, g *grpc.Server) (func(
 		return func() {}, nil
 	}
 
-	h, err := web.New(c.Server.Http, g)
+	h, err := web.New(c.Server, g)
 	if err != nil {
 		return nil, err
 	}

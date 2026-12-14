@@ -21,6 +21,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -166,6 +167,22 @@ func (s AssetServiceServer) image(v *loft.Asset) *loft.Asset {
 		}
 	}
 	return out
+}
+func (s AssetServiceServer) stamp(ctx context.Context, p predicate.Asset) (time.Time, error) {
+	q := s.Db.Asset.Query().Where(p).Select(entAsset.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -484,11 +501,7 @@ func (s assetAddRuled) AddMany(ctx context.Context, req *loft.AssetAddManyReques
 }
 
 func (s AssetServiceServer) Get(ctx context.Context, req *loft.AssetGetRequest) (*loft.Asset, error) {
-	p, err := AssetPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := AssetPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -734,6 +747,25 @@ var assetOrmEntity = ormpatch.MustEntityOf(loft.File_loft_asset_proto, "Asset")
 var assetPatchColumns = entpatch.Columns{
 	1: entAsset.FieldId, 2: entAsset.TenantColumn, 5: entAsset.FieldName, 6: entAsset.FieldDesc, 7: entAsset.FieldLabels, 8: entAsset.FieldKind, 9: entAsset.TypeColumn, 10: entAsset.ModelColumn, 11: entAsset.FieldTag, 12: entAsset.FieldSerial, 13: entAsset.FieldDateUpdated, 14: entAsset.FieldDateErased, 15: entAsset.FieldDateCreated, 16: entAsset.FieldStatus, 17: entAsset.FieldCondition, 18: entAsset.FieldParentId, 19: entAsset.FieldPlacementMode, 20: entAsset.FieldSlot, 21: entAsset.CustodianColumn, 22: entAsset.FieldAttributes, 23: entAsset.FieldDateAcquired, 24: entAsset.FieldDateDisposed, 25: entAsset.FieldContentVersion}
 
+func (s AssetServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.AssetRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return AssetGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := AssetPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Asset.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Asset not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s AssetServiceServer) apply(ctx context.Context, ref *loft.AssetRef, doc *patchpb.Patch, by string) (*loft.Asset, error) {
 	plan := &ormpatch.Plan{Entity: assetOrmEntity}
 	if doc != nil {
@@ -772,7 +804,7 @@ func (s AssetServiceServer) apply(ctx context.Context, ref *loft.AssetRef, doc *
 	st := s
 	st.Db = tx.Db
 
-	k, err := AssetGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -819,7 +851,11 @@ func (s AssetServiceServer) apply(ctx context.Context, ref *loft.AssetRef, doc *
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -874,16 +910,12 @@ func (s AssetServiceServer) Erase(ctx context.Context, req *loft.AssetRef) (*lof
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := AssetPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := AssetPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -917,10 +949,14 @@ func (s AssetServiceServer) Erase(ctx context.Context, req *loft.AssetRef) (*lof
 		p = entAsset.And(p, entAsset.IdEQ(v.Id))
 	}
 
+	at, err := st.stamp(ctx, p)
+	if err != nil {
+		return nil, err
+	}
 	tx.Writing()
 	u := st.Db.Asset.Update().Where(p)
-	u.SetDateErased(st.now())
-	u.SetDateUpdated(st.now())
+	u.SetDateErased(at)
+	u.SetDateUpdated(at)
 	n, err := u.Save(ctx)
 	if err != nil {
 		return nil, err
@@ -985,6 +1021,30 @@ func pickAsset(req *loft.AssetRef) (predicate.Asset, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// AssetPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Asset is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func AssetPickWithin(ctx context.Context, scope Scope, req *loft.AssetRef) (predicate.Asset, error) {
+	p, err := AssetPick(req)
+	if err != nil {
+		return nil, err
+	}
+	switch req.WhichKey() {
+	case loft.AssetRef_Tag_case:
+		k := req.GetTag()
+		ps := []predicate.Asset{}
+		ps = append(ps, entAsset.TagEQ(k.GetTag()))
+		if p, err := TenantPickWithin(ctx, scope, k.GetTenant()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entAsset.HasTenantWith(p))
+		}
+		p = entAsset.And(ps...)
+	}
+	return AssetNarrow(ctx, scope, p)
 }
 
 type TreeLockServiceServer struct {
@@ -1196,6 +1256,22 @@ func (s LabelServiceServer) image(v *loft.Label) *loft.Label {
 	}
 	return out
 }
+func (s LabelServiceServer) stamp(ctx context.Context, p predicate.Label) (time.Time, error) {
+	q := s.Db.Label.Query().Where(p).Select(entLabel.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
+}
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
 // and what the answer says about its edges. Add and AddMany both write
@@ -1344,11 +1420,7 @@ func (s labelAddRuled) Add(ctx context.Context, req *loft.LabelAddRequest) (*lof
 }
 
 func (s LabelServiceServer) Get(ctx context.Context, req *loft.LabelGetRequest) (*loft.Label, error) {
-	p, err := LabelPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := LabelPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -1500,6 +1572,25 @@ var labelOrmEntity = ormpatch.MustEntityOf(loft.File_loft_asset_proto, "Label")
 var labelPatchColumns = entpatch.Columns{
 	1: entLabel.FieldId, 2: entLabel.TenantColumn, 9: entLabel.FieldSubjectId, 10: entLabel.FieldState, 11: entLabel.FieldDateBound, 12: entLabel.FieldDatePrinted, 13: entLabel.FieldDateUpdated, 14: entLabel.FieldDateErased, 15: entLabel.FieldDateCreated, 16: entLabel.FieldBatch, 17: entLabel.FieldCode}
 
+func (s LabelServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.LabelRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return LabelGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := LabelPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Label.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Label not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s LabelServiceServer) apply(ctx context.Context, ref *loft.LabelRef, doc *patchpb.Patch, by string) (*loft.Label, error) {
 	plan := &ormpatch.Plan{Entity: labelOrmEntity}
 	if doc != nil {
@@ -1538,7 +1629,7 @@ func (s LabelServiceServer) apply(ctx context.Context, ref *loft.LabelRef, doc *
 	st := s
 	st.Db = tx.Db
 
-	k, err := LabelGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -1585,7 +1676,11 @@ func (s LabelServiceServer) apply(ctx context.Context, ref *loft.LabelRef, doc *
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -1640,16 +1735,12 @@ func (s LabelServiceServer) Erase(ctx context.Context, req *loft.LabelRef) (*lof
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := LabelPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := LabelPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1683,10 +1774,14 @@ func (s LabelServiceServer) Erase(ctx context.Context, req *loft.LabelRef) (*lof
 		p = entLabel.And(p, entLabel.IdEQ(v.Id))
 	}
 
+	at, err := st.stamp(ctx, p)
+	if err != nil {
+		return nil, err
+	}
 	tx.Writing()
 	u := st.Db.Label.Update().Where(p)
-	u.SetDateErased(st.now())
-	u.SetDateUpdated(st.now())
+	u.SetDateErased(at)
+	u.SetDateUpdated(at)
 	n, err := u.Save(ctx)
 	if err != nil {
 		return nil, err
@@ -1743,6 +1838,18 @@ func pickLabel(req *loft.LabelRef) (predicate.Label, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// LabelPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Label is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func LabelPickWithin(ctx context.Context, scope Scope, req *loft.LabelRef) (predicate.Label, error) {
+	p, err := LabelPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return LabelNarrow(ctx, scope, p)
 }
 
 type AttachmentServiceServer struct {
@@ -1837,6 +1944,22 @@ func (s AttachmentServiceServer) image(v *loft.Attachment) *loft.Attachment {
 		}
 	}
 	return out
+}
+func (s AttachmentServiceServer) stamp(ctx context.Context, p predicate.Attachment) (time.Time, error) {
+	q := s.Db.Attachment.Query().Where(p).Select(entAttachment.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -1978,11 +2101,7 @@ func (s attachmentAddRuled) Add(ctx context.Context, req *loft.AttachmentAddRequ
 }
 
 func (s AttachmentServiceServer) Get(ctx context.Context, req *loft.AttachmentGetRequest) (*loft.Attachment, error) {
-	p, err := AttachmentPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := AttachmentPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -2134,6 +2253,25 @@ var attachmentOrmEntity = ormpatch.MustEntityOf(loft.File_loft_asset_proto, "Att
 var attachmentPatchColumns = entpatch.Columns{
 	1: entAttachment.FieldId, 2: entAttachment.TenantColumn, 5: entAttachment.FieldName, 8: entAttachment.FieldSubjectId, 9: entAttachment.FieldObjectKey, 10: entAttachment.FieldSizeBytes, 11: entAttachment.FieldContentType, 12: entAttachment.FieldSha256, 13: entAttachment.FieldDateUpdated, 14: entAttachment.FieldDateErased, 15: entAttachment.FieldDateCreated}
 
+func (s AttachmentServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.AttachmentRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return AttachmentGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := AttachmentPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Attachment.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Attachment not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s AttachmentServiceServer) apply(ctx context.Context, ref *loft.AttachmentRef, doc *patchpb.Patch, by string) (*loft.Attachment, error) {
 	plan := &ormpatch.Plan{Entity: attachmentOrmEntity}
 	if doc != nil {
@@ -2172,7 +2310,7 @@ func (s AttachmentServiceServer) apply(ctx context.Context, ref *loft.Attachment
 	st := s
 	st.Db = tx.Db
 
-	k, err := AttachmentGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -2219,7 +2357,11 @@ func (s AttachmentServiceServer) apply(ctx context.Context, ref *loft.Attachment
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -2274,16 +2416,12 @@ func (s AttachmentServiceServer) Erase(ctx context.Context, req *loft.Attachment
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := AttachmentPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := AttachmentPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -2317,10 +2455,14 @@ func (s AttachmentServiceServer) Erase(ctx context.Context, req *loft.Attachment
 		p = entAttachment.And(p, entAttachment.IdEQ(v.Id))
 	}
 
+	at, err := st.stamp(ctx, p)
+	if err != nil {
+		return nil, err
+	}
 	tx.Writing()
 	u := st.Db.Attachment.Update().Where(p)
-	u.SetDateErased(st.now())
-	u.SetDateUpdated(st.now())
+	u.SetDateErased(at)
+	u.SetDateUpdated(at)
 	n, err := u.Save(ctx)
 	if err != nil {
 		return nil, err
@@ -2375,4 +2517,16 @@ func pickAttachment(req *loft.AttachmentRef) (predicate.Attachment, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// AttachmentPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Attachment is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func AttachmentPickWithin(ctx context.Context, scope Scope, req *loft.AttachmentRef) (predicate.Attachment, error) {
+	p, err := AttachmentPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return AttachmentNarrow(ctx, scope, p)
 }

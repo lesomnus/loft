@@ -20,6 +20,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -134,6 +135,22 @@ func (s CustodyServiceServer) image(v *loft.Custody) *loft.Custody {
 		}
 	}
 	return out
+}
+func (s CustodyServiceServer) stamp(ctx context.Context, p predicate.Custody) (time.Time, error) {
+	q := s.Db.Custody.Query().Where(p).Select(entCustody.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -305,11 +322,7 @@ func (s custodyAddRuled) Add(ctx context.Context, req *loft.CustodyAddRequest) (
 }
 
 func (s CustodyServiceServer) Get(ctx context.Context, req *loft.CustodyGetRequest) (*loft.Custody, error) {
-	p, err := CustodyPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := CustodyPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -488,6 +501,25 @@ var custodyOrmEntity = ormpatch.MustEntityOf(loft.File_loft_custody_proto, "Cust
 var custodyPatchColumns = entpatch.Columns{
 	1: entCustody.FieldId, 2: entCustody.TenantColumn, 6: entCustody.FieldDesc, 8: entCustody.PartyColumn, 9: entCustody.FieldKind, 10: entCustody.FieldStatus, 11: entCustody.FieldDateIssued, 12: entCustody.FieldDateDue, 13: entCustody.FieldDateUpdated, 14: entCustody.FieldDateErased, 15: entCustody.FieldDateCreated, 16: entCustody.FieldDateAcknowledged, 17: entCustody.FieldDateReturned, 18: entCustody.FieldReservationId, 19: entCustody.FieldIssuedBy, 20: entCustody.FieldOverdueNoticed}
 
+func (s CustodyServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.CustodyRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return CustodyGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := CustodyPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Custody.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Custody not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s CustodyServiceServer) apply(ctx context.Context, ref *loft.CustodyRef, doc *patchpb.Patch, by string) (*loft.Custody, error) {
 	plan := &ormpatch.Plan{Entity: custodyOrmEntity}
 	if doc != nil {
@@ -526,7 +558,7 @@ func (s CustodyServiceServer) apply(ctx context.Context, ref *loft.CustodyRef, d
 	st := s
 	st.Db = tx.Db
 
-	k, err := CustodyGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -573,7 +605,11 @@ func (s CustodyServiceServer) apply(ctx context.Context, ref *loft.CustodyRef, d
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -628,16 +664,12 @@ func (s CustodyServiceServer) Erase(ctx context.Context, req *loft.CustodyRef) (
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := CustodyPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := CustodyPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -671,10 +703,14 @@ func (s CustodyServiceServer) Erase(ctx context.Context, req *loft.CustodyRef) (
 		p = entCustody.And(p, entCustody.IdEQ(v.Id))
 	}
 
+	at, err := st.stamp(ctx, p)
+	if err != nil {
+		return nil, err
+	}
 	tx.Writing()
 	u := st.Db.Custody.Update().Where(p)
-	u.SetDateErased(st.now())
-	u.SetDateUpdated(st.now())
+	u.SetDateErased(at)
+	u.SetDateUpdated(at)
 	n, err := u.Save(ctx)
 	if err != nil {
 		return nil, err
@@ -729,6 +765,18 @@ func pickCustody(req *loft.CustodyRef) (predicate.Custody, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// CustodyPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Custody is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func CustodyPickWithin(ctx context.Context, scope Scope, req *loft.CustodyRef) (predicate.Custody, error) {
+	p, err := CustodyPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return CustodyNarrow(ctx, scope, p)
 }
 
 type CustodyLineServiceServer struct {
@@ -861,6 +909,22 @@ func (s CustodyLineServiceServer) image(v *loft.CustodyLine) *loft.CustodyLine {
 		}
 	}
 	return out
+}
+func (s CustodyLineServiceServer) stamp(ctx context.Context, p predicate.CustodyLine) (time.Time, error) {
+	q := s.Db.CustodyLine.Query().Where(p).Select(entCustodyLine.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -1032,11 +1096,7 @@ func (s custodyLineAddRuled) Add(ctx context.Context, req *loft.CustodyLineAddRe
 }
 
 func (s CustodyLineServiceServer) Get(ctx context.Context, req *loft.CustodyLineGetRequest) (*loft.CustodyLine, error) {
-	p, err := CustodyLinePick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := CustodyLinePickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -1230,6 +1290,25 @@ var custodyLineOrmEntity = ormpatch.MustEntityOf(loft.File_loft_custody_proto, "
 var custodyLinePatchColumns = entpatch.Columns{
 	1: entCustodyLine.FieldId, 2: entCustodyLine.TenantColumn, 8: entCustodyLine.CustodyColumn, 9: entCustodyLine.AssetColumn, 10: entCustodyLine.StockColumn, 11: entCustodyLine.FieldQuantity, 12: entCustodyLine.FieldReturnedQuantity, 13: entCustodyLine.FieldDateUpdated, 15: entCustodyLine.FieldDateCreated, 16: entCustodyLine.FieldDateOut, 17: entCustodyLine.FieldDateReturned, 18: entCustodyLine.FieldConditionOut, 19: entCustodyLine.FieldConditionIn}
 
+func (s CustodyLineServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.CustodyLineRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return CustodyLineGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := CustodyLinePickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.CustodyLine.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "CustodyLine not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s CustodyLineServiceServer) apply(ctx context.Context, ref *loft.CustodyLineRef, doc *patchpb.Patch, by string) (*loft.CustodyLine, error) {
 	plan := &ormpatch.Plan{Entity: custodyLineOrmEntity}
 	if doc != nil {
@@ -1268,7 +1347,7 @@ func (s CustodyLineServiceServer) apply(ctx context.Context, ref *loft.CustodyLi
 	st := s
 	st.Db = tx.Db
 
-	k, err := CustodyLineGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -1315,7 +1394,11 @@ func (s CustodyLineServiceServer) apply(ctx context.Context, ref *loft.CustodyLi
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -1370,11 +1453,7 @@ func (s CustodyLineServiceServer) Erase(ctx context.Context, req *loft.CustodyLi
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := CustodyLinePick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := CustodyLinePickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -1453,4 +1532,16 @@ func CustodyLinePick(req *loft.CustodyLineRef) (predicate.CustodyLine, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// CustodyLinePickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a CustodyLine is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func CustodyLinePickWithin(ctx context.Context, scope Scope, req *loft.CustodyLineRef) (predicate.CustodyLine, error) {
+	p, err := CustodyLinePick(req)
+	if err != nil {
+		return nil, err
+	}
+	return CustodyLineNarrow(ctx, scope, p)
 }

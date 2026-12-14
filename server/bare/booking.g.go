@@ -20,6 +20,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -136,6 +137,22 @@ func (s BookableServiceServer) image(v *loft.Bookable) *loft.Bookable {
 		}
 	}
 	return out
+}
+func (s BookableServiceServer) stamp(ctx context.Context, p predicate.Bookable) (time.Time, error) {
+	q := s.Db.Bookable.Query().Where(p).Select(entBookable.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -289,11 +306,7 @@ func (s bookableAddRuled) Add(ctx context.Context, req *loft.BookableAddRequest)
 }
 
 func (s BookableServiceServer) Get(ctx context.Context, req *loft.BookableGetRequest) (*loft.Bookable, error) {
-	p, err := BookablePick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := BookablePickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -478,6 +491,25 @@ var bookableOrmEntity = ormpatch.MustEntityOf(loft.File_loft_booking_proto, "Boo
 var bookablePatchColumns = entpatch.Columns{
 	1: entBookable.FieldId, 2: entBookable.TenantColumn, 8: entBookable.AssetColumn, 9: entBookable.FieldTimezone, 10: entBookable.FieldHours, 11: entBookable.FieldBufferBefore, 12: entBookable.FieldBufferAfter, 13: entBookable.FieldDateUpdated, 14: entBookable.FieldDateErased, 15: entBookable.FieldDateCreated, 16: entBookable.FieldApproval, 17: entBookable.FieldMinMinutes, 18: entBookable.FieldMaxMinutes, 19: entBookable.FieldHorizonDays, 20: entBookable.FieldUnits, 21: entBookable.FieldExclusiveGroup, 22: entBookable.FieldScheduleVersion, 23: entBookable.FieldEnabled}
 
+func (s BookableServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.BookableRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return BookableGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := BookablePickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Bookable.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Bookable not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s BookableServiceServer) apply(ctx context.Context, ref *loft.BookableRef, doc *patchpb.Patch, by string) (*loft.Bookable, error) {
 	plan := &ormpatch.Plan{Entity: bookableOrmEntity}
 	if doc != nil {
@@ -516,7 +548,7 @@ func (s BookableServiceServer) apply(ctx context.Context, ref *loft.BookableRef,
 	st := s
 	st.Db = tx.Db
 
-	k, err := BookableGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -563,7 +595,11 @@ func (s BookableServiceServer) apply(ctx context.Context, ref *loft.BookableRef,
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -618,16 +654,12 @@ func (s BookableServiceServer) Erase(ctx context.Context, req *loft.BookableRef)
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := BookablePick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := BookablePickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -661,10 +693,14 @@ func (s BookableServiceServer) Erase(ctx context.Context, req *loft.BookableRef)
 		p = entBookable.And(p, entBookable.IdEQ(v.Id))
 	}
 
+	at, err := st.stamp(ctx, p)
+	if err != nil {
+		return nil, err
+	}
 	tx.Writing()
 	u := st.Db.Bookable.Update().Where(p)
-	u.SetDateErased(st.now())
-	u.SetDateUpdated(st.now())
+	u.SetDateErased(at)
+	u.SetDateUpdated(at)
 	n, err := u.Save(ctx)
 	if err != nil {
 		return nil, err
@@ -728,6 +764,29 @@ func pickBookable(req *loft.BookableRef) (predicate.Bookable, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// BookablePickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Bookable is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func BookablePickWithin(ctx context.Context, scope Scope, req *loft.BookableRef) (predicate.Bookable, error) {
+	p, err := BookablePick(req)
+	if err != nil {
+		return nil, err
+	}
+	switch req.WhichKey() {
+	case loft.BookableRef_Asset_case:
+		k := req.GetAsset()
+		ps := []predicate.Bookable{}
+		if p, err := AssetPickWithin(ctx, scope, k.GetAsset()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entBookable.HasAssetWith(p))
+		}
+		p = entBookable.And(ps...)
+	}
+	return BookableNarrow(ctx, scope, p)
 }
 
 type ReservationServiceServer struct {
@@ -836,6 +895,22 @@ func (s ReservationServiceServer) image(v *loft.Reservation) *loft.Reservation {
 		}
 	}
 	return out
+}
+func (s ReservationServiceServer) stamp(ctx context.Context, p predicate.Reservation) (time.Time, error) {
+	q := s.Db.Reservation.Query().Where(p).Select(entReservation.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -1016,11 +1091,7 @@ func (s reservationAddRuled) Add(ctx context.Context, req *loft.ReservationAddRe
 }
 
 func (s ReservationServiceServer) Get(ctx context.Context, req *loft.ReservationGetRequest) (*loft.Reservation, error) {
-	p, err := ReservationPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := ReservationPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -1202,6 +1273,25 @@ var reservationOrmEntity = ormpatch.MustEntityOf(loft.File_loft_booking_proto, "
 var reservationPatchColumns = entpatch.Columns{
 	1: entReservation.FieldId, 2: entReservation.TenantColumn, 5: entReservation.FieldName, 6: entReservation.FieldDesc, 8: entReservation.PartyColumn, 9: entReservation.FieldRequestedBy, 10: entReservation.FieldStatus, 11: entReservation.FieldDateStart, 12: entReservation.FieldDateEnd, 13: entReservation.FieldDateUpdated, 14: entReservation.FieldDateErased, 15: entReservation.FieldDateCreated, 16: entReservation.FieldDateExpired, 17: entReservation.FieldRrule, 18: entReservation.FieldSeriesId, 19: entReservation.FieldDecidedBy, 20: entReservation.FieldDateCheckedIn}
 
+func (s ReservationServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.ReservationRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return ReservationGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := ReservationPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Reservation.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Reservation not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s ReservationServiceServer) apply(ctx context.Context, ref *loft.ReservationRef, doc *patchpb.Patch, by string) (*loft.Reservation, error) {
 	plan := &ormpatch.Plan{Entity: reservationOrmEntity}
 	if doc != nil {
@@ -1240,7 +1330,7 @@ func (s ReservationServiceServer) apply(ctx context.Context, ref *loft.Reservati
 	st := s
 	st.Db = tx.Db
 
-	k, err := ReservationGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -1287,7 +1377,11 @@ func (s ReservationServiceServer) apply(ctx context.Context, ref *loft.Reservati
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -1342,16 +1436,12 @@ func (s ReservationServiceServer) Erase(ctx context.Context, req *loft.Reservati
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := ReservationPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := ReservationPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1385,10 +1475,14 @@ func (s ReservationServiceServer) Erase(ctx context.Context, req *loft.Reservati
 		p = entReservation.And(p, entReservation.IdEQ(v.Id))
 	}
 
+	at, err := st.stamp(ctx, p)
+	if err != nil {
+		return nil, err
+	}
 	tx.Writing()
 	u := st.Db.Reservation.Update().Where(p)
-	u.SetDateErased(st.now())
-	u.SetDateUpdated(st.now())
+	u.SetDateErased(at)
+	u.SetDateUpdated(at)
 	n, err := u.Save(ctx)
 	if err != nil {
 		return nil, err
@@ -1443,6 +1537,18 @@ func pickReservation(req *loft.ReservationRef) (predicate.Reservation, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// ReservationPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Reservation is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func ReservationPickWithin(ctx context.Context, scope Scope, req *loft.ReservationRef) (predicate.Reservation, error) {
+	p, err := ReservationPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return ReservationNarrow(ctx, scope, p)
 }
 
 type ReservationItemServiceServer struct {
@@ -1561,6 +1667,22 @@ func (s ReservationItemServiceServer) image(v *loft.ReservationItem) *loft.Reser
 		}
 	}
 	return out
+}
+func (s ReservationItemServiceServer) stamp(ctx context.Context, p predicate.ReservationItem) (time.Time, error) {
+	q := s.Db.ReservationItem.Query().Where(p).Select(entReservationItem.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -1709,11 +1831,7 @@ func (s reservationItemAddRuled) Add(ctx context.Context, req *loft.ReservationI
 }
 
 func (s ReservationItemServiceServer) Get(ctx context.Context, req *loft.ReservationItemGetRequest) (*loft.ReservationItem, error) {
-	p, err := ReservationItemPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := ReservationItemPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -1877,6 +1995,25 @@ var reservationItemOrmEntity = ormpatch.MustEntityOf(loft.File_loft_booking_prot
 var reservationItemPatchColumns = entpatch.Columns{
 	1: entReservationItem.FieldId, 2: entReservationItem.TenantColumn, 8: entReservationItem.ReservationColumn, 9: entReservationItem.ResourceColumn, 10: entReservationItem.FieldUnits, 13: entReservationItem.FieldDateUpdated, 15: entReservationItem.FieldDateCreated}
 
+func (s ReservationItemServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.ReservationItemRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return ReservationItemGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := ReservationItemPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.ReservationItem.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "ReservationItem not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s ReservationItemServiceServer) apply(ctx context.Context, ref *loft.ReservationItemRef, doc *patchpb.Patch, by string) (*loft.ReservationItem, error) {
 	plan := &ormpatch.Plan{Entity: reservationItemOrmEntity}
 	if doc != nil {
@@ -1915,7 +2052,7 @@ func (s ReservationItemServiceServer) apply(ctx context.Context, ref *loft.Reser
 	st := s
 	st.Db = tx.Db
 
-	k, err := ReservationItemGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -1962,7 +2099,11 @@ func (s ReservationItemServiceServer) apply(ctx context.Context, ref *loft.Reser
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -2017,11 +2158,7 @@ func (s ReservationItemServiceServer) Erase(ctx context.Context, req *loft.Reser
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := ReservationItemPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := ReservationItemPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -2100,6 +2237,18 @@ func ReservationItemPick(req *loft.ReservationItemRef) (predicate.ReservationIte
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// ReservationItemPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a ReservationItem is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func ReservationItemPickWithin(ctx context.Context, scope Scope, req *loft.ReservationItemRef) (predicate.ReservationItem, error) {
+	p, err := ReservationItemPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return ReservationItemNarrow(ctx, scope, p)
 }
 
 type AllocationServiceServer struct {
@@ -2204,6 +2353,22 @@ func (s AllocationServiceServer) image(v *loft.Allocation) *loft.Allocation {
 		}
 	}
 	return out
+}
+func (s AllocationServiceServer) stamp(ctx context.Context, p predicate.Allocation) (time.Time, error) {
+	q := s.Db.Allocation.Query().Where(p).Select(entAllocation.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -2364,11 +2529,7 @@ func (s allocationAddRuled) Add(ctx context.Context, req *loft.AllocationAddRequ
 }
 
 func (s AllocationServiceServer) Get(ctx context.Context, req *loft.AllocationGetRequest) (*loft.Allocation, error) {
-	p, err := AllocationPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := AllocationPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -2535,6 +2696,25 @@ var allocationOrmEntity = ormpatch.MustEntityOf(loft.File_loft_booking_proto, "A
 var allocationPatchColumns = entpatch.Columns{
 	1: entAllocation.FieldId, 2: entAllocation.TenantColumn, 8: entAllocation.ResourceColumn, 9: entAllocation.FieldKind, 10: entAllocation.FieldRefId, 11: entAllocation.FieldDateStart, 12: entAllocation.FieldDateEnd, 13: entAllocation.FieldDateUpdated, 15: entAllocation.FieldDateCreated, 16: entAllocation.FieldBlocking, 17: entAllocation.FieldExclusive, 18: entAllocation.FieldUnits}
 
+func (s AllocationServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.AllocationRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return AllocationGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := AllocationPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Allocation.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Allocation not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s AllocationServiceServer) apply(ctx context.Context, ref *loft.AllocationRef, doc *patchpb.Patch, by string) (*loft.Allocation, error) {
 	plan := &ormpatch.Plan{Entity: allocationOrmEntity}
 	if doc != nil {
@@ -2573,7 +2753,7 @@ func (s AllocationServiceServer) apply(ctx context.Context, ref *loft.Allocation
 	st := s
 	st.Db = tx.Db
 
-	k, err := AllocationGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -2620,7 +2800,11 @@ func (s AllocationServiceServer) apply(ctx context.Context, ref *loft.Allocation
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -2675,11 +2859,7 @@ func (s AllocationServiceServer) Erase(ctx context.Context, req *loft.Allocation
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := AllocationPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := AllocationPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -2758,4 +2938,16 @@ func AllocationPick(req *loft.AllocationRef) (predicate.Allocation, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// AllocationPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Allocation is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func AllocationPickWithin(ctx context.Context, scope Scope, req *loft.AllocationRef) (predicate.Allocation, error) {
+	p, err := AllocationPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return AllocationNarrow(ctx, scope, p)
 }

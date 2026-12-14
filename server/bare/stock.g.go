@@ -20,6 +20,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -148,6 +149,22 @@ func (s StockServiceServer) image(v *loft.Stock) *loft.Stock {
 		}
 	}
 	return out
+}
+func (s StockServiceServer) stamp(ctx context.Context, p predicate.Stock) (time.Time, error) {
+	q := s.Db.Stock.Query().Where(p).Select(entStock.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -302,11 +319,7 @@ func (s stockAddRuled) Add(ctx context.Context, req *loft.StockAddRequest) (*lof
 }
 
 func (s StockServiceServer) Get(ctx context.Context, req *loft.StockGetRequest) (*loft.Stock, error) {
-	p, err := StockPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := StockPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -485,6 +498,25 @@ var stockOrmEntity = ormpatch.MustEntityOf(loft.File_loft_stock_proto, "Stock")
 var stockPatchColumns = entpatch.Columns{
 	1: entStock.FieldId, 2: entStock.TenantColumn, 5: entStock.FieldName, 7: entStock.FieldLabels, 8: entStock.ModelColumn, 9: entStock.SpaceColumn, 10: entStock.FieldQuantity, 11: entStock.FieldThreshold, 12: entStock.FieldUnit, 13: entStock.FieldDateUpdated, 14: entStock.FieldDateErased, 15: entStock.FieldDateCreated}
 
+func (s StockServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.StockRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return StockGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := StockPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Stock.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Stock not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s StockServiceServer) apply(ctx context.Context, ref *loft.StockRef, doc *patchpb.Patch, by string) (*loft.Stock, error) {
 	plan := &ormpatch.Plan{Entity: stockOrmEntity}
 	if doc != nil {
@@ -523,7 +555,7 @@ func (s StockServiceServer) apply(ctx context.Context, ref *loft.StockRef, doc *
 	st := s
 	st.Db = tx.Db
 
-	k, err := StockGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -570,7 +602,11 @@ func (s StockServiceServer) apply(ctx context.Context, ref *loft.StockRef, doc *
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -625,16 +661,12 @@ func (s StockServiceServer) Erase(ctx context.Context, req *loft.StockRef) (*lof
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := StockPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := StockPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -668,10 +700,14 @@ func (s StockServiceServer) Erase(ctx context.Context, req *loft.StockRef) (*lof
 		p = entStock.And(p, entStock.IdEQ(v.Id))
 	}
 
+	at, err := st.stamp(ctx, p)
+	if err != nil {
+		return nil, err
+	}
 	tx.Writing()
 	u := st.Db.Stock.Update().Where(p)
-	u.SetDateErased(st.now())
-	u.SetDateUpdated(st.now())
+	u.SetDateErased(at)
+	u.SetDateUpdated(at)
 	n, err := u.Save(ctx)
 	if err != nil {
 		return nil, err
@@ -726,6 +762,18 @@ func pickStock(req *loft.StockRef) (predicate.Stock, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// StockPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Stock is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func StockPickWithin(ctx context.Context, scope Scope, req *loft.StockRef) (predicate.Stock, error) {
+	p, err := StockPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return StockNarrow(ctx, scope, p)
 }
 
 type StockMovementServiceServer struct {
@@ -830,6 +878,22 @@ func (s StockMovementServiceServer) image(v *loft.StockMovement) *loft.StockMove
 		}
 	}
 	return out
+}
+func (s StockMovementServiceServer) stamp(ctx context.Context, p predicate.StockMovement) (time.Time, error) {
+	q := s.Db.StockMovement.Query().Where(p).Select(entStockMovement.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -989,11 +1053,7 @@ func (s stockMovementAddRuled) Add(ctx context.Context, req *loft.StockMovementA
 }
 
 func (s StockMovementServiceServer) Get(ctx context.Context, req *loft.StockMovementGetRequest) (*loft.StockMovement, error) {
-	p, err := StockMovementPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := StockMovementPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -1157,6 +1217,25 @@ var stockMovementOrmEntity = ormpatch.MustEntityOf(loft.File_loft_stock_proto, "
 var stockMovementPatchColumns = entpatch.Columns{
 	1: entStockMovement.FieldId, 2: entStockMovement.TenantColumn, 8: entStockMovement.StockColumn, 9: entStockMovement.FieldDelta, 10: entStockMovement.FieldReason, 11: entStockMovement.FieldRefId, 12: entStockMovement.FieldDateOccurred, 13: entStockMovement.FieldDateUpdated, 15: entStockMovement.FieldDateCreated, 16: entStockMovement.FieldEventId, 17: entStockMovement.FieldBalance}
 
+func (s StockMovementServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.StockMovementRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return StockMovementGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := StockMovementPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.StockMovement.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "StockMovement not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s StockMovementServiceServer) apply(ctx context.Context, ref *loft.StockMovementRef, doc *patchpb.Patch, by string) (*loft.StockMovement, error) {
 	plan := &ormpatch.Plan{Entity: stockMovementOrmEntity}
 	if doc != nil {
@@ -1195,7 +1274,7 @@ func (s StockMovementServiceServer) apply(ctx context.Context, ref *loft.StockMo
 	st := s
 	st.Db = tx.Db
 
-	k, err := StockMovementGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -1242,7 +1321,11 @@ func (s StockMovementServiceServer) apply(ctx context.Context, ref *loft.StockMo
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -1297,11 +1380,7 @@ func (s StockMovementServiceServer) Erase(ctx context.Context, req *loft.StockMo
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := StockMovementPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := StockMovementPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -1380,4 +1459,16 @@ func StockMovementPick(req *loft.StockMovementRef) (predicate.StockMovement, err
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// StockMovementPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a StockMovement is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func StockMovementPickWithin(ctx context.Context, scope Scope, req *loft.StockMovementRef) (predicate.StockMovement, error) {
+	p, err := StockMovementPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return StockMovementNarrow(ctx, scope, p)
 }

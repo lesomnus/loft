@@ -20,6 +20,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -145,6 +146,22 @@ func (s PlacementServiceServer) image(v *loft.Placement) *loft.Placement {
 		}
 	}
 	return out
+}
+func (s PlacementServiceServer) stamp(ctx context.Context, p predicate.Placement) (time.Time, error) {
+	q := s.Db.Placement.Query().Where(p).Select(entPlacement.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -447,11 +464,7 @@ func (s placementAddRuled) AddMany(ctx context.Context, req *loft.PlacementAddMa
 }
 
 func (s PlacementServiceServer) Get(ctx context.Context, req *loft.PlacementGetRequest) (*loft.Placement, error) {
-	p, err := PlacementPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := PlacementPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -639,6 +652,25 @@ var placementOrmEntity = ormpatch.MustEntityOf(loft.File_loft_history_proto, "Pl
 var placementPatchColumns = entpatch.Columns{
 	1: entPlacement.FieldId, 2: entPlacement.TenantColumn, 8: entPlacement.ChildColumn, 9: entPlacement.ParentColumn, 10: entPlacement.FieldMode, 11: entPlacement.FieldSlot, 12: entPlacement.FieldUFrom, 13: entPlacement.FieldDateUpdated, 15: entPlacement.FieldDateCreated, 16: entPlacement.FieldUTo, 17: entPlacement.FieldDateStart, 18: entPlacement.FieldDateEnd, 19: entPlacement.FieldEventId, 20: entPlacement.FieldDateSuperseded, 21: entPlacement.FieldSupersededBy}
 
+func (s PlacementServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.PlacementRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return PlacementGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := PlacementPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Placement.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Placement not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s PlacementServiceServer) apply(ctx context.Context, ref *loft.PlacementRef, doc *patchpb.Patch, by string) (*loft.Placement, error) {
 	plan := &ormpatch.Plan{Entity: placementOrmEntity}
 	if doc != nil {
@@ -677,7 +709,7 @@ func (s PlacementServiceServer) apply(ctx context.Context, ref *loft.PlacementRe
 	st := s
 	st.Db = tx.Db
 
-	k, err := PlacementGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -724,7 +756,11 @@ func (s PlacementServiceServer) apply(ctx context.Context, ref *loft.PlacementRe
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -779,11 +815,7 @@ func (s PlacementServiceServer) Erase(ctx context.Context, req *loft.PlacementRe
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := PlacementPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := PlacementPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -862,6 +894,18 @@ func PlacementPick(req *loft.PlacementRef) (predicate.Placement, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// PlacementPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Placement is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func PlacementPickWithin(ctx context.Context, scope Scope, req *loft.PlacementRef) (predicate.Placement, error) {
+	p, err := PlacementPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return PlacementNarrow(ctx, scope, p)
 }
 
 type LinkServiceServer struct {
@@ -980,6 +1024,22 @@ func (s LinkServiceServer) image(v *loft.Link) *loft.Link {
 		}
 	}
 	return out
+}
+func (s LinkServiceServer) stamp(ctx context.Context, p predicate.Link) (time.Time, error) {
+	q := s.Db.Link.Query().Where(p).Select(entLink.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -1155,11 +1215,7 @@ func (s linkAddRuled) Add(ctx context.Context, req *loft.LinkAddRequest) (*loft.
 }
 
 func (s LinkServiceServer) Get(ctx context.Context, req *loft.LinkGetRequest) (*loft.Link, error) {
-	p, err := LinkPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := LinkPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -1344,6 +1400,25 @@ var linkOrmEntity = ormpatch.MustEntityOf(loft.File_loft_history_proto, "Link")
 var linkPatchColumns = entpatch.Columns{
 	1: entLink.FieldId, 2: entLink.TenantColumn, 7: entLink.FieldLabels, 8: entLink.SourceColumn, 9: entLink.TargetColumn, 10: entLink.FieldKind, 11: entLink.FieldRequired, 13: entLink.FieldDateUpdated, 15: entLink.FieldDateCreated, 17: entLink.FieldDateStart, 18: entLink.FieldDateEnd, 19: entLink.FieldEventId, 20: entLink.FieldDateSuperseded, 21: entLink.FieldSupersededBy}
 
+func (s LinkServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.LinkRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return LinkGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := LinkPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Link.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Link not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s LinkServiceServer) apply(ctx context.Context, ref *loft.LinkRef, doc *patchpb.Patch, by string) (*loft.Link, error) {
 	plan := &ormpatch.Plan{Entity: linkOrmEntity}
 	if doc != nil {
@@ -1382,7 +1457,7 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *loft.LinkRef, doc *pa
 	st := s
 	st.Db = tx.Db
 
-	k, err := LinkGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -1429,7 +1504,11 @@ func (s LinkServiceServer) apply(ctx context.Context, ref *loft.LinkRef, doc *pa
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -1484,11 +1563,7 @@ func (s LinkServiceServer) Erase(ctx context.Context, req *loft.LinkRef) (*loft.
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := LinkPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := LinkPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -1567,6 +1642,18 @@ func LinkPick(req *loft.LinkRef) (predicate.Link, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// LinkPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Link is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func LinkPickWithin(ctx context.Context, scope Scope, req *loft.LinkRef) (predicate.Link, error) {
+	p, err := LinkPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return LinkNarrow(ctx, scope, p)
 }
 
 type StewardshipServiceServer struct {
@@ -1685,6 +1772,22 @@ func (s StewardshipServiceServer) image(v *loft.Stewardship) *loft.Stewardship {
 		}
 	}
 	return out
+}
+func (s StewardshipServiceServer) stamp(ctx context.Context, p predicate.Stewardship) (time.Time, error) {
+	q := s.Db.Stewardship.Query().Where(p).Select(entStewardship.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -1856,11 +1959,7 @@ func (s stewardshipAddRuled) Add(ctx context.Context, req *loft.StewardshipAddRe
 }
 
 func (s StewardshipServiceServer) Get(ctx context.Context, req *loft.StewardshipGetRequest) (*loft.Stewardship, error) {
-	p, err := StewardshipPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := StewardshipPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -2039,6 +2138,25 @@ var stewardshipOrmEntity = ormpatch.MustEntityOf(loft.File_loft_history_proto, "
 var stewardshipPatchColumns = entpatch.Columns{
 	1: entStewardship.FieldId, 2: entStewardship.TenantColumn, 8: entStewardship.AssetColumn, 9: entStewardship.PartyColumn, 10: entStewardship.FieldRole, 13: entStewardship.FieldDateUpdated, 15: entStewardship.FieldDateCreated, 17: entStewardship.FieldDateStart, 18: entStewardship.FieldDateEnd, 19: entStewardship.FieldEventId, 20: entStewardship.FieldDateSuperseded, 21: entStewardship.FieldSupersededBy}
 
+func (s StewardshipServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.StewardshipRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return StewardshipGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := StewardshipPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Stewardship.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Stewardship not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s StewardshipServiceServer) apply(ctx context.Context, ref *loft.StewardshipRef, doc *patchpb.Patch, by string) (*loft.Stewardship, error) {
 	plan := &ormpatch.Plan{Entity: stewardshipOrmEntity}
 	if doc != nil {
@@ -2077,7 +2195,7 @@ func (s StewardshipServiceServer) apply(ctx context.Context, ref *loft.Stewardsh
 	st := s
 	st.Db = tx.Db
 
-	k, err := StewardshipGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -2124,7 +2242,11 @@ func (s StewardshipServiceServer) apply(ctx context.Context, ref *loft.Stewardsh
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -2179,11 +2301,7 @@ func (s StewardshipServiceServer) Erase(ctx context.Context, req *loft.Stewardsh
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := StewardshipPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := StewardshipPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -2262,4 +2380,16 @@ func StewardshipPick(req *loft.StewardshipRef) (predicate.Stewardship, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// StewardshipPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Stewardship is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func StewardshipPickWithin(ctx context.Context, scope Scope, req *loft.StewardshipRef) (predicate.Stewardship, error) {
+	p, err := StewardshipPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return StewardshipNarrow(ctx, scope, p)
 }

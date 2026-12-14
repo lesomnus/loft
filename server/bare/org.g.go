@@ -21,6 +21,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -137,6 +138,22 @@ func (s PartyServiceServer) image(v *loft.Party) *loft.Party {
 		}
 	}
 	return out
+}
+func (s PartyServiceServer) stamp(ctx context.Context, p predicate.Party) (time.Time, error) {
+	q := s.Db.Party.Query().Where(p).Select(entParty.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		if s.Db.Dialect() != dialect.SQLite {
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -294,11 +311,7 @@ func (s partyAddRuled) Add(ctx context.Context, req *loft.PartyAddRequest) (*lof
 }
 
 func (s PartyServiceServer) Get(ctx context.Context, req *loft.PartyGetRequest) (*loft.Party, error) {
-	p, err := PartyPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := PartyPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -481,6 +494,25 @@ var partyOrmEntity = ormpatch.MustEntityOf(loft.File_loft_org_proto, "Party")
 var partyPatchColumns = entpatch.Columns{
 	1: entParty.FieldId, 2: entParty.TenantColumn, 5: entParty.FieldName, 6: entParty.FieldDesc, 7: entParty.FieldLabels, 8: entParty.FieldKind, 9: entParty.FieldParentId, 10: entParty.HolderColumn, 11: entParty.FieldEmail, 12: entParty.FieldPhone, 13: entParty.FieldDateUpdated, 14: entParty.FieldDateErased, 15: entParty.FieldDateCreated, 16: entParty.FieldCode}
 
+func (s PartyServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.PartyRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return PartyGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := PartyPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Party.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Party not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s PartyServiceServer) apply(ctx context.Context, ref *loft.PartyRef, doc *patchpb.Patch, by string) (*loft.Party, error) {
 	plan := &ormpatch.Plan{Entity: partyOrmEntity}
 	if doc != nil {
@@ -519,7 +551,7 @@ func (s PartyServiceServer) apply(ctx context.Context, ref *loft.PartyRef, doc *
 	st := s
 	st.Db = tx.Db
 
-	k, err := PartyGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -566,7 +598,11 @@ func (s PartyServiceServer) apply(ctx context.Context, ref *loft.PartyRef, doc *
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -621,16 +657,12 @@ func (s PartyServiceServer) Erase(ctx context.Context, req *loft.PartyRef) (*lof
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := PartyPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := PartyPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -664,10 +696,14 @@ func (s PartyServiceServer) Erase(ctx context.Context, req *loft.PartyRef) (*lof
 		p = entParty.And(p, entParty.IdEQ(v.Id))
 	}
 
+	at, err := st.stamp(ctx, p)
+	if err != nil {
+		return nil, err
+	}
 	tx.Writing()
 	u := st.Db.Party.Update().Where(p)
-	u.SetDateErased(st.now())
-	u.SetDateUpdated(st.now())
+	u.SetDateErased(at)
+	u.SetDateUpdated(at)
 	n, err := u.Save(ctx)
 	if err != nil {
 		return nil, err
@@ -731,6 +767,29 @@ func pickParty(req *loft.PartyRef) (predicate.Party, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// PartyPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Party is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func PartyPickWithin(ctx context.Context, scope Scope, req *loft.PartyRef) (predicate.Party, error) {
+	p, err := PartyPick(req)
+	if err != nil {
+		return nil, err
+	}
+	switch req.WhichKey() {
+	case loft.PartyRef_Holder_case:
+		k := req.GetHolder()
+		ps := []predicate.Party{}
+		if p, err := HolderPickWithin(ctx, scope, k.GetHolder()); err != nil {
+			return nil, err
+		} else {
+			ps = append(ps, entParty.HasHolderWith(p))
+		}
+		p = entParty.And(ps...)
+	}
+	return PartyNarrow(ctx, scope, p)
 }
 
 type SessionServiceServer struct {
