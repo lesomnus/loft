@@ -21,6 +21,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -121,6 +122,26 @@ func (s AssetTypeServiceServer) image(v *loft.AssetType) *loft.AssetType {
 		}
 	}
 	return out
+}
+func (s AssetTypeServiceServer) stamp(ctx context.Context, p predicate.AssetType) (time.Time, error) {
+	q := s.Db.AssetType.Query().Where(p).Select(entAssetType.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -269,11 +290,7 @@ func (s assetTypeAddRuled) Add(ctx context.Context, req *loft.AssetTypeAddReques
 }
 
 func (s AssetTypeServiceServer) Get(ctx context.Context, req *loft.AssetTypeGetRequest) (*loft.AssetType, error) {
-	p, err := AssetTypePick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := AssetTypePickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -428,6 +445,25 @@ var assetTypeOrmEntity = ormpatch.MustEntityOf(loft.File_loft_catalog_proto, "As
 var assetTypePatchColumns = entpatch.Columns{
 	1: entAssetType.FieldId, 2: entAssetType.TenantColumn, 5: entAssetType.FieldName, 6: entAssetType.FieldDesc, 7: entAssetType.FieldLabels, 8: entAssetType.FieldParentId, 9: entAssetType.FieldKind, 10: entAssetType.FieldSpec, 11: entAssetType.FieldSchemaVersion, 13: entAssetType.FieldDateUpdated, 14: entAssetType.FieldDateErased, 15: entAssetType.FieldDateCreated}
 
+func (s AssetTypeServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.AssetTypeRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return AssetTypeGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := AssetTypePickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.AssetType.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "AssetType not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s AssetTypeServiceServer) apply(ctx context.Context, ref *loft.AssetTypeRef, doc *patchpb.Patch, by string) (*loft.AssetType, error) {
 	plan := &ormpatch.Plan{Entity: assetTypeOrmEntity}
 	if doc != nil {
@@ -466,7 +502,7 @@ func (s AssetTypeServiceServer) apply(ctx context.Context, ref *loft.AssetTypeRe
 	st := s
 	st.Db = tx.Db
 
-	k, err := AssetTypeGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -513,7 +549,11 @@ func (s AssetTypeServiceServer) apply(ctx context.Context, ref *loft.AssetTypeRe
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -568,16 +608,12 @@ func (s AssetTypeServiceServer) Erase(ctx context.Context, req *loft.AssetTypeRe
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := AssetTypePick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := AssetTypePickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -611,10 +647,14 @@ func (s AssetTypeServiceServer) Erase(ctx context.Context, req *loft.AssetTypeRe
 		p = entAssetType.And(p, entAssetType.IdEQ(v.Id))
 	}
 
+	at, err := st.stamp(ctx, p)
+	if err != nil {
+		return nil, err
+	}
 	tx.Writing()
 	u := st.Db.AssetType.Update().Where(p)
-	u.SetDateErased(st.now())
-	u.SetDateUpdated(st.now())
+	u.SetDateErased(at)
+	u.SetDateUpdated(at)
 	n, err := u.Save(ctx)
 	if err != nil {
 		return nil, err
@@ -669,6 +709,18 @@ func pickAssetType(req *loft.AssetTypeRef) (predicate.AssetType, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// AssetTypePickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a AssetType is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func AssetTypePickWithin(ctx context.Context, scope Scope, req *loft.AssetTypeRef) (predicate.AssetType, error) {
+	p, err := AssetTypePick(req)
+	if err != nil {
+		return nil, err
+	}
+	return AssetTypeNarrow(ctx, scope, p)
 }
 
 type ItemModelServiceServer struct {
@@ -777,6 +829,26 @@ func (s ItemModelServiceServer) image(v *loft.ItemModel) *loft.ItemModel {
 		}
 	}
 	return out
+}
+func (s ItemModelServiceServer) stamp(ctx context.Context, p predicate.ItemModel) (time.Time, error) {
+	q := s.Db.ItemModel.Query().Where(p).Select(entItemModel.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -928,11 +1000,7 @@ func (s itemModelAddRuled) Add(ctx context.Context, req *loft.ItemModelAddReques
 }
 
 func (s ItemModelServiceServer) Get(ctx context.Context, req *loft.ItemModelGetRequest) (*loft.ItemModel, error) {
-	p, err := ItemModelPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := ItemModelPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -1109,6 +1177,25 @@ var itemModelOrmEntity = ormpatch.MustEntityOf(loft.File_loft_catalog_proto, "It
 var itemModelPatchColumns = entpatch.Columns{
 	1: entItemModel.FieldId, 2: entItemModel.TenantColumn, 5: entItemModel.FieldName, 6: entItemModel.FieldDesc, 7: entItemModel.FieldLabels, 8: entItemModel.FieldMaker, 9: entItemModel.FieldCode, 10: entItemModel.TypeColumn, 11: entItemModel.FieldSpec, 13: entItemModel.FieldDateUpdated, 14: entItemModel.FieldDateErased, 15: entItemModel.FieldDateCreated}
 
+func (s ItemModelServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.ItemModelRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return ItemModelGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := ItemModelPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.ItemModel.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "ItemModel not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s ItemModelServiceServer) apply(ctx context.Context, ref *loft.ItemModelRef, doc *patchpb.Patch, by string) (*loft.ItemModel, error) {
 	plan := &ormpatch.Plan{Entity: itemModelOrmEntity}
 	if doc != nil {
@@ -1147,7 +1234,7 @@ func (s ItemModelServiceServer) apply(ctx context.Context, ref *loft.ItemModelRe
 	st := s
 	st.Db = tx.Db
 
-	k, err := ItemModelGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -1194,7 +1281,11 @@ func (s ItemModelServiceServer) apply(ctx context.Context, ref *loft.ItemModelRe
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -1249,16 +1340,12 @@ func (s ItemModelServiceServer) Erase(ctx context.Context, req *loft.ItemModelRe
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := ItemModelPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := ItemModelPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1292,10 +1379,14 @@ func (s ItemModelServiceServer) Erase(ctx context.Context, req *loft.ItemModelRe
 		p = entItemModel.And(p, entItemModel.IdEQ(v.Id))
 	}
 
+	at, err := st.stamp(ctx, p)
+	if err != nil {
+		return nil, err
+	}
 	tx.Writing()
 	u := st.Db.ItemModel.Update().Where(p)
-	u.SetDateErased(st.now())
-	u.SetDateUpdated(st.now())
+	u.SetDateErased(at)
+	u.SetDateUpdated(at)
 	n, err := u.Save(ctx)
 	if err != nil {
 		return nil, err
@@ -1350,4 +1441,16 @@ func pickItemModel(req *loft.ItemModelRef) (predicate.ItemModel, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// ItemModelPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a ItemModel is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func ItemModelPickWithin(ctx context.Context, scope Scope, req *loft.ItemModelRef) (predicate.ItemModel, error) {
+	p, err := ItemModelPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return ItemModelNarrow(ctx, scope, p)
 }

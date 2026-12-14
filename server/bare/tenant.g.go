@@ -19,6 +19,7 @@ import (
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
+	time "time"
 	uuid "uuid"
 )
 
@@ -99,6 +100,26 @@ func (s TenantServiceServer) image(v *loft.Tenant) *loft.Tenant {
 	}
 	out := proto.Clone(v).(*loft.Tenant)
 	return out
+}
+func (s TenantServiceServer) stamp(ctx context.Context, p predicate.Tenant) (time.Time, error) {
+	q := s.Db.Tenant.Query().Where(p).Select(entTenant.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -287,11 +308,7 @@ func (s tenantAddRuled) Add(ctx context.Context, req *loft.TenantAddRequest) (*l
 }
 
 func (s TenantServiceServer) Get(ctx context.Context, req *loft.TenantGetRequest) (*loft.Tenant, error) {
-	p, err := TenantPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := TenantPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -464,6 +481,25 @@ var tenantOrmEntity = ormpatch.MustEntityOf(loft.File_loft_payday_tenant_proto, 
 var tenantPatchColumns = entpatch.Columns{
 	1: entTenant.FieldId, 4: entTenant.FieldAlias, 5: entTenant.FieldName, 6: entTenant.FieldDesc, 7: entTenant.FieldLabels, 13: entTenant.FieldDateUpdated, 15: entTenant.FieldDateCreated, 8: entTenant.FieldDateClosed, 9: entTenant.FieldClosedBy, 10: entTenant.FieldCloseReason, 11: entTenant.FieldDateDestroyed, 12: entTenant.FieldTimezone, 16: entTenant.FieldCurrency, 17: entTenant.FieldNoShowMinutes, 18: entTenant.FieldKeepDays, 19: entTenant.FieldAccessKeepDays, 20: entTenant.FieldRestoreDays, 21: entTenant.FieldKeepDaysBefore, 22: entTenant.FieldDateKeepShortened, 23: entTenant.FieldAccessKeepDaysBefore, 24: entTenant.FieldDateAccessKeepShortened, 25: entTenant.FieldRolesRelease}
 
+func (s TenantServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.TenantRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return TenantGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := TenantPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Tenant.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Tenant not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s TenantServiceServer) apply(ctx context.Context, ref *loft.TenantRef, doc *patchpb.Patch, by string) (*loft.Tenant, error) {
 	plan := &ormpatch.Plan{Entity: tenantOrmEntity}
 	if doc != nil {
@@ -502,7 +538,7 @@ func (s TenantServiceServer) apply(ctx context.Context, ref *loft.TenantRef, doc
 	st := s
 	st.Db = tx.Db
 
-	k, err := TenantGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -549,7 +585,11 @@ func (s TenantServiceServer) apply(ctx context.Context, ref *loft.TenantRef, doc
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -604,11 +644,7 @@ func (s TenantServiceServer) Erase(ctx context.Context, req *loft.TenantRef) (*l
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := TenantPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := TenantPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -689,4 +725,16 @@ func TenantPick(req *loft.TenantRef) (predicate.Tenant, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// TenantPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Tenant is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func TenantPickWithin(ctx context.Context, scope Scope, req *loft.TenantRef) (predicate.Tenant, error) {
+	p, err := TenantPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return TenantNarrow(ctx, scope, p)
 }

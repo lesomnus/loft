@@ -20,6 +20,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -132,6 +133,26 @@ func (s NotificationServiceServer) image(v *loft.Notification) *loft.Notificatio
 		}
 	}
 	return out
+}
+func (s NotificationServiceServer) stamp(ctx context.Context, p predicate.Notification) (time.Time, error) {
+	q := s.Db.Notification.Query().Where(p).Select(entNotification.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -290,11 +311,7 @@ func (s notificationAddRuled) Add(ctx context.Context, req *loft.NotificationAdd
 }
 
 func (s NotificationServiceServer) Get(ctx context.Context, req *loft.NotificationGetRequest) (*loft.Notification, error) {
-	p, err := NotificationPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := NotificationPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -467,6 +484,25 @@ var notificationOrmEntity = ormpatch.MustEntityOf(loft.File_loft_ops_proto, "Not
 var notificationPatchColumns = entpatch.Columns{
 	1: entNotification.FieldId, 2: entNotification.TenantColumn, 5: entNotification.FieldName, 6: entNotification.FieldDesc, 8: entNotification.HolderColumn, 9: entNotification.FieldKind, 10: entNotification.FieldSubjectId, 11: entNotification.FieldDateRead, 12: entNotification.FieldLink, 16: entNotification.FieldMail, 17: entNotification.FieldDateMailed, 18: entNotification.FieldMailTries, 13: entNotification.FieldDateUpdated, 15: entNotification.FieldDateCreated}
 
+func (s NotificationServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.NotificationRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return NotificationGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := NotificationPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Notification.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Notification not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s NotificationServiceServer) apply(ctx context.Context, ref *loft.NotificationRef, doc *patchpb.Patch, by string) (*loft.Notification, error) {
 	plan := &ormpatch.Plan{Entity: notificationOrmEntity}
 	if doc != nil {
@@ -505,7 +541,7 @@ func (s NotificationServiceServer) apply(ctx context.Context, ref *loft.Notifica
 	st := s
 	st.Db = tx.Db
 
-	k, err := NotificationGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -552,7 +588,11 @@ func (s NotificationServiceServer) apply(ctx context.Context, ref *loft.Notifica
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -607,11 +647,7 @@ func (s NotificationServiceServer) Erase(ctx context.Context, req *loft.Notifica
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := NotificationPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := NotificationPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -690,6 +726,18 @@ func NotificationPick(req *loft.NotificationRef) (predicate.Notification, error)
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// NotificationPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Notification is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func NotificationPickWithin(ctx context.Context, scope Scope, req *loft.NotificationRef) (predicate.Notification, error) {
+	p, err := NotificationPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return NotificationNarrow(ctx, scope, p)
 }
 
 type TenantContractServiceServer struct {
@@ -926,11 +974,7 @@ func (s tenantContractAddRuled) Add(ctx context.Context, req *loft.TenantContrac
 }
 
 func (s TenantContractServiceServer) Get(ctx context.Context, req *loft.TenantContractGetRequest) (*loft.TenantContract, error) {
-	p, err := TenantContractPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := TenantContractPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -1073,6 +1117,25 @@ var tenantContractOrmEntity = ormpatch.MustEntityOf(loft.File_loft_ops_proto, "T
 var tenantContractPatchColumns = entpatch.Columns{
 	1: entTenantContract.FieldId, 2: entTenantContract.TenantColumn, 5: entTenantContract.FieldName, 6: entTenantContract.FieldDesc, 11: entTenantContract.FieldDateEffective, 17: entTenantContract.FieldPurgeFloors, 14: entTenantContract.FieldDateErased, 15: entTenantContract.FieldDateCreated}
 
+func (s TenantContractServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.TenantContractRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return TenantContractGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := TenantContractPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.TenantContract.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "TenantContract not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s TenantContractServiceServer) apply(ctx context.Context, ref *loft.TenantContractRef, doc *patchpb.Patch, by string) (*loft.TenantContract, error) {
 	plan := &ormpatch.Plan{Entity: tenantContractOrmEntity}
 	if doc != nil {
@@ -1111,7 +1174,7 @@ func (s TenantContractServiceServer) apply(ctx context.Context, ref *loft.Tenant
 	st := s
 	st.Db = tx.Db
 
-	k, err := TenantContractGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -1210,11 +1273,7 @@ func (s TenantContractServiceServer) Erase(ctx context.Context, req *loft.Tenant
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := TenantContractPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := TenantContractPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -1310,6 +1369,18 @@ func pickTenantContract(req *loft.TenantContractRef) (predicate.TenantContract, 
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// TenantContractPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a TenantContract is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func TenantContractPickWithin(ctx context.Context, scope Scope, req *loft.TenantContractRef) (predicate.TenantContract, error) {
+	p, err := TenantContractPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return TenantContractNarrow(ctx, scope, p)
 }
 
 type LegalHoldServiceServer struct {
@@ -1535,11 +1606,7 @@ func (s legalHoldAddRuled) Add(ctx context.Context, req *loft.LegalHoldAddReques
 }
 
 func (s LegalHoldServiceServer) Get(ctx context.Context, req *loft.LegalHoldGetRequest) (*loft.LegalHold, error) {
-	p, err := LegalHoldPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := LegalHoldPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -1676,6 +1743,25 @@ var legalHoldOrmEntity = ormpatch.MustEntityOf(loft.File_loft_ops_proto, "LegalH
 var legalHoldPatchColumns = entpatch.Columns{
 	1: entLegalHold.FieldId, 2: entLegalHold.TenantColumn, 5: entLegalHold.FieldName, 6: entLegalHold.FieldDesc, 8: entLegalHold.FieldDateLifted, 15: entLegalHold.FieldDateCreated}
 
+func (s LegalHoldServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.LegalHoldRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return LegalHoldGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := LegalHoldPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.LegalHold.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "LegalHold not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s LegalHoldServiceServer) apply(ctx context.Context, ref *loft.LegalHoldRef, doc *patchpb.Patch, by string) (*loft.LegalHold, error) {
 	plan := &ormpatch.Plan{Entity: legalHoldOrmEntity}
 	if doc != nil {
@@ -1714,7 +1800,7 @@ func (s LegalHoldServiceServer) apply(ctx context.Context, ref *loft.LegalHoldRe
 	st := s
 	st.Db = tx.Db
 
-	k, err := LegalHoldGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -1813,11 +1899,7 @@ func (s LegalHoldServiceServer) Erase(ctx context.Context, req *loft.LegalHoldRe
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := LegalHoldPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := LegalHoldPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -1896,6 +1978,18 @@ func LegalHoldPick(req *loft.LegalHoldRef) (predicate.LegalHold, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// LegalHoldPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a LegalHold is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func LegalHoldPickWithin(ctx context.Context, scope Scope, req *loft.LegalHoldRef) (predicate.LegalHold, error) {
+	p, err := LegalHoldPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return LegalHoldNarrow(ctx, scope, p)
 }
 
 type AccessReviewServiceServer struct {
@@ -2152,11 +2246,7 @@ func (s accessReviewAddRuled) Add(ctx context.Context, req *loft.AccessReviewAdd
 }
 
 func (s AccessReviewServiceServer) Get(ctx context.Context, req *loft.AccessReviewGetRequest) (*loft.AccessReview, error) {
-	p, err := AccessReviewPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := AccessReviewPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -2317,6 +2407,25 @@ var accessReviewOrmEntity = ormpatch.MustEntityOf(loft.File_loft_ops_proto, "Acc
 var accessReviewPatchColumns = entpatch.Columns{
 	1: entAccessReview.FieldId, 2: entAccessReview.TenantColumn, 6: entAccessReview.FieldDesc, 8: entAccessReview.FieldDateStart, 9: entAccessReview.FieldDateEnd, 10: entAccessReview.ReviewerColumn, 11: entAccessReview.FieldCalls, 12: entAccessReview.FieldDownloads, 15: entAccessReview.FieldDateCreated, 16: entAccessReview.FieldRefused}
 
+func (s AccessReviewServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.AccessReviewRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return AccessReviewGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := AccessReviewPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.AccessReview.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "AccessReview not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s AccessReviewServiceServer) apply(ctx context.Context, ref *loft.AccessReviewRef, doc *patchpb.Patch, by string) (*loft.AccessReview, error) {
 	plan := &ormpatch.Plan{Entity: accessReviewOrmEntity}
 	if doc != nil {
@@ -2355,7 +2464,7 @@ func (s AccessReviewServiceServer) apply(ctx context.Context, ref *loft.AccessRe
 	st := s
 	st.Db = tx.Db
 
-	k, err := AccessReviewGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -2454,11 +2563,7 @@ func (s AccessReviewServiceServer) Erase(ctx context.Context, req *loft.AccessRe
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := AccessReviewPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := AccessReviewPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -2537,4 +2642,16 @@ func AccessReviewPick(req *loft.AccessReviewRef) (predicate.AccessReview, error)
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// AccessReviewPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a AccessReview is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func AccessReviewPickWithin(ctx context.Context, scope Scope, req *loft.AccessReviewRef) (predicate.AccessReview, error) {
+	p, err := AccessReviewPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return AccessReviewNarrow(ctx, scope, p)
 }

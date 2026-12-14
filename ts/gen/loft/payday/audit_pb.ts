@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file loft/payday/audit.proto.
  */
 export const file_loft_payday_audit: GenFile = /*@__PURE__*/
-  fileDesc("Chdsb2Z0L3BheWRheS9hdWRpdC5wcm90bxIEbG9mdCKtCAoFQXVkaXQSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAEhkKCXRlbmFudF9pZBgCIAEoDEIG6oIWAhBAEhgKCGFjdG9yX2lkGAggASgMQgbqghYCEEASGwoJY2FsbGVyX2lkGBcgASgMQgjqghYEEEA4ARIiChBjYWxsZXJfdGVuYW50X2lkGBggASgMQgjqghYEEEA4ARIYCghwcmVzZW5jZRgZIAEoCUIG6oIWAjgBEhAKCHRyYWNlX2lkGAkgASgMEg4KBmFjdGlvbhgKIAEoCRIZCglvYmplY3RfaWQYCyABKAxCBuqCFgIQQBINCgVwYXRjaBgMIAEoDBI7CgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgnqghYFQAGCAQASHwoPYWN0b3JfdGVuYW50X2lkGBAgASgMQgbqghYCEEASDQoFdmFsdWUYESABKAwSJwoVY291bnRlcnBhcnRfdGVuYW50X2lkGBIgASgMQgjqghYEEEA4ARIXCgZkb21haW4YEyABKA1CB+qCFgOCAQASDgoGZmllbGRzGBQgAygNEhcKBmRpZ2VzdBgVIAEoDEIH6oIWA4IBABIVCg1kaWdlc3RfZmllbGRzGBYgAygNOr8EyvwVgQMSBoIBAIoBABoXEgZvYmplY3QaDQoJb2JqZWN0X2lkEAsaKBIFdHJhaWwaDQoJdGVuYW50X2lkEAIaEAoMZGF0ZV9jcmVhdGVkEA8aOBIPYnlfYWN0b3JfdGVuYW50GhMKD2FjdG9yX3RlbmFudF9pZBAQGhAKDGRhdGVfY3JlYXRlZBAPGj0SDmJ5X2NvdW50ZXJwYXJ0GhkKFWNvdW50ZXJwYXJ0X3RlbmFudF9pZBASGhAKDGRhdGVfY3JlYXRlZBAPGikSCWJ5X2RvbWFpbhoKCgZkb21haW4QExoQCgxkYXRlX2NyZWF0ZWQQDxo/EhBieV90ZW5hbnRfZG9tYWluGg0KCXRlbmFudF9pZBACGgoKBmRvbWFpbhATGhAKDGRhdGVfY3JlYXRlZBAPGioSCGJ5X2FjdG9yGgwKCGFjdG9yX2lkEAgaEAoMZGF0ZV9jcmVhdGVkEA8aIxIHYnlfdGltZRoQCgxkYXRlX2NyZWF0ZWQQDxoGCgJpZBABirsWtAEIAzJ1ChIKDgoMZGF0ZV9jcmVhdGVkEAEKCAoECgJpZBABGgsKCW9iamVjdF9pZBoKCghhY3Rvcl9pZBoLCgl0ZW5hbnRfaWQaEQoPYWN0b3JfdGVuYW50X2lkGhcKFWNvdW50ZXJwYXJ0X3RlbmFudF9pZCAyKMgBQgIKAEgDIjMSCXRlbmFudF9pZBIPYWN0b3JfdGVuYW50X2lkEhVjb3VudGVycGFydF90ZW5hbnRfaWRCH1oYZ2l0aHViLmNvbS9sZXNvbW51cy9sb2Z0kgMCCAJiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_orm, file_payday]);
+  fileDesc("Chdsb2Z0L3BheWRheS9hdWRpdC5wcm90bxIEbG9mdCLFCAoFQXVkaXQSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAEhkKCXRlbmFudF9pZBgCIAEoDEIG6oIWAhBAEhgKCGFjdG9yX2lkGAggASgMQgbqghYCEEASGwoJY2FsbGVyX2lkGBcgASgMQgjqghYEEEA4ARIiChBjYWxsZXJfdGVuYW50X2lkGBggASgMQgjqghYEEEA4ARIYCghwcmVzZW5jZRgZIAEoCUIG6oIWAjgBEhYKBnJlYXNvbhgaIAEoCUIG6oIWAjgBEhAKCHRyYWNlX2lkGAkgASgMEg4KBmFjdGlvbhgKIAEoCRIZCglvYmplY3RfaWQYCyABKAxCBuqCFgIQQBINCgVwYXRjaBgMIAEoDBI7CgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgnqghYFQAGCAQASHwoPYWN0b3JfdGVuYW50X2lkGBAgASgMQgbqghYCEEASDQoFdmFsdWUYESABKAwSJwoVY291bnRlcnBhcnRfdGVuYW50X2lkGBIgASgMQgjqghYEEEA4ARIXCgZkb21haW4YEyABKA1CB+qCFgOCAQASDgoGZmllbGRzGBQgAygNEhcKBmRpZ2VzdBgVIAEoDEIH6oIWA4IBABIVCg1kaWdlc3RfZmllbGRzGBYgAygNOr8EyvwVgQMSBoIBAIoBABoXEgZvYmplY3QaDQoJb2JqZWN0X2lkEAsaKBIFdHJhaWwaDQoJdGVuYW50X2lkEAIaEAoMZGF0ZV9jcmVhdGVkEA8aOBIPYnlfYWN0b3JfdGVuYW50GhMKD2FjdG9yX3RlbmFudF9pZBAQGhAKDGRhdGVfY3JlYXRlZBAPGj0SDmJ5X2NvdW50ZXJwYXJ0GhkKFWNvdW50ZXJwYXJ0X3RlbmFudF9pZBASGhAKDGRhdGVfY3JlYXRlZBAPGikSCWJ5X2RvbWFpbhoKCgZkb21haW4QExoQCgxkYXRlX2NyZWF0ZWQQDxo/EhBieV90ZW5hbnRfZG9tYWluGg0KCXRlbmFudF9pZBACGgoKBmRvbWFpbhATGhAKDGRhdGVfY3JlYXRlZBAPGioSCGJ5X2FjdG9yGgwKCGFjdG9yX2lkEAgaEAoMZGF0ZV9jcmVhdGVkEA8aIxIHYnlfdGltZRoQCgxkYXRlX2NyZWF0ZWQQDxoGCgJpZBABirsWtAEIAzJ1ChIKDgoMZGF0ZV9jcmVhdGVkEAEKCAoECgJpZBABGgsKCW9iamVjdF9pZBoKCghhY3Rvcl9pZBoLCgl0ZW5hbnRfaWQaEQoPYWN0b3JfdGVuYW50X2lkGhcKFWNvdW50ZXJwYXJ0X3RlbmFudF9pZCAyKMgBQgIKAEgDIjMSCXRlbmFudF9pZBIPYWN0b3JfdGVuYW50X2lkEhVjb3VudGVycGFydF90ZW5hbnRfaWRCH1oYZ2l0aHViLmNvbS9sZXNvbW51cy9sb2Z0kgMCCAJiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_orm, file_payday]);
 
 /**
  * Audit is one write that happened, and who made it.
@@ -39,12 +39,16 @@ export const file_loft_payday_audit: GenFile = /*@__PURE__*/
  * `docs/guide/permissions.md` for what to put there and how reads are narrowed
  * by it.
  *
- * Its own fields are in 8..12, which is where an app's would be. That is not a
- * special rule: `CheckOverlay` derives what payday owns from what payday
+ * Its own fields are in 8..12, which is where an app's would be, and in 16..26,
+ * which were added a column at a time as the trail was asked more of. That is
+ * not a special rule: `CheckOverlay` derives what payday owns from what payday
  * declared, so an `audit.ext.proto` is refused at whichever numbers this file
- * actually uses. What is left for an app here is 16 and up -- and there is less
- * reason than usual to want any, since a column here is a column on the one
- * table that never stops growing.
+ * actually uses -- a number an app took before payday declared it included, on
+ * the day it upgrades. What is left for an app here is 27 and up -- and there
+ * is less reason than usual to want any, since a column here is a column on the
+ * one table that never stops growing, and one the recorder does not know is one
+ * it cannot fill: the trail of an app with one is written a statement a row
+ * rather than at the commit.
  *
  * @generated from message loft.Audit
  */
@@ -111,6 +115,46 @@ export type Audit = Message<"loft.Audit"> & {
    * @generated from field: string presence = 25;
    */
   presence: string;
+
+  /**
+   * Why the write was made, in the words of whoever asked for it, or of the
+   * layer that knows -- a sentence, `audit.MaxReason` bytes at most. NULL for
+   * a write that said nothing, which is most of them.
+   *
+   * It comes from the context, as `counterpart_tenant_id` does: a layer says
+   * it with `audit.Because`, and a caller in the `payday-reason-bin` header,
+   * which the access interceptor reads on every call and refuses when it is
+   * not text or is too long -- a reason is kept whole or the call does not
+   * happen. It is the same on every line one call writes: an Add that writes
+   * the rows that come with it, an AddMany, and the lines `pd.Record` and
+   * `pd.RecordErased` write for what was done beneath the servers.
+   *
+   * To the archive it is **contents**, with `value` and `patch`: somebody's
+   * words, and nothing can tell who is named in them. So nobody's name
+   * belongs in it, and one that is there anyway stays until the thing the
+   * line is about is forgotten (`trail.Policy.Forget`), which blanks it with
+   * the rest of what the line said -- and not before: there is no taking it
+   * out of one line. It is sealed with them where the archive seals, and kept
+   * at every content level (`audit.content`), since the levels are about how
+   * much of the row a line keeps and this is about the line. The digest
+   * (`digest`) does not cover it, as it covers neither the actor nor the
+   * patch.
+   *
+   * It is not the Event's `reason`, though both say why. An event's is
+   * declared `personal`, so the trail records that one was written and never
+   * what it said, and an app that keeps a past says why there, once, for the
+   * operation. This is for the write that has no event -- a correction, an
+   * operator's fix -- and an app that records an event for a write gives the
+   * reason to the event and not to this as well, or the words it kept off the
+   * trail are on it.
+   *
+   * A column of payday's rather than an app's overlay, which was possible and
+   * did not work: the recorder fills the columns it knows, so an app's was
+   * empty on every line, and the trail has no Patch to fill it later.
+   *
+   * @generated from field: string reason = 26;
+   */
+  reason: string;
 
   /**
    * The trace the request belonged to, empty if it was not traced. Sixteen

@@ -406,11 +406,7 @@ func (s eventAddRuled) AddMany(ctx context.Context, req *loft.EventAddManyReques
 }
 
 func (s EventServiceServer) Get(ctx context.Context, req *loft.EventGetRequest) (*loft.Event, error) {
-	p, err := EventPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := EventPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -526,4 +522,16 @@ func EventPick(req *loft.EventRef) (predicate.Event, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// EventPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Event is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func EventPickWithin(ctx context.Context, scope Scope, req *loft.EventRef) (predicate.Event, error) {
+	p, err := EventPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return EventNarrow(ctx, scope, p)
 }

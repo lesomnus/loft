@@ -21,6 +21,7 @@ import (
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	time "time"
 	uuid "uuid"
 )
 
@@ -150,6 +151,26 @@ func (s WorkOrderServiceServer) image(v *loft.WorkOrder) *loft.WorkOrder {
 		}
 	}
 	return out
+}
+func (s WorkOrderServiceServer) stamp(ctx context.Context, p predicate.WorkOrder) (time.Time, error) {
+	q := s.Db.WorkOrder.Query().Where(p).Select(entWorkOrder.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -316,11 +337,7 @@ func (s workOrderAddRuled) Add(ctx context.Context, req *loft.WorkOrderAddReques
 }
 
 func (s WorkOrderServiceServer) Get(ctx context.Context, req *loft.WorkOrderGetRequest) (*loft.WorkOrder, error) {
-	p, err := WorkOrderPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := WorkOrderPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -527,6 +544,25 @@ var workOrderOrmEntity = ormpatch.MustEntityOf(loft.File_loft_work_proto, "WorkO
 var workOrderPatchColumns = entpatch.Columns{
 	1: entWorkOrder.FieldId, 2: entWorkOrder.TenantColumn, 5: entWorkOrder.FieldName, 6: entWorkOrder.FieldDesc, 8: entWorkOrder.AssetColumn, 9: entWorkOrder.FieldKind, 10: entWorkOrder.FieldStatus, 11: entWorkOrder.FieldDateStart, 12: entWorkOrder.FieldDateEnd, 13: entWorkOrder.FieldDateUpdated, 14: entWorkOrder.FieldDateErased, 15: entWorkOrder.FieldDateCreated, 16: entWorkOrder.VendorColumn, 17: entWorkOrder.FieldCost, 18: entWorkOrder.FieldCurrency, 19: entWorkOrder.FieldDateCompleted, 20: entWorkOrder.FieldBlocking, 21: entWorkOrder.FieldEveryDays}
 
+func (s WorkOrderServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.WorkOrderRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return WorkOrderGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := WorkOrderPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.WorkOrder.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "WorkOrder not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s WorkOrderServiceServer) apply(ctx context.Context, ref *loft.WorkOrderRef, doc *patchpb.Patch, by string) (*loft.WorkOrder, error) {
 	plan := &ormpatch.Plan{Entity: workOrderOrmEntity}
 	if doc != nil {
@@ -565,7 +601,7 @@ func (s WorkOrderServiceServer) apply(ctx context.Context, ref *loft.WorkOrderRe
 	st := s
 	st.Db = tx.Db
 
-	k, err := WorkOrderGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -612,7 +648,11 @@ func (s WorkOrderServiceServer) apply(ctx context.Context, ref *loft.WorkOrderRe
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -667,16 +707,12 @@ func (s WorkOrderServiceServer) Erase(ctx context.Context, req *loft.WorkOrderRe
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := WorkOrderPick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := WorkOrderPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -710,10 +746,14 @@ func (s WorkOrderServiceServer) Erase(ctx context.Context, req *loft.WorkOrderRe
 		p = entWorkOrder.And(p, entWorkOrder.IdEQ(v.Id))
 	}
 
+	at, err := st.stamp(ctx, p)
+	if err != nil {
+		return nil, err
+	}
 	tx.Writing()
 	u := st.Db.WorkOrder.Update().Where(p)
-	u.SetDateErased(st.now())
-	u.SetDateUpdated(st.now())
+	u.SetDateErased(at)
+	u.SetDateUpdated(at)
 	n, err := u.Save(ctx)
 	if err != nil {
 		return nil, err
@@ -768,6 +808,18 @@ func pickWorkOrder(req *loft.WorkOrderRef) (predicate.WorkOrder, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// WorkOrderPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a WorkOrder is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func WorkOrderPickWithin(ctx context.Context, scope Scope, req *loft.WorkOrderRef) (predicate.WorkOrder, error) {
+	p, err := WorkOrderPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return WorkOrderNarrow(ctx, scope, p)
 }
 
 type PurchaseServiceServer struct {
@@ -876,6 +928,26 @@ func (s PurchaseServiceServer) image(v *loft.Purchase) *loft.Purchase {
 		}
 	}
 	return out
+}
+func (s PurchaseServiceServer) stamp(ctx context.Context, p predicate.Purchase) (time.Time, error) {
+	q := s.Db.Purchase.Query().Where(p).Select(entPurchase.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -1031,11 +1103,7 @@ func (s purchaseAddRuled) Add(ctx context.Context, req *loft.PurchaseAddRequest)
 }
 
 func (s PurchaseServiceServer) Get(ctx context.Context, req *loft.PurchaseGetRequest) (*loft.Purchase, error) {
-	p, err := PurchasePick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := PurchasePickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -1218,6 +1286,25 @@ var purchaseOrmEntity = ormpatch.MustEntityOf(loft.File_loft_work_proto, "Purcha
 var purchasePatchColumns = entpatch.Columns{
 	1: entPurchase.FieldId, 2: entPurchase.TenantColumn, 5: entPurchase.FieldName, 6: entPurchase.FieldDesc, 8: entPurchase.VendorColumn, 9: entPurchase.FieldReference, 10: entPurchase.FieldStatus, 11: entPurchase.FieldDateOrdered, 12: entPurchase.FieldDateReceived, 13: entPurchase.FieldDateUpdated, 14: entPurchase.FieldDateErased, 15: entPurchase.FieldDateCreated, 16: entPurchase.FieldCurrency, 17: entPurchase.FieldTotal}
 
+func (s PurchaseServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.PurchaseRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return PurchaseGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := PurchasePickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Purchase.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Purchase not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s PurchaseServiceServer) apply(ctx context.Context, ref *loft.PurchaseRef, doc *patchpb.Patch, by string) (*loft.Purchase, error) {
 	plan := &ormpatch.Plan{Entity: purchaseOrmEntity}
 	if doc != nil {
@@ -1256,7 +1343,7 @@ func (s PurchaseServiceServer) apply(ctx context.Context, ref *loft.PurchaseRef,
 	st := s
 	st.Db = tx.Db
 
-	k, err := PurchaseGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -1303,7 +1390,11 @@ func (s PurchaseServiceServer) apply(ctx context.Context, ref *loft.PurchaseRef,
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -1358,16 +1449,12 @@ func (s PurchaseServiceServer) Erase(ctx context.Context, req *loft.PurchaseRef)
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := PurchasePick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := PurchasePickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1401,10 +1488,14 @@ func (s PurchaseServiceServer) Erase(ctx context.Context, req *loft.PurchaseRef)
 		p = entPurchase.And(p, entPurchase.IdEQ(v.Id))
 	}
 
+	at, err := st.stamp(ctx, p)
+	if err != nil {
+		return nil, err
+	}
 	tx.Writing()
 	u := st.Db.Purchase.Update().Where(p)
-	u.SetDateErased(st.now())
-	u.SetDateUpdated(st.now())
+	u.SetDateErased(at)
+	u.SetDateUpdated(at)
 	n, err := u.Save(ctx)
 	if err != nil {
 		return nil, err
@@ -1459,6 +1550,18 @@ func pickPurchase(req *loft.PurchaseRef) (predicate.Purchase, error) {
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// PurchasePickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Purchase is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func PurchasePickWithin(ctx context.Context, scope Scope, req *loft.PurchaseRef) (predicate.Purchase, error) {
+	p, err := PurchasePick(req)
+	if err != nil {
+		return nil, err
+	}
+	return PurchaseNarrow(ctx, scope, p)
 }
 
 type PurchaseLineServiceServer struct {
@@ -1577,6 +1680,26 @@ func (s PurchaseLineServiceServer) image(v *loft.PurchaseLine) *loft.PurchaseLin
 		}
 	}
 	return out
+}
+func (s PurchaseLineServiceServer) stamp(ctx context.Context, p predicate.PurchaseLine) (time.Time, error) {
+	q := s.Db.PurchaseLine.Query().Where(p).Select(entPurchaseLine.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -1731,11 +1854,7 @@ func (s purchaseLineAddRuled) Add(ctx context.Context, req *loft.PurchaseLineAdd
 }
 
 func (s PurchaseLineServiceServer) Get(ctx context.Context, req *loft.PurchaseLineGetRequest) (*loft.PurchaseLine, error) {
-	p, err := PurchaseLinePick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := PurchaseLinePickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
@@ -1921,6 +2040,25 @@ var purchaseLineOrmEntity = ormpatch.MustEntityOf(loft.File_loft_work_proto, "Pu
 var purchaseLinePatchColumns = entpatch.Columns{
 	1: entPurchaseLine.FieldId, 2: entPurchaseLine.TenantColumn, 6: entPurchaseLine.FieldDesc, 8: entPurchaseLine.PurchaseColumn, 9: entPurchaseLine.ModelColumn, 10: entPurchaseLine.FieldQuantity, 11: entPurchaseLine.FieldUnitCost, 12: entPurchaseLine.FieldReceivedQuantity, 13: entPurchaseLine.FieldDateUpdated, 15: entPurchaseLine.FieldDateCreated, 16: entPurchaseLine.FieldReceiveAs}
 
+func (s PurchaseLineServiceServer) key(ctx context.Context, db *ent.Client, ref *loft.PurchaseLineRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return PurchaseLineGetKey(ctx, db, ref)
+	}
+	var z uuid.UUID
+	p, err := PurchaseLinePickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.PurchaseLine.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "PurchaseLine not found")
+		}
+		return z, err
+	}
+	return v, nil
+}
+
 func (s PurchaseLineServiceServer) apply(ctx context.Context, ref *loft.PurchaseLineRef, doc *patchpb.Patch, by string) (*loft.PurchaseLine, error) {
 	plan := &ormpatch.Plan{Entity: purchaseLineOrmEntity}
 	if doc != nil {
@@ -1959,7 +2097,7 @@ func (s PurchaseLineServiceServer) apply(ctx context.Context, ref *loft.Purchase
 	st := s
 	st.Db = tx.Db
 
-	k, err := PurchaseLineGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
@@ -2006,7 +2144,11 @@ func (s PurchaseLineServiceServer) apply(ctx context.Context, ref *loft.Purchase
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -2061,11 +2203,7 @@ func (s PurchaseLineServiceServer) Erase(ctx context.Context, req *loft.Purchase
 	if s.admission != nil {
 		ctx = request(ctx, req)
 	}
-	p, err := PurchaseLinePick(req)
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := PurchaseLinePickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
@@ -2144,4 +2282,16 @@ func PurchaseLinePick(req *loft.PurchaseLineRef) (predicate.PurchaseLine, error)
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// PurchaseLinePickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a PurchaseLine is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func PurchaseLinePickWithin(ctx context.Context, scope Scope, req *loft.PurchaseLineRef) (predicate.PurchaseLine, error) {
+	p, err := PurchaseLinePick(req)
+	if err != nil {
+		return nil, err
+	}
+	return PurchaseLineNarrow(ctx, scope, p)
 }

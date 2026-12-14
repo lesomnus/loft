@@ -60,7 +60,7 @@ func serveWith(t *testing.T, with func(*cmd.Config)) *served {
 	loftest.Member(t, s, "acme", "kim", "member", "kim-password")
 	g, err := s.Grpc(ctx, c)
 	x.NoError(err)
-	h, err := web.New(config.HttpConfig{AllowWeb: true}, g)
+	h, err := web.New(config.ServerConfig{Http: config.HttpConfig{AllowWeb: true}}, g)
 	x.NoError(err)
 	s.Routes(h.ServeMux, c)
 	srv := httptest.NewServer(h)
