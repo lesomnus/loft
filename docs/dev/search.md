@@ -21,7 +21,7 @@
 
 ## 색인을 만들고 따라가는 법
 
-색인은 payday의 루프(`payday.search.index`, `search.Indexer`)가 만들고 지킵니다. 자세한 것은 payday의 [검색 안내](https://github.com/lesomnus/payday/blob/main/docs/guide/search.md) 12–15절입니다.
+색인은 payday의 루프(`payday.search.index`, `search.Indexer`)가 만들고 지킵니다. 엔진과 아래의 기록기·루프·gRPC 체인의 것은 배포의 `search` 블록에서 `pd.NewSearcher` 가 한 번에 만듭니다(`cmd/serve.go`의 `Server.Searcher`). 자세한 것은 payday의 [검색 안내](https://github.com/lesomnus/payday/blob/main/docs/guide/search.md) 12–15절입니다.
 
 - **처음과 모양이 바뀐 빌드:** 서버가 뜰 때 색인이 없거나, 이 빌드가 만드는 모양(`search.ShapeOf`: 찾는 유형과 필드)과 다른 색인이면 루프가 DB로 새 색인을 다 채운 뒤 한 번에 바꿔 넣습니다. 그동안 검색은 옛 색인이 답하고, 옛 색인이 없으면 "지금은 검색할 수 없습니다"입니다. 손으로 매기던 `Version` 은 없습니다.
 - **바뀐 것이 색인에 닿는 길:** 찾는 행(자산, 유형, 모델, 사람)이 바뀌면 같은 트랜잭션에 큐의 줄이 남고(`pd.SearchRecorder`), 루프가 1초쯤 안에 그 행을 지금 상태로 다시 씁니다. 지운 행과 개인정보 삭제로 바뀐 이름도 이 길로 색인에서 사라집니다.

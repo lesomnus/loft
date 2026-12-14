@@ -954,7 +954,11 @@ and a restore go past the recorders, so each writes its own line
 (`offboard.Deployment.Unindex`, `Reindex`: `pd.SearchTenantErased`,
 `pd.SearchTenantRestored`). A call's own writes are in the index before it
 answers (`search.Fresh`, in the gRPC chain): save and search finds it;
-anything else is the loop's, a second or so later. The engine is payday's
+anything else is the loop's, a second or so later. The engine and every one
+of these are made from the `search:` block in one place, `pd.NewSearcher`
+(`Server.Searcher`, `cmd/serve.go`): its `Recorder()`, `Loops(lease)`,
+`Unary()` and `Engine()` -- not wired piece by piece, which `pd doctor`
+refuses for an app with a queue. The engine is payday's
 OpenSearch adapter (`searchopensearch`, imported in `cli/driver.go`);
 `every_word` is Loft's to set (`Config.SearchEngine`), never a
 deployment's, and `force_refresh` Loft's default -- a write refreshed at
