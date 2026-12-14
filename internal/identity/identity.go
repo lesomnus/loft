@@ -127,7 +127,10 @@ const RosterAdministrator = rostercore.Administers
 //   - what roster's `standing` asks for ([standing.Methods]: somebody's
 //     standing, the stream of what stopped being good about somebody, and the
 //     addresses somebody checked for them -- which is how their person record
-//     here is found, and where their mail goes);
+//     here is found, and where their mail goes) -- but somebody's picture
+//     (`HolderService/Portrait`, which [standing.Methods] holds since
+//     roster#692 for an app whose page draws one): no page of Loft's draws a
+//     person's picture, and nothing here asks for one;
 //   - what roster's `reach` asks for ([reach.Methods]: what somebody may call,
 //     and the stream that says when that may have changed), which every call
 //     here is decided by (D89);
@@ -150,6 +153,9 @@ var AgentMethods = func() []string {
 		rstr.TenantService_Get_FullMethodName,
 		rstr.MeService_Get_FullMethodName,
 	}, ownVerbs) {
+		if m == rstr.HolderService_Portrait_FullMethodName {
+			continue
+		}
 		if !slices.Contains(out, m) {
 			out = append(out, m)
 		}
