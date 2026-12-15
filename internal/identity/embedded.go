@@ -48,11 +48,20 @@ type embedded struct {
 const DbFile = "roster.db"
 
 // unframed is a context for the deployment's own door at the embedded roster.
-// Both apps read payday's one frame type, so a request's frame here would be a
-// frame there, and roster would take Loft's actor for one of its own: an
-// administrator issuing somebody a password would be refused as asking for
-// their own. What the deployment does through that door is nobody's request,
-// so the frame stays behind; the deadline comes along.
+// What the deployment does through that door is nobody's request, so nothing
+// of the request it is done for comes along but its deadline.
+//
+// Not the frame: roster's own code -- its seeding, its install, the services
+// it writes with -- reads one without passing through a gate, and would take
+// Loft's actor for one of its own (an administrator issuing somebody a
+// password would be refused as asking for their own).
+//
+// And not the rest of the request's values either, which `frame.Without`
+// keeps: payday carries more than the frame per call, and roster's stacks
+// read it as theirs. The access record's call is one -- roster's recorder
+// would note its own writes on Loft's call, under the same identifiers a
+// member has in both (D85), and the reads of theirs Loft's record says
+// would go unsaid.
 func unframed(ctx context.Context) (context.Context, context.CancelFunc) {
 	if d, ok := ctx.Deadline(); ok {
 		return context.WithDeadline(context.Background(), d)
