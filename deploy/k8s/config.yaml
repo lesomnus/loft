@@ -93,6 +93,18 @@ auth:
     # away members (D87): the host its overlay routes to `roster-data`'s
     # `http`. The people screen links to it.
     # console_url: https://id.example.com/
+  # Signing in through roster's issuer (D28, D94), for an overlay that turns
+  # it on: the client is a confidential one at roster's Hydra, registered with
+  # `client_secret_basic`, `<app_url>/oidc/callback` as its redirect and
+  # `<app_url>/` as where a sign-out comes back to; the issuer and
+  # `app.public_url` are HTTPS. The secret is the overlay's Secret, mounted
+  # beside the roster key.
+  # sso:
+  #   issuer: https://id.example.com
+  #   client_id: loft
+  #   client_secret: file:/run/secrets/loft-sso/secret
+  #   providers:
+  #     - { connection: google, label: Google, mark: google }
 
 app:
   # Where people open it, and what a label's QR code carries: decided before
