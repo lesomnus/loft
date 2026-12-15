@@ -2,7 +2,7 @@
  * Where the page starts: whether anybody is signed in, and then the app.
  *
  * The session is an HttpOnly cookie the server set -- at the end of a sign-in
- * through roster's issuer (`/sso/callback`), or at `POST /session` for a
+ * through roster's issuer (`/oidc/callback`), or at `POST /session` for a
  * password -- so the page never holds a credential; it only asks who it is,
  * and the workspace, at `GET /session`. Which ways in to draw is the server's
  * to say (`GET /sso`). The page is about the one workspace the deployment

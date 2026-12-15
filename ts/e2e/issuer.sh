@@ -31,4 +31,4 @@ if [ -z "$bin" ]; then
 fi
 
 exec "$bin" -addr "127.0.0.1:$port" -client loft-e2e -secret loft-e2e-client-secret-not-a-secret \
-	-redirect "$app/sso/callback" -post-logout "$app/"
+	-redirect "$app/oidc/callback" -post-logout "$app/"

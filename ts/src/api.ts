@@ -190,18 +190,19 @@ export async function waysIn(): Promise<Ways> {
 export function signInThrough(connection?: string): void {
 	const q = new URLSearchParams({ next: location.pathname + location.search })
 	if (connection !== undefined) q.set('with', connection)
-	location.assign('/sso/login?' + q.toString())
+	location.assign('/oidc/login?' + q.toString())
 }
 
 /**
  * Signs out here and at the issuer. A form, because the browser has to go
  * there -- a session ended here alone is one the issuer signs straight back in
- * -- and a POST, which another site cannot send with this one's cookie.
+ * -- and a POST from this page, which the browser says is this origin's: the
+ * server refuses one from anywhere else.
  */
 export function signOutThroughIssuer(): void {
 	const f = document.createElement('form')
 	f.method = 'post'
-	f.action = '/sso/logout'
+	f.action = '/oidc/logout'
 	document.body.append(f)
 	f.submit()
 }
