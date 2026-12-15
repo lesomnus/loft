@@ -138,15 +138,29 @@ auth:
   sso_only: true                         # 비밀번호 로그인을 끈다
 ```
 
-Loft는 roster `docs/relying-party.md` 의 `itself` 모양을 따르는 relying party입니다(`server/sso`). `GET /sso/login?with=<연결>` 은 브라우저를 그 연결을 이름 붙인 Hydra로 보내고, `GET /sso/callback` 은 코드를 바꿔(state는 쿠키에, nonce, PKCE, 비밀은 헤더에) `sub` 가 말하는 구성원의 세션을 만들고, ID 토큰을 그 옆에 둡니다. `POST /sso/logout` 이 그것을 `id_token_hint` 로 돌려줍니다. `GET /sso` 는 로그인 화면이 그리는 버튼입니다. `auth.sso_only` 면 `POST /session` 은 403입니다.
+Loft의 relying party는 payday의 `authoidc.Page` 이고(`server/sso`), Loft의 것은 버튼과 `sub` 가 누구인지뿐입니다.
+
+| 경로 | 하는 일 |
+| --- | --- |
+| `GET /oidc/login?with=<연결>&next=<경로>` | 브라우저를 그 연결을 이름 붙인 Hydra로 보냅니다(state, nonce, PKCE). 화면이 그리지 않는 연결은 400입니다 |
+| `GET /oidc/callback` | 코드를 바꾸고(비밀은 `Authorization` 헤더에만) ID 토큰을 확인한 뒤, `sub` 가 말하는 구성원의 세션을 만들고 ID 토큰을 그 옆에 둡니다(`Session.held`) |
+| `POST /oidc/logout` | 세션을 끝내고, 브라우저를 issuer의 로그아웃으로 보내 ID 토큰을 `id_token_hint` 로 돌려준 뒤 `<app_url>/` 로 돌아오게 합니다 |
+| `GET /sso` | 로그인 화면이 그리는 버튼(Loft의 것) |
+
+- **로그인의 왕복은 브라우저가 들고 다닙니다.** state, nonce, PKCE verifier와 돌아갈 곳은 클라이언트 비밀에서 만든 키로 봉한 쿠키 `__Host-pd_oidc`(https가 아니면 `pd_oidc`, `HttpOnly`, `SameSite=Lax`, 10분)에 있고, 서버는 시작한 로그인에 대해 아무것도 들고 있지 않습니다. 그래서 콜백은 배포의 어느 프로세스로 와도 되고, 시작만 하고 돌아오지 않은 로그인은 서버에 남는 것이 없습니다. 콜백은 그것을 시작한 브라우저의 쿠키가 있어야 받고, 쿠키는 결과와 상관없이 지웁니다. 쿠키가 브라우저마다 하나라서, 다른 탭에서 로그인을 새로 시작하면 앞의 탭의 것은 돌아와도 받지 않습니다.
+- **돌아갈 곳(`next`)은 이 주소의 경로뿐입니다.** 다른 사이트를 말하는 것(스킴, `//`, 백슬래시, 제어 문자)은 `/` 로 갑니다.
+- **로그아웃은 Loft의 화면이 보내는 POST뿐입니다.** 브라우저가 말하는 `Origin`(없으면 `Sec-Fetch-Site: same-origin`)이 이 배포의 주소가 아니면 403이고, 세션도 쿠키도 issuer의 세션도 건드리지 않습니다. 화면의 로그아웃 버튼은 이 주소의 폼입니다.
+- **`sub` 는 이 테넌트의 사람이고 Loft의 역할이 있어야 합니다.** roster에 없는 사람은 `?signin=failed`, Loft의 역할이 없는 사람은 `?signin=norole`, IdP에서 거절한 사람은 `?signin=refused`, issuer나 roster에 물을 수 없으면 `?signin=unavailable` 로 로그인 화면에 돌아옵니다. 왜 실패했는지는 서버 로그에만 남습니다(`authoidc: a sign-in did not complete`).
+- **issuer와 이 배포의 주소는 https입니다.** 체크아웃에서는 루프백 IP의 http(`http://127.0.0.1:…`)도 됩니다. `localhost` 라는 이름은 루프백으로 치지 않으므로, SSO를 켜고 체크아웃을 돌릴 때는 `app.public_url`(그리고 `npm run dev` 면 `app.app_url`)을 `127.0.0.1` 로 씁니다.
+- `auth.sso_only` 면 `POST /session` 은 403입니다.
 
 roster 쪽에 필요한 것:
 
-- **Hydra 클라이언트**: `token_endpoint_auth_method: client_secret_basic`, `redirect_uris: ["<app_url>/sso/callback"]`, `post_logout_redirect_uris: ["<app_url>/"]`, `scope: openid`.
+- **Hydra 클라이언트**: 비밀이 있는(confidential) 클라이언트로 `token_endpoint_auth_method: client_secret_basic`, `grant_types: ["authorization_code"]`, `redirect_uris: ["<app_url>/oidc/callback"]`, `post_logout_redirect_uris: ["<app_url>/"]`, `scope: openid`. `<app_url>` 은 브라우저가 Loft에 오는 주소(`app.app_url`, 없으면 `app.public_url`)의 스킴과 호스트입니다. `/sso/callback` 에서 옮겨 오는 배포는 [판을 올릴 때](../runbook/upgrade.md#sso-경로가-oidc로)를 봅니다.
 - **테넌트에 앱 호스트의 `Host` 행**: Login App은 돌아갈 주소의 호스트로 테넌트를 찾습니다(`roster host add` 에 `{"tenant": {"alias": "acme"}, "name": "loft.example"}`).
 - **테넌트의 연결** `google`·`microsoft`·`github`: roster `docs/operating.md` 의 *GitHub*, *Any Microsoft account*. 버튼이 이름 붙인 연결로 Login App이 바로 보내는 것은 roster#103부터이고, 테넌트에 없는 이름이면 roster의 로그인 화면이 나옵니다.
 
-테스트는 `internal/oidctest` 의 issuer로 로그인합니다([테스트](testing.md)).
+Go 테스트는 payday의 `auth/authoidc/oidctest` 로, 브라우저 테스트는 `internal/oidctest` 를 따로 띄운 issuer로 로그인합니다([테스트](testing.md)).
 
 ## 구성원 들이기
 

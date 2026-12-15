@@ -97,11 +97,15 @@ spin:
 #       dsn: postgres://loft:loft@localhost:5432/roster
 #
 # `sso` signs people in through roster's issuer -- its Hydra, in front of the
-# tenant -- and draws a button per connection of the tenant there (D28).
-# The client is registered at Hydra with `client_secret_basic`,
-# `<app_url>/sso/callback` as its redirect and `<app_url>/` as where a
-# sign-out may come back to. `sso_only` turns the password form off, which is
-# what a deployment whose people all arrive that way says.
+# tenant -- and draws a button per connection of the tenant there (D28), with
+# payday's relying party (`authoidc.Page`, D94): `GET /oidc/login`,
+# `GET /oidc/callback`, `POST /oidc/logout`. The client is a confidential one,
+# registered at Hydra with `client_secret_basic`, `<app_url>/oidc/callback`
+# as its redirect and `<app_url>/` as where a sign-out may come back to;
+# `<app_url>` is `app.app_url`, or `app.public_url`, and with the issuer it is
+# HTTPS, or HTTP on a loopback IP (127.0.0.1, not `localhost`) for a checkout.
+# `sso_only` turns the password form off, which is what a deployment whose
+# people all arrive that way says.
 #
 # auth:
 #   sso:

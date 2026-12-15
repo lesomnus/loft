@@ -13,6 +13,15 @@ Loft의 보안 장치가 어떻게 동작하는지입니다. 운영을 시작하
 - e2e는 어느 화면이든 정책을 어기면 실패합니다(`ts/e2e/loft.ts`).
 - 그 밖의 보안 헤더(nosniff, Referrer-Policy, X-Frame-Options, `frame-ancestors 'none'`, https일 때 HSTS)는 모든 응답에 붙습니다(`cmd/guard.go`).
 
+## SSO 로그인
+
+SSO 로그인(`auth.sso`)은 payday의 `authoidc.Page` 입니다([사람과 로그인](identity.md#sso)).
+
+- 로그인을 시작해도 서버는 아무것도 들고 있지 않습니다. 왕복에 필요한 것(state, nonce, PKCE verifier, 돌아갈 경로)은 클라이언트 비밀에서 만든 키로 봉한 브라우저의 쿠키에 있습니다. 로그인하지 않은 사람이 `GET /oidc/login` 을 몇 번 부르든 프로세스의 메모리도 DB도 늘지 않습니다(`TestASignInIsHeldByTheBrowserAndNothingHere`).
+- 콜백은 그 로그인을 시작한 브라우저의 쿠키가 있어야 받고(다른 사람의 콜백으로 이 브라우저를 로그인시키지 못함), 한 번만 끝납니다. 돌아갈 곳은 이 주소의 경로뿐입니다.
+- 로그아웃(`POST /oidc/logout`)은 이 배포의 화면에서 보낸 것만 받습니다. 다른 출처에서 온 것은 403이고 쿠키를 지우는 응답도 보내지 않습니다(`TestASignOutIsPostedFromThisDeploymentsOwnPages`).
+- `sub` 는 roster의 이 테넌트에 있고 Loft의 역할이 있는 사람이어야 세션이 됩니다. 같은 issuer를 다른 앱과 나눠 써도 그 앱의 사람은 여기서 로그인되지 않습니다.
+
 ## 세션의 키
 
 브라우저의 세션과 터미널의 세션(`loft auth login`)은 DB에 키가 아니라 키의 HMAC으로 남습니다. 정확히는 키의 SHA-256에 대한 HMAC이고, HMAC의 키는 `app.signing_key` 에서 이 용도만의 이름으로 만듭니다(HKDF). DB에 쓸 수 있는 사람이 자기가 아는 키로 세션 행을 넣어도 아무도 로그인되지 않습니다. 세션은 감사 기록에 남지 않으므로, 이것이 그 표를 들어오는 문이 되지 않게 막습니다.

@@ -11,3 +11,33 @@
 - 새 비밀이 필요한 판은 그 비밀을 먼저 넣고 올립니다. 순서는 `deploy/compose/README.md` 와 `deploy/k8s/README.md` 의 "새 버전" 절에 있습니다.
 - 행이 많은 표에 새 인덱스를 미리 짓는 법과, 짓다 만 인덱스(`INVALID`)나 이 빌드가 선언하지 않은 NOT NULL 열이 있으면 `loft migrate` 가 멈추는 것은 [PostgreSQL](../dev/postgres.md#마이그레이션)에 있습니다.
 - 감사 기록의 서명 키를 처음 둘 때 한 번 받아들이는 것은 [감사 기록 위변조 감지 대응](trail-integrity.md#서명-키를-처음-둘-때)에 있습니다.
+
+## SSO 경로가 /oidc로
+
+`auth.sso.issuer` 를 둔 배포만 할 일이 있습니다. SSO가 없는 배포는 할 것이 없습니다.
+
+SSO 로그인이 payday의 `authoidc.Page` 로 옮겨 가며(D94) 브라우저가 지나는 경로가 바뀝니다.
+
+| 이전 | 이후 |
+| --- | --- |
+| `GET /sso/login?with=…&next=…` | `GET /oidc/login?with=…&next=…` |
+| `GET /sso/callback` (issuer에 등록한 redirect) | `GET /oidc/callback` |
+| `POST /sso/logout` | `POST /oidc/logout`, 이 배포의 화면에서 보낸 것만(다른 출처는 403) |
+| 왕복의 쿠키 `loft_sso`(경로 `/sso`, state만) | `__Host-pd_oidc`(https가 아니면 `pd_oidc`, 경로 `/`, 봉한 왕복 전부) |
+
+바뀌지 않는 것: 설정 키(`auth.sso.issuer`, `client_id`, `client_secret`, `providers`, `auth.sso_only`), 버튼을 그리는 `GET /sso`, 로그아웃 뒤 돌아오는 곳(`<app_url>/`, issuer의 `post_logout_redirect_uris`), 요청하는 scope(`openid`), 비밀을 보내는 방법(`client_secret_basic`), 세션 쿠키와 세션 표. 데이터베이스 이전은 없습니다.
+
+**순서**
+
+1. **올리기 전에, issuer에서**: roster의 Hydra에 있는 Loft 클라이언트의 `redirect_uris` 에 `<app_url>/oidc/callback` 을 **더합니다**. `<app_url>/sso/callback` 은 아직 지우지 않습니다. `<app_url>` 은 브라우저가 Loft에 오는 주소(`app.app_url`, 없으면 `app.public_url`)의 스킴과 호스트입니다. 클라이언트는 지금처럼 비밀이 있는 것(`token_endpoint_auth_method: client_secret_basic`)이어야 합니다. 비밀이 없는 클라이언트면 이 빌드는 시작하지 않습니다(`auth.sso: authoidc: client_secret: …`).
+2. **설정을 확인합니다**: `auth.sso.issuer` 는 `https://` 여야 하고, `app.app_url`(없으면 `app.public_url`)은 경로가 없는 `https://` 주소여야 합니다. 아니면 이 빌드는 시작하면서 `auth.sso: authoidc: …` 로 멈춥니다. 체크아웃만 루프백 IP의 `http://127.0.0.1:…` 이 됩니다(`localhost` 라는 이름은 안 됨).
+3. **올립니다**: 늘 하는 순서대로(`loft migrate` 는 할 것이 없음, 그다음 `serve`). 복제본이 여럿이어도 됩니다. 로그인의 왕복이 브라우저의 쿠키에 있어서 콜백이 어느 복제본으로 가도 됩니다.
+4. **모두 올라가고 10분이 지난 뒤, issuer에서**: `redirect_uris` 에서 `<app_url>/sso/callback` 을 뺍니다. 이전 빌드로 되돌릴 일이 생기면 그 빌드는 `/sso/callback` 이 다시 있어야 하므로, 되돌릴 일이 없다고 정한 뒤에 뺍니다.
+
+**로그인해 있던 사람**: 그대로 로그인해 있습니다. 세션 쿠키도 세션 행도 바뀌지 않고, issuer에서 들어온 세션이 옆에 둔 ID 토큰도 같은 이름(`id_token`)이라 새 빌드에서 로그아웃하면 issuer의 세션까지 끝납니다.
+
+**올리는 그 사이에**
+
+- 이전 빌드에서 로그인을 시작하고 새 빌드로 돌아온 사람(또는 그 반대)은 로그인되지 않고 로그인 화면으로 돌아옵니다. 버튼을 한 번 더 누르면 됩니다. 남는 것은 10분짜리 쿠키 `loft_sso` 뿐이고, 저절로 사라집니다.
+- 이전 화면을 열어 둔 탭의 로그아웃은 `POST /sso/logout` 이라 405입니다. 새로 고치면 새 화면이 되고 로그아웃이 됩니다.
+- `/sso/login` 을 즐겨찾기한 사람은 Loft의 화면에 닿고, 로그인하지 않았으면 로그인 화면이 나옵니다.

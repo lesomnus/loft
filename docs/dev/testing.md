@@ -35,7 +35,7 @@ cd ts && npm run check                                           # 타입 검사
 | --- | --- |
 | `127.0.0.1:18510` | 기본 서버 |
 | `18530` | SSO를 켠 서버 |
-| `18540` | SSO의 발급자. Go 테스트가 쓰는 `internal/oidctest` 이고, `ts/e2e/issuer.sh` 가 `internal/oidctest/cmd/oidctest` 로 띄웁니다 |
+| `18540` | SSO의 발급자. `internal/oidctest` 이고, `ts/e2e/issuer.sh` 가 `internal/oidctest/cmd/oidctest` 로 띄웁니다. Go 테스트의 발급자는 테스트의 프로세스 안에만 서는 payday의 `auth/authoidc/oidctest` 라서, 브라우저가 닿는 따로 띄운 프로세스는 이것입니다 |
 | `18550` | 과금하는 서버. 결제 테스트는 그 하나의 워크스페이스에서 차례로 돌고, 테스트마다 가짜 levyan을 처음 만난 상태로 되돌리고 시작합니다 |
 | `18560`, `18561` | 그 서버가 청구하는 levyan. Go 테스트의 가짜(`internal/levyantest`)이고, `ts/e2e/levyan.sh` 가 `internal/levyantest/cmd/levyantest` 로 띄웁니다. 테스트는 `18561` 로 그 가짜에게 워크스페이스의 상태(결제 담당 없음, 제한, 읽기 전용, 연체, 결제 계정의 수금 상태)와 Loft 밖에서 한 일(포털이 알리는 워크스페이스를 만든 사람, 결제 담당의 결제 계정 열기와 제안 받아들이기), 운영자가 준 것(추가 무료량, 사용량 크레딧, 크레딧), 건넨 값, 닫힌 기간을 말하고, 그것을 모두 잊게 합니다(`/e2e/reset`) |
 | `18570` | 워크스페이스 설정(시간대·통화·노쇼, 기록 보관)을 바꾸는 서버(`settings.spec.ts`) |

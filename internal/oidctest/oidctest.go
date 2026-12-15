@@ -1,12 +1,16 @@
-// Package oidctest is an issuer for a test to sign in through, in the shape
-// roster's is: Hydra's discovery, keys, authorization, token and end-session
-// endpoints (design 9.10).
+// Package oidctest is the issuer the browser tests sign in through, in the
+// shape roster's is: Hydra's discovery, keys, authorization, token and
+// end-session endpoints (design 9.10), served by cmd/oidctest at an address
+// of its own, where a browser and the loft under test both reach it.
 //
-// It holds a relying party to what it has to send -- the client's secret in the
-// `Authorization` header, the redirect it was registered with, the PKCE
-// verifier for the challenge the browser carried -- because an issuer that took
-// anything would let a relying party that sent nothing pass. Everything else it
-// agrees with: who signs in is [Issuer.Subject].
+// The Go tests sign in through payday's (`auth/authoidc/oidctest`), which
+// stands up only in the test's own process. This one is the same kind of
+// issuer for a process of its own, and holds a relying party to what it has
+// to send -- the client's secret in the `Authorization` header, the redirect
+// it was registered with, the PKCE verifier for the challenge the browser
+// carried -- because an issuer that took anything would let a relying party
+// that sent nothing pass. Everything else it agrees with: who signs in is
+// what [Issuer.Next] said.
 package oidctest
 
 import (
@@ -19,11 +23,9 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"sync"
-	"testing"
 	"time"
 
 	"github.com/go-jose/go-jose/v4"
-	"github.com/stretchr/testify/require"
 )
 
 // Issuer is the fake, and its server.
@@ -38,11 +40,8 @@ type Issuer struct {
 	Redirect   string
 	PostLogout string
 
-	// Subject is who the next sign-in is, and Claims what else its ID token
-	// says -- or says instead: a claim here wins over the one the issuer would
-	// have written, `nonce` and `aud` included.
+	// Subject is who the next sign-in is.
 	Subject string
-	Claims  map[string]any
 
 	// Refuse is the `error` the next authorization answers with instead of a
 	// code: `access_denied`, for somebody who would not.
@@ -52,11 +51,6 @@ type Issuer struct {
 
 	mu     sync.Mutex
 	grants map[string]grant
-	asked  url.Values
-	sent   url.Values
-	basic  string
-	ended  url.Values
-	tokens []string
 }
 
 // A grant is what one authorization asked for, kept for its code.
@@ -64,19 +58,8 @@ type grant struct {
 	nonce, challenge, redirect string
 }
 
-// New stands one up for a client, closed when the test ends.
-func New(t *testing.T, clientId, secret string) *Issuer {
-	t.Helper()
-	is, err := Unstarted(clientId, secret)
-	require.NoError(t, err)
-	is.Start()
-	t.Cleanup(is.Close)
-	return is
-}
-
-// Unstarted is one for a client, on a server not yet started: for what serves
-// it outside a test, as the browser tests' issuer does -- at an address of its
-// own, which is a listener put in before it starts (cmd/oidctest).
+// Unstarted is one for a client, on a server not yet started: at an address
+// of its own, which is a listener put in before it starts (cmd/oidctest).
 func Unstarted(clientId, secret string) (*Issuer, error) {
 	k, err := rsa.GenerateKey(rand.Reader, 2048)
 	if err != nil {
@@ -105,7 +88,6 @@ func Unstarted(clientId, secret string) (*Issuer, error) {
 	m.HandleFunc("GET /oauth2/auth", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
 		is.mu.Lock()
-		is.asked = q
 		refuse := is.Refuse
 		is.mu.Unlock()
 
@@ -135,8 +117,6 @@ func Unstarted(clientId, secret string) (*Issuer, error) {
 	m.HandleFunc("POST /oauth2/token", func(w http.ResponseWriter, r *http.Request) {
 		_ = r.ParseForm()
 		is.mu.Lock()
-		is.sent = r.PostForm
-		is.basic = r.Header.Get("Authorization")
 		g, ok := is.grants[r.PostForm.Get("code")]
 		delete(is.grants, r.PostForm.Get("code"))
 		is.mu.Unlock()
@@ -166,18 +146,12 @@ func Unstarted(clientId, secret string) (*Issuer, error) {
 			"iat":   time.Now().Unix(),
 			"exp":   time.Now().Add(time.Hour).Unix(),
 		}
-		for k, v := range is.Claims {
-			claims[k] = v
-		}
 		is.mu.Unlock()
 		raw, err := is.sign(claims)
 		if err != nil {
 			answer(w, http.StatusInternalServerError, map[string]string{"error": "server_error", "error_description": err.Error()})
 			return
 		}
-		is.mu.Lock()
-		is.tokens = append(is.tokens, raw)
-		is.mu.Unlock()
 		answer(w, http.StatusOK, map[string]any{
 			"access_token": token(),
 			"token_type":   "bearer",
@@ -187,9 +161,6 @@ func Unstarted(clientId, secret string) (*Issuer, error) {
 	})
 	m.HandleFunc("GET /oauth2/sessions/logout", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
-		is.mu.Lock()
-		is.ended = q
-		is.mu.Unlock()
 
 		// Hydra's two rules about the way back: only with a hint, and only to
 		// a URL the client registered.
@@ -209,22 +180,12 @@ func Unstarted(clientId, secret string) (*Issuer, error) {
 }
 
 // Next says who the next sign-in is, and what the next authorization answers
-// with instead of a code -- empty for a code -- from somewhere other than the
-// test that stood the issuer up: a request to the command serving it, which
-// is answered while the issuer answers others.
+// with instead of a code -- empty for a code: what a browser test asks of the
+// command serving it, answered while the issuer answers others.
 func (is *Issuer) Next(subject, refuse string) {
 	is.mu.Lock()
 	defer is.mu.Unlock()
 	is.Subject, is.Refuse = subject, refuse
-}
-
-// Sign is one ID token with whatever claims are given, for a test that wants
-// to hand a relying party a bad one.
-func (is *Issuer) Sign(t *testing.T, claims map[string]any) string {
-	t.Helper()
-	v, err := is.sign(claims)
-	require.NoError(t, err)
-	return v
 }
 
 func (is *Issuer) sign(claims map[string]any) (string, error) {
@@ -241,34 +202,6 @@ func (is *Issuer) sign(claims map[string]any) (string, error) {
 		return "", err
 	}
 	return o.CompactSerialize()
-}
-
-// Asked is what the last authorization request carried.
-func (is *Issuer) Asked() url.Values {
-	is.mu.Lock()
-	defer is.mu.Unlock()
-	return is.asked
-}
-
-// Sent is the form of the last token request, and Basic its `Authorization`.
-func (is *Issuer) Sent() (url.Values, string) {
-	is.mu.Lock()
-	defer is.mu.Unlock()
-	return is.sent, is.basic
-}
-
-// Ended is what the last end-session request carried, nil for none.
-func (is *Issuer) Ended() url.Values {
-	is.mu.Lock()
-	defer is.mu.Unlock()
-	return is.ended
-}
-
-// Issued is every ID token handed out, in order.
-func (is *Issuer) Issued() []string {
-	is.mu.Lock()
-	defer is.mu.Unlock()
-	return append([]string(nil), is.tokens...)
 }
 
 func challengeOf(verifier string) string {

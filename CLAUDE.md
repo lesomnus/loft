@@ -446,16 +446,20 @@ Loft writes says `app`. Installing again leaves an existing role as it is:
 (`docs/dev/identity.md`), and in this process Loft adds to it what a later
 build asks.
 
-Through roster's issuer instead (`auth.sso`, `server/sso`), Loft is a relying
-party in the `itself` shape of roster's `docs/relying-party.md`: `GET
-/sso/login?with=<connection>` sends the browser to Hydra naming the button's
-connection, `GET /sso/callback` exchanges the code (state in a cookie, nonce,
-PKCE, the secret in the header) and mints the same session for the member
-`sub` names, keeping the ID token beside it (`Session.held`) for `POST
-/sso/logout` to hand back as `id_token_hint`. `GET /sso` is what the sign-in
-page draws. `auth.sso_only` answers `POST /session` with 403. Tests sign in
-through `internal/oidctest`, an issuer that holds a relying party to what it
-has to send. There are no terms to agree to: the service's terms are the
+Through roster's issuer instead (`auth.sso`, `server/sso`), Loft's relying
+party is payday's `authoidc.Page` (D94): `GET /oidc/login?with=<connection>`
+sends the browser to Hydra naming the button's connection, `GET
+/oidc/callback` exchanges the code and mints the same session for the member
+`sub` names -- refusing anybody the tenant does not have or binds no role of
+Loft's -- keeping the ID token beside it (`Session.held`) for `POST
+/oidc/logout` to hand back as `id_token_hint`. The round trip is in a sealed
+cookie of the browser's, so nothing is held here for a sign-in begun and
+never finished, and the sign-out is refused from any origin but this one.
+`GET /sso` is what the sign-in page draws. `auth.sso_only` answers `POST
+/session` with 403. Go tests sign in through payday's
+`auth/authoidc/oidctest`, an issuer that holds a relying party to what it has
+to send; the browser tests through `internal/oidctest`, served by its
+`cmd/oidctest` in a process of its own. There are no terms to agree to: the service's terms are the
 portal's (D84).
 
 There are no invitations (D87): somebody roster has is a member from the

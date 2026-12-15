@@ -168,7 +168,7 @@ LOFT_VERSION=$(git describe --tags --always) docker compose up -d --build
 
 ## 이 구성에 없는 것
 
-- roster의 발급자(Hydra와 Login App)를 거치는 SSO(`auth.sso`), roster의 front door(계정 페이지, `auth.roster.account_url`): roster의 `deploy/`와 `docs/operating.md`
+- roster의 발급자(Hydra와 Login App)를 거치는 SSO(`auth.sso`, 클라이언트의 redirect는 `https://<LOFT_DOMAIN>/oidc/callback`, [SSO](../../docs/dev/identity.md#sso)), roster의 front door(계정 페이지, `auth.roster.account_url`): roster의 `deploy/`와 `docs/operating.md`
 
 - 백업과 복구 리허설: loft#37
 - 관측(수집기, 대시보드, 경보): loft#38
