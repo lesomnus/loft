@@ -228,6 +228,13 @@ func (s Store) Get(ctx context.Context, key string) (authsession.Session, error)
 		Key:   key,
 		Id:    pdid.Id(v.Holder).String(),
 		Grant: g,
+
+		// Which session this is: the row's identifier, of the session kind,
+		// and nothing of the key. `authsession` carries it to the frame
+		// (`frame.Frame.CredentialId`). The one `Mint` hands [Store.Put] is
+		// not kept: a fresh one of `Mint`'s is of no kind, and a terminal's
+		// session ([Store.Adopt]) is never minted at all.
+		CredentialId: v.Id[:],
 	}
 	if v.DateExpired != nil {
 		out.Expires = *v.DateExpired
