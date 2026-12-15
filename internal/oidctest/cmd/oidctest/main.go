@@ -1,13 +1,12 @@
 // Command oidctest serves the issuer of package oidctest at an address of its
-// own, for the browser tests (ts/e2e): the issuer a Go test stands up with
-// [oidctest.New], where a browser can reach it.
+// own, for the browser tests (ts/e2e), where a browser and the loft under
+// test can both reach it.
 //
 //	oidctest -addr 127.0.0.1:18540 -client loft-e2e -secret ... \
-//	  -redirect http://127.0.0.1:18530/sso/callback -post-logout http://127.0.0.1:18530/
+//	  -redirect http://127.0.0.1:18530/oidc/callback -post-logout http://127.0.0.1:18530/
 //
 // It is a test's and nothing else's, and holds a relying party to what it has
-// to send as it does in one. Who signs in is what the test says before it
-// signs in, as a Go test sets [oidctest.Issuer.Subject]:
+// to send. Who signs in is what the test says before it signs in:
 //
 //	POST /e2e/next  {"subject": "<roster's identifier for the account>"}
 //	POST /e2e/next  {"refuse": "access_denied"}
