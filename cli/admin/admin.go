@@ -75,7 +75,7 @@ func newCmdServe(c *cmd.Config) *xli.Command {
 			if err != nil {
 				return err
 			}
-			defer s.CloseWithin(ctx, cmd.CloseGrace)
+			defer s.CloseWithin(ctx)
 
 			g, err := admin.Routes{S: s, C: *c, Operators: ops}.Grpc(ctx)
 			if err != nil {

@@ -6,12 +6,10 @@ import (
 	"net"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/lesomnus/otx/log"
 	"github.com/lesomnus/xli"
 	entschema "github.com/protobuf-orm/ent/dialect/sql/schema"
-	"golang.org/x/sync/errgroup"
 
 	"github.com/lesomnus/payday/spin"
 	"github.com/lesomnus/payday/valid"
@@ -73,10 +71,7 @@ func NewCmdServe(c *cmd.Config) *xli.Command {
 			if err != nil {
 				return err
 			}
-			// After the listeners and the loops, which are what calls into the
-			// roster in this process and the database: `together`, below, has
-			// returned by then.
-			defer s.CloseWithin(ctx, cmd.CloseGrace)
+			defer s.CloseWithin(ctx)
 
 			// The database, before anything is served on it.
 			//
@@ -134,50 +129,14 @@ func NewCmdServe(c *cmd.Config) *xli.Command {
 			log.From(ctx).InfoContext(ctx, "grpc", slog.String("addr", l.Addr().String()))
 
 			// The background work and the server, together: whichever stops
-			// first stops the other. A loop that keeps running under a server
-			// that is going down is a process that will not exit, and a server
-			// that goes on answering after its outbox drain has died is one
-			// that accepts writes it will never publish.
-			return together(ctx, cmd.ShutdownLimit,
-				func(ctx context.Context) error { return spin.Run(ctx, slices.Values(s.Spin), spin.WithLease(lease)) },
-				func(ctx context.Context) error { return s.Serve(ctx, *c, l) })
+			// first stops the other, and both within what `cmd` says a stop
+			// takes.
+			return cmd.Beside(ctx,
+				func(ctx context.Context) error {
+					return spin.Run(ctx, slices.Values(s.Spin), spin.WithLease(lease))
+				},
+				func(ctx context.Context) error { return s.Serve(ctx, *c, l) },
+			)
 		}),
 	}
-}
-
-// together runs the loops and the server until either stops, stops the other,
-// and answers when both have, with what the first to fail said.
-//
-// Both are told to stop at the same moment, so what they take is beside each
-// other and not one after another. The server bounds its own (`cmd.Server.Serve`), and
-// nothing bounds the loops': each is to return when its context ends, and one
-// that is in the middle of something which does not look at it -- a mail server
-// that took a connection and says nothing -- returns when that does. So they are
-// waited for `limit` after they were told, which is what the server may take,
-// and left behind after it: whatever a loop was at is what a process that died
-// there would have left, and each is written to be run again after that.
-func together(ctx context.Context, limit time.Duration, loops, serve func(context.Context) error) error {
-	g, ctx := errgroup.WithContext(ctx)
-	g.Go(func() error { return serve(ctx) })
-	g.Go(func() error {
-		ended := make(chan error, 1)
-		go func() { ended <- loops(ctx) }()
-
-		select {
-		case err := <-ended:
-			return err
-		case <-ctx.Done():
-		}
-
-		select {
-		case err := <-ended:
-			return err
-		case <-time.After(limit):
-			after := context.WithoutCancel(ctx)
-			log.From(after).WarnContext(after, "stopping: a background loop did not end, and is left where it is", slog.Duration("limit", limit))
-			return nil
-		}
-	})
-
-	return g.Wait()
 }

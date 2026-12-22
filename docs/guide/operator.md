@@ -65,11 +65,11 @@ loft config env --set # 설정이 읽는 환경변수 가운데 정해진 것
 3. **5초 뒤에도 열려 있는 것은 끊습니다.** 화면이 변경을 따라가려고 열어 둔 스트림(`Watch`)은 스스로 끝나지 않으므로, 누군가 화면을 열어 두었으면 5초를 다 씁니다. 5초가 넘게 걸리는 내보내기나 운영자의 긴 일도 여기서 끊기니, 끝난 뒤에 멈추거나 다시 돌립니다. 아무것도 열려 있지 않으면 바로 끝납니다.
 4. **남은 것을 씁니다.** 멈추는 동안 읽은 것까지 접속기록에 쓰고, 내장 roster가 있으면 roster의 접속기록도 쓰고, 마지막 로그를 수집기에 보냅니다.
 
-백그라운드 작업은 신호를 받을 때 멈추고 리스를 돌려줍니다. 하던 일은 다음에 뜬 프로세스가 이어서 합니다.
+백그라운드 작업은 신호를 받을 때 멈추고 리스를 돌려줍니다. 8초(`cmd.ShutdownLimit`) 안에 멈추지 않은 것은 두고 끝냅니다. 하던 일은 다음에 뜬 프로세스가 이어서 합니다.
 
 DB나 수집기가 답하지 않아도 **가장 오래 걸려 15초**입니다(`cmd.StopLimit`). 그 전에 강제로 끝내면 4의 것을 잃으므로, 멈추게 하는 쪽이 그보다 오래 기다려야 합니다. `docker stop` 의 기본은 10초라서 `deploy/compose` 는 20초(`stop_grace_period`)로 정해 두었고, `deploy/k8s` 는 30초입니다. 직접 띄운 컨테이너는 `docker stop -t 20` 으로 멈춥니다.
 
-로그에는 멈추기 시작할 때 `stopping: what is being answered is waited for` 가, 끊은 것이 있으면 `stopping: the grace ran out, and what was still open was cut` 가 한 줄씩 남습니다. 앞의 것만 있으면 모두 답하고 멈춘 것입니다. `access: the record waiting to be written was lost …` 는 DB가 답하지 않아 접속기록 몇 행을 잃었다는 뜻이고, 행 수(`rows`)가 함께 남습니다.
+로그에는 멈추기 시작할 때 `stopping: what is being answered is waited for` 가, 끊은 것이 있으면 `stopping: the grace ran out, and what was still open was cut` 가 한 줄씩 남습니다. 앞의 것만 있으면 모두 답하고 멈춘 것입니다. `access: the record waiting to be written was lost …` 는 DB가 답하지 않아 접속기록 몇 행을 잃었다는 뜻이고, 행 수(`rows`)가 함께 남습니다. `stopping: a loop has not ended …` 는 제때 멈추지 않은 백그라운드 작업을 두고 끝냈다는 경고이고, `stopping: what the server was built on is not given back yet …` 는 DB나 브로커 연결, 내장 roster를 제때 닫지 못했다는 경고입니다.
 
 ## 계정: roster
 

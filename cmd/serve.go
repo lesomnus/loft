@@ -20,6 +20,7 @@ import (
 	"github.com/lesomnus/otx/log"
 	"github.com/protobuf-orm/ent/dialect"
 	entsql "github.com/protobuf-orm/ent/dialect/sql"
+	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -701,27 +702,22 @@ func (s *Server) Close() error {
 	return errors.Join(s.Levyan.Close(), s.Identity.Close(), s.Watch.Close(), s.Db.Close())
 }
 
-// CloseWithin is [Server.Close] as a process makes it on its way out: for
-// `limit` and no longer, which a serving process says is [CloseGrace].
-//
-// Because nothing bounds the whole of it. The roster in this process bounds
-// what it writes and not what it closes, and a pool whose database does not
-// answer says goodbye to it one connection after another, for seconds each.
-// What is given up is only that: the process is about to exit, which closes
-// every one of them.
-func (s *Server) CloseWithin(ctx context.Context, limit time.Duration) {
-	ctx = context.WithoutCancel(ctx)
+// CloseWithin is [Server.Close] for a process on its way out: for [CloseGrace]
+// at most, after which what has not been given back is the process's exit to
+// take.
+func (s *Server) CloseWithin(ctx context.Context) {
+	done := make(chan error, 1)
+	go func() { done <- s.Close() }()
 
-	closed := make(chan error, 1)
-	go func() { closed <- s.Close() }()
-
+	// The stop has ended `ctx`, and what is said here is said all the same.
+	after := context.WithoutCancel(ctx)
 	select {
-	case err := <-closed:
+	case err := <-done:
 		if err != nil {
-			log.From(ctx).WarnContext(ctx, "stopping: what was open was not given back cleanly", slog.Any("err", err))
+			log.From(after).WarnContext(after, "stopping: what the server was built on was not all given back", slog.Any("err", err))
 		}
-	case <-time.After(limit):
-		log.From(ctx).WarnContext(ctx, "stopping: what was open could not be given back in time, and the process exits without", slog.Duration("limit", limit))
+	case <-time.After(CloseGrace):
+		log.From(after).WarnContext(after, "stopping: what the server was built on is not given back yet, and is not waited for", slog.Duration("within", CloseGrace))
 	}
 }
 
@@ -922,15 +918,15 @@ const (
 
 	// ShutdownLimit is the longest [Server.Serve] takes to return once it is
 	// told to stop, with everything open that can be and a database that
-	// answers nothing. The loops beside it (`cli/serve.go`) stop at the same
-	// signal and are waited for no longer than this either.
+	// answers nothing. The loops, which are told at the same moment, have as
+	// long ([Beside]).
 	ShutdownLimit = ShutdownGrace + CutGrace + LastWrite
 
-	// CloseGrace is how long what [Build] opened may take to be given back
-	// ([Server.CloseWithin]), once nothing here calls into it any more. What
-	// is written then is the access record of the roster in this process,
-	// which that roster gives five seconds of its own (`cmd.ShutdownGrace`
-	// there); the second over is for the connections.
+	// CloseGrace is how long giving back what the server was built on may take
+	// ([Server.CloseWithin]). There is something left to write here: the access
+	// record of the roster in this process, which that roster gives five
+	// seconds of its own (`cmd.ShutdownGrace` there). The second over is for the
+	// broker's connections and the pools'.
 	CloseGrace = 6 * time.Second
 
 	// StopLimit is the longest a process takes from the signal to its exit,
@@ -996,7 +992,15 @@ func (s *Server) Serve(ctx context.Context, c Config, l net.Listener) error {
 		stop(after, stopHttp, g)
 	}()
 
-	err = g.Serve(l)
+	// Beside this and not in it: once a stop has begun, gRPC's `Serve` returns
+	// when its `Stop` has. That closes every connection in turn, and one over
+	// TLS is given five seconds to be told so.
+	fell := make(chan error, 1)
+	go func() { fell <- g.Serve(l) }()
+	select {
+	case err = <-fell:
+	case <-serving.Done():
+	}
 	asked := ctx.Err() != nil
 	end()
 
@@ -1019,6 +1023,43 @@ func (s *Server) Serve(ctx context.Context, c Config, l net.Listener) error {
 	return err
 }
 
+// Beside runs an app's loops beside what answers its callers, and whichever
+// stops first stops the other. A loop that keeps running under a server that is
+// going down is a process that will not exit, and a server that goes on
+// answering after its outbox drain has died is one that accepts writes it will
+// never publish.
+//
+// A signal tells both at the same moment. A pass of a loop ends with its
+// context, and gives its lease back, which a database that does not answer
+// holds for seconds; so the loops have [ShutdownLimit] from the stop, as
+// [Server.Serve] has. One that has not ended by then does not look at its
+// context, and nothing can end it but the process going: it is said and not
+// waited for.
+func Beside(ctx context.Context, loops, serve func(ctx context.Context) error) error {
+	g, ctx := errgroup.WithContext(ctx)
+	g.Go(func() error { return serve(ctx) })
+	g.Go(func() error {
+		done := make(chan error, 1)
+		go func() { done <- loops(ctx) }()
+
+		select {
+		case err := <-done:
+			return err
+		case <-ctx.Done():
+		}
+		select {
+		case err := <-done:
+			return err
+		case <-time.After(ShutdownLimit):
+			after := context.WithoutCancel(ctx)
+			log.From(after).WarnContext(after, "stopping: a loop has not ended, and is not waited for", slog.Duration("within", ShutdownLimit))
+			return nil
+		}
+	})
+
+	return g.Wait()
+}
+
 // ServeHttpUntil answers on `l` with `srv`, whose calls are answered by `g`,
 // until `ctx` is done, and stops as [Server.Serve] does, within [ShutdownGrace]
 // and [CutGrace]: it returns once what it was answering is answered or cut, and
@@ -1032,7 +1073,7 @@ func ServeHttpUntil(ctx context.Context, srv *http.Server, l net.Listener, g *gr
 	go func() {
 		defer close(stopped)
 		<-serving.Done()
-		stop(context.WithoutCancel(ctx), stopsHttp(srv), g)
+		stop(context.WithoutCancel(ctx), func(grace context.Context) bool { return drainHttp(grace, srv) }, g)
 	}()
 
 	err := srv.Serve(l)
@@ -1096,19 +1137,6 @@ func stopGrpc(grace context.Context, g *grpc.Server) bool {
 	return false
 }
 
-// stopsHttp is what stops `srv`: no new connection is taken, what it is
-// answering is answered, and what is still open when the context it is given is
-// done is cut. It answers whether there was nothing left to cut.
-func stopsHttp(srv *http.Server) func(context.Context) bool {
-	return func(grace context.Context) bool {
-		if err := srv.Shutdown(grace); err != nil {
-			srv.Close()
-			return false
-		}
-		return true
-	}
-}
-
 // serveHttp is the second listener, for whatever cannot speak gRPC -- which is
 // every browser. Nothing is opened unless the configuration named an address.
 //
@@ -1121,7 +1149,9 @@ func stopsHttp(srv *http.Server) func(context.Context) bool {
 // a certificate of it, or takes one (`client_cert_optional`). With neither it
 // is plaintext, which is what a proxy that ends TLS in front calls.
 //
-// What it answers with stops the listener ([stopsHttp]).
+// What it answers with stops the listener: no new connection is taken, what it
+// is answering is answered, and what is still open when the context it is given
+// is done is cut. That answers whether there was nothing left to cut.
 func (s *Server) serveHttp(ctx context.Context, c Config, g *grpc.Server) (func(context.Context) bool, error) {
 	if !c.Server.Http.Serves() {
 		return func(context.Context) bool { return true }, nil
@@ -1172,7 +1202,31 @@ func (s *Server) serveHttp(ctx context.Context, c Config, g *grpc.Server) (func(
 
 	log.From(ctx).InfoContext(ctx, "http", slog.String("addr", l.Addr().String()))
 
-	return stopsHttp(srv), nil
+	return func(grace context.Context) bool { return drainHttp(grace, srv) }, nil
+}
+
+// drainHttp lets the calls `srv` is answering end, and cuts what is still open
+// when `grace` is over. It answers whether there was nothing left to cut.
+//
+// Neither half is waited for past the grace: both close connections one after
+// another, looking at no context as they do, and one over TLS is given five
+// seconds to be told so. What a cut call was doing is `g`'s to wait for
+// ([stopGrpc]).
+func drainHttp(grace context.Context, srv *http.Server) bool {
+	done := make(chan error, 1)
+	go func() { done <- srv.Shutdown(grace) }()
+
+	select {
+	case err := <-done:
+		if err == nil {
+			return true
+		}
+	case <-grace.Done():
+	}
+
+	go srv.Close()
+
+	return false
 }
 
 // httpServer is the HTTP listener's server. A client that takes its time over
