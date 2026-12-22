@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
-	"io"
-	"net"
 	"net/http/httptest"
 	"regexp"
 	"strings"
@@ -13,12 +11,9 @@ import (
 	"time"
 
 	"github.com/lesomnus/payday/auth/authsession"
-	"github.com/lesomnus/payday/config"
 	"github.com/lesomnus/payday/frame"
 	"github.com/lesomnus/payday/pdid"
-	"github.com/lesomnus/payday/pdtest"
-	rostercli "github.com/lesomnus/roster/cli"
-	rostercmd "github.com/lesomnus/roster/cmd"
+	"github.com/lesomnus/roster/rostertest"
 	"github.com/lesomnus/roster/rstr"
 	"github.com/lesomnus/z"
 	"github.com/stretchr/testify/require"
@@ -63,13 +58,14 @@ func entry(t *testing.T, c cmd.Config) *deployment {
 // serves, acme -- whose tenant the roster in this process does not have yet --
 // with its owner called `admin`, the name roster gives the first holder of
 // every tenant it makes, kim, and a login that ended; and another workspace,
-// beta, with somebody called kim too.
+// beta, with somebody called kim too. acme is by the identifier `acme`, or a
+// fresh one for the nil one.
 type restored struct {
 	acme, beta                     pdid.Id
 	admin, kim, gone, kimElsewhere pdid.Id
 }
 
-func membersRosterDoesNotHave(t *testing.T, c cmd.Config) restored {
+func membersRosterDoesNotHave(t *testing.T, c cmd.Config, acme pdid.Id) restored {
 	t.Helper()
 	x := require.New(t)
 	ctx := context.Background()
@@ -79,8 +75,12 @@ func membersRosterDoesNotHave(t *testing.T, c cmd.Config) restored {
 	x.NoError(cli.Migrate(ctx, s))
 
 	out := restored{}
-	workspace := func(alias string) (pdid.Id, func(alias, role string) pdid.Id) {
-		v, err := s.Base.Tenant().Add(ctx, app.TenantAddRequest_builder{Alias: alias, Name: strings.ToUpper(alias)}.Build())
+	workspace := func(alias string, as pdid.Id) (pdid.Id, func(alias, role string) pdid.Id) {
+		req := app.TenantAddRequest_builder{Alias: alias, Name: strings.ToUpper(alias)}
+		if as != pdid.Nil {
+			req.Id = as.Bytes()
+		}
+		v, err := s.Base.Tenant().Add(ctx, req.Build())
 		x.NoError(err)
 		id, _ := pdid.From(v.GetId())
 		tref := app.TenantRef_builder{Id: v.GetId()}.Build()
@@ -93,15 +93,15 @@ func membersRosterDoesNotHave(t *testing.T, c cmd.Config) restored {
 			return id
 		}
 	}
-	var acme, beta func(alias, role string) pdid.Id
-	out.acme, acme = workspace("acme")
-	out.beta, beta = workspace("beta")
-	out.admin = acme("admin", "owner")
-	out.kim = acme("kim", "member")
-	out.gone = acme("gone", "member")
+	var ofAcme, ofBeta func(alias, role string) pdid.Id
+	out.acme, ofAcme = workspace("acme", acme)
+	out.beta, ofBeta = workspace("beta", pdid.Nil)
+	out.admin = ofAcme("admin", "owner")
+	out.kim = ofAcme("kim", "member")
+	out.gone = ofAcme("gone", "member")
 	_, err = s.Base.Holder().Erase(ctx, app.HolderRef_builder{Id: out.gone.Bytes()}.Build())
 	x.NoError(err)
-	out.kimElsewhere = beta("kim", "owner")
+	out.kimElsewhere = ofBeta("kim", "owner")
 	return out
 }
 
@@ -128,7 +128,7 @@ func TestMembersRosterDoesNotHaveAreMadeThere(t *testing.T) {
 	ctx := context.Background()
 	c := embeddedConfig(t)
 	c.Auth.Roster.Tenant = "acme"
-	was := membersRosterDoesNotHave(t, c)
+	was := membersRosterDoesNotHave(t, c, pdid.Nil)
 	d := entry(t, c)
 
 	out, err := d.loft(t, "identity", "link")
@@ -170,7 +170,7 @@ func TestAMemberRosterErasedIsSaidAndMadeNobody(t *testing.T) {
 	ctx := context.Background()
 	c := embeddedConfig(t)
 	c.Auth.Roster.Tenant = "acme"
-	was := membersRosterDoesNotHave(t, c)
+	was := membersRosterDoesNotHave(t, c, pdid.Nil)
 	d := entry(t, c)
 
 	out, err := d.loft(t, "identity", "link", "--password", "demo1234")
@@ -188,17 +188,21 @@ func TestAMemberRosterErasedIsSaidAndMadeNobody(t *testing.T) {
 }
 
 // TestMembersToTryThingsOnAreGivenOnePassword: one password roster would not
-// take leaves nobody half made; one it takes is everybody's.
+// take leaves nobody the next run passes by; one it takes is everybody's,
+// whom the run before made and could not give one among them.
 func TestMembersToTryThingsOnAreGivenOnePassword(t *testing.T) {
 	x := require.New(t)
 	ctx := context.Background()
 	c := embeddedConfig(t)
 	c.Auth.Roster.Tenant = "acme"
-	membersRosterDoesNotHave(t, c)
+	was := membersRosterDoesNotHave(t, c, pdid.Nil)
 	d := entry(t, c)
 
 	_, err := d.loft(t, "identity", "link", "--password", "short")
 	x.ErrorContains(err, "admin")
+	in, err := d.s.Identity.HasWayIn(ctx, was.admin)
+	x.NoError(err, "made, and not given a password yet")
+	x.False(in)
 	out, err := d.loft(t, "identity", "link", "--password", "demo1234")
 	x.NoError(err, out)
 	x.Contains(out, "2 made at roster, every one with the password given")
@@ -208,52 +212,20 @@ func TestMembersToTryThingsOnAreGivenOnePassword(t *testing.T) {
 	}
 }
 
-// external is a roster of its own on a TCP listener, with the tenant acme --
-// by the identifier `acme`, the workspace's -- Loft installed into it, and the
-// tenant's own key for it (roster's docs/apps.md, shape C): what a roster
-// operator stands up.
-func external(t *testing.T, acme pdid.Id) (addr, key string, s *rostercmd.Server) {
+// external is a roster of its own on a TCP listener with the tenant acme, Loft
+// installed into it as docs/dev/identity.md installs it, and the tenant's own
+// key for it (roster's docs/apps.md, shape C): what a roster operator stands
+// up.
+func external(t *testing.T) (e *rostertest.External, key string) {
 	t.Helper()
 	x := require.New(t)
 	ctx := t.Context()
-	drv, dsn := pdtest.DB(t)
-	cdrv, cdsn := pdtest.DB(t)
-	c := rostercmd.Config{
-		Db:      config.DbConfig{Driver: drv, Dsn: dsn},
-		Watch:   config.WatchConfig{Broker: config.BrokerMemory},
-		Control: rostercmd.ControlConfig{Db: config.DbConfig{Driver: cdrv, Dsn: cdsn}},
-	}
-	k := rostercli.NewCmdInit(&c)
-	k.Writer = io.Discard
-	x.NoError(k.Run(ctx, nil))
-	s, err := rostercmd.Build(ctx, c)
+	e = rostertest.NewExternal(t, rostertest.App(identity.Agent), rostertest.Allow(identity.AllowMethods...), rostertest.Serves(identity.LoftMethods))
+	k, err := e.Server.Ungated.ApiKey().Issue(ctx, rstr.ApiKeyIssueRequest_builder{
+		Holder: rstr.HolderRef_builder{Id: e.App.Bytes()}.Build(), Name: "loft", Methods: identity.AgentMethods,
+	}.Build())
 	x.NoError(err)
-	req := rstr.TenantAddRequest_builder{Alias: "acme"}
-	if acme != pdid.Nil {
-		req.Id = acme.Bytes()
-	}
-	_, err = s.Ungated.Tenant().Add(ctx, req.Build())
-	x.NoError(err)
-	x.NoError(s.Close())
-
-	// As the operator `init` made, administered by the tenant's own
-	// administrator (docs/dev/identity.md).
-	c.Client.As = "admin"
-	x.NoError(rostercli.NewCmdApp(&c).Run(ctx, []string{"install", "--tenant", "acme", "--allow", strings.Join(identity.AllowMethods, ","), "--serves", identity.LoftMethods, "--administer", identity.RosterAdministrator, identity.Agent}))
-	out, err := ran(t, rostercli.NewCmdKey(&c), "add", "--tenant", "acme", "--holder", identity.Agent, "--name", "loft", "--allow", strings.Join(identity.AgentMethods, ","))
-	x.NoError(err, out)
-	key = strings.TrimSpace(out)
-
-	s, err = rostercmd.Build(ctx, c)
-	x.NoError(err)
-	t.Cleanup(func() { s.Close() })
-	g, err := s.Grpc(ctx, rostercmd.Config{})
-	x.NoError(err)
-	l, err := net.Listen("tcp", "127.0.0.1:0")
-	x.NoError(err)
-	go g.Serve(l)
-	t.Cleanup(g.Stop)
-	return l.Addr().String(), key, s
+	return e, k.GetToken()
 }
 
 // TestARosterOfItsOwnIsToldWhatToMake: one this process cannot write to is
@@ -263,10 +235,13 @@ func TestARosterOfItsOwnIsToldWhatToMake(t *testing.T) {
 	x := require.New(t)
 	ctx := context.Background()
 	c := embeddedConfig(t)
-	was := membersRosterDoesNotHave(t, c)
-	addr, rkey, roster := external(t, was.acme)
+	roster, rkey := external(t)
+	// The kim it is stood up with is nobody of this workspace's, whose own
+	// kim the operator is told to make.
+	roster.Erase(t, roster.Kim)
+	was := membersRosterDoesNotHave(t, c, roster.Acme)
 	c.Auth.Roster = cmd.Config{}.Auth.Roster
-	c.Auth.Roster.Addr = addr
+	c.Auth.Roster.Addr = roster.Addr
 	c.Auth.Roster.Insecure = true
 	c.Auth.Roster.Key = rkey
 	d := entry(t, c)
@@ -277,7 +252,7 @@ func TestARosterOfItsOwnIsToldWhatToMake(t *testing.T) {
 	x.NotContains(out, was.kimElsewhere.String(), "a workspace this deployment does not serve")
 	x.NotContains(out, was.gone.String(), "a login that ended")
 
-	_, err = roster.Ungated.Holder().Add(ctx, rstr.HolderAddRequest_builder{
+	_, err = roster.Server.Ungated.Holder().Add(ctx, rstr.HolderAddRequest_builder{
 		Id:     was.kim.Bytes(),
 		Tenant: rstr.TenantRef_builder{Alias: z.Ptr("acme")}.Build(),
 		Alias:  "kim",
@@ -301,7 +276,7 @@ func TestARosterOfItsOwnIsToldWhatToMake(t *testing.T) {
 		x.Equal(codes.FailedPrecondition, status.Code(err), "%v: %v", args, err)
 		x.ErrorContains(err, "auth.roster names a roster of its own: people are made and given passwords there", "%v", args)
 	}
-	_, err = roster.Ungated.Holder().Get(ctx, rstr.HolderGetRequest_builder{Ref: rstr.HolderRef_builder{Slug: rstr.HolderRefBySlug_builder{
+	_, err = roster.Server.Ungated.Holder().Get(ctx, rstr.HolderGetRequest_builder{Ref: rstr.HolderRef_builder{Slug: rstr.HolderRefBySlug_builder{
 		Tenant: rstr.TenantRef_builder{Alias: z.Ptr("acme")}.Build(),
 		Alias:  z.Ptr("lee"),
 	}.Build()}.Build()}.Build())

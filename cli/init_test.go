@@ -119,10 +119,10 @@ func TestInitTakesAnOwnerRosterHasAsTheyAre(t *testing.T) {
 func TestInitOnARosterOfItsOwnTakesWhatIsThere(t *testing.T) {
 	x := require.New(t)
 	ctx := context.Background()
-	addr, key, roster := external(t, pdid.Nil)
+	roster, key := external(t)
 	c := embeddedConfig(t)
 	c.Auth.Roster = cmd.Config{}.Auth.Roster
-	c.Auth.Roster.Addr = addr
+	c.Auth.Roster.Addr = roster.Addr
 	c.Auth.Roster.Insecure = true
 	c.Auth.Roster.Key = key
 
@@ -142,13 +142,13 @@ func TestInitOnARosterOfItsOwnTakesWhatIsThere(t *testing.T) {
 		x.NoError(err)
 		_, err = s.Ent.Tenant.Get(ctx, rt.Id.Uuid())
 		x.NoError(err, "the workspace is the tenant at roster, by its identifier")
+		x.Equal(roster.Acme, rt.Id)
 		admin, err := s.Identity.Lookup(ctx, identity.RosterAdministrator)
 		x.NoError(err)
 		_, err = s.Ent.Holder.Get(ctx, admin.Id.Uuid())
 		x.NoError(err)
 		x.NoError(s.Identity.Reach().May(ctx, admin.Id, app.TenantService_Configure_FullMethodName), "bound the owner's role at roster, as the holder Loft is there")
 	})
-	_ = roster
 }
 
 // TestInitGivesAnArchiveAKeyOfItsOwn: an archive is kept with a key that signs

@@ -2,41 +2,37 @@ package identity
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
 	"crypto/rand"
-	"encoding/base32"
+	"crypto/sha256"
 	"encoding/base64"
-	"io"
+	"encoding/binary"
+	"encoding/json"
 	"log/slog"
-	"net"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
-	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 
-	"github.com/lesomnus/xli"
 	"github.com/lesomnus/xli/cfg/ref"
 	"github.com/lesomnus/z"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 
-	"github.com/lesomnus/payday/access"
 	"github.com/lesomnus/payday/auth"
 	"github.com/lesomnus/payday/config"
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/payday/pdtest"
 	"github.com/lesomnus/payday/spin"
-	rostercli "github.com/lesomnus/roster/cli"
-	rostercmd "github.com/lesomnus/roster/cmd"
+	"github.com/lesomnus/roster/rostertest"
 	"github.com/lesomnus/roster/rstr"
-	rostercore "github.com/lesomnus/roster/server/core"
-	"github.com/lesomnus/roster/server/pd"
-	"github.com/lesomnus/roster/server/vouch"
+	"github.com/lesomnus/roster/tenancy"
 )
 
 const pw = "correct horse battery staple"
@@ -89,7 +85,7 @@ func TestTheRosterInThisProcessIsLoftsOwn(t *testing.T) {
 	t.Run("Loft is an app there, installed as at a roster beside it", func(t *testing.T) {
 		x := require.New(t)
 
-		own := s.em.rs.Ungated
+		own := s.em.own
 		tref := rstr.TenantRef_builder{Alias: z.Ptr(DefaultTenant)}.Build()
 		h, err := own.Holder().Get(ctx, rstr.HolderGetRequest_builder{
 			Ref: rstr.HolderRef_builder{Slug: rstr.HolderRefBySlug_builder{Alias: z.Ptr(Agent), Tenant: tref}.Build()}.Build(),
@@ -102,13 +98,13 @@ func TestTheRosterInThisProcessIsLoftsOwn(t *testing.T) {
 			x.NoError(err, alias)
 			return r
 		}
-		app := role(rostercli.AppRole(Agent))
+		app := role("loft-app")
 		x.ElementsMatch(AllowMethods, app.GetMethods(), "roster's role for Loft names what it asks roster, and not the verbs over its own roles")
 		x.False(app.HasApp(), "loft-app is roster's")
-		everything := role(rostercli.EveryRole(Agent))
+		everything := role("loft-everything")
 		x.Equal([]string{LoftMethods}, everything.GetMethods())
 		x.Equal(h.GetId(), everything.GetApp().GetId(), "loft-everything is Loft's")
-		administers := role(rostercore.AppAdministrator)
+		administers := role(rstr.RoleAppAdministrator)
 
 		bound := func(r *rstr.Role) [][]byte {
 			vs, err := own.Binding().List(ctx, rstr.BindingListRequest_builder{
@@ -215,11 +211,10 @@ func TestTheRosterInThisProcessIsLoftsOwn(t *testing.T) {
 		// which is what a deployment from before forgetting has.
 		choi, err := s.AddPerson(ctx, "choi", "Choi", pdid.Nil)
 		x.NoError(err)
-		_, err = s.em.rs.Ungated.Holder().Erase(ctx, rstr.HolderRef_builder{Id: choi.Id.Bytes()}.Build())
+		x.NoError(s.AddAddress(ctx, choi.Id, "choi@home.example", false))
+		_, err = s.em.own.Holder().Erase(ctx, rstr.HolderRef_builder{Id: choi.Id.Bytes()}.Build())
 		x.NoError(err)
-		erased, err := s.em.erased(ctx)
-		x.NoError(err)
-		x.Contains(erased, choi.Id, "somebody erased and not forgotten is still somebody there")
+		x.Equal([]string{"choi@home.example"}, addressesOf(t, s, choi.Id), "somebody erased and not forgotten is still somebody there")
 
 		x.NoError(s.ForgetPerson(ctx, park.Id))
 		_, err = s.Verify(ctx, "park", pw)
@@ -228,9 +223,7 @@ func TestTheRosterInThisProcessIsLoftsOwn(t *testing.T) {
 		x.ErrorIs(err, ErrNoPerson)
 
 		x.NoError(s.ForgetPerson(ctx, choi.Id))
-		erased, err = s.em.erased(ctx)
-		x.NoError(err)
-		x.NotContains(erased, choi.Id, "somebody erased is out of reach of a forgetting")
+		x.Empty(addressesOf(t, s, choi.Id), "somebody erased is out of reach of a forgetting")
 		_, err = s.AddPerson(ctx, "choi", "Choi again", pdid.Nil)
 		x.NoError(err)
 
@@ -240,6 +233,21 @@ func TestTheRosterInThisProcessIsLoftsOwn(t *testing.T) {
 		_, err = s.AddPerson(ctx, "park", "Park again", pdid.Nil)
 		x.NoError(err, "the login of somebody forgotten is not free")
 	})
+}
+
+// addressesOf is the addresses the embedded roster has of somebody, erased or
+// not: what an erasure leaves and a forgetting destroys.
+func addressesOf(t *testing.T, s *Store, who pdid.Id) []string {
+	t.Helper()
+	vs, err := s.em.own.Email().List(t.Context(), rstr.EmailListRequest_builder{
+		Filters: []*rstr.EmailFilter{rstr.EmailFilter_builder{Holder: rstr.HolderRef_builder{Id: who.Bytes()}.Build()}.Build()},
+	}.Build())
+	require.NoError(t, err)
+	out := []string{}
+	for _, v := range vs.GetItems() {
+		out = append(out, v.GetAddress())
+	}
+	return out
 }
 
 // TestTheRosterInThisProcessServesTheTenantItIsTold: `auth.roster.tenant`
@@ -295,9 +303,7 @@ func TestTheRosterInThisProcessWritesItsRecordInEveryProcess(t *testing.T) {
 	x := require.New(t)
 	ctx := t.Context()
 	s := embeddedStore(t)
-	_, _, _, err := s.MakeTenant(ctx, "", "kim", "Kim")
-	x.NoError(err)
-	dir, err := s.em.rs.Ent.Tenant.Query().First(ctx)
+	_, kim, _, err := s.MakeTenant(ctx, "", "kim", "Kim")
 	x.NoError(err)
 
 	run, stop := context.WithCancel(ctx)
@@ -308,159 +314,85 @@ func TestTheRosterInThisProcessWritesItsRecordInEveryProcess(t *testing.T) {
 		<-done
 	})
 
-	w := s.em.rs.Access
-	w.Queue(access.Record{
-		Tenant:   pdid.Id(dir.Id),
-		Action:   "/test.Reads/Somebody",
-		Kind:     access.Read,
-		Result:   "ok",
-		At:       time.Now().UTC(),
-		Subjects: []pdid.Id{pdid.New(1)},
-		Count:    1,
-	})
-	x.Eventually(func() bool { return w.Pending() == 0 }, 5*time.Second, 50*time.Millisecond,
+	// Kim read as Loft reads everybody, which is a row of roster's record.
+	_, err = s.Lookup(ctx, "kim")
+	x.NoError(err)
+	x.Eventually(func() bool { return reads(t, s, kim.Id) > 0 }, 5*time.Second, 50*time.Millisecond,
 		"what the roster in this process queued waited for a process holding a lease")
 }
 
-// external is a roster deployment of its own -- data plane, control plane and
-// a key ring for second factors -- served on a TCP listener, the way a roster
-// operator stands one up: `init`, a tenant with a person in it, Loft installed
-// into it and the tenant's own key for it (roster's docs/apps.md, shape C).
-type external struct {
-	c    rostercmd.Config
-	s    *rostercmd.Server
-	addr string
+// reads is how many rows of the embedded roster's access record are of
+// somebody.
+func reads(t *testing.T, s *Store, who pdid.Id) int {
+	t.Helper()
+	vs, err := s.em.own.Access().List(t.Context(), rstr.AccessListRequest_builder{}.Build())
+	require.NoError(t, err)
+	n := 0
+	for _, v := range vs.GetItems() {
+		if slices.ContainsFunc(v.GetSubjects(), func(b []byte) bool { return string(b) == string(who.Bytes()) }) {
+			n++
+		}
+	}
+	return n
+}
 
-	// key is acme's own key for Loft's holder there. operator is this
-	// roster's own operator, who suspends and erases people over the wire --
-	// which is the only way the sync stream hears of it -- and admin acme's
-	// own administrator, who binds and changes its roles there the same way.
-	key, operator, admin string
-	acme, beta           pdid.Id
-	kim                  pdid.Id
+// TestTheRosterInThisProcessWritesItsRecordAsItCloses: a process that runs no
+// loop -- a command at a shell -- has what it read of somebody on roster's
+// record once it is closed.
+func TestTheRosterInThisProcessWritesItsRecordAsItCloses(t *testing.T) {
+	x := require.New(t)
+	ctx := t.Context()
+	drv, dsn := pdtest.DB(t)
+	c := Config{Db: config.DbConfig{Driver: drv, Dsn: dsn}}
+	s, err := Open(ctx, c, "", slog.Default())
+	x.NoError(err)
+	_, kim, _, err := s.MakeTenant(ctx, "", "kim", "Kim")
+	x.NoError(err)
+	_, err = s.Lookup(ctx, "kim")
+	x.NoError(err)
+	x.Zero(reads(t, s, kim.Id), "written with no loop to write it, so this proves nothing")
+	x.NoError(s.Close())
+
+	s, err = Open(ctx, c, "", slog.Default())
+	x.NoError(err)
+	t.Cleanup(func() { s.Close() })
+	x.Positive(reads(t, s, kim.Id))
+}
+
+// external is a roster deployment of its own, served on a TCP listener the way
+// a roster operator stands one up (roster's `rostertest`): a tenant acme with
+// kim in it, Loft installed into it as docs/dev/identity.md installs it --
+// with the same lists, administered by acme's administrator -- and the
+// tenant's own key for it (roster's docs/apps.md, shape C).
+type external struct {
+	*rostertest.External
+
+	// key is acme's own key for Loft's holder there, and pass kim's password.
+	key, pass string
 }
 
 func newExternal(t *testing.T) *external {
 	t.Helper()
-	x := require.New(t)
-	ctx := t.Context()
-
-	drv, dsn := pdtest.DB(t)
-	cdrv, cdsn := pdtest.DB(t)
-	ring := make([]byte, 32)
-	_, err := rand.Read(ring)
-	x.NoError(err)
-	c := rostercmd.Config{
-		Db:      config.DbConfig{Driver: drv, Dsn: dsn},
-		Watch:   config.WatchConfig{Broker: config.BrokerMemory},
-		Control: rostercmd.ControlConfig{Db: config.DbConfig{Driver: cdrv, Dsn: cdsn}},
-		Vouch:   rostercmd.VouchConfig{Keys: []string{"one:" + base64.StdEncoding.EncodeToString(ring)}},
-	}
-	k := rostercli.NewCmdInit(&c)
-	k.Writer = io.Discard
-	x.NoError(k.Run(ctx, nil))
-
-	e := &external{c: c}
-	s, err := rostercmd.Build(ctx, c)
-	x.NoError(err)
-	for alias, id := range map[string]*pdid.Id{"acme": &e.acme, "beta": &e.beta} {
-		v, err := s.Ungated.Tenant().Add(ctx, rstr.TenantAddRequest_builder{Alias: alias, Name: strings.ToUpper(alias)}.Build())
-		x.NoError(err)
-		*id, err = pdid.From(v.GetId())
-		x.NoError(err)
-	}
-	kim, err := s.Ungated.Holder().Add(ctx, rstr.HolderAddRequest_builder{
-		Tenant: rstr.TenantRef_builder{Id: e.acme.Bytes()}.Build(), Alias: "kim", Name: "Kim",
+	e := &external{External: rostertest.NewExternal(t, rostertest.App(Agent), rostertest.Allow(AllowMethods...), rostertest.Serves(LoftMethods))}
+	e.pass = e.Password(t, e.Kim)
+	// `rostertest`'s own key (`TenantKey`) lists what Loft is installed with;
+	// Loft's lists the verbs over its own roles as well ([AgentMethods]).
+	k, err := e.Server.Ungated.ApiKey().Issue(t.Context(), rstr.ApiKeyIssueRequest_builder{
+		Holder: rstr.HolderRef_builder{Id: e.App.Bytes()}.Build(), Name: "loft", Methods: AgentMethods,
 	}.Build())
-	x.NoError(err)
-	e.kim, err = pdid.From(kim.GetId())
-	x.NoError(err)
-	_, err = s.Ungated.Credential().Set(ctx, rstr.CredentialSetRequest_builder{
-		Holder: rstr.HolderRef_builder{Id: e.kim.Bytes()}.Build(), Kind: "password", Secret: []byte(pw),
-	}.Build())
-	x.NoError(err)
-	x.NoError(s.Close())
-
-	// What docs/apps.md says an app that serves one tenant is given: it is
-	// installed into that tenant -- acme, and not beta -- serving its methods
-	// there, administered by acme's administrator, and the key is the
-	// tenant's own, on the holder installing it made. The roster operator
-	// `init` made is who is at the shell.
-	c.Client.As = "admin"
-	x.NoError(rostercli.NewCmdApp(&c).Run(ctx, []string{"install", "--tenant", "acme", "--allow", strings.Join(AllowMethods, ","), "--serves", LoftMethods, "--administer", RosterAdministrator, Agent}))
-	e.key = stdoutOf(t, rostercli.NewCmdKey(&c), "add", "--tenant", "acme", "--holder", Agent, "--name", "loft", "--allow", strings.Join(AgentMethods, ","))
-	e.admin = stdoutOf(t, rostercli.NewCmdKey(&c), "add", "--tenant", "acme", "--holder", "admin", "--name", "admin", "--allow", "/roster.*/*")
-	e.operator = stdoutOf(t, rostercli.NewCmdControl(&c), "key", "add", "--allow",
-		"/roster.HolderService/Invalidate,/roster.HolderService/Disable,/roster.HolderService/Erase,"+
-			"/roster.TenantService/Get,/roster.TenantService/Update,/roster.TenantService/Close,/roster.TenantService/Restore", "operator")
-
-	e.s, err = rostercmd.Build(ctx, c)
-	x.NoError(err)
-	t.Cleanup(func() { e.s.Close() })
-	g, err := e.s.Grpc(ctx, rostercmd.Config{})
-	x.NoError(err)
-	l, err := net.Listen("tcp", "127.0.0.1:0")
-	x.NoError(err)
-	go g.Serve(l)
-	t.Cleanup(g.Stop)
-	e.addr = l.Addr().String()
+	require.NoError(t, err)
+	e.key = k.GetToken()
 
 	return e
 }
 
-// role patches the role acme installed Loft with to `methods`, the way the
-// docs/dev/identity.md tells a roster operator to: the whole list, with `roster role patch`.
-func (e *external) role(t *testing.T, methods []string) {
-	t.Helper()
-	x := require.New(t)
-	// A command at roster's box names who runs it where there is a control
-	// plane (roster#221), as docs/dev/identity.md's `roster --as` does: `init` made
-	// `admin` its first operator.
-	c := e.c
-	c.Client.As = "admin"
-	var entity *xli.Command
-	for _, k := range rostercli.NewCmdEntities(&c) {
-		if k.Name == "role" {
-			entity = k
-		}
-	}
-	x.NotNil(entity)
-	quoted := make([]string, len(methods))
-	for i, m := range methods {
-		quoted[i] = `"` + m + `"`
-	}
-	x.NoError(entity.Run(t.Context(), []string{"patch", "@acme/" + Agent + "-app",
-		`{"methods": [` + strings.Join(quoted, ",") + `], "date_updated_force": true}`}))
-}
-
 func (e *external) open(t *testing.T, key, tenant string) *Store {
 	t.Helper()
-	s, err := Open(t.Context(), Config{Addr: e.addr, Insecure: true, Key: key, Tenant: tenant}, "", slog.Default())
+	s, err := Open(t.Context(), Config{Addr: e.Addr, Insecure: true, Key: key, Tenant: tenant}, "", slog.Default())
 	require.NoError(t, err)
 	t.Cleanup(func() { s.Close() })
 
 	return s
-}
-
-// stdoutOf runs a roster command and answers what it printed, which is how its
-// keys are handed out.
-func stdoutOf(t *testing.T, k *xli.Command, args ...string) string {
-	t.Helper()
-	x := require.New(t)
-
-	r, w, err := os.Pipe()
-	x.NoError(err)
-	was := os.Stdout
-	os.Stdout = w
-	err = k.Run(t.Context(), args)
-	os.Stdout = was
-	x.NoError(w.Close())
-
-	b, e := io.ReadAll(r)
-	x.NoError(e)
-	x.NoError(err, "%s: %s", strings.Join(args, " "), b)
-
-	return strings.TrimSpace(string(b))
 }
 
 // rosterUnder is one of the two places this deployment's people can be --
@@ -476,7 +408,7 @@ type rosterUnder struct {
 	// makes says whether people are made from here.
 	makes bool
 	// invalidate signs them out everywhere, and suspend suspends them.
-	invalidate, suspend func() error
+	invalidate, suspend func(t *testing.T)
 }
 
 func bothRosters(t *testing.T) []rosterUnder {
@@ -486,34 +418,26 @@ func bothRosters(t *testing.T) []rosterUnder {
 	em := embeddedStore(t)
 	_, kim, secret, err := em.MakeTenant(ctx, "", "kim", "Kim")
 	require.NoError(t, err)
-	inProcess := func() rstr.HolderRef_builder { return rstr.HolderRef_builder{Id: kim.Id.Bytes()} }
+	inProcess := rstr.HolderRef_builder{Id: kim.Id.Bytes()}.Build()
 
 	e := newExternal(t)
-	op, as := e.overTheWire(t)
-	theirs := rstr.HolderRef_builder{Id: e.kim.Bytes()}.Build()
 
 	return []rosterUnder{
 		{
 			name: "in this process", s: em, person: kim.Id, login: "kim", pass: secret, makes: true,
-			invalidate: func() error {
-				_, err := em.em.rs.Ungated.Holder().Invalidate(ctx, rstr.HolderInvalidateRequest_builder{Ref: inProcess().Build()}.Build())
-				return err
+			invalidate: func(t *testing.T) {
+				_, err := em.em.own.Holder().Invalidate(ctx, rstr.HolderInvalidateRequest_builder{Ref: inProcess}.Build())
+				require.NoError(t, err)
 			},
-			suspend: func() error {
-				_, err := em.em.rs.Ungated.Holder().Disable(ctx, rstr.HolderDisableRequest_builder{Ref: inProcess().Build()}.Build())
-				return err
+			suspend: func(t *testing.T) {
+				_, err := em.em.own.Holder().Disable(ctx, rstr.HolderDisableRequest_builder{Ref: inProcess}.Build())
+				require.NoError(t, err)
 			},
 		},
 		{
-			name: "of its own", s: e.open(t, e.key, "acme"), person: e.kim, login: "kim", pass: pw, makes: false,
-			invalidate: func() error {
-				_, err := op.Invalidate(as, rstr.HolderInvalidateRequest_builder{Ref: theirs}.Build())
-				return err
-			},
-			suspend: func() error {
-				_, err := op.Disable(as, rstr.HolderDisableRequest_builder{Ref: theirs}.Build())
-				return err
-			},
+			name: "of its own", s: e.open(t, e.key, "acme"), person: e.Kim, login: "kim", pass: e.pass, makes: false,
+			invalidate: func(t *testing.T) { e.SignOutEverywhere(t, e.Kim) },
+			suspend:    func(t *testing.T) { e.Suspend(t, e.Kim) },
 		},
 	}
 }
@@ -553,7 +477,7 @@ func TestTheSameIdentityOnEitherRoster(t *testing.T) {
 
 			// Signed out everywhere, and asked again: the sessions from
 			// before end, and one after is good.
-			x.NoError(r.invalidate())
+			r.invalidate(t)
 			s.Recheck(r.person)
 			x.ErrorIs(s.Held(ctx, r.person, began), ErrRefused, "a session from before")
 			after := time.Now().Add(time.Second)
@@ -561,7 +485,7 @@ func TestTheSameIdentityOnEitherRoster(t *testing.T) {
 
 			// Suspended, and nobody told: believed as roster last said for
 			// HeldTtl, and refused once that is over.
-			x.NoError(r.suspend())
+			r.suspend(t)
 			now = now.Add(HeldTtl - time.Second)
 			x.NoError(s.Held(ctx, r.person, after), "what roster said last, within HeldTtl")
 			now = now.Add(2 * time.Second)
@@ -601,7 +525,6 @@ func cutBy(t *testing.T, s *Store) *cutting {
 	t.Helper()
 	c := &cutting{}
 	opts := []grpc.DialOption{
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithUnaryInterceptor(func(ctx context.Context, method string, req, res any, cc *grpc.ClientConn, invoke grpc.UnaryInvoker, opts ...grpc.CallOption) error {
 			c.asked.Add(1)
 			if v := c.cut.Load(); v != nil && (v.method == "" || v.method == method) && c.cut.CompareAndSwap(v, nil) {
@@ -613,12 +536,13 @@ func cutBy(t *testing.T, s *Store) *cutting {
 			return invoke(ctx, method, req, res, cc, opts...)
 		}),
 	}
-	target := s.cfg.Addr
+	var conn *grpc.ClientConn
+	var err error
 	if s.em != nil {
-		target = "passthrough:///roster"
-		opts = append(opts, grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return s.em.lis.DialContext(ctx) }))
+		conn, err = s.em.r.Dial(opts...)
+	} else {
+		conn, err = tenancy.Dial(s.cfg.Addr, tenancy.Dialing{Insecure: true, Options: opts})
 	}
-	conn, err := grpc.NewClient(target, opts...)
 	require.NoError(t, err)
 	require.NoError(t, s.conn.Close())
 	// Closed with the store, and what is asked again is asked on it.
@@ -683,6 +607,34 @@ func TestACallThatEndsWhileRosterIsAskedSaysNothingOfRoster(t *testing.T) {
 	}
 }
 
+// TestARosterThatCouldNotSayWhoseTheKeyIsIsAskedAgainInAWhile: a roster of its
+// own that cannot be asked as a deployment first asks it -- whose its key is,
+// which everything it asks after waits on -- is not asked again by every call
+// that comes, and is once [tenancy.UnknownRetry] is over.
+func TestARosterThatCouldNotSayWhoseTheKeyIsIsAskedAgainInAWhile(t *testing.T) {
+	x := require.New(t)
+	ctx := t.Context()
+	e := newExternal(t)
+	s := e.open(t, e.key, "")
+	now := time.Now()
+	s.now = func() time.Time { return now }
+	c := cutBy(t, s)
+
+	c.down.Store(true)
+	_, err := s.Tenant(ctx)
+	x.Equal(codes.Unavailable, status.Code(err), "%v", err)
+	x.EqualValues(1, c.asked.Load())
+	c.down.Store(false)
+	_, err = s.Tenant(ctx)
+	x.Equal(codes.Unavailable, status.Code(err), "%v", err)
+	x.EqualValues(1, c.asked.Load(), "asked again at once")
+
+	now = now.Add(tenancy.UnknownRetry)
+	d, err := s.Tenant(ctx)
+	x.NoError(err)
+	x.Equal(e.Acme, d.Id)
+}
+
 // TestARosterOfItsOwnIsReachedWithTheKeyItGave is the external roster, the
 // default: the tenant's own key, on the holder installing Loft made there,
 // and the tenant it serves is the key's (D85). People are roster's to make
@@ -696,20 +648,20 @@ func TestARosterOfItsOwnIsReachedWithTheKeyItGave(t *testing.T) {
 
 	d, err := s.Tenant(ctx)
 	x.NoError(err)
-	x.Equal(Tenant{Id: e.acme, Alias: "acme", Name: "ACME"}, d, "the key's own")
+	x.Equal(Tenant{Id: e.Acme, Alias: "acme", Name: "ACME"}, d, "the key's own")
 
-	p, err := s.Verify(ctx, "kim", pw)
+	p, err := s.Verify(ctx, "kim", e.pass)
 	x.NoError(err)
-	x.Equal(e.kim, p.Id)
-	x.Equal(e.acme, p.Tenant)
+	x.Equal(e.Kim, p.Id)
+	x.Equal(e.Acme, p.Tenant)
 	x.Equal("acme", p.TenantAlias)
 	_, err = s.Verify(ctx, "kim", "not it")
 	x.ErrorIs(err, ErrRefused)
 
-	p, err = s.ById(ctx, e.kim.String())
+	p, err = s.ById(ctx, e.Kim.String())
 	x.NoError(err)
 	x.Equal("kim", p.Alias)
-	st, err := s.StandingOf(ctx, e.kim)
+	st, err := s.StandingOf(ctx, e.Kim)
 	x.NoError(err)
 	x.True(st.Good(time.Now()))
 
@@ -719,24 +671,24 @@ func TestARosterOfItsOwnIsReachedWithTheKeyItGave(t *testing.T) {
 	x.ErrorIs(err, ErrExternal)
 	_, err = s.AddPerson(ctx, "lee", "Lee", pdid.Nil)
 	x.ErrorIs(err, ErrExternal)
-	_, err = s.IssuePassword(ctx, e.kim)
+	_, err = s.IssuePassword(ctx, e.Kim)
 	x.ErrorIs(err, ErrExternal)
 
 	t.Run("a tenant named is held to the key's", func(t *testing.T) {
 		x := require.New(t)
 
-		p, err := e.open(t, e.key, "acme").Verify(ctx, "kim", pw)
+		p, err := e.open(t, e.key, "acme").Verify(ctx, "kim", e.pass)
 		x.NoError(err)
-		x.Equal(e.kim, p.Id)
-		_, err = e.open(t, e.key, "beta").Verify(ctx, "kim", pw)
+		x.Equal(e.Kim, p.Id)
+		_, err = e.open(t, e.key, "beta").Verify(ctx, "kim", e.pass)
 		x.ErrorContains(err, "auth.roster.tenant")
 	})
 
 	t.Run("and only a tenant's own key is a way in", func(t *testing.T) {
 		x := require.New(t)
 
-		for _, key := range []string{"", "something", "rk_a-deployment-key"} {
-			_, err := Open(ctx, Config{Addr: e.addr, Insecure: true, Key: key}, "", slog.Default())
+		for _, key := range []string{"", "something", "rk_a-deployment-key", e.Key} {
+			_, err := Open(ctx, Config{Addr: e.Addr, Insecure: true, Key: key}, "", slog.Default())
 			x.ErrorContains(err, "auth.roster.key", "%q", key)
 		}
 	})
@@ -750,73 +702,66 @@ func TestAPasswordAloneIsNoSignInForSomebodyWithASecondFactor(t *testing.T) {
 	x := require.New(t)
 	ctx := t.Context()
 	e := newExternal(t)
-
-	res, err := e.s.Ungated.Credential().Enrol(ctx, rstr.CredentialEnrolRequest_builder{
-		Holder: rstr.HolderRef_builder{Id: e.kim.Bytes()}.Build(),
-		Kind:   vouch.KindTotp,
-		Issuer: "roster",
-	}.Build())
-	x.NoError(err)
-	seed, err := base32.StdEncoding.WithPadding(base32.NoPadding).DecodeString(res.GetSeed())
-	x.NoError(err)
-	// Confirmed the way an enrolment is: one code verified against it. A
-	// code alone signs nobody in, so roster says it was satisfied, and not
-	// ok.
-	ok, err := vouch.New(e.s.Ungated, e.s.Ungated, vouch.WithKeys(e.s.Keyring)).Verify(ctx, rstr.VouchVerifyRequest_builder{
-		Who:    rstr.VouchWho_builder{Id: e.kim.Bytes()}.Build(),
-		Kind:   vouch.KindTotp,
-		Secret: []byte(vouch.CodeAt(seed, time.Now().Unix()/30)),
-	}.Build())
-	x.NoError(err)
-	x.Equal([]string{vouch.KindTotp}, ok.GetSatisfied())
-
 	s := e.open(t, e.key, "")
-	_, err = s.Verify(ctx, "kim", pw)
+	_, err := s.Verify(ctx, "kim", e.pass)
+	x.NoError(err, "a password is all of a sign-in for them so far")
+
+	_, err = e.Server.Ungated.Credential().Enrol(ctx, rstr.CredentialEnrolRequest_builder{
+		Holder:      rstr.HolderRef_builder{Id: e.Kim.Bytes()}.Build(),
+		Kind:        "webauthn",
+		Attestation: securityKey(t),
+	}.Build())
+	x.NoError(err)
+
+	_, err = s.Verify(ctx, "kim", e.pass)
 	x.ErrorIs(err, ErrSecondFactor)
 	_, err = s.Verify(ctx, "kim", "not it")
 	x.ErrorIs(err, ErrRefused, "a wrong password is not told there is more to prove")
 }
 
-// TestAPasswordAloneIsNoSignInWhereTheTenantAsksASecondFactor: a tenant at
-// roster asks a second factor of everybody (`config.second_factor`), and
-// somebody who keeps none proves half of a sign-in with a right password, as
-// somebody who keeps one does: the rest is setting one up, on roster's own
-// pages.
-func TestAPasswordAloneIsNoSignInWhereTheTenantAsksASecondFactor(t *testing.T) {
+// securityKey is a security key registered in a browser, in the envelope
+// roster takes one in (`CredentialService.Enrol`): the one second factor kept
+// at roster that needs no key of the deployment's to be kept under.
+func securityKey(t *testing.T) []byte {
+	t.Helper()
 	x := require.New(t)
-	ctx := t.Context()
-	e := newExternal(t)
-	s := e.open(t, e.key, "")
-	_, err := s.Verify(ctx, "kim", pw)
+	const rp, origin, challenge = "acme.example", "https://acme.example", "c29tZXRoaW5nIHRvIHNpZ24"
+	k, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	x.NoError(err)
+	point, err := k.PublicKey.Bytes() // 0x04, x, y
+	x.NoError(err)
+	id := []byte("a key of kim's")
+
+	// COSE_Key: EC2, ES256, P-256, x and y.
+	cose := slices.Concat([]byte{0xa5, 0x01, 0x02, 0x03, 0x26, 0x20, 0x01, 0x21, 0x58, 0x20}, point[1:33], []byte{0x22, 0x58, 0x20}, point[33:])
+	// The authenticator data: whose, touched and carrying a credential, the
+	// counter, no model said, and the credential.
+	sum := sha256.Sum256([]byte(rp))
+	data := slices.Concat(sum[:], []byte{0x41}, make([]byte, 4), make([]byte, 16), binary.BigEndian.AppendUint16(nil, uint16(len(id))), id, cose)
+	x.Less(len(data), 256)
+	// {"fmt": "none", "attStmt": {}, "authData": data}, in CBOR.
+	attested := slices.Concat([]byte("\xa3\x63fmt\x64none\x67attStmt\xa0\x68authData\x58"), []byte{byte(len(data))}, data)
+	client, err := json.Marshal(map[string]string{"type": "webauthn.create", "challenge": challenge, "origin": origin})
 	x.NoError(err)
 
-	_, err = e.s.Ungated.Tenant().Patch(ctx, rstr.TenantPatchRequest_builder{
-		Ref:              rstr.TenantRef_builder{Id: e.acme.Bytes()}.Build(),
-		Config:           rstr.TenantConfig_builder{SecondFactor: true}.Build(),
-		DateUpdatedForce: z.Ptr(true),
-	}.Build())
+	b64 := base64.RawURLEncoding.EncodeToString
+	b, err := json.Marshal(map[string]any{
+		"rp_id": rp, "origins": []string{origin}, "challenge": challenge,
+		"response": map[string]any{
+			"id": b64(id), "rawId": b64(id), "type": "public-key",
+			"response": map[string]string{"clientDataJSON": b64(client), "attestationObject": b64(attested)},
+		},
+	})
 	x.NoError(err)
-
-	_, err = s.Verify(ctx, "kim", pw)
-	x.ErrorIs(err, ErrSecondFactor)
-	_, err = s.Verify(ctx, "kim", "not it")
-	x.ErrorIs(err, ErrRefused)
+	return b
 }
 
-// operator is roster's operator over the wire: what publishes to roster's
+// overTheWire is roster's operator over the wire: what publishes to roster's
 // stream is the interceptor on its served stack, and a call made through
 // roster's server in this process writes the row and tells nobody.
 func (e *external) overTheWire(t *testing.T) (rstr.HolderServiceClient, context.Context) {
 	t.Helper()
-	return rstr.NewHolderServiceClient(e.wire(t)), auth.BearerProvider(e.operator).Provide(t.Context())
-}
-
-func (e *external) wire(t *testing.T) *grpc.ClientConn {
-	t.Helper()
-	conn, err := grpc.NewClient(e.addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
-	require.NoError(t, err)
-	t.Cleanup(func() { conn.Close() })
-	return conn
+	return rstr.NewHolderServiceClient(e.Dial(t)), auth.BearerProvider(e.Operator).Provide(t.Context())
 }
 
 // heard writes until the stream says what was written: there is nothing to
@@ -868,18 +813,18 @@ func TestRostersWordArrivesAsItHappens(t *testing.T) {
 	e := newExternal(t)
 	got := follow(t, e.open(t, e.key, ""))
 	op, as := e.overTheWire(t)
-	ref := rstr.HolderRef_builder{Id: e.kim.Bytes()}.Build()
+	ref := rstr.HolderRef_builder{Id: e.Kim.Bytes()}.Build()
 
-	v := heard(t, got, e.kim, func() error {
+	v := heard(t, got, e.Kim, func() error {
 		_, err := op.Invalidate(as, rstr.HolderInvalidateRequest_builder{Ref: ref}.Build())
 		return err
 	}, func(v Standing) bool { return !v.Invalidated.IsZero() })
-	x.Equal(e.acme, v.Tenant)
+	x.Equal(e.Acme, v.Tenant)
 	x.True(v.Disabled.IsZero())
 	x.True(v.Erased.IsZero())
 
 	// Once it has been heard, once is enough.
-	v = heard(t, got, e.kim, func() error {
+	v = heard(t, got, e.Kim, func() error {
 		_, err := op.Disable(as, rstr.HolderDisableRequest_builder{Ref: ref}.Build())
 		if status.Code(err) == codes.FailedPrecondition {
 			return nil
@@ -888,14 +833,14 @@ func TestRostersWordArrivesAsItHappens(t *testing.T) {
 	}, func(v Standing) bool { return !v.Disabled.IsZero() })
 	x.False(v.Good(time.Now()))
 
-	v = heard(t, got, e.kim, func() error {
+	v = heard(t, got, e.Kim, func() error {
 		_, err := op.Erase(as, ref)
 		if status.Code(err) == codes.NotFound {
 			return nil
 		}
 		return err
 	}, func(v Standing) bool { return !v.Erased.IsZero() })
-	x.Equal(e.acme, v.Tenant)
+	x.Equal(e.Acme, v.Tenant)
 }
 
 // TestAnAccountPageIsAnExternalRostersOwn: the page where somebody manages
@@ -905,7 +850,7 @@ func TestRostersWordArrivesAsItHappens(t *testing.T) {
 func TestAnAccountPageIsAnExternalRostersOwn(t *testing.T) {
 	x := require.New(t)
 	e := newExternal(t)
-	s, err := Open(t.Context(), Config{Addr: e.addr, Insecure: true, Key: e.key, AccountUrl: "https://id.example/", ConsoleUrl: "https://id.example/console"}, "", slog.Default())
+	s, err := Open(t.Context(), Config{Addr: e.Addr, Insecure: true, Key: e.key, AccountUrl: "https://id.example/", ConsoleUrl: "https://id.example/console"}, "", slog.Default())
 	x.NoError(err)
 	t.Cleanup(func() { s.Close() })
 	x.Equal("https://id.example/", s.AccountPage())
@@ -924,11 +869,20 @@ func TestAnAccountPageIsAnExternalRostersOwn(t *testing.T) {
 // a warning about a port anybody might dial, which read as a hole in Loft
 // (loft#56).
 func TestTheRosterInThisProcessSaysWhereItIs(t *testing.T) {
+	const alone = "LOFT_TEST_SAYS_WHERE_IT_IS"
+	if os.Getenv(alone) != "" {
+		embeddedStore(t)
+		return
+	}
 	x := require.New(t)
-	s := embeddedStore(t)
-
-	x.NotNil(s.em)
-	x.NotNil(s.em.rs.Auth, "served with what a roster falls back on, and its warning")
+	// Each is said once in a process, to its default log: in one of its own,
+	// where nothing has said it yet.
+	k := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^"+t.Name()+"$")
+	k.Env = append(os.Environ(), alone+"=1")
+	out, err := k.CombinedOutput()
+	x.NoError(err, "%s", out)
+	x.Contains(string(out), "on a connection only this process reaches")
+	x.NotContains(string(out), "auth: serving with Plain; every caller", "served with what a roster falls back on, and its warning")
 }
 
 // TestTheRostersCaIsAValue: `auth.roster.ca` is the PEM, or `${file:…}`, as
@@ -942,7 +896,7 @@ func TestTheRostersCaIsAValue(t *testing.T) {
 	var pem ref.String
 	x.NoError(pem.UnmarshalText([]byte("no certificate")))
 	_, err := Open(ctx, Config{Addr: "127.0.0.1:1", Key: "rt_nobody", Ca: pem}, "", nil)
-	x.ErrorContains(err, "auth.roster.ca: no certificate in it")
+	x.ErrorContains(err, "auth.roster: tenancy: Ca: no certificate in it")
 
 	var missing ref.String
 	x.NoError(missing.SetFile(filepath.Join(t.TempDir(), "none.pem")))
@@ -956,44 +910,50 @@ func TestTheRostersCaIsAValue(t *testing.T) {
 // TestSomebodyTakenUpIsNotLeftWithNoWayInByWhoAskedHavingGone: whoever asked
 // for a member to be made at roster goes away -- a command interrupted at a
 // shell -- between the row that makes them and the password that lets them in.
-// They are not left made without one, which a run after would take for
-// brought in already and pass them by.
+// The run after takes them up where that one left them: it does not take them
+// for brought in already and pass them by. And one that is brought in is left
+// as they are.
 func TestSomebodyTakenUpIsNotLeftWithNoWayInByWhoAskedHavingGone(t *testing.T) {
 	x := require.New(t)
 	ctx := t.Context()
 	s := embeddedStore(t)
-	_, _, _, err := s.MakeTenant(ctx, "", "kim", "Kim")
+	_, kim, _, err := s.MakeTenant(ctx, "", "kim", "Kim")
 	x.NoError(err)
 
-	lee := Adoptee{Id: pdid.New(pd.HolderDomain), Alias: "lee", Name: "Lee"}
+	lee := Adoptee{Id: pdid.New(kim.Id.Domain()), Alias: "lee", Name: "Lee"}
 	cctx, leave := context.WithCancel(ctx)
 	defer leave()
-	gone := false
-	atEachWrite(s.em.rs.Ent.Credential.Use, func() {
-		if !gone {
-			gone = true
-			leave()
-		}
-	})
+	own, gone := s.em.own, false
+	s.em.own = atPassword{own, func() { gone = true; leave() }}
 	_, err = s.Adopt(cctx, []Adoptee{lee}, "")
-	x.Error(err)
+	s.em.own = own
+	x.ErrorIs(err, context.Canceled)
 	x.True(gone, "it ended at the password: %v", err)
-	_, err = s.ById(ctx, lee.Id.String())
-	x.ErrorIs(err, ErrNoPerson)
+	in, err := s.HasWayIn(ctx, lee.Id)
+	x.NoError(err, "it ended before they were made, so this proves nothing")
+	x.False(in)
 
 	made, err := s.Adopt(ctx, []Adoptee{lee}, "")
 	x.NoError(err)
 	p, err := s.Verify(ctx, "lee", made.Passwords["lee"])
 	x.NoError(err)
 	x.Equal(lee.Id, p.Id)
+
+	again, err := s.Adopt(ctx, []Adoptee{lee}, "")
+	x.NoError(err)
+	x.Empty(again.Passwords, "somebody with a way in is given another")
+	_, err = s.Verify(ctx, "lee", made.Passwords["lee"])
+	x.NoError(err)
 }
 
-// atEachWrite has `f` run as each write of a kind begins, given the kind's
-// `Use`: an ent hook, which is made for the write it is of, over types of
-// roster's that only roster can name.
-func atEachWrite[H ~func(M) M, M any](use func(...H), f func()) {
-	use(func(next M) M {
-		f()
-		return next
-	})
+// atPassword is the deployment's own door at roster with `f` run as anything
+// is asked of somebody's password.
+type atPassword struct {
+	rstr.Server
+	f func()
+}
+
+func (s atPassword) Credential() rstr.CredentialServiceServer {
+	s.f()
+	return s.Server.Credential()
 }
