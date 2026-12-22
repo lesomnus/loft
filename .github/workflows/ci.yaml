@@ -366,6 +366,11 @@ jobs:
           # Search on, as deploy/compose/README.md's "검색을 켜려면" turns it on.
           ./search-init.sh
           echo 'COMPOSE_FILE=compose.yaml:compose.search.yaml' >> .env
+      # Caddy publishes 80 and 443, and twice could not have 443 on a runner
+      # where nothing of this job's had it (2026-12-22). What the host looked
+      # like before, on every run; and below, once an `up` has failed.
+      - name: who has Caddy's ports, before
+        run: ../../scripts/ports.sh before 80 443
       - name: roster first, and the tenant at it Loft is installed in
         run: |
           # As README.md's "처음 띄우기" goes: roster beside Loft, its first
@@ -375,7 +380,11 @@ jobs:
           # tenant's administrator to administer it -- and the tenant's key,
           # which Loft acts with. Each command at roster's box that writes
           # somebody's way in says which operator runs it.
-          docker compose up -d postgres roster caddy
+          docker compose up -d postgres roster caddy || {
+            code=$?
+            ../../scripts/ports.sh failed 80 443
+            exit "${code}"
+          }
           for i in $(seq 1 90); do
             curl -skf --resolve id.localhost:443:127.0.0.1 -o /dev/null https://id.localhost/ && break
             sleep 2
@@ -461,7 +470,9 @@ jobs:
           docker compose logs loft | grep search
           exit 1
       - if: failure()
-        run: docker compose ps -a && docker compose logs
+        run: |
+          ../../scripts/ports.sh failed 80 443
+          docker compose ps -a && docker compose logs
 
   # What the Go vulnerability database says of the code this calls (loft#40):
   # a known issue in a module, or in the standard library this is built with,
