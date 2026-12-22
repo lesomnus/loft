@@ -312,10 +312,14 @@ func (t mcpTools) call(ctx context.Context) (*mcpCall, error) {
 	if err != nil {
 		return nil, err
 	}
+	conn, err := c.dial()
+	if err != nil {
+		return nil, err
+	}
 	return &mcpCall{
 		ctx:     ctx,
 		client:  c.Connection,
-		conn:    c.person(),
+		conn:    conn,
 		assets:  map[pdid.Id]*app.Asset{},
 		parties: map[pdid.Id]string{},
 		holders: map[pdid.Id]string{},

@@ -1,8 +1,11 @@
 package cli_test
 
 import (
+	"encoding/pem"
 	"fmt"
 	"io"
+	"log"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -114,6 +117,53 @@ func TestAnOperatorKeepsWhereTheirKeyIs(t *testing.T) {
 	x.ErrorContains(fails(t, cli.NewCmdAuth(), "whoami"), "no connection")
 	x.Contains(run(t, cli.NewCmdAuth(), "logout", person), "signed out of "+person)
 	x.Equal("none: `loft auth login`\n", run(t, cli.NewCmdAuth(), "list"))
+}
+
+// TestATerminalIsToldTheDeploymentsCa: an address whose certificate a CA of
+// the deployment's own signed (`server.tls`) is one the system does not know,
+// and is refused until the terminal is told the CA (`loft auth login --ca`).
+// The connection keeps where it is, so the sign-in, a plain call and an RPC
+// after it all believe it, and signing in again with no address does too.
+func TestATerminalIsToldTheDeploymentsCa(t *testing.T) {
+	s := serve(t)
+	x := s.x
+	srv := httptest.NewUnstartedServer(s.h)
+	srv.Config.ErrorLog = log.New(io.Discard, "", 0)
+	srv.StartTLS()
+	t.Cleanup(srv.Close)
+
+	dir := t.TempDir()
+	ca := filepath.Join(dir, "ca.pem")
+	x.NoError(os.WriteFile(ca, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: srv.Certificate().Raw}), 0o600))
+	empty := filepath.Join(dir, "empty.pem")
+	x.NoError(os.WriteFile(empty, []byte("no certificate\n"), 0o600))
+
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--url", srv.URL, "--no-browser"), "certificate")
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--url", srv.URL, "--no-browser", "--ca", filepath.Join(dir, "none.pem")), "the connection's CA")
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--url", srv.URL, "--no-browser", "--ca", empty), "holds no certificate")
+
+	cookie := s.browser("owner", "owner1234")
+	login := func(args ...string) {
+		k := cli.NewCmdAuth()
+		k.Writer = io.Discard
+		done := make(chan error, 1)
+		go func() { done <- k.Run(t.Context(), append([]string{"login", "--no-browser"}, args...)) }()
+		code, body := s.http(http.MethodPost, "/cli/logins/approve", cookie, map[string]string{"code": s.waiting()})
+		x.Equal(http.StatusNoContent, code, body)
+		x.NoError(<-done)
+	}
+	// Named from where the terminal is, and read from anywhere after.
+	t.Chdir(dir)
+	login("--url", srv.URL, "--ca", "ca.pem")
+	t.Chdir(t.TempDir())
+	x.Contains(run(t, cli.NewCmdAuth(), "whoami"), "owner")
+	x.Contains(run(t, root(), "call", "loft.PartyService.Me"), "owner")
+	var me struct{ Login string }
+	s.assistant().call("whoami", nil, &me)
+	x.Equal("owner", me.Login)
+
+	login()
+	x.Contains(run(t, root(), "call", "loft.PartyService.Me"), "owner")
 }
 
 // TestACommandIsToldItsConnection (D75): the command line's, or else the

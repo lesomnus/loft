@@ -2,6 +2,8 @@ package cli
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -43,6 +45,11 @@ const (
 type Connection struct {
 	Kind Kind   `json:"kind"`
 	Url  string `json:"url"`
+
+	// Ca is a file of the certificate authorities `Url` is believed by, in
+	// PEM, beside the system's own: a deployment whose certificate its own CA
+	// signed (`server.tls`). Empty is the system's alone.
+	Ca string `json:"ca,omitempty"`
 
 	// Cookie and Key are a person's session: the cookie it is carried in,
 	// and the key this terminal made up, which is the session. An
@@ -311,11 +318,15 @@ func personFor(ctx context.Context, what string) (*connections, chosen, error) {
 // their session, in the workspace the deployment serves (D85), and an
 // operator's with their key, who names the workspace in each command.
 func (c *Connection) dial() (*connectConn, error) {
+	client, err := c.client()
+	if err != nil {
+		return nil, err
+	}
 	h := http.Header{}
 	h.Set("User-Agent", "loft-cli")
 	switch c.Kind {
 	case Person:
-		return c.person(), nil
+		h.Set("Cookie", c.Cookie+"="+c.Key)
 	case Operator:
 		key, err := keyOf(c.Key)
 		if err != nil {
@@ -325,20 +336,34 @@ func (c *Connection) dial() (*connectConn, error) {
 	default:
 		return nil, fmt.Errorf("a connection of kind %q", c.Kind)
 	}
-	return &connectConn{base: strings.TrimSuffix(c.Url, "/"), client: &http.Client{Timeout: 0}, header: h, kind: Operator}, nil
+	return &connectConn{base: strings.TrimSuffix(c.Url, "/"), client: client, header: h, kind: c.Kind}, nil
+}
+
+// client is what a connection's calls are made with: one that believes the
+// connection's own authorities beside the system's, read each time as a key
+// is, so that a CA renewed in its file is the one asked.
+func (c *Connection) client() (*http.Client, error) {
+	if c.Ca == "" {
+		return &http.Client{}, nil
+	}
+	pem, err := os.ReadFile(c.Ca)
+	if err != nil {
+		return nil, fmt.Errorf("the connection's CA: %w", err)
+	}
+	roots, err := x509.SystemCertPool()
+	if err != nil {
+		roots = x509.NewCertPool()
+	}
+	if !roots.AppendCertsFromPEM(pem) {
+		return nil, fmt.Errorf("the connection's CA: %s holds no certificate in PEM", c.Ca)
+	}
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.TLSClientConfig = &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12}
+	return &http.Client{Transport: t}, nil
 }
 
 // signedIn is whether a person's connection holds a session.
 func (c *Connection) signedIn() bool { return c.Kind == Person && c.Url != "" && c.Key != "" }
-
-// person is a connection to the app as the person whose connection `c` is.
-// Only of a person's.
-func (c *Connection) person() *connectConn {
-	h := http.Header{}
-	h.Set("User-Agent", "loft-cli")
-	h.Set("Cookie", c.Cookie+"="+c.Key)
-	return &connectConn{base: strings.TrimSuffix(c.Url, "/"), client: &http.Client{Timeout: 0}, header: h, kind: Person}
-}
 
 // operatorOnly is whether `method` is the operator's alone: what the entry
 // point serves ([operator.Table]) and no role of a workspace is given

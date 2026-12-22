@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"time"
@@ -52,6 +53,7 @@ func newCmdAuthLogin() *xli.Command {
 		Flags: flg.Flags{
 			&flg.String{Name: "url", Brief: "the app's address, e.g. https://loft.example, or with --operator the entry point's; the connection in use's when left out, and for an operator's then http://127.0.0.1:8081"},
 			&flg.String{Name: "name", Brief: "what the connection is called; the address's host by default"},
+			&flg.String{Name: "ca", Brief: "a file of the CA the address's certificate is signed by, in PEM, for one the system does not know; kept with the connection"},
 			&flg.Switch{Name: "operator", Brief: "the operator's entry point, opened with --key"},
 			&flg.String{Name: "key", Brief: "with --operator, where the key is: env:NAME or file:PATH, never the key"},
 			&flg.Switch{Name: "no-browser", Brief: "print the address to open rather than opening it"},
@@ -65,6 +67,13 @@ func newCmdAuthLogin() *xli.Command {
 			operator, _ := flg.Find[bool](self, "operator")
 			base := strings.TrimSuffix(strings.TrimSpace(flag(self, "url")), "/")
 			name := flag(self, "name")
+			ca := flag(self, "ca")
+			if ca != "" {
+				// Kept, and read from wherever a command is run.
+				if ca, err = filepath.Abs(ca); err != nil {
+					return fmt.Errorf("--ca: %w", err)
+				}
+			}
 			if base == "" {
 				// Signing in again: the connection in use, where it is and
 				// by its name, when it is of the kind asked for.
@@ -72,6 +81,9 @@ func newCmdAuthLogin() *xli.Command {
 					base = c.Url
 					if name == "" {
 						name = c.Name
+					}
+					if ca == "" {
+						ca = c.Ca
 					}
 				}
 			}
@@ -107,7 +119,7 @@ func newCmdAuthLogin() *xli.Command {
 				if !isKeyRef(ref) {
 					return fmt.Errorf("--key: %w", errLiteralKey)
 				}
-				c = &Connection{Kind: Operator, Url: base, Key: ref}
+				c = &Connection{Kind: Operator, Url: base, Ca: ca, Key: ref}
 				who, err := whoOperator(ctx, c)
 				if err != nil {
 					return err
@@ -119,7 +131,7 @@ func newCmdAuthLogin() *xli.Command {
 				}
 				quiet, _ := flg.Find[bool](self, "no-browser")
 				allow, _ := flg.Find[[]string](self, "allow")
-				c, err = approve(ctx, self, base, !quiet, expand(allow))
+				c, err = approve(ctx, self, base, ca, !quiet, expand(allow))
 				if err != nil {
 					return err
 				}
@@ -155,7 +167,7 @@ func whoOperator(ctx context.Context, c *Connection) (*app.OperatorAuthWhoamiRes
 // approve is a person's session, made up here and approved in a browser:
 // the terminal sends only the key's hash, and is the session once somebody
 // signed in at the app approves it (D33).
-func approve(ctx context.Context, self *xli.Command, base string, browser bool, allow []string) (*Connection, error) {
+func approve(ctx context.Context, self *xli.Command, base, ca string, browser bool, allow []string) (*Connection, error) {
 	raw := make([]byte, 32)
 	if _, err := rand.Read(raw); err != nil {
 		return nil, err
@@ -165,7 +177,7 @@ func approve(ctx context.Context, self *xli.Command, base string, browser bool, 
 	secret := base64.RawURLEncoding.EncodeToString(sum[:])
 
 	host, _ := os.Hostname()
-	c := &Connection{Kind: Person, Url: base}
+	c := &Connection{Kind: Person, Url: base, Ca: ca}
 	var started clilogin.Started
 	if _, err := c.do(ctx, http.MethodPost, "/cli/logins", map[string]any{
 		"secret": secret,

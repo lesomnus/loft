@@ -51,7 +51,11 @@ func (c *Connection) do(ctx context.Context, method, path string, body any, out 
 		req.Header.Set("Cookie", c.Cookie+"="+c.Key)
 	}
 	req.Header.Set("User-Agent", "loft-cli")
-	res, err := http.DefaultClient.Do(req)
+	client, err := c.client()
+	if err != nil {
+		return 0, err
+	}
+	res, err := client.Do(req)
 	if err != nil {
 		return 0, err
 	}
