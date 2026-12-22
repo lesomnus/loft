@@ -155,8 +155,12 @@ func (m Mailer) one(ctx context.Context, db *ent.Client, n *ent.Notification) er
 		}
 		return err
 	}
-	return m.recorded(ctx, db, MailSent, n, func(db *ent.Client) (bool, error) {
-		return true, db.Notification.UpdateOneId(n.Id).SetDateMailed(moment.Of(m.Deps.now())).Exec(ctx)
+	// It has gone, and is written down as gone whatever ended the pass in the
+	// meantime: a process told to stop while the mail server answered would
+	// otherwise send it once more when it is next up.
+	sent := context.WithoutCancel(ctx)
+	return m.recorded(sent, db, MailSent, n, func(db *ent.Client) (bool, error) {
+		return true, db.Notification.UpdateOneId(n.Id).SetDateMailed(moment.Of(m.Deps.now())).Exec(sent)
 	})
 }
 

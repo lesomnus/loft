@@ -112,6 +112,46 @@ func TestAnApprovalIsAskedAndAnsweredByMail(t *testing.T) {
 	x.Len(got, 1, "the answer, to whoever asked")
 }
 
+// stoppedMidway is a mail server that takes a message as the process is told to
+// stop: what the mailer was given is done by the time it answers.
+type stoppedMidway struct {
+	*mailbox
+	stop context.CancelFunc
+}
+
+func (m stoppedMidway) Send(ctx context.Context, v mail.Message) error {
+	err := m.mailbox.Send(ctx, v)
+	m.stop()
+	return err
+}
+
+// TestAMailThatWentAsTheProcessStoppedIsNotSentAgain: the stop ends the pass,
+// and not before the mail that has gone is written down as gone. What the pass
+// had not come to waits for the next.
+func TestAMailThatWentAsTheProcessStoppedIsNotSentAgain(t *testing.T) {
+	e := newEnv(t)
+	x := e.x
+	box := e.mailing()
+	hall := e.space("강당", nil)
+	e.bookable(hall, func(r *app.BookableAddRequest) { r.SetApproval(true) })
+	kim, _ := e.person("member")
+	_, lee := e.person("manager")
+	_, err := e.reserve(kim, hall, e.tomorrow(16, 0), e.tomorrow(17, 0), nil)
+	x.NoError(err)
+
+	ctx, stop := context.WithCancel(context.Background())
+	defer stop()
+	e.s.Deps.Mail = stoppedMidway{box, stop}
+	x.ErrorIs(domain.Mailer{Drv: e.s.Drv, Deps: e.s.Deps}.Pass(ctx), context.Canceled)
+	x.Equal(1, box.all(), "the pass went on after the stop")
+
+	e.s.Deps.Mail = box
+	e.mail()
+	for _, addr := range []string{"owner@acme.example", lee.GetEmail()} {
+		x.Len(box.to(addr), 1, "%s: once", addr)
+	}
+}
+
 // TestLateCustodyAndDueWorkGoByMail.
 func TestLateCustodyAndDueWorkGoByMail(t *testing.T) {
 	e := newEnv(t)
