@@ -35,6 +35,7 @@ import (
 	rostercmd "github.com/lesomnus/roster/cmd"
 	"github.com/lesomnus/roster/rstr"
 	rostercore "github.com/lesomnus/roster/server/core"
+	"github.com/lesomnus/roster/server/pd"
 	"github.com/lesomnus/roster/server/vouch"
 )
 
@@ -921,4 +922,49 @@ func TestTheRostersCaIsAValue(t *testing.T) {
 
 	_, err = Open(ctx, Config{Ca: pem}, t.TempDir(), nil)
 	x.ErrorContains(err, "key, ca, insecure, account_url and console_url are an external roster's")
+}
+
+// TestSomebodyTakenUpIsNotLeftWithNoWayInByWhoAskedHavingGone: whoever asked
+// for a member to be made at roster goes away -- a command interrupted at a
+// shell -- between the row that makes them and the password that lets them in.
+// They are not left made without one, which a run after would take for
+// brought in already and pass them by.
+func TestSomebodyTakenUpIsNotLeftWithNoWayInByWhoAskedHavingGone(t *testing.T) {
+	x := require.New(t)
+	ctx := t.Context()
+	s := embeddedStore(t)
+	_, _, _, err := s.MakeTenant(ctx, "", "kim", "Kim")
+	x.NoError(err)
+
+	lee := Adoptee{Id: pdid.New(pd.HolderDomain), Alias: "lee", Name: "Lee"}
+	cctx, leave := context.WithCancel(ctx)
+	defer leave()
+	gone := false
+	atEachWrite(s.em.rs.Ent.Credential.Use, func() {
+		if !gone {
+			gone = true
+			leave()
+		}
+	})
+	_, err = s.Adopt(cctx, []Adoptee{lee}, "")
+	x.Error(err)
+	x.True(gone, "it ended at the password: %v", err)
+	_, err = s.ById(ctx, lee.Id.String())
+	x.ErrorIs(err, ErrNoPerson)
+
+	made, err := s.Adopt(ctx, []Adoptee{lee}, "")
+	x.NoError(err)
+	p, err := s.Verify(ctx, "lee", made.Passwords["lee"])
+	x.NoError(err)
+	x.Equal(lee.Id, p.Id)
+}
+
+// atEachWrite has `f` run as each write of a kind begins, given the kind's
+// `Use`: an ent hook, which is made for the write it is of, over types of
+// roster's that only roster can name.
+func atEachWrite[H ~func(M) M, M any](use func(...H), f func()) {
+	use(func(next M) M {
+		f()
+		return next
+	})
 }

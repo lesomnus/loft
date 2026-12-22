@@ -21,6 +21,7 @@ import (
 
 	"github.com/lesomnus/payday/auth"
 	"github.com/lesomnus/payday/config"
+	"github.com/lesomnus/payday/frame"
 	"github.com/lesomnus/payday/pdid"
 	rostercli "github.com/lesomnus/roster/cli"
 	rostercmd "github.com/lesomnus/roster/cmd"
@@ -36,6 +37,16 @@ import (
 // is (payday's Plain), and the deployment's own door to it -- the server the
 // wall was never installed on -- for the rows a deployment writes about itself
 // and its people.
+//
+// What the deployment does through that door is nobody's request, so it is
+// asked with `frame.Without`: with nothing of the call it is done for but how
+// long that lasts, and its logger and trace. Not the frame, which roster's own
+// code -- its seeding, its install, the services it writes with -- reads
+// without passing through a gate, and would take Loft's actor for one of its
+// own (an administrator issuing somebody a password would be refused as
+// asking for their own). And not the access record's call, on which roster's
+// recorder would note its own writes, under the identifier a member has in
+// both (D85), and the reads of theirs Loft's record says would go unsaid.
 type embedded struct {
 	rs  *rostercmd.Server
 	cfg rostercmd.Config
@@ -46,29 +57,6 @@ type embedded struct {
 
 // DbFile is the embedded roster's database, beside Loft's own.
 const DbFile = "roster.db"
-
-// unframed is a context for the deployment's own door at the embedded roster.
-// What the deployment does through that door is nobody's request, so nothing
-// of the request it is done for comes along but its deadline.
-//
-// Not the frame: roster's own code -- its seeding, its install, the services
-// it writes with -- reads one without passing through a gate, and would take
-// Loft's actor for one of its own (an administrator issuing somebody a
-// password would be refused as asking for their own).
-//
-// And not the rest of the request's values either, which `frame.Without`
-// keeps: payday carries more than the frame per call, and roster's stacks
-// read it as theirs. The access record's call is one -- roster's recorder
-// would note its own writes on Loft's call, under the same identifiers a
-// member has in both (D85), and the reads of theirs Loft's record says
-// would go unsaid.
-func unframed(ctx context.Context) (context.Context, context.CancelFunc) {
-	if d, ok := ctx.Deadline(); ok {
-		return context.WithDeadline(context.Background(), d)
-	}
-
-	return context.WithCancel(context.Background())
-}
 
 func openEmbedded(ctx context.Context, cfg Config, stateDir string, log *slog.Logger) (*embedded, error) {
 	rc := rostercmd.Config{Db: cfg.Db}
@@ -146,8 +134,7 @@ func (e *embedded) Close() error {
 // first asks as Loft in the tenant. It refuses a tenant that is not there
 // rather than making one, since a tenant is a customer.
 func (e *embedded) agent(ctx context.Context, tenant string) error {
-	ctx, cancel := unframed(ctx)
-	defer cancel()
+	ctx = frame.Without(ctx)
 	own := e.rs.Ungated
 	t, err := own.Tenant().Get(ctx, rstr.TenantGetRequest_builder{Ref: rstr.TenantRef_builder{Alias: z.Ptr(tenant)}.Build()}.Build())
 	if err != nil {
@@ -204,8 +191,7 @@ func (s *Store) MakeTenant(ctx context.Context, name, login, person string) (Ten
 	if err != nil {
 		return Tenant{}, Person{}, "", err
 	}
-	uctx, cancel := unframed(ctx)
-	defer cancel()
+	uctx := frame.Without(ctx)
 	seeded, err := rostercmd.Seed(uctx, s.em.rs, rostercmd.Seeding{Tenant: alias, Holder: login})
 	if err != nil {
 		return Tenant{}, Person{}, "", err
@@ -267,8 +253,7 @@ func (s *Store) EnsureTenant(ctx context.Context, want Tenant) (Tenant, error) {
 	case !errors.Is(err, ErrNoTenant):
 		return t, err
 	}
-	uctx, cancel := unframed(ctx)
-	defer cancel()
+	uctx := frame.Without(ctx)
 	if _, err := s.em.rs.Ungated.Tenant().Add(uctx, rstr.TenantAddRequest_builder{
 		Id: want.Id.Bytes(), Alias: alias, Name: cmp.Or(want.Name, alias),
 	}.Build()); err != nil {
@@ -289,8 +274,7 @@ func (s *Store) AddPerson(ctx context.Context, alias, name string, id pdid.Id) (
 	if err != nil {
 		return Person{}, err
 	}
-	ctx, cancel := unframed(ctx)
-	defer cancel()
+	ctx = frame.Without(ctx)
 	req := rstr.HolderAddRequest_builder{
 		Tenant: rstr.TenantRef_builder{Id: d.Id.Bytes()}.Build(),
 		Alias:  alias,
@@ -318,8 +302,7 @@ func (s *Store) AddAddress(ctx context.Context, holder pdid.Id, address string, 
 	if s.em == nil {
 		return ErrExternal
 	}
-	ctx, cancel := unframed(ctx)
-	defer cancel()
+	ctx = frame.Without(ctx)
 	v, err := s.em.rs.Ungated.Email().Add(ctx, rstr.EmailAddRequest_builder{
 		Holder:  rstr.HolderRef_builder{Id: holder.Bytes()}.Build(),
 		Address: strings.ToLower(strings.TrimSpace(address)),
@@ -342,8 +325,7 @@ func (s *Store) IssuePassword(ctx context.Context, holder pdid.Id) (string, erro
 	if s.em == nil {
 		return "", ErrExternal
 	}
-	ctx, cancel := unframed(ctx)
-	defer cancel()
+	ctx = frame.Without(ctx)
 
 	return s.issue(ctx, holder)
 }
@@ -366,8 +348,7 @@ func (s *Store) SetPassword(ctx context.Context, holder pdid.Id, password string
 	if s.em == nil {
 		return ErrExternal
 	}
-	ctx, cancel := unframed(ctx)
-	defer cancel()
+	ctx = frame.Without(ctx)
 	_, err := s.em.rs.Ungated.Credential().Set(ctx, rstr.CredentialSetRequest_builder{
 		Holder: rstr.HolderRef_builder{Id: holder.Bytes()}.Build(), Kind: "password", Secret: []byte(password),
 	}.Build())
@@ -381,8 +362,7 @@ func (s *Store) Disable(ctx context.Context, holder pdid.Id) error {
 	if s.em == nil {
 		return ErrExternal
 	}
-	ctx, cancel := unframed(ctx)
-	defer cancel()
+	ctx = frame.Without(ctx)
 	_, err := s.em.rs.Ungated.Holder().Disable(ctx, rstr.HolderDisableRequest_builder{Ref: rstr.HolderRef_builder{Id: holder.Bytes()}.Build()}.Build())
 	s.Recheck(holder)
 
@@ -393,8 +373,7 @@ func (s *Store) Enable(ctx context.Context, holder pdid.Id) error {
 	if s.em == nil {
 		return ErrExternal
 	}
-	ctx, cancel := unframed(ctx)
-	defer cancel()
+	ctx = frame.Without(ctx)
 	_, err := s.em.rs.Ungated.Holder().Enable(ctx, rstr.HolderEnableRequest_builder{Ref: rstr.HolderRef_builder{Id: holder.Bytes()}.Build()}.Build())
 	s.Recheck(holder)
 
@@ -407,8 +386,7 @@ func (s *Store) Invalidate(ctx context.Context, holder pdid.Id) error {
 	if s.em == nil {
 		return ErrExternal
 	}
-	ctx, cancel := unframed(ctx)
-	defer cancel()
+	ctx = frame.Without(ctx)
 	_, err := s.em.rs.Ungated.Holder().Invalidate(ctx, rstr.HolderInvalidateRequest_builder{Ref: rstr.HolderRef_builder{Id: holder.Bytes()}.Build()}.Build())
 	s.Recheck(holder)
 
@@ -426,8 +404,7 @@ func (s *Store) ForgetPerson(ctx context.Context, holder pdid.Id) error {
 	if s.em == nil {
 		return ErrExternal
 	}
-	ctx, cancel := unframed(ctx)
-	defer cancel()
+	ctx = frame.Without(ctx)
 	_, err := s.em.rs.Ungated.Holder().Get(ctx, rstr.HolderGetRequest_builder{Ref: rstr.HolderRef_builder{Id: holder.Bytes()}.Build()}.Build())
 	switch {
 	case err == nil:
@@ -521,8 +498,7 @@ func (s *Store) Adopt(ctx context.Context, people []Adoptee, password string) (A
 		return out, err
 	}
 	alias := d.Alias
-	ctx, cancel := unframed(ctx)
-	defer cancel()
+	ctx = frame.Without(ctx)
 	own := s.em.rs.Ungated
 	tref := rstr.TenantRef_builder{Id: d.Id.Bytes()}.Build()
 
@@ -575,8 +551,10 @@ func (s *Store) Adopt(ctx context.Context, people []Adoptee, password string) (A
 		}
 		if err != nil {
 			// Not left made with no way in: a run after this one would take
-			// them for brought in already, and pass them by.
-			if e := s.em.rs.Ent.Holder.DeleteOneId(p.Id.Uuid()).Exec(ctx); e != nil {
+			// them for brought in already, and pass them by. Whether or not
+			// whoever asked is still there, since their having gone may be
+			// why it failed.
+			if e := s.em.rs.Ent.Holder.DeleteOneId(p.Id.Uuid()).Exec(context.WithoutCancel(ctx)); e != nil {
 				err = fmt.Errorf("%w (and they are at roster with no password: %v)", err, e)
 			}
 			return out, fmt.Errorf("@%s/%s: %w", alias, p.Alias, err)
