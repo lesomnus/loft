@@ -8,7 +8,6 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 
 	"github.com/lesomnus/z"
@@ -80,65 +79,37 @@ func openEmbedded(ctx context.Context, cfg Config, stateDir string, log *slog.Lo
 	return &embedded{r: r, own: r.Own(), log: log}, nil
 }
 
-// agentRole is roster's role for what Loft may ask it, as `roster app install`
-// names one: the app's name, and `-app` (roster's `docs/apps.md`).
-const agentRole = Agent + "-app"
-
 // agent installs Loft in a tenant as an app, through the deployment's own
-// door, as `roster app install` does it at an external roster (roster's
-// `embedded.Roster.Install`), with the same lists: the `loft` holder; `loft-app`, a
-// role of roster's naming [AllowMethods], bound to it; `loft-everything`, a
-// role of Loft's naming [LoftMethods], bound to it, which is what lets Loft's
-// own roles be written and bound there; and roster's `app-administrator`
-// bound for Loft, which is how Loft writes, widens and binds them. Nobody is
-// named to administer it: Loft binds its own roles here, and there are no
-// screens to do it by. There is no control plane here, so no nomination and
-// no key: Loft is answered as the holder by the plain header on a listener
-// nothing else reaches.
+// door, as `roster app install --file` does it at an external roster
+// (roster's `embedded.Roster.Install`), from the same document ([document]):
+// the `loft` holder; `loft-app`, a role of roster's naming what Loft asks it
+// ([AllowMethods]), bound to it; `loft-everything`, a role of Loft's naming
+// [LoftMethods], bound to it, which is what lets Loft's own roles be written
+// and bound there; and roster's `app-administrator` bound for Loft, which is
+// how Loft writes, widens and binds them. Nobody is named to administer it:
+// Loft binds its own roles here, and there are no screens to do it by. There
+// is no control plane here, so no nomination and no key: Loft is answered as
+// the holder by the plain header on a listener nothing else reaches.
 //
-// Installing again leaves `loft-app` as the tenant has it, so what this build
-// asks and the role does not name yet is added to it here, as the process
-// first asks as Loft in the tenant. It refuses a tenant that is not there
-// rather than making one, since a tenant is a customer.
-func (e *embedded) agent(ctx context.Context, tenant string) error {
+// The tenant records the last release it has had, and is given what the
+// releases since added and nothing else, as the process first asks as Loft in
+// it: what somebody took out of a role stays out, and at the newest release,
+// with every role and binding of it there, nothing is written. It refuses a tenant that is not there rather than
+// making one, since a tenant is a customer.
+func (e *embedded) agent(ctx context.Context, tenant string, d rosterembedded.Document) error {
 	ctx = frame.Without(ctx)
-	t, err := e.own.Tenant().Get(ctx, rstr.TenantGetRequest_builder{Ref: rstr.TenantRef_builder{Alias: z.Ptr(tenant)}.Build()}.Build())
-	if err != nil {
+	if _, err := e.own.Tenant().Get(ctx, rstr.TenantGetRequest_builder{Ref: rstr.TenantRef_builder{Alias: z.Ptr(tenant)}.Build()}.Build()); err != nil {
 		if status.Code(err) == codes.NotFound {
 			return fmt.Errorf("%w: %s", ErrNoTenant, tenant)
 		}
 
 		return err
 	}
-	said, err := e.r.Install(ctx, rosterembedded.App{
-		Name:   Agent,
-		Tenant: tenant,
-		Allow:  AllowMethods,
-		Serves: []string{LoftMethods},
-	})
+	said, err := e.r.Install(ctx, rosterembedded.App{Tenant: tenant, Document: &d})
 	if err != nil {
 		return fmt.Errorf("installing Loft in %s: %w", tenant, err)
 	}
 	e.log.DebugContext(ctx, "identity: Loft is an app of the tenant", "tenant", tenant, "said", strings.Join(said, " "))
-
-	r, err := e.own.Role().Get(ctx, rstr.RoleGetRequest_builder{
-		Ref: rstr.RoleRef_builder{Slug: rstr.RoleRefBySlug_builder{
-			Alias:  z.Ptr(agentRole),
-			Tenant: rstr.TenantRef_builder{Id: t.GetId()}.Build(),
-		}.Build()}.Build(),
-	}.Build())
-	if err != nil {
-		return fmt.Errorf("role %s: %w", agentRole, err)
-	}
-	if missing := slices.DeleteFunc(slices.Clone(AllowMethods), func(m string) bool { return slices.Contains(r.GetMethods(), m) }); len(missing) > 0 {
-		if _, err := e.own.Role().Patch(ctx, rstr.RolePatchRequest_builder{
-			Ref:              rstr.RoleRef_builder{Id: r.GetId()}.Build(),
-			Methods:          append(slices.Clone(r.GetMethods()), missing...),
-			DateUpdatedForce: z.Ptr(true),
-		}.Build()); err != nil {
-			return fmt.Errorf("role %s: %w", agentRole, err)
-		}
-	}
 
 	return nil
 }

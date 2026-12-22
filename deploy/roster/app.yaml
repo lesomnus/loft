@@ -1,0 +1,37 @@
+# What Loft needs of roster: the document a roster operator installs it from,
+# in the tenant this deployment serves (docs/dev/identity.md, "roster를 따로
+# 운영할 때"), handed to roster at its own box:
+#
+#   roster --as admin app install --tenant acme --file /dev/stdin --administer admin < app.yaml
+#
+# It is roster's kind of file (roster's docs/apps.md, "Installing one") and not
+# Loft's configuration, which is loft.yaml. `allow` is what Loft asks roster,
+# `itself` the verbs over its own roles, which it calls as itself, and `serves`
+# Loft's own methods. The roles Loft ships are not here: Loft writes and widens
+# those itself.
+#
+# Each release says what it added, and one that shipped is never edited: a
+# tenant recorded at it has had it, so an edit reaches none of them. A method
+# Loft newly asks is another entry at the end, and the same file installed
+# again gives a tenant that and nothing else. `internal/identity/document.go`
+# is this document for the roster in Loft's own process, and a test holds each
+# to the other and to what the code asks.
+kind: App
+name: loft
+releases:
+  - allow:
+      - /roster.VouchService/Verify
+      - /roster.HolderService/Get
+      - /roster.HolderService/Reaches
+      - /roster.TenantService/Get
+      - /roster.MeService/Get
+      - /roster.EmailService/List
+      - /roster.EmailService/Get
+      - /roster.SyncService/Watch
+    itself:
+      - /roster.RoleService/Add
+      - /roster.RoleService/Get
+      - /roster.RoleService/Widen
+      - /roster.BindingService/Add
+    serves:
+      - /loft.*/*
