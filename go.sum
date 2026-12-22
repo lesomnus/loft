@@ -126,8 +126,8 @@ github.com/lesomnus/payday/search/searchopensearch v0.0.0-20261221080701-c7a0147
 github.com/lesomnus/payday/search/searchopensearch v0.0.0-20261221080701-c7a0147c523e/go.mod h1:eAL5idm+rFQusZEhqexFoZNdq+CKiV5Kc9GZslBjbQ4=
 github.com/lesomnus/protobuf-patch v0.0.0-20260907061053-07bbf2b842da h1:qPsmOLxmKDgZHCggUNE4pv5Ay1TtO1Chn/OzN5JNKqQ=
 github.com/lesomnus/protobuf-patch v0.0.0-20260907061053-07bbf2b842da/go.mod h1:0sqL1bt/0v8atiVioyoJ25XQnZcn8zA9GYM1DvC4i5o=
-github.com/lesomnus/roster v0.1.2-0.20261222064047-7e3796900b5c h1:+sP+bJtDqnZ/155rlEaed/fu3adxKkDHooOFrqaZb9c=
-github.com/lesomnus/roster v0.1.2-0.20261222064047-7e3796900b5c/go.mod h1:FHZF7+zB/Jf7SmceucY/+FA/RK/Nxh8RkcEw9OavNMc=
+github.com/lesomnus/roster v0.1.2-0.20261222082116-ccd8fce2eb5f h1:jg1AlA+952wGdEHlKFUuQVWp6HvcsvY3ffTIIbFY6XQ=
+github.com/lesomnus/roster v0.1.2-0.20261222082116-ccd8fce2eb5f/go.mod h1:FHZF7+zB/Jf7SmceucY/+FA/RK/Nxh8RkcEw9OavNMc=
 github.com/lesomnus/xli v0.0.0-20261009121920-4ce270c7448c h1:C3QoREkgt4tivmakukKKPdfaVUZb5zy3gF+LOsMoybY=
 github.com/lesomnus/xli v0.0.0-20261009121920-4ce270c7448c/go.mod h1:9dZNkM86FqzAsiBYaeT026Nt8PPxAyuq6RtWE4vNxSA=
 github.com/lesomnus/xli/cfg v0.1.4-0.20261123042429-3e6291b33598 h1:XVb2mylHro3WMBFOhZ7FG2/Z0wXUI04VCSzxjTfVhbU=
