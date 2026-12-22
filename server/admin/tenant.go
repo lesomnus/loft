@@ -253,13 +253,3 @@ func days(d time.Duration) uint32 {
 	}
 	return uint32(d / (24 * time.Hour))
 }
-
-// refused is what was asked refused, as the status it is: one said in words,
-// by a part of the deployment that answers no status, is the request's to
-// change.
-func refused(err error) error {
-	if status.Code(err) != codes.Unknown {
-		return err
-	}
-	return status.Error(codes.FailedPrecondition, err.Error())
-}

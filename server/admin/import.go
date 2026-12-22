@@ -72,7 +72,10 @@ func (s operatorTenants) Import(in grpc.ClientStreamingServer[app.OperatorTenant
 
 	x, err := s.a.S.Offboard(s.a.C).Import(operator.Frame(ctx, pdid.Nil), f, size, offboard.ImportOptions{Dry: o.GetDryRun()})
 	if err != nil {
-		return refused(err)
+		// What is wrong with the export, or with where it is put back, says
+		// its kind with a status (`internal/refusal`); anything else is this
+		// deployment's failure, whose words are the log's.
+		return err
 	}
 
 	out := app.OperatorTenantImportResponse_builder{

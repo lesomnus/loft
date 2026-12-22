@@ -708,7 +708,8 @@ func (p *plan) write(ctx context.Context, db *ent.Client, rows []protoreflect.Me
 		for _, s := range p.fields {
 			v, ok, err := s.value(m)
 			if err != nil {
-				return fmt.Errorf("%s: %w", s.f.Name(), err)
+				// A key that is no identifier: the export's, not the store's.
+				return fmt.Errorf("%w: %s: %v", ErrFormat, s.f.Name(), err)
 			}
 			if ok {
 				b.Method(s.method).Call([]reflect.Value{v})
