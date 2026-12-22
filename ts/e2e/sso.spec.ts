@@ -1,6 +1,6 @@
 import type { APIRequestContext } from '@playwright/test'
 
-import { demoPassword, expect, people, test } from './loft.js'
+import { demoPassword, expect, people, submitSignIn, test } from './loft.js'
 
 // Signing in through roster's issuer (auth.sso, server/sso), against the
 // test's own (e2e/issuer.sh): the button sends the browser there and it comes
@@ -44,6 +44,18 @@ test('somebody who says no at the issuer comes back signed out, and is told so',
 	await page.goto(`/`)
 	await page.getByRole('button', { name: 'Google 계정으로 로그인' }).click()
 	await expect(page.getByText('로그인을 취소했습니다.')).toBeVisible()
+	await expect(page.getByRole('button', { name: '로그아웃', exact: true })).toHaveCount(0)
+})
+
+test("somebody roster asks a second factor of is sent from the password to the issuer's button", async ({ page }) => {
+	// As `POST /session` answers it (`session.SecondFactor`): the roster this
+	// server carries keeps no second factor for anybody.
+	await page.route('**/session', (route) =>
+		route.request().method() === 'POST' ? route.fulfill({ status: 403, contentType: 'text/plain', body: 'more than a password at roster\n' }) : route.fallback(),
+	)
+	await page.goto('/')
+	await submitSignIn(page, people.sso.login)
+	await expect(page.getByText('2단계 인증이 필요한 계정이라 비밀번호만으로는 로그인할 수 없습니다. 위의 버튼으로 로그인하세요.')).toBeVisible()
 	await expect(page.getByRole('button', { name: '로그아웃', exact: true })).toHaveCount(0)
 })
 

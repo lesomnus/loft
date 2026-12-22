@@ -770,8 +770,37 @@ func TestAPasswordAloneIsNoSignInForSomebodyWithASecondFactor(t *testing.T) {
 	x.NoError(err)
 	x.Equal([]string{vouch.KindTotp}, ok.GetSatisfied())
 
-	_, err = e.open(t, e.key, "").Verify(ctx, "kim", pw)
+	s := e.open(t, e.key, "")
+	_, err = s.Verify(ctx, "kim", pw)
 	x.ErrorIs(err, ErrSecondFactor)
+	_, err = s.Verify(ctx, "kim", "not it")
+	x.ErrorIs(err, ErrRefused, "a wrong password is not told there is more to prove")
+}
+
+// TestAPasswordAloneIsNoSignInWhereTheTenantAsksASecondFactor: a tenant at
+// roster asks a second factor of everybody (`config.second_factor`), and
+// somebody who keeps none proves half of a sign-in with a right password, as
+// somebody who keeps one does: the rest is setting one up, on roster's own
+// pages.
+func TestAPasswordAloneIsNoSignInWhereTheTenantAsksASecondFactor(t *testing.T) {
+	x := require.New(t)
+	ctx := t.Context()
+	e := newExternal(t)
+	s := e.open(t, e.key, "")
+	_, err := s.Verify(ctx, "kim", pw)
+	x.NoError(err)
+
+	_, err = e.s.Ungated.Tenant().Patch(ctx, rstr.TenantPatchRequest_builder{
+		Ref:              rstr.TenantRef_builder{Id: e.acme.Bytes()}.Build(),
+		Config:           rstr.TenantConfig_builder{SecondFactor: true}.Build(),
+		DateUpdatedForce: z.Ptr(true),
+	}.Build())
+	x.NoError(err)
+
+	_, err = s.Verify(ctx, "kim", pw)
+	x.ErrorIs(err, ErrSecondFactor)
+	_, err = s.Verify(ctx, "kim", "not it")
+	x.ErrorIs(err, ErrRefused)
 }
 
 // operator is roster's operator over the wire: what publishes to roster's

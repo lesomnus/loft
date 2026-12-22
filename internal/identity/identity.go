@@ -235,8 +235,9 @@ var (
 	// itself.
 	ErrRefused = standing.ErrRefused
 	// ErrSecondFactor is a right password for somebody who has more to prove:
-	// a second factor, which they prove at roster's issuer. A password alone
-	// is never a sign-in for them.
+	// a second factor they keep, or one their tenant asks of everybody
+	// (roster's `config.second_factor`) and they have yet to set up. Either
+	// is at roster's issuer. A password alone is never a sign-in for them.
 	ErrSecondFactor = refusal.New(codes.FailedPrecondition, "a second factor is asked for: sign in through the issuer")
 	// ErrNoTenant is the tenant this deployment serves not being there: on
 	// the roster in this process before `loft init` made it, and on a roster

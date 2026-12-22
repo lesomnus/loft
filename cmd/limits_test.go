@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -18,6 +19,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/lesomnus/loft/cmd"
+	"github.com/lesomnus/loft/internal/ent/holder"
 	"github.com/lesomnus/loft/internal/ent/signinfailure"
 	"github.com/lesomnus/loft/internal/identity"
 	"github.com/lesomnus/loft/server/clilogin"
@@ -47,6 +49,17 @@ func (a *asked) count() int {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	return a.n
+}
+
+// halfway is roster where a right password is half a sign-in: somebody who
+// keeps a second factor there, or whose tenant asks one of everybody.
+type halfway struct{ session.People }
+
+func (h halfway) Verify(ctx context.Context, login, password string) (identity.Person, error) {
+	if _, err := h.People.Verify(ctx, login, password); err != nil {
+		return identity.Person{}, err
+	}
+	return identity.Person{}, identity.ErrSecondFactor
 }
 
 // another is a second process of the world's deployment: its own server, on
@@ -276,4 +289,39 @@ func TestEveryProcessCountsTheSameCliLogins(t *testing.T) {
 		t.Cleanup(func() { w.s.Logins.Now = nil })
 		x.Equal(http.StatusCreated, start(a, "10.0.0.20"))
 	})
+}
+
+// TestARightPasswordThatIsHalfASignInIsSaidAndNotCounted: somebody roster asks
+// more than a password of is told so -- and not that their password is wrong,
+// which it is not -- is signed in to nothing, and is held off by the limit no
+// sooner for having tried, nor any later than their wrong answers say.
+func TestARightPasswordThatIsHalfASignInIsSaidAndNotCounted(t *testing.T) {
+	w := newWorld(t)
+	x := w.x
+	ctx := context.Background()
+	park, err := w.s.Identity.AddPerson(ctx, "park", "박", pdid.Nil)
+	x.NoError(err)
+	x.NoError(w.s.Identity.SetPassword(ctx, park.Id, "correct horse"))
+	w.bind(park.Id, "member")
+
+	h := session.SignIn(w.s.Sessions, halfway{w.s.Identity}, w.s.Ent, w.s.Members)
+	r := httptest.NewRequest(http.MethodPost, "/session", strings.NewReader(`{"login":"park","password":"correct horse"}`))
+	r.Header.Set("Content-Type", "application/json")
+	r.RemoteAddr = "10.0.0.9:1234"
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, r)
+	x.Equal(http.StatusForbidden, rec.Code)
+	x.Equal(session.SecondFactor, strings.TrimSpace(rec.Body.String()))
+	x.Empty(rec.Result().Cookies())
+	n, err := w.s.Ent.Holder.Query().Where(holder.Id(park.Id.Uuid())).Count(ctx)
+	x.NoError(err)
+	x.Zero(n, "half a sign-in made a member")
+
+	const addr = "10.0.0.9"
+	for range session.MaxFailures - 1 {
+		x.Equal(http.StatusUnauthorized, signInAt(h, addr, "park", "a guess"))
+		x.Equal(http.StatusForbidden, signInAt(h, addr, "park", "correct horse"))
+	}
+	x.Equal(http.StatusUnauthorized, signInAt(h, addr, "park", "a guess"))
+	x.Equal(http.StatusUnauthorized, signInAt(h, addr, "park", "correct horse"), "the wrong answers were forgotten")
 }
