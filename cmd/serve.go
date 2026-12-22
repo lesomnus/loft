@@ -1095,12 +1095,16 @@ func ServeHttpUntil(ctx context.Context, srv *http.Server, l net.Listener, g *gr
 }
 
 // stop is one stop: `stopHttp`'s listener and then `g`, which answers what that
-// listener takes, under one [ShutdownGrace] counted from here. `ctx` is one the
-// stop did not end.
+// listener takes, under one [ShutdownGrace]. `ctx` is one the stop did not end.
 func stop(ctx context.Context, stopHttp func(context.Context) bool, g *grpc.Server) {
+	// Said before the grace begins, and not inside it: a line that has to
+	// wait on its collector, as each does with the telemetry's queue off,
+	// takes nothing from what is being answered.
+	log.From(ctx).InfoContext(ctx, "stopping: what is being answered is waited for", slog.Duration("grace", ShutdownGrace))
+
+	// One grace for everything there is to stop, counted from here.
 	grace, cancel := context.WithTimeout(ctx, ShutdownGrace)
 	defer cancel()
-	log.From(ctx).InfoContext(ctx, "stopping: what is being answered is waited for", slog.Duration("grace", ShutdownGrace))
 
 	// The HTTP listener is drained first, because a page's call is answered by
 	// `g` and `GracefulStop` cuts such a call at once, where it lets one made

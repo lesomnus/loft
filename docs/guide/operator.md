@@ -69,7 +69,7 @@ loft config env --set # 설정이 읽는 환경변수 가운데 정해진 것
 
 DB나 수집기가 답하지 않아도 **가장 오래 걸려 15초**입니다(`cmd.StopLimit`). 그 전에 강제로 끝내면 4의 것을 잃으므로, 멈추게 하는 쪽이 그보다 오래 기다려야 합니다. `docker stop` 의 기본은 10초라서 `deploy/compose` 는 20초(`stop_grace_period`)로 정해 두었고, `deploy/k8s` 는 30초입니다. 직접 띄운 컨테이너는 `docker stop -t 20` 으로 멈춥니다.
 
-수집기 쪽은 내보내기의 큐를 켜 두었을 때(기본)의 이야기입니다. `otel:` 에서 큐를 끄면(`sending_queue: {enabled: false}`) 답하지 않는 수집기를 로그 한 줄마다 `timeout`(기본 10초)만큼 기다리고, 이 시간은 위의 15초에 들어 있지 않습니다. 떠 있는 동안에도 같습니다. 아무것도 열려 있지 않은 `loft serve` 를 재어 보니 멈추는 데 20초와 30초가 걸렸고, 큐를 켜면 1초였습니다. 첫 줄은 답하던 호출을 기다리는 5초 안에 쓰이므로 그 호출이 기다릴 시간도 줄어듭니다. 큐를 끈다면 `timeout` 을 1초쯤으로 둡니다.
+수집기 쪽은 내보내기의 큐를 켜 두었을 때(기본)의 이야기입니다. `otel:` 에서 큐를 끄면(`sending_queue: {enabled: false}`) 답하지 않는 수집기를 로그 한 줄마다 `timeout`(기본 10초)만큼 기다리고, 이 시간은 위의 15초에 들어 있지 않습니다. 떠 있는 동안에도 같습니다. 답하던 호출은 그래도 5초를 그대로 받고, 멈추는 데 걸리는 시간이 쓰는 줄마다 `timeout` 만큼 길어집니다. 아무것도 열려 있지 않은 `loft serve` 를 재어 보니 10초나 20초가 걸렸고, 큐를 켜면 1초였습니다. 20초는 백그라운드 작업의 마지막 로그가 첫 줄 뒤에서 기다리다 8초를 넘겨, 아래의 `a loop has not ended` 경고가 한 줄 더 쓰인 때입니다. 큐를 끈다면 `timeout` 을 1초쯤으로 둡니다.
 
 로그에는 멈추기 시작할 때 `stopping: what is being answered is waited for` 가, 끊은 것이 있으면 `stopping: the grace ran out, and what was still open was cut` 가 한 줄씩 남습니다. 앞의 것만 있으면 모두 답하고 멈춘 것입니다. `access: the record waiting to be written was lost …` 는 DB가 답하지 않아 접속기록 몇 행을 잃었다는 뜻이고, 행 수(`rows`)가 함께 남습니다. `stopping: a loop has not ended …` 는 제때 멈추지 않은 백그라운드 작업을 두고 끝냈다는 경고이고, `stopping: what the server was built on is not given back yet …` 는 DB나 브로커 연결, 내장 roster를 제때 닫지 못했다는 경고입니다.
 

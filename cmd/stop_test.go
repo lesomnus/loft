@@ -71,6 +71,10 @@ type stopping struct {
 type stopLog struct {
 	at chan string
 
+	// What is done, when it is not nil, before the line that says a stop began
+	// is through.
+	began func()
+
 	mu    sync.Mutex
 	lines []string
 }
@@ -87,6 +91,9 @@ func (h *stopLog) Handle(ctx context.Context, r slog.Record) error {
 	h.mu.Lock()
 	h.lines = append(h.lines, r.Message)
 	h.mu.Unlock()
+	if h.began != nil && strings.HasPrefix(r.Message, saidStopping) {
+		h.began()
+	}
 	if r.Message == "http" {
 		r.Attrs(func(a slog.Attr) bool {
 			if a.Key == "addr" {
@@ -327,6 +334,39 @@ func answeredOk(res *http.Response) error {
 	return nil
 }
 
+// taken is a page's read of the record that the HTTP listener has taken and has
+// not all of: its headers and the first byte of its body. What it answers with
+// sends the rest, and says whether the call was answered.
+func (v *stopping) taken(t *testing.T) (finish func() error) {
+	t.Helper()
+	x := require.New(t)
+
+	c, err := net.Dial("tcp", v.httpAt)
+	x.NoError(err)
+	t.Cleanup(func() { c.Close() })
+	body := v.asked()
+	_, err = fmt.Fprintf(c, "POST %s HTTP/1.1\r\nHost: %s\r\nContent-Type: application/json\r\nConnect-Protocol-Version: 1\r\nCookie: %s\r\nContent-Length: %d\r\n\r\n%s",
+		app.PartyService_Get_FullMethodName, v.httpAt, v.cookie(), len(body), body[:1])
+	x.NoError(err)
+
+	// Taken by the listener before the stop, which nothing on it can say: a
+	// connection made after it is answered, and they are taken in turn.
+	res, err := v.post(t.Context(), app.PartyService_Get_FullMethodName, "application/json", []byte(v.asked()), false)
+	x.NoError(err)
+	x.NoError(answeredOk(res))
+
+	return func() error {
+		if _, err := io.WriteString(c, body[1:]); err != nil {
+			return err
+		}
+		res, err := http.ReadResponse(bufio.NewReader(c), nil)
+		if err != nil {
+			return err
+		}
+		return answeredOk(res)
+	}
+}
+
 // refuses waits until nothing answers at `addr`.
 func refuses(t *testing.T, addr string, why string) {
 	t.Helper()
@@ -499,28 +539,37 @@ func TestAPagesCallTheListenerHadTakenIsAnswered(t *testing.T) {
 	x := require.New(t)
 	v := serveToStop(t, false)
 
-	c, err := net.Dial("tcp", v.httpAt)
-	x.NoError(err)
-	defer c.Close()
-	body := v.asked()
-	_, err = fmt.Fprintf(c, "POST %s HTTP/1.1\r\nHost: %s\r\nContent-Type: application/json\r\nConnect-Protocol-Version: 1\r\nCookie: %s\r\nContent-Length: %d\r\n\r\n%s",
-		app.PartyService_Get_FullMethodName, v.httpAt, v.cookie(), len(body), body[:1])
-	x.NoError(err)
-
-	// Taken by the listener before the stop, which nothing on it can say: a
-	// connection made after it is answered, and they are taken in turn.
-	res, err := v.post(t.Context(), app.PartyService_Get_FullMethodName, "application/json", []byte(v.asked()), false)
-	x.NoError(err)
-	x.NoError(answeredOk(res))
-
+	finish := v.taken(t)
 	v.stop()
 	refuses(t, v.httpAt, "the stop never began")
 
-	_, err = io.WriteString(c, body[1:])
-	x.NoError(err)
-	res, err = http.ReadResponse(bufio.NewReader(c), nil)
-	x.NoError(err, "the call was cut")
-	x.NoError(answeredOk(res))
+	x.NoError(finish(), "the call was cut")
+	v.ended(t, false)
+}
+
+// TestALineThatWaitsTakesNothingFromWhatIsBeingAnswered: the line that says a
+// stop began waits on its collector where the telemetry has no queue, and what
+// is being answered has the whole grace after it, however long that was.
+//
+// The call is finished a moment after the line has returned, and not at once: a
+// grace the line had used up has cut it by then.
+func TestALineThatWaitsTakesNothingFromWhatIsBeingAnswered(t *testing.T) {
+	x := require.New(t)
+	v := serveToStop(t, false)
+	t.Parallel()
+
+	said := make(chan struct{})
+	v.said.began = func() {
+		time.Sleep(cmd.ShutdownGrace + 500*time.Millisecond)
+		close(said)
+	}
+
+	finish := v.taken(t)
+	v.stop()
+	<-said
+	time.Sleep(500 * time.Millisecond)
+
+	x.NoError(finish(), "the call was cut")
 	v.ended(t, false)
 }
 
