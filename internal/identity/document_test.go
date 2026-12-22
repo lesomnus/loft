@@ -3,6 +3,7 @@ package identity
 import (
 	"log/slog"
 	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/lesomnus/z"
@@ -100,9 +101,9 @@ func TestLoftIsInstalledFromItsDocument(t *testing.T) {
 			}
 		}
 	}
-	first := document.Releases[0]
+	newest := len(document.Releases)
 	const taken = rstr.EmailService_Get_FullMethodName
-	left := slices.DeleteFunc(slices.Clone(first.Allow), func(m string) bool { return m == taken })
+	left := slices.DeleteFunc(slices.Clone(AllowMethods), func(m string) bool { return m == taken })
 
 	t.Run("a tenant it is new in has the newest release, and a second start writes nothing", func(t *testing.T) {
 		x := require.New(t)
@@ -113,7 +114,7 @@ func TestLoftIsInstalledFromItsDocument(t *testing.T) {
 		x.NoError(err)
 		_, _, _, err = s.MakeTenant(ctx, "", "kim", "Kim")
 		x.NoError(err)
-		x.Equal("1", recorded(t, s))
+		x.Equal(strconv.Itoa(newest), recorded(t, s))
 		x.ElementsMatch(AllowMethods, methods(t, s, "loft-app"))
 		x.Equal([]string{LoftMethods}, methods(t, s, "loft-everything"))
 		n := written(t, s)
@@ -139,7 +140,7 @@ func TestLoftIsInstalledFromItsDocument(t *testing.T) {
 		narrow(t, s, taken)
 
 		x.NoError(s.em.agent(ctx, DefaultTenant, document))
-		x.Equal("1", recorded(t, s))
+		x.Equal(strconv.Itoa(newest), recorded(t, s))
 		x.ElementsMatch(left, methods(t, s, "loft-app"))
 	})
 
@@ -154,12 +155,12 @@ func TestLoftIsInstalledFromItsDocument(t *testing.T) {
 		next := document
 		next.Releases = append(slices.Clone(document.Releases), rosterembedded.Release{Allow: []string{added}})
 		x.NoError(s.em.agent(ctx, DefaultTenant, next))
-		x.Equal("2", recorded(t, s))
+		x.Equal(strconv.Itoa(newest+1), recorded(t, s))
 		x.ElementsMatch(append(slices.Clone(left), added), methods(t, s, "loft-app"))
 
 		// The build before, started again: what the tenant had stays.
 		x.NoError(s.em.agent(ctx, DefaultTenant, document))
-		x.Equal("2", recorded(t, s))
+		x.Equal(strconv.Itoa(newest+1), recorded(t, s))
 		x.ElementsMatch(append(slices.Clone(left), added), methods(t, s, "loft-app"))
 	})
 }
