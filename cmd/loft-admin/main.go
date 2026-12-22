@@ -10,13 +10,17 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"syscall"
 
 	admincli "github.com/lesomnus/loft/cli/admin"
 	"github.com/lesomnus/loft/cmd"
 )
 
 func main() {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	// Both of the signals a process is asked to stop with, as `loft` takes them:
+	// one that does not take the second is ended on the spot, and what the
+	// entry point was answering with it.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
 	var c cmd.Config
