@@ -79,7 +79,7 @@ services:
   # outside but the page, through Caddy; its operators work at the box
   # (`docker compose exec roster roster ...`, README.md).
   roster:
-    image: ${ROSTER_IMAGE:-ghcr.io/lesomnus/roster:261222-r51009571334@sha256:40cc695d01aa79cc8ca734b95c8e01bacf5fb1e1ef6862a6c50b70ece4971175}
+    image: ${ROSTER_IMAGE:-ghcr.io/lesomnus/roster:261222-r51045285571@sha256:c07a40e479181bd6b6dffe495b90d4fedd0456e083b8084a04136fd6e8f7d6e6}
     environment:
       ROSTER_DB_DRIVER: pgx
       ROSTER_DB_DSN: postgres://roster:${ROSTER_DB_PASSWORD:?}@postgres:5432/roster?sslmode=disable
