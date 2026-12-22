@@ -18,6 +18,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	"github.com/lesomnus/loft/cli"
+	entaudit "github.com/lesomnus/loft/internal/ent/audit"
 	"github.com/lesomnus/loft/server/admin"
 	"github.com/lesomnus/loft/server/operator"
 )
@@ -248,4 +249,29 @@ func TestACallOfTheOtherKindSaysWhichConnectionItWants(t *testing.T) {
 
 	x.Contains(run(t, root(), "call", "loft.OperatorTrailService.Owed"), "{", "the operator's own")
 	x.Contains(run(t, root(), "tenant", "ls"), "@acme\t", "an entity's the entry point serves, as the operator")
+}
+
+// TestAReasonIsKeptOnWhatACommandWrites: `--reason` is of any command and
+// not of a download alone -- what a change writes says it on each of its
+// lines of the trail (payday#429) -- and one too long to keep is refused
+// before anything is written.
+func TestAReasonIsKeptOnWhatACommandWrites(t *testing.T) {
+	s := serve(t)
+	x := s.x
+	s.signIn("owner", "owner1234")
+	lines := func() int {
+		n, err := s.s.Ent.Audit.Query().Count(t.Context())
+		x.NoError(err)
+		return n
+	}
+
+	run(t, root(), "--reason", "분기 정리", "asset", "add", `{"name": "노트북"}`)
+	n, err := s.s.Ent.Audit.Query().Where(entaudit.Reason("분기 정리")).Count(t.Context())
+	x.NoError(err)
+	x.Positive(n, "the trail does not say why")
+
+	before := lines()
+	err = fails(t, root(), "--reason", strings.Repeat("가", 400), "asset", "add", `{"name": "프린터"}`)
+	x.Equal(codes.InvalidArgument, status.Code(err), "%v", err)
+	x.Equal(before, lines(), "a refused command wrote")
 }
