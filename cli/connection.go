@@ -2,6 +2,7 @@ package cli
 
 import (
 	"context"
+	"crypto/sha256"
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
@@ -13,6 +14,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/lesomnus/xli/cfg"
 	"google.golang.org/grpc/codes"
@@ -340,8 +342,8 @@ func (c *Connection) dial() (*connectConn, error) {
 }
 
 // client is what a connection's calls are made with: one that believes the
-// connection's own authorities beside the system's, read each time as a key
-// is, so that a CA renewed in its file is the one asked.
+// connection's own authorities beside the system's. Their file is read each
+// time, as a key's is, so that a CA renewed in its file is the one asked.
 func (c *Connection) client() (*http.Client, error) {
 	if c.Ca == "" {
 		return &http.Client{}, nil
@@ -350,16 +352,45 @@ func (c *Connection) client() (*http.Client, error) {
 	if err != nil {
 		return nil, fmt.Errorf("the connection's CA: %w", err)
 	}
+	t, err := believing(pem)
+	if err != nil {
+		return nil, fmt.Errorf("the connection's CA: %s %w", c.Ca, err)
+	}
+	return &http.Client{Transport: t}, nil
+}
+
+// transports is the transport of each set of authorities a connection of this
+// process has named, by the digest of their PEM.
+var transports = struct {
+	sync.Mutex
+	of map[[sha256.Size]byte]*http.Transport
+}{of: map[[sha256.Size]byte]*http.Transport{}}
+
+// believing is the transport that believes the authorities in `pem` beside the
+// system's: one for all the calls that believe the same, so that they reuse
+// its connections as those with no CA of their own reuse
+// [http.DefaultTransport]'s. A sign-in polls, and `loft mcp` calls for as long
+// as its assistant is open. It is of what a file holds and never of its path:
+// another CA in the file is another transport, with no connection that the one
+// before it vouched for.
+func believing(pem []byte) (*http.Transport, error) {
+	transports.Lock()
+	defer transports.Unlock()
+	k := sha256.Sum256(pem)
+	if t, ok := transports.of[k]; ok {
+		return t, nil
+	}
 	roots, err := x509.SystemCertPool()
 	if err != nil {
 		roots = x509.NewCertPool()
 	}
 	if !roots.AppendCertsFromPEM(pem) {
-		return nil, fmt.Errorf("the connection's CA: %s holds no certificate in PEM", c.Ca)
+		return nil, errors.New("holds no certificate in PEM")
 	}
 	t := http.DefaultTransport.(*http.Transport).Clone()
 	t.TLSClientConfig = &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12}
-	return &http.Client{Transport: t}, nil
+	transports.of[k] = t
+	return t, nil
 }
 
 // signedIn is whether a person's connection holds a session.
