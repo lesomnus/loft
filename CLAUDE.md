@@ -169,6 +169,18 @@ moves `buf.lock`'s pins to the commits the new payday is built against, and
 says each it moved; it commits nothing. Renovate leaves payday, protobuf-orm and roster alone
 (`renovate.json`, payday's `renovate/app` preset) -- only this moves them.
 
+## Logging an error
+
+```go
+log.From(ctx).ErrorContext(ctx, "what failed", slog.Any("err", err))
+```
+
+The error itself, never `err.Error()`, and one to a record: the OpenTelemetry
+bridge makes an error value the record's `exception.type` and
+`exception.message`, and of two errors keeps the last. A second failure is a
+record of its own, or `errors.Join`ed into the one (payday's
+`docs/guide/server.md`, "Logging an error").
+
 ## Do not edit — regenerate
 
 | | |
