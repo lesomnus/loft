@@ -406,7 +406,10 @@ roster's `VouchService.Verify`, and the session -- a `global` row, written
 through ent, served by no RPC -- names the **member**. `cmd.Resolver` frames
 every call as that holder, and every call is held to what roster says of them
 now (`identity.Store.Held`, cached `HeldTtl`); a roster that cannot be asked
-serves no session. `GET /session` (`session.Who`) is what the page asks first:
+serves no session. A right password that is half a sign-in at roster -- a
+second factor kept, or asked by the tenant and not set up yet -- is
+`session.SecondFactor` beside 403, not counted as a failure: the rest is on
+roster's pages, through the issuer. `GET /session` (`session.Who`) is what the page asks first:
 who the session is, what it is narrowed to, and the workspace -- its zone, and
 whether it is closed and until when, which no RPC answers then.
 

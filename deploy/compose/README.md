@@ -57,7 +57,7 @@ chmod 444 secrets/*   # 컨테이너 안의 사용자가 읽게. 디렉터리가
 
 - **감사 기록 보존 기간**(`audit.by`): 정하기 전에는 아무것도 보관소로 옮기거나 지우지 않습니다. 규제에 맞는 값을 고릅니다(plan M5 제안: 구성원 자격은 `pipa`).
 - `app.csp`: `report-only`로 시작합니다([콘텐츠 보안 정책](../../docs/dev/security.md#콘텐츠-보안-정책-csp)).
-- roster는 곁의 `roster` 서비스입니다(`auth.roster.addr: roster:50051`, compose 네트워크 안이라 평문 gRPC). 사람은 roster의 비밀번호로 Loft에 로그인합니다. SSO(roster의 발급자, `auth.sso`)는 이 구성에 없습니다.
+- roster는 곁의 `roster` 서비스입니다(`auth.roster.addr: roster:50051`, compose 네트워크 안이라 평문 gRPC). 사람은 roster의 비밀번호로 Loft에 로그인합니다. SSO(roster의 발급자, `auth.sso`)는 이 구성에 없습니다. 그래서 roster에서 2단계 인증을 켠 사람은 Loft에 로그인하지 못하고, 테넌트가 모두에게 요구하면(`config.second_factor`) 아무도 하지 못합니다.
 
 ## 처음 띄우기
 

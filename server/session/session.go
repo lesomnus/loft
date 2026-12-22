@@ -341,6 +341,15 @@ type People interface {
 // password is wrong (D89).
 const NoRole = "no role of loft's at roster"
 
+// SecondFactor is what a right password roster takes for half a sign-in is
+// answered with, beside 403: somebody who keeps a second factor, or whose
+// tenant asks one of everybody (roster's `config.second_factor`) and who has
+// yet to set one up. Either is finished on roster's own pages, which the
+// issuer sends a browser to and this door has none of, so they are sent there
+// rather than told that their password is wrong. That it was right is said
+// with it, as roster's own sign-in says it.
+const SecondFactor = "more than a password at roster"
+
 // Members is who somebody roster vouched for is here: their membership, made
 // the first time they sign in and taken up again by one ended here
 // ([tenancy.Members.Of]) -- [tenancy.ErrNoWorkspace] before `loft init`, and
@@ -356,7 +365,8 @@ type Members interface {
 // password, an address that keeps getting it wrong, somebody roster has
 // locked -- and a roster that cannot be asked is another, since telling
 // somebody their password is wrong when nobody could check it is the answer
-// that sends them to reset it.
+// that sends them to reset it. So are the two who gave the right one and come
+// no further: [SecondFactor], and [NoRole].
 func SignIn(sessions *authsession.Sessions, people People, db *ent.Client, members Members) http.Handler {
 	failures := Failures{Db: db}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -411,6 +421,11 @@ func SignIn(sessions *authsession.Sessions, people People, db *ent.Client, membe
 				log.From(ctx).WarnContext(ctx, "session: a failure that could not be counted", slog.Any("err", err))
 			}
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		case errors.Is(err, identity.ErrSecondFactor):
+			// The password was right, so it is no wrong answer to count; and
+			// it is not a sign-in, so what was counted stays.
+			http.Error(w, SecondFactor, http.StatusForbidden)
 			return
 		case err != nil:
 			log.From(ctx).WarnContext(ctx, "session: a sign-in nobody could check", slog.Any("err", err))
@@ -471,7 +486,7 @@ func verify(ctx context.Context, people People, db *ent.Client, in Login) (ident
 
 	p, err := people.Verify(ctx, login, in.Password)
 	switch {
-	case errors.Is(err, identity.ErrRefused), errors.Is(err, identity.ErrSecondFactor),
+	case errors.Is(err, identity.ErrRefused),
 		errors.Is(err, identity.ErrNoTenant), errors.Is(err, identity.ErrNoPerson):
 		return identity.Person{}, errNo
 	case err != nil:

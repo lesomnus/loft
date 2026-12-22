@@ -42,6 +42,9 @@ const cameBack: Record<string, string> = {
 /** What `POST /session` answers beside 403 for somebody roster binds no role of Loft's (`session.NoRole`). */
 const noRole = "no role of loft's at roster"
 
+/** And for somebody whose right password is half a sign-in at roster (`session.SecondFactor`). */
+const secondFactor = 'more than a password at roster'
+
 /** What the last round trip came to, read once and taken out of the address. */
 function signinOutcome(): string {
 	const q = new URLSearchParams(location.search)
@@ -90,7 +93,7 @@ function Login(props: { ways: Ways; onIn: () => void }): ReactNode {
 					</div>
 				)}
 				{sso && password && <p className="or">또는 아이디로</p>}
-				{password && <PasswordForm busy={busy} setBusy={setBusy} setBad={setBad} onIn={props.onIn} />}
+				{password && <PasswordForm sso={sso} busy={busy} setBusy={setBusy} setBad={setBad} onIn={props.onIn} />}
 				{bad !== '' && <p className="bad">{bad}</p>}
 			</div>
 		</div>
@@ -98,6 +101,8 @@ function Login(props: { ways: Ways; onIn: () => void }): ReactNode {
 }
 
 function PasswordForm(props: {
+	/** Whether there is a button through the issuer above it, where roster's own pages ask for more than a password. */
+	sso: boolean
 	busy: boolean
 	setBusy: (v: boolean) => void
 	setBad: (v: string) => void
@@ -130,9 +135,13 @@ function PasswordForm(props: {
 							? '아이디 또는 비밀번호가 맞지 않습니다.'
 							: res.status === 403 && why === noRole
 								? cameBack.norole
-								: res.status === 503
-									? '지금은 로그인을 확인할 수 없습니다. 잠시 뒤에 다시 해 보세요.'
-									: `로그인할 수 없습니다 (${res.status}).`,
+								: res.status === 403 && why === secondFactor
+									? props.sso
+										? '2단계 인증이 필요한 계정이라 비밀번호만으로는 로그인할 수 없습니다. 위의 버튼으로 로그인하세요.'
+										: '2단계 인증이 필요한 계정인데, 이곳에서는 비밀번호로만 로그인할 수 있습니다. 관리자에게 문의하세요.'
+									: res.status === 503
+										? '지금은 로그인을 확인할 수 없습니다. 잠시 뒤에 다시 해 보세요.'
+										: `로그인할 수 없습니다 (${res.status}).`,
 					)
 				} catch {
 					setBad('서버에 연결할 수 없습니다.')

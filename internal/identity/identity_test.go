@@ -35,6 +35,7 @@ import (
 	rostercmd "github.com/lesomnus/roster/cmd"
 	"github.com/lesomnus/roster/rstr"
 	rostercore "github.com/lesomnus/roster/server/core"
+	"github.com/lesomnus/roster/server/pd"
 	"github.com/lesomnus/roster/server/vouch"
 )
 
@@ -769,8 +770,37 @@ func TestAPasswordAloneIsNoSignInForSomebodyWithASecondFactor(t *testing.T) {
 	x.NoError(err)
 	x.Equal([]string{vouch.KindTotp}, ok.GetSatisfied())
 
-	_, err = e.open(t, e.key, "").Verify(ctx, "kim", pw)
+	s := e.open(t, e.key, "")
+	_, err = s.Verify(ctx, "kim", pw)
 	x.ErrorIs(err, ErrSecondFactor)
+	_, err = s.Verify(ctx, "kim", "not it")
+	x.ErrorIs(err, ErrRefused, "a wrong password is not told there is more to prove")
+}
+
+// TestAPasswordAloneIsNoSignInWhereTheTenantAsksASecondFactor: a tenant at
+// roster asks a second factor of everybody (`config.second_factor`), and
+// somebody who keeps none proves half of a sign-in with a right password, as
+// somebody who keeps one does: the rest is setting one up, on roster's own
+// pages.
+func TestAPasswordAloneIsNoSignInWhereTheTenantAsksASecondFactor(t *testing.T) {
+	x := require.New(t)
+	ctx := t.Context()
+	e := newExternal(t)
+	s := e.open(t, e.key, "")
+	_, err := s.Verify(ctx, "kim", pw)
+	x.NoError(err)
+
+	_, err = e.s.Ungated.Tenant().Patch(ctx, rstr.TenantPatchRequest_builder{
+		Ref:              rstr.TenantRef_builder{Id: e.acme.Bytes()}.Build(),
+		Config:           rstr.TenantConfig_builder{SecondFactor: true}.Build(),
+		DateUpdatedForce: z.Ptr(true),
+	}.Build())
+	x.NoError(err)
+
+	_, err = s.Verify(ctx, "kim", pw)
+	x.ErrorIs(err, ErrSecondFactor)
+	_, err = s.Verify(ctx, "kim", "not it")
+	x.ErrorIs(err, ErrRefused)
 }
 
 // operator is roster's operator over the wire: what publishes to roster's
@@ -921,4 +951,49 @@ func TestTheRostersCaIsAValue(t *testing.T) {
 
 	_, err = Open(ctx, Config{Ca: pem}, t.TempDir(), nil)
 	x.ErrorContains(err, "key, ca, insecure, account_url and console_url are an external roster's")
+}
+
+// TestSomebodyTakenUpIsNotLeftWithNoWayInByWhoAskedHavingGone: whoever asked
+// for a member to be made at roster goes away -- a command interrupted at a
+// shell -- between the row that makes them and the password that lets them in.
+// They are not left made without one, which a run after would take for
+// brought in already and pass them by.
+func TestSomebodyTakenUpIsNotLeftWithNoWayInByWhoAskedHavingGone(t *testing.T) {
+	x := require.New(t)
+	ctx := t.Context()
+	s := embeddedStore(t)
+	_, _, _, err := s.MakeTenant(ctx, "", "kim", "Kim")
+	x.NoError(err)
+
+	lee := Adoptee{Id: pdid.New(pd.HolderDomain), Alias: "lee", Name: "Lee"}
+	cctx, leave := context.WithCancel(ctx)
+	defer leave()
+	gone := false
+	atEachWrite(s.em.rs.Ent.Credential.Use, func() {
+		if !gone {
+			gone = true
+			leave()
+		}
+	})
+	_, err = s.Adopt(cctx, []Adoptee{lee}, "")
+	x.Error(err)
+	x.True(gone, "it ended at the password: %v", err)
+	_, err = s.ById(ctx, lee.Id.String())
+	x.ErrorIs(err, ErrNoPerson)
+
+	made, err := s.Adopt(ctx, []Adoptee{lee}, "")
+	x.NoError(err)
+	p, err := s.Verify(ctx, "lee", made.Passwords["lee"])
+	x.NoError(err)
+	x.Equal(lee.Id, p.Id)
+}
+
+// atEachWrite has `f` run as each write of a kind begins, given the kind's
+// `Use`: an ent hook, which is made for the write it is of, over types of
+// roster's that only roster can name.
+func atEachWrite[H ~func(M) M, M any](use func(...H), f func()) {
+	use(func(next M) M {
+		f()
+		return next
+	})
 }

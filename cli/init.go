@@ -281,7 +281,7 @@ func owner(ctx context.Context, s *cmd.Server, name, login, person string) (iden
 	}
 	made, err := s.Identity.IssuePassword(ctx, p.Id)
 	if err != nil {
-		s.Identity.ForgetPerson(ctx, p.Id)
+		s.Identity.ForgetPerson(context.WithoutCancel(ctx), p.Id)
 		return identity.Tenant{}, identity.Person{}, "", err
 	}
 

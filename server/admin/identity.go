@@ -277,7 +277,9 @@ func (s operatorIdentity) Depart(ctx context.Context, req *app.OperatorIdentityD
 		return nil, err
 	}
 	if s.a.S.Identity.Embedded() {
-		if err := s.a.S.Identity.ForgetPerson(ctx, id); err != nil {
+		// They have left here already, so they leave roster too, whether or
+		// not whoever asked is still there.
+		if err := s.a.S.Identity.ForgetPerson(context.WithoutCancel(ctx), id); err != nil {
 			return nil, err
 		}
 		out.SetForgot(true)
@@ -361,6 +363,14 @@ func (s operatorHolder) Add(ctx context.Context, req *app.OperatorHolderAddReque
 
 	made, fresh := "", false
 	p, err := s.a.S.Identity.Lookup(ctx, login)
+	// Somebody made at roster by an Add that did not go through is nobody
+	// there again, whether or not whoever asked is still there: their having
+	// gone may be why it did not.
+	undo := func() {
+		if fresh {
+			s.a.S.Identity.ForgetPerson(context.WithoutCancel(ctx), p.Id)
+		}
+	}
 	switch {
 	case err == nil:
 		if req.GetPassword() != "" {
@@ -380,16 +390,11 @@ func (s operatorHolder) Add(ctx context.Context, req *app.OperatorHolderAddReque
 			made, err = s.a.S.Identity.IssuePassword(ctx, p.Id)
 		}
 		if err != nil {
-			s.a.S.Identity.ForgetPerson(ctx, p.Id)
+			undo()
 			return nil, fmt.Errorf("roster: %w", err)
 		}
 	default:
 		return nil, fmt.Errorf("roster: %w", err)
-	}
-	undo := func() {
-		if fresh {
-			s.a.S.Identity.ForgetPerson(ctx, p.Id)
-		}
 	}
 
 	if was, err := s.a.S.Ent.Holder.Get(ctx, p.Id.Uuid()); err == nil {
@@ -448,6 +453,9 @@ func (s operatorHolder) Password(ctx context.Context, req *app.OperatorHolderPas
 	if err != nil {
 		return nil, fmt.Errorf("roster: %w", err)
 	}
+	// Changed, so what they were signed in to ends, whether or not whoever
+	// asked is still there.
+	ctx = context.WithoutCancel(ctx)
 	if err := s.a.S.Identity.Invalidate(ctx, p.Id); err != nil {
 		return nil, fmt.Errorf("roster: %w", err)
 	}
