@@ -1,8 +1,11 @@
 package cli_test
 
 import (
+	"encoding/pem"
 	"fmt"
 	"io"
+	"log"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -15,6 +18,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	"github.com/lesomnus/loft/cli"
+	entaudit "github.com/lesomnus/loft/internal/ent/audit"
 	"github.com/lesomnus/loft/server/admin"
 	"github.com/lesomnus/loft/server/operator"
 )
@@ -116,6 +120,53 @@ func TestAnOperatorKeepsWhereTheirKeyIs(t *testing.T) {
 	x.Equal("none: `loft auth login`\n", run(t, cli.NewCmdAuth(), "list"))
 }
 
+// TestATerminalIsToldTheDeploymentsCa: an address whose certificate a CA of
+// the deployment's own signed (`server.tls`) is one the system does not know,
+// and is refused until the terminal is told the CA (`loft auth login --ca`).
+// The connection keeps where it is, so the sign-in, a plain call and an RPC
+// after it all believe it, and signing in again with no address does too.
+func TestATerminalIsToldTheDeploymentsCa(t *testing.T) {
+	s := serve(t)
+	x := s.x
+	srv := httptest.NewUnstartedServer(s.h)
+	srv.Config.ErrorLog = log.New(io.Discard, "", 0)
+	srv.StartTLS()
+	t.Cleanup(srv.Close)
+
+	dir := t.TempDir()
+	ca := filepath.Join(dir, "ca.pem")
+	x.NoError(os.WriteFile(ca, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: srv.Certificate().Raw}), 0o600))
+	empty := filepath.Join(dir, "empty.pem")
+	x.NoError(os.WriteFile(empty, []byte("no certificate\n"), 0o600))
+
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--url", srv.URL, "--no-browser"), "certificate")
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--url", srv.URL, "--no-browser", "--ca", filepath.Join(dir, "none.pem")), "the connection's CA")
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--url", srv.URL, "--no-browser", "--ca", empty), "holds no certificate")
+
+	cookie := s.browser("owner", "owner1234")
+	login := func(args ...string) {
+		k := cli.NewCmdAuth()
+		k.Writer = io.Discard
+		done := make(chan error, 1)
+		go func() { done <- k.Run(t.Context(), append([]string{"login", "--no-browser"}, args...)) }()
+		code, body := s.http(http.MethodPost, "/cli/logins/approve", cookie, map[string]string{"code": s.waiting()})
+		x.Equal(http.StatusNoContent, code, body)
+		x.NoError(<-done)
+	}
+	// Named from where the terminal is, and read from anywhere after.
+	t.Chdir(dir)
+	login("--url", srv.URL, "--ca", "ca.pem")
+	t.Chdir(t.TempDir())
+	x.Contains(run(t, cli.NewCmdAuth(), "whoami"), "owner")
+	x.Contains(run(t, root(), "call", "loft.PartyService.Me"), "owner")
+	var me struct{ Login string }
+	s.assistant().call("whoami", nil, &me)
+	x.Equal("owner", me.Login)
+
+	login()
+	x.Contains(run(t, root(), "call", "loft.PartyService.Me"), "owner")
+}
+
 // TestACommandIsToldItsConnection (D75): the command line's, or else the
 // environment's, or else the one in use -- and an operator's for the command
 // alone, with no file at all, which is how a script or CI asks the entry point.
@@ -198,4 +249,29 @@ func TestACallOfTheOtherKindSaysWhichConnectionItWants(t *testing.T) {
 
 	x.Contains(run(t, root(), "call", "loft.OperatorTrailService.Owed"), "{", "the operator's own")
 	x.Contains(run(t, root(), "tenant", "ls"), "@acme\t", "an entity's the entry point serves, as the operator")
+}
+
+// TestAReasonIsKeptOnWhatACommandWrites: `--reason` is of any command and
+// not of a download alone -- what a change writes says it on each of its
+// lines of the trail (payday#429) -- and one too long to keep is refused
+// before anything is written.
+func TestAReasonIsKeptOnWhatACommandWrites(t *testing.T) {
+	s := serve(t)
+	x := s.x
+	s.signIn("owner", "owner1234")
+	lines := func() int {
+		n, err := s.s.Ent.Audit.Query().Count(t.Context())
+		x.NoError(err)
+		return n
+	}
+
+	run(t, root(), "--reason", "분기 정리", "asset", "add", `{"name": "노트북"}`)
+	n, err := s.s.Ent.Audit.Query().Where(entaudit.Reason("분기 정리")).Count(t.Context())
+	x.NoError(err)
+	x.Positive(n, "the trail does not say why")
+
+	before := lines()
+	err = fails(t, root(), "--reason", strings.Repeat("가", 400), "asset", "add", `{"name": "프린터"}`)
+	x.Equal(codes.InvalidArgument, status.Code(err), "%v", err)
+	x.Equal(before, lines(), "a refused command wrote")
 }

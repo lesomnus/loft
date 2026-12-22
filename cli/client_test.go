@@ -32,6 +32,7 @@ type served struct {
 	x   *require.Assertions
 	c   cmd.Config
 	s   *cmd.Server
+	h   http.Handler
 	url string
 }
 
@@ -67,7 +68,7 @@ func serveWith(t *testing.T, with func(*cmd.Config)) *served {
 	t.Cleanup(srv.Close)
 
 	t.Setenv("LOFT_CLIENT_CONFIG", filepath.Join(t.TempDir(), "client.json"))
-	return &served{t: t, x: x, c: c, s: s, url: srv.URL}
+	return &served{t: t, x: x, c: c, s: s, h: h, url: srv.URL}
 }
 
 // http is one plain call, as the page makes it.

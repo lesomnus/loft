@@ -73,6 +73,17 @@ resources:
    - 실시간 화면(watch)은 끝나지 않는 응답입니다. 그래서 프록시가 응답을 모아 두거나 일찍 끊으면 안 됩니다.
    - ingress-nginx라면 `nginx.ingress.kubernetes.io/proxy-buffering: "off"`를 주고 `proxy-read-timeout`을 길게 잡습니다.
    - 업로드 크기 제한도 확인합니다. 서버는 32 MiB까지 받습니다.
+   - base의 파드는 평문으로 듣고 TLS는 인그레스가 끝냅니다. 파드까지 TLS로 하려면 `config.yaml`에 [`server.tls`](../../docs/dev/security.md#서버가-직접-하는-tls-servertls)를 적습니다. 그러면 8080이 TLS로만 답하므로 두 가지를 함께 바꿉니다. 인그레스가 백엔드를 HTTPS로 부르게 하고(ingress-nginx는 `nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"`), 상태 확인을 HTTPS로 합니다. 바꾸지 않으면 상태 확인이 400을 받아 파드가 준비되지 않고 다시 시작합니다.
+
+     ```yaml
+     patches:
+       - target: { kind: Deployment, name: loft }
+         patch: |
+           - { op: add, path: /spec/template/spec/containers/0/readinessProbe/httpGet/scheme, value: HTTPS }
+           - { op: add, path: /spec/template/spec/containers/0/livenessProbe/httpGet/scheme, value: HTTPS }
+     ```
+
+     kubelet은 인증서의 이름과 CA를 확인하지 않으므로 사설 CA여도 됩니다. 클라이언트 인증서는 내지 않으므로 `client_ca`를 적으면 `client_cert_optional: true`도 적습니다.
 5. **NetworkPolicy 좁히기.** `from`을 인그레스 컨트롤러로 좁힙니다.
    - 그래야 `trusted_proxies`에 파드 네트워크 전체를 넣어도 안전합니다. 서버에 바로 닿는 파드는 X-Forwarded-For를 마음대로 적을 수 있기 때문입니다.
    - 예는 `scripts/cluster/kustomization.yaml`의 patch에 있습니다(Traefik, `kube-system`).

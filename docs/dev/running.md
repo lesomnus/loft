@@ -62,7 +62,7 @@ cd ts && npm run dev             # :5173, API 호출은 Vite가 :8080으로 넘�
 브라우저는 **HTTPS 이거나 localhost 일 때만** 카메라를 열어 줍니다. 그래서 PC의 `http://localhost:8080` 은 그 PC에서만 카메라 스캔이 됩니다.
 
 - 같은 PC에서 USB/블루투스 바코드 스캐너를 쓰면 스캔 화면의 입력칸에 그대로 입력됩니다(QR 주소와 태그 모두 읽습니다).
-- 휴대폰에서 쓰려면 서버를 HTTPS로 열어야 합니다. 예를 들어 [Caddy](https://caddyserver.com)를 앞에 두고(`reverse_proxy localhost:8080`, 사내망이면 `tls internal`) `app.public_url` 을 그 주소에 맞춥니다.
+- 휴대폰에서 쓰려면 서버를 HTTPS로 열어야 합니다. 예를 들어 [Caddy](https://caddyserver.com)를 앞에 두고(`reverse_proxy localhost:8080`, 사내망이면 `tls internal`) `app.public_url` 을 그 주소에 맞춥니다. 인증서가 있으면 프록시 없이 [서버가 직접](security.md#서버가-직접-하는-tls-servertls) 할 수도 있습니다.
 - 라벨 QR은 `<public_url>/l/<코드>` 로 인쇄되므로(D28), 휴대폰 기본 카메라로 찍어도 바로 그 자산이 열립니다.
 - 프록시를 앞에 두면 `app.trusted_proxies` 에 프록시 주소를 적습니다. 왜 그래야 하는지는 [믿는 프록시](security.md#믿는-프록시)에 있습니다.
 

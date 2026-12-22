@@ -18,6 +18,8 @@ import (
 	"github.com/lesomnus/payday/pdpb"
 	"github.com/lesomnus/payday/pdtest"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
 	app "github.com/lesomnus/loft"
@@ -295,6 +297,28 @@ func TestAWorkspaceLeavesAndComesBackThroughStdio(t *testing.T) {
 	left, err := filepath.Glob(filepath.Join(tmp, "loft-*"))
 	x.NoError(err)
 	x.Empty(left, "a copy written on the way does not outlive what wrote it")
+}
+
+// TestAnImportTheStoreFailsIsNoRefusal: an import the database could not be
+// asked for is the deployment's failure, answered as one, and what the
+// database said is on the log and in no answer. A refusal of what was sent
+// -- the workspace is here already -- is one, in its words.
+func TestAnImportTheStoreFailsIsNoRefusal(t *testing.T) {
+	x := require.New(t)
+	d := archived(t)
+	zip := filepath.Join(t.TempDir(), "acme.zip")
+	out, err := d.loft(t, "--reason", "leaving", "tenant", "export", "--out", zip, "acme")
+	x.NoError(err, out)
+
+	_, err = d.loft(t, "tenant", "import", "--file", zip, "--yes")
+	x.Equal(codes.AlreadyExists, status.Code(err), "%v", err)
+	x.ErrorContains(err, offboard.ErrNotNew.Error())
+
+	x.NoError(d.s.Db.Close())
+	_, err = d.loft(t, "tenant", "import", "--file", zip, "--yes")
+	x.Error(err)
+	x.NotEqual(codes.FailedPrecondition, status.Code(err), "nothing the operator could change")
+	x.NotContains(err.Error(), "sql", "the database's words")
 }
 
 // TestAContractShowsWhatTheWorkspaceKeeps (D36): how long a workspace keeps

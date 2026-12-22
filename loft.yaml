@@ -19,6 +19,14 @@ server:
   # base64 inside JSON.
   max_recv_msg_size: 33554432
 
+  # TLS spoken by this process, on both listeners: gRPC's, and the browser's
+  # below. Left out, both are plaintext, which is right behind a proxy that
+  # ends TLS (docs/dev/security.md). A client CA asks every caller of both for
+  # a certificate of it, or with `client_cert_optional` takes one.
+  # tls:
+  #   cert: ${file:/run/tls/tls.crt}
+  #   key: ${file:/run/tls/tls.key}
+
   # The second listener, for whatever cannot speak gRPC -- which is every
   # browser. Delete this block and no port is opened, which is what an app with
   # no page in front of it should do.

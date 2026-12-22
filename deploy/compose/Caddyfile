@@ -3,6 +3,10 @@
 # `localhost` and `*.localhost`), and each request to the one it is for. Loft
 # and roster say their own security headers, so nothing here adds any.
 #
+# Loft is called in plaintext, on the compose network: loft.yaml names no
+# `server.tls`. Named there, Loft's port speaks TLS alone, and `reverse_proxy`
+# below calls it with `transport http { tls }` and a CA it believes.
+#
 # An ACME account needs no e-mail; to give one, a global block with
 # `email ops@example.com` above the site.
 

@@ -19,6 +19,7 @@ go install ./cmd/loft
 ```sh
 loft auth login --url http://localhost:8080   # 주소와 코드가 나오면, 로그인한 브라우저에서 열고 승인
 loft auth login --no-browser                  # 브라우저를 열지 않고 주소만 출력 (--url을 빼면 지금 쓰는 연결의 주소)
+loft auth login --url https://loft.internal --ca ca.pem   # 주소의 인증서를 사설 CA가 서명했을 때
 loft auth whoami                              # 누구로, 어느 워크스페이스에 붙었는지
 loft auth logout
 ```
@@ -26,6 +27,7 @@ loft auth logout
 - 승인 화면(`/cli?code=…`)은 요청한 터미널과 위치를 보여 줍니다. **내 터미널에서 방금 `loft auth login` 을 실행했고 같은 코드가 보일 때만 승인하세요.**
 - 승인하면 그 사람의 세션이 터미널에 생깁니다. 브라우저와 같은 권한(roster의 역할)을 따르고, 유지 시간도 같으며, roster에서 그 사람이 중지·삭제되면 함께 끝납니다.
 - 로그인은 연결(아래)로 `~/.config/loft/client.json` 에 주인만 읽을 수 있게 저장됩니다. 세션 키가 들어 있습니다. 다른 곳에 두려면 `LOFT_CLIENT_CONFIG` 에 경로를 줍니다. 연결이 생기기 전에 만든 파일은 읽지 않으니, `loft auth login` 을 다시 합니다.
+- `--ca` 는 시스템이 모르는 CA의 PEM 파일입니다. 시스템의 CA에 더해 믿고, 연결에 파일의 자리로 남아 그 연결의 모든 명령과 `loft mcp` 가 부를 때마다 읽습니다. 운영자의 연결에도 줄 수 있습니다.
 - 배포는 워크스페이스 하나를 섬기므로(D85) 명령은 워크스페이스를 밝히지 않습니다.
 - 한 주소에서 하는 터미널 로그인은 10분에 20번까지입니다.
 
@@ -81,6 +83,7 @@ loft [--reason 이유] <엔터티> <작업> [-o 형식] [REF] [요청 JSON]
 
 - **명령은 스키마의 이름이고, 작업은 RPC의 이름입니다.** `AddMany` 는 `add-many`, `LinkMember` 는 `link-member` 입니다. 다른 말은 셋뿐입니다: `list` 의 `ls`, `tenant` 의 `workspace`·`ws`, `tenant configure` 의 `conf`·`config`.
 - **플래그는 인자보다 앞에 씁니다.** `loft asset search '{"q": "노트북"}' -o wide` 는 `flag must come before arguments` 로 거부됩니다. 명령 앞의 플래그(`--reason`, `--connection`)는 명령 이름보다 앞에 씁니다.
+- **`--reason` 은 어느 명령에나 줄 수 있습니다.** 내려받기에는 꼭 필요하고(아래), 바꾸는 명령에 주면 그 명령이 남기는 감사 기록의 줄마다 이유로 남습니다. 1024바이트까지이고, 넘으면 명령이 거부됩니다. 이력에 보이는 사유는 요청의 `reason` 필드이고 이것과 다릅니다.
 - **요청**은 JSON입니다. 필드 이름은 스키마의 이름(`date_start`, `dateStart` 모두 됨)이고, ID는 UUID로 씁니다. `-` 를 주면 stdin에서 읽습니다.
 - **REF**는 그 행의 ID(UUID)입니다. 워크스페이스는 `@주소`(`@loft`), 구성원 자격은 `@워크스페이스/아이디`(`@loft/haeun-lee`)로도 씁니다.
 - **출력**(`-o`)은 `pretty`(기본), `json`, `table`, `wide`(이름과 ID), `name`(ID만 한 줄에 하나), `protojson`, `prototext`, `template=…`(Go 템플릿, ID는 base64)입니다.

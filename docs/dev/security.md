@@ -39,6 +39,26 @@ SSO 로그인(`auth.sso`)은 payday의 `authoidc.Page` 입니다([사람과 로�
 - 접속기록의 접속지 주소도 이 값을 지난 주소입니다.
 - Kubernetes에서는 NetworkPolicy를 인그레스 컨트롤러로 좁혀야 파드 네트워크를 넣어도 안전합니다([`deploy/k8s`](../../deploy/k8s/README.md)의 5).
 
+## 서버가 직접 하는 TLS (`server.tls`)
+
+보통은 앞의 프록시(Caddy, 인그레스)가 TLS를 끝내고 Loft는 평문으로 듣습니다. `server.tls` 가 비어 있으면 두 리스너가 모두 평문입니다. 인증서를 적으면 gRPC(`server.addr`)와 브라우저의 포트(`server.http.addr`)가 **둘 다** TLS로만 답합니다.
+
+```yaml
+server:
+  tls:
+    cert: ${file:/run/tls/tls.crt}
+    key: ${file:/run/tls/tls.key}
+    # client_ca: ${file:/run/tls/client-ca.crt}
+    # client_cert_optional: true
+```
+
+- 브라우저의 포트에 평문으로 온 요청은 무엇이든 400입니다. `/healthz` 도 같습니다. 앞의 프록시와 상태 확인이 `https` 로 불러야 합니다.
+- `app.public_url` 은 따로 `https://` 로 적습니다. 세션 쿠키의 Secure와 HSTS는 리스너가 아니라 이 주소가 정합니다(프록시 뒤의 평문 리스너도 같은 까닭입니다).
+- `client_ca` 를 적으면 브라우저의 포트도 그 CA의 클라이언트 인증서를 요구합니다. 인증서가 없는 브라우저, `loft`, kubelet의 상태 확인은 연결되지 않습니다. 이들도 받으려면 `client_cert_optional: true` 를 함께 적습니다. 낸 인증서는 그때도 확인합니다.
+- 인증서는 시작할 때 한 번 읽습니다. 읽지 못하면 포트를 열지 않고 시작에 실패하고, 바꾼 인증서는 다시 시작해야 쓰입니다.
+- 사설 CA의 인증서라면 터미널에 그 CA를 알려 줍니다([`loft auth login --ca`](../guide/terminal.md#로그인)).
+- 운영자 진입점(`admin.addr`)은 `server.tls` 를 읽지 않습니다. 늘 평문이고, 루프백이나 운영자 네트워크에서만 닿게 둡니다.
+
 ## 로그인 제한
 
 - 같은 주소에서 같은 아이디로 15분에 10번 틀리면 잠시 막습니다.
