@@ -16,6 +16,9 @@ server:
   # `loft` call the HTTP listener.
   addr: ":50051"
   max_recv_msg_size: 33554432
+  # No `tls:`: the ingress ends TLS and calls the pod in plaintext. With one,
+  # the HTTP listener speaks TLS alone, and the probes and the ingress have to
+  # (README.md, 4).
   http:
     addr: ":8080"
     allow_web: true

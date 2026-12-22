@@ -1,15 +1,28 @@
 package cli
 
 import (
+	"crypto/ed25519"
+	"crypto/rand"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/pem"
 	"io"
+	"log"
+	"math/big"
+	"net"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/emptypb"
 
 	app "github.com/lesomnus/loft"
 )
@@ -155,6 +168,61 @@ func TestAConnectionSaysWhoItIs(t *testing.T) {
 	x.NoError(err)
 	x.Equal("Bearer a-key-of-a-good-length", c.header.Get("Authorization"))
 	x.Empty(c.header.Get("Cookie"))
+}
+
+// TestCallsThatBelieveOneCaShareAConnection: a sign-in that polls and an
+// assistant that calls for as long as it is open ask over the TCP connection
+// they have, as those of an address the system knows do, and not over one
+// more each time. What is shared is what the CA's file holds and not where it
+// is: once another CA is written there, the one before is believed no longer.
+func TestCallsThatBelieveOneCaShareAConnection(t *testing.T) {
+	x := require.New(t)
+	var accepted atomic.Int32
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	srv.Config.ErrorLog = log.New(io.Discard, "", 0)
+	srv.Config.ConnState = func(_ net.Conn, s http.ConnState) {
+		if s == http.StateNew {
+			accepted.Add(1)
+		}
+	}
+	srv.StartTLS()
+	t.Cleanup(srv.Close)
+
+	_, key, err := ed25519.GenerateKey(rand.Reader)
+	x.NoError(err)
+	tmpl := &x509.Certificate{
+		SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "another CA"},
+		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour),
+		IsCA: true, BasicConstraintsValid: true, KeyUsage: x509.KeyUsageCertSign,
+	}
+	another, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, key.Public(), key)
+	x.NoError(err)
+
+	ca := filepath.Join(t.TempDir(), "ca.pem")
+	write := func(der []byte) {
+		x.NoError(os.WriteFile(ca, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), 0o600))
+	}
+	c := &Connection{Kind: Person, Url: srv.URL, Ca: ca, Cookie: "c", Key: "session"}
+	poll := func() error {
+		_, err := c.do(t.Context(), http.MethodGet, "/", nil, nil)
+		return err
+	}
+	call := func() error {
+		conn, err := c.dial()
+		x.NoError(err)
+		return conn.Invoke(t.Context(), "/loft.PartyService/Me", &emptypb.Empty{}, &emptypb.Empty{})
+	}
+
+	write(srv.Certificate().Raw)
+	for range 2 {
+		x.NoError(poll())
+		x.NoError(call())
+	}
+	x.EqualValues(1, accepted.Load(), "each call connected anew")
+
+	write(another)
+	x.ErrorContains(poll(), "certificate")
+	x.ErrorContains(call(), "certificate")
 }
 
 // TestOnlyACallOfTheOtherKindIsToldWhichConnection: what a refusal says is
