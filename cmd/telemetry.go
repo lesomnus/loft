@@ -75,6 +75,10 @@ func Telemetry(ctx context.Context, c *Config) (context.Context, func(), error) 
 // too: a collector that does not answer costs the last batch, and not the exit.
 // It held every exit for the OTLP exporter's own timeout before there was one
 // here -- ten seconds, measured, for each signal with something left to send.
+//
+// That is with the exporter's queue, which is the default. With it turned off
+// there is no last batch: each line waits on the collector as it is written, for
+// the exporter's `timeout`, and nothing here bounds that.
 const TelemetryGrace = time.Second
 
 // stopTelemetry sends what `o` still holds and shuts it down.
