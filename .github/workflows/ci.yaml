@@ -380,11 +380,20 @@ jobs:
           # tenant's administrator to administer it -- and the tenant's key,
           # which Loft acts with. Each command at roster's box that writes
           # somebody's way in says which operator runs it.
-          docker compose up -d postgres roster caddy || {
-            code=$?
+          # Compose says seconds late that Caddy could not have a port, so who
+          # has them is watched while it runs. Printed when it went well too:
+          # Caddy taking its own ports is what shows that the watch sees.
+          ../../scripts/ports.sh watch "${RUNNER_TEMP}/ports" 80 443 &
+          watch=$!
+          code=0
+          docker compose up -d postgres roster caddy || code=$?
+          kill "${watch}" || true
+          wait "${watch}" || true
+          cat "${RUNNER_TEMP}/ports" || true
+          if [ "${code}" != 0 ]; then
             ../../scripts/ports.sh failed 80 443
             exit "${code}"
-          }
+          fi
           for i in $(seq 1 90); do
             curl -skf --resolve id.localhost:443:127.0.0.1 -o /dev/null https://id.localhost/ && break
             sleep 2
