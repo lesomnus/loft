@@ -49,6 +49,15 @@ x-loft: &loft
     - digest.key
   networks: [loft]
   restart: unless-stopped
+  # How long `docker stop` waits before it kills, where it would wait ten
+  # seconds. Told to stop, Loft is gone at once with nothing open, five seconds
+  # later with a page open, and after fifteen at the worst (`cmd.StopLimit`):
+  # five for what it is answering, one for what it then cut, two for the access
+  # record, six to give back what it opened -- the roster in this process, were
+  # there one, writes its own record in five of them -- and one for the
+  # telemetry. Killed part way it writes neither record. A test holds this to
+  # that sum.
+  stop_grace_period: 20s
 
 services:
   postgres:

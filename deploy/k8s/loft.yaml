@@ -119,6 +119,11 @@ spec:
       # Service called `loft` or `loft-db` makes them `LOFT_PORT`,
       # `LOFT_DB_PORT`: the prefix this reads its configuration from.
       enableServiceLinks: false
+      # What the pod is given to stop before it is killed, which both of its
+      # processes are told at once: fifteen seconds at the worst
+      # (`cmd.StopLimit`), and five with a page open. Kubernetes' own default,
+      # written down because it is what those are held to.
+      terminationGracePeriodSeconds: 30
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
