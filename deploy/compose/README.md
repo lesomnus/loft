@@ -73,10 +73,10 @@ roster --as admin vouch reset @acme/admin              # 테넌트 관리자의 
 roster --as admin host add '{"tenant": {"alias": "acme"}, "name": "id.example.com"}'   # ROSTER_DOMAIN이 이 테넌트의 화면
 
 # 2. Loft를 그 테넌트에 앱으로 설치하고, 테넌트의 키를 만듭니다
-m=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
-m=$m,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches
-roster --as admin app install --tenant acme --allow "$m" --serves '/loft.*/*' --administer admin loft
-k=$m,/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
+roster --as admin app install --tenant acme --file /dev/stdin --administer admin < ../roster/app.yaml
+k=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
+k=$k,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches
+k=$k,/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
 roster --as admin key add --tenant acme --holder loft --name loft --allow "$k"   # rt_… 를 한 번 보여 줍니다 → .env의 ROSTER_KEY
 
 # 3. Loft: 그 테넌트를 워크스페이스로 세우고, 테넌트의 관리자를 소유자로 둡니다
@@ -87,9 +87,9 @@ docker compose run --rm loft --config /etc/loft/loft.yaml init --name "ACME"
 curl https://$LOFT_DOMAIN/healthz     # ok
 ```
 
-- **`m`** 은 Loft가 roster에 묻는 것입니다(`identity.AllowMethods`). 설치가 이것으로 roster의 역할 `loft-app` 을 써서 Loft에 묶습니다. Loft 자신의 메서드는 `--serves '/loft.*/*'` 이고, 설치가 그것을 Loft의 역할 `loft-everything` 으로 써서 Loft와 `--administer` 가 이름 댄 사람에게 묶습니다. 같은 이들에게 roster의 `app-administrator` 도 Loft의 것으로 묶습니다. Loft의 것인 역할과 그 묶음에 대한 roster의 동사이고, Loft가 테넌트에 처음 역할을 쓰고 넓히고 첫 소유자에게 묶는 것이 이것으로 됩니다(D89, roster `docs/apps.md` 의 *Installing one*).
+- **Loft의 설치 문서** [`deploy/roster/app.yaml`](../roster/app.yaml)에 Loft가 roster에 묻는 것, 자기 역할에 대해 부르는 동사, Loft 자신의 메서드가 판마다 적혀 있습니다. 파일은 roster 컨테이너에 없으므로 표준 입력으로 줍니다(`--file /dev/stdin`). `--dry-run` 을 붙이면 무엇을 쓸지 말하기만 합니다. 설치는 묻는 것으로 roster의 역할 `loft-app` 을, Loft 자신의 메서드(`/loft.*/*`)로 Loft의 역할 `loft-everything` 을 씁니다. `loft-app` 은 Loft에만, `loft-everything` 은 Loft와 `--administer` 가 이름 댄 사람에게 묶습니다. 같은 이들에게 roster의 `app-administrator` 도 Loft의 것으로 묶습니다. Loft의 것인 역할과 그 묶음에 대한 roster의 동사이고, Loft가 테넌트에 처음 역할을 쓰고 넓히고 첫 소유자에게 묶는 것이 이것으로 됩니다(D89, roster `docs/apps.md` 의 *Installing one*).
 - **`--administer admin`** 은 테넌트의 첫 관리자 `admin` 을 Loft의 관리자로 둡니다. 그 사람은 Loft가 역할에 줄 수 있게 한 메서드를 모두 부를 수 있고, roster에서 Loft의 역할을 사람에게 묶을 수 있습니다. 다른 사람을 이름 대도 됩니다(별칭, 쉼표로 여럿). 이름 대지 않은 테넌트 관리자는 Loft에서 아무것도 쥐지 않고 Loft의 역할을 묶지도 못합니다.
-- **`k`** 는 키가 부를 수 있는 것, 곧 Loft가 roster에서 부르는 것 전부입니다(`identity.AgentMethods`): `m` 과, Loft가 자기 역할을 쓰고 읽고 넓히고 묶는 동사(`RoleService/Add`·`Get`·`Widen`, `BindingService/Add`). 키는 허용한 메서드로도 좁혀집니다.
+- **`k`** 는 키가 부를 수 있는 것, 곧 Loft가 roster에서 부르는 것 전부입니다. 설치 문서의 `allow` 와 `itself` 를 더한 것과 같습니다. 설치가 끝에 말하는 `loft has no key yet: roster control key add --narrowed loft` 는 여러 테넌트를 섬기는 앱의 키이므로 따르지 않고, 위의 `roster key add` 로 이 테넌트의 키를 만듭니다.
 - **소유자**는 `loft init --login` 의 사람이고, 기본은 테넌트를 만들 때 roster가 넣은 관리자 `admin` 입니다. `init` 이 Loft의 처음 역할 다섯을 roster에 쓰고 그 사람에게 `loft-owner` 를 묶습니다(D89). 그 사람이 `https://$LOFT_DOMAIN` 에 roster의 비밀번호로 로그인합니다.
 - **구성원**은 테넌트의 관리자가 `https://$ROSTER_DOMAIN` 에 로그인해 roster의 화면에서 넣고 Loft의 역할(보통 `loft-member`)을 묶습니다. 그 사람이 처음 Loft에 로그인하면 구성원이 됩니다. 역할이 하나도 없으면 로그인이 거절됩니다([관리자 안내서](../../docs/guide/admin.md#사람-들이기)).
 - roster 운영자의 명령은 상자에서, 그 운영자의 이름으로(`--as`) 합니다. roster의 접속기록이 그 사람을 남기고, `app install`, `key add`, `vouch reset`·`set` 은 그 이름 없이는 거부됩니다(roster `docs/operating.md` 의 *The CLI on the box is the deployment*).
@@ -147,8 +147,12 @@ curl -H "authorization: Bearer $(cat secrets/admin_key)" -H 'content-type: appli
 
 ```sh
 git pull                              # 또는 올릴 태그로
+docker compose up -d roster           # 새 판이 묻는 것을 아는 roster로 먼저
+docker compose exec -T roster /usr/local/bin/roster --as admin app install --tenant acme --file /dev/stdin < ../roster/app.yaml
 LOFT_VERSION=$(git describe --tags --always) docker compose up -d --build
 ```
+
+설치를 다시 하면 새 판이 roster에 더 묻게 된 것만 테넌트에 더해지고, 더할 것이 없으면 아무것도 바뀌지 않습니다. 키가 모자라면(`does not cover …`) 그 줄이 말하는 명령으로 키를 새로 만들어 `.env`의 `ROSTER_KEY`를 바꾼 뒤 다음 줄로 갑니다([roster에 더 묻는 판으로 올릴 때](../../docs/dev/identity.md#roster에-더-묻는-판으로-올릴-때)).
 
 `migrate`가 먼저 테이블을 맞추고, 그다음 서버가 새 이미지로 바뀝니다. 바뀌는 동안 잠깐 끊깁니다. 끊김 없는 배포와 되돌리는 방법은 loft#39에서 정합니다.
 

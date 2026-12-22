@@ -361,9 +361,9 @@ func TestTheRosterInThisProcessWritesItsRecordAsItCloses(t *testing.T) {
 
 // external is a roster deployment of its own, served on a TCP listener the way
 // a roster operator stands one up (roster's `rostertest`): a tenant acme with
-// kim in it, Loft installed into it as docs/dev/identity.md installs it --
-// with the same lists, administered by acme's administrator -- and the
-// tenant's own key for it (roster's docs/apps.md, shape C).
+// kim in it, Loft installed into it as docs/dev/identity.md installs it,
+// administered by acme's administrator -- with the lists its document comes to,
+// since `rostertest` takes no document -- and the tenant's own key for it (roster's docs/apps.md, shape C).
 type external struct {
 	*rostertest.External
 

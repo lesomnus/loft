@@ -370,9 +370,9 @@ jobs:
         run: |
           # As README.md's "처음 띄우기" goes: roster beside Loft, its first
           # operator, the tenant and its administrator's password, the name
-          # its page answers at, Loft installed in it as an app -- what it
-          # asks roster, what it serves, and the tenant's administrator to
-          # administer it (roster's docs/apps.md) -- and the tenant's key,
+          # its page answers at, Loft installed in it as an app from its
+          # document (deploy/roster/app.yaml, roster's docs/apps.md), with the
+          # tenant's administrator to administer it -- and the tenant's key,
           # which Loft acts with. Each command at roster's box that writes
           # somebody's way in says which operator runs it.
           docker compose up -d postgres roster caddy
@@ -385,12 +385,18 @@ jobs:
           roster --as admin tenant add @acme '{"name":"ACME"}' > /dev/null
           printf '%s' 'admin-pass-1234' | roster --as admin vouch set --password-stdin @acme/admin
           roster --as admin host add '{"tenant":{"alias":"acme"},"name":"id.localhost"}' > /dev/null
-          m=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
-          m=${m},/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches
-          roster --as admin app install --tenant acme --allow "${m}" --serves '/loft.*/*' --administer admin loft
-          k=${m},/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
+          roster --as admin app install --tenant acme --file /dev/stdin --administer admin < ../roster/app.yaml
+          k=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
+          k=${k},/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches
+          k=${k},/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
           key="$(roster --as admin key add --tenant acme --holder loft --name loft --allow "${k}")"
           sed -i "s|^ROSTER_KEY=.*|ROSTER_KEY=${key}|" .env
+          # And as an upgrade goes: the file again, which gives nothing the
+          # tenant has had and says whether the key covers what Loft calls.
+          again="$(roster --as admin app install --tenant acme --file /dev/stdin < ../roster/app.yaml 2>&1)"
+          echo "${again}"
+          echo "${again}" | grep -q 'the newest: nothing is widened'
+          echo "${again}" | grep -q "covers every method loft's document calls"
           # The tenant's page, signed in to by its administrator: which
           # tenant is the name the browser arrived at.
           curl -skf --resolve id.localhost:443:127.0.0.1 -o /dev/null -c roster-jar \

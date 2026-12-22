@@ -128,7 +128,7 @@ resources:
 12. **roster.** 사람과 로그인, 구성원을 넣고 빼는 화면이 roster의 것입니다. 다른 앱(levyan 등)도 같은 사람을 물을 수 있습니다([roster를 따로 운영할 때](../../docs/dev/identity.md#roster를-따로-운영할-때)).
     - **roster의 배포.** roster의 참조 배포(roster의 `deploy/`)를 커밋으로 고정해 오버레이로 띄웁니다. 데이터 플레인과 컨트롤 플레인의 DB, Secret, 호스트는 그 오버레이의 것입니다(roster의 `deploy/README.md`). roster의 커밋은 Loft가 링크한 것(Loft의 `go.mod`)이거나 그 뒤의 것으로 고릅니다.
     - **사람 화면(user console).** roster의 설정에서 켭니다: `sign_in.enabled: true`, `server.console.dir: /usr/share/roster/user`(이미지에 들어 있습니다). 화면은 데이터 플레인의 HTTP 리스너(Service `roster-data`의 `http`, 8081)에서 열리므로, 인그레스가 화면만의 호스트(예: `id.example.com`)를 그리로 보냅니다. Loft와 다른 호스트입니다. 세션 쿠키(`__Host-`)가 호스트에만 붙고, roster는 브라우저가 연 이름(`X-Forwarded-Host`)으로 어느 테넌트인지 압니다.
-    - **roster에서 할 일**은 roster 운영자가 roster의 상자에서, 자기 이름으로(`--as`) 합니다. Loft는 테넌트에 앱으로 설치됩니다. `m` 은 Loft가 roster에 묻는 것(`identity.AllowMethods`), `--serves` 는 Loft 자신의 메서드, `--administer` 는 Loft를 관리할 사람이고, `k` 는 키가 부를 수 있는 것 전부(`identity.AgentMethods`)입니다. 무엇이 무엇을 주는지는 [`deploy/compose`의 처음 띄우기](../compose/README.md#처음-띄우기)와 같습니다. 테넌트의 첫 관리자 `admin` 을 이름 대면 그 사람이 Loft가 역할에 줄 수 있게 한 메서드를 모두 부르고 roster에서 Loft의 역할을 사람에게 묶습니다. 다른 사람을 이름 대도 됩니다.
+    - **roster에서 할 일**은 roster 운영자가 roster의 상자에서, 자기 이름으로(`--as`) 합니다. Loft는 테넌트에 앱으로 설치됩니다. 설치할 것은 Loft의 저장소에 있는 문서 [`deploy/roster/app.yaml`](../roster/app.yaml)이 말하고, 올릴 이미지와 같은 커밋의 파일을 표준 입력으로 줍니다. 아래는 저장소의 뿌리에서 하는 것입니다. `--administer` 는 Loft를 관리할 사람이고, `k` 는 키가 부를 수 있는 것 전부(문서의 `allow` 와 `itself`)입니다. 설치가 끝에 말하는 `roster control key add --narrowed loft` 는 따르지 않습니다. 무엇이 무엇을 주는지는 [`deploy/compose`의 처음 띄우기](../compose/README.md#처음-띄우기)와 같습니다. 테넌트의 첫 관리자 `admin` 을 이름 대면 그 사람이 Loft가 역할에 줄 수 있게 한 메서드를 모두 부르고 roster에서 Loft의 역할을 사람에게 묶습니다. 다른 사람을 이름 대도 됩니다.
 
       ```sh
       r() { kubectl -n roster exec -i deploy/roster -c roster -- /usr/local/bin/roster --config /config/config.yaml "$@"; }
@@ -136,10 +136,10 @@ resources:
       r --as admin tenant add @acme '{"name": "ACME"}'        # 테넌트와 그 관리자 admin
       r --as admin vouch reset @acme/admin                    # 테넌트 관리자의 비밀번호, 한 번 출력
       r --as admin host add '{"tenant": {"alias": "acme"}, "name": "id.example.com"}'
-      m=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
-      m=$m,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches
-      r --as admin app install --tenant acme --allow "$m" --serves '/loft.*/*' --administer admin loft
-      k=$m,/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
+      r --as admin app install --tenant acme --file /dev/stdin --administer admin < deploy/roster/app.yaml
+      k=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
+      k=$k,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches
+      k=$k,/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
       r --as admin key add --tenant acme --holder loft --name loft --allow "$k"   # rt_… → Secret loft-roster-key의 key
       ```
 
@@ -160,17 +160,17 @@ resources:
     - **내장 roster에서 옮길 때**는 이 순서로 합니다. 사람과 비밀번호가 내장 roster의 DB에 있으므로, 그 DB가 그대로 외부 roster의 것이 됩니다.
       1. **같은 데이터베이스.** `roster-db-dsn`이 가리키던 DB를 그대로 씁니다. 옮기거나 복사하지 않습니다. 사람과 비밀번호, 테넌트(따로 적지 않았다면 `loft`), 내장 roster가 Loft를 앱으로 설치하며 만든 홀더 `loft`와 역할 `loft-app`·`loft-everything`, 그 바인딩이 모두 그대로 있습니다.
       2. **roster의 Deployment.** roster의 참조 배포(roster의 `deploy/`)를 오버레이로 띄우고, 데이터 플레인의 `db:`를 그 DB로 바꿉니다. 컨트롤 플레인의 DB(`control.db`)는 따로 둡니다(참조 배포는 자기 볼륨에). 컨트롤 플레인이 없는 roster는 키를 읽지 않고 부르는 쪽이 말하는 이름을 믿으므로, 빼지 않습니다. roster의 커밋은 지금 Loft가 링크한 것(Loft의 `go.mod`)이거나 그 뒤의 것으로 고릅니다. 내장 roster가 DB를 그 판의 모양으로 마이그레이션해 두었기 때문입니다.
-      3. **설치와 키.** 내장 roster는 Loft를 아무도 관리자로 이름 대지 않고 설치했으므로, 같은 설치를 한 번 더 하며 관리할 사람을 이름 댑니다. 이미 있는 역할은 그대로 두고 그 사람에게 묶기만 합니다. 그리고 홀더 `@loft/loft`에 그 테넌트의 키(`rt_…`)를 만들어 Secret `loft-roster-key`의 `key`에 넣습니다. 목록은 위의 `m` 과 `k` 입니다. 키는 한 번만 출력되므로 바로 Secret에 넣습니다. 사람 화면의 호스트도 그 테넌트의 것으로 적습니다(`host add`, 위).
+      3. **설치와 키.** 내장 roster는 Loft를 아무도 관리자로 이름 대지 않고 설치했으므로, 같은 설치를 한 번 더 하며 관리할 사람을 이름 댑니다. 이미 있는 역할은 그대로 두고 그 사람에게 묶기만 합니다. 그리고 홀더 `@loft/loft`에 그 테넌트의 키(`rt_…`)를 만들어 Secret `loft-roster-key`의 `key`에 넣습니다. `k` 는 위의 것입니다. 키는 한 번만 출력되므로 바로 Secret에 넣습니다. 사람 화면의 호스트도 그 테넌트의 것으로 적습니다(`host add`, 위).
 
          ```sh
-         r --as admin app install --tenant loft --allow "$m" --serves '/loft.*/*' --administer admin loft
+         r --as admin app install --tenant loft --file /dev/stdin --administer admin < deploy/roster/app.yaml
          r --as admin key add --tenant loft --holder loft --name loft --allow "$k"
          ```
 
       4. **설정.** `auth.roster`를 위의 모양으로 바꿔 sync합니다. 새 파드부터 Loft가 그 roster에 묻습니다. `roster-db-dsn`은 Loft가 더 읽지 않으므로 지워도 되고, 되돌릴 때를 위해 두어도 됩니다.
 
       앞의 것이 없는 채로 설정을 바꾸면 새 파드가 뜨지 않거나(키가 없으면 `auth.roster.key`를 읽지 못합니다), 로그인과 세션이 거부됩니다(roster에 닿지 않으면 503). 되돌릴 때는 roster의 Deployment를 내리고 설정을 내장 roster의 것으로 되돌립니다. 같은 DB이므로 그 사이 roster에서 바꾼 사람과 비밀번호도 그대로입니다.
-    - **Loft의 holder가 가진 역할.** 어느 길로 들였든 roster의 역할 `loft-app`(위의 `m`)과 Loft의 역할 `loft-everything`(`/loft.*/*`), 그리고 Loft를 위한 `app-administrator` 입니다. `loft-app` 은 roster 운영자가 `roster role patch`로 바꿉니다. 사람에게 묶는 Loft의 역할(`loft-owner` 등, D89)과는 다릅니다([역할 바꾸기](../../docs/dev/identity.md#loft-자신의-역할-바꾸기-roster-role-patch)). 테넌트의 키(`rt_…`)는 허용한 메서드로도 좁혀지므로, 역할을 바꾸면 키도 새로 만듭니다.
+    - **Loft의 holder가 가진 역할.** 어느 길로 들였든 roster의 역할 `loft-app`(문서의 `allow`)과 Loft의 역할 `loft-everything`(`/loft.*/*`), 그리고 Loft를 위한 `app-administrator` 입니다. 새 판이 roster에 더 묻게 되면 같은 설치를 다시 해서 더합니다([roster에 더 묻는 판으로 올릴 때](../../docs/dev/identity.md#roster에-더-묻는-판으로-올릴-때)). 사람에게 묶는 Loft의 역할(`loft-owner` 등, D89)과는 다릅니다. 테넌트의 키(`rt_…`)는 허용한 메서드로도 좁혀지므로, 더한 것이 있으면 키도 새로 만듭니다.
 
 ## 처음 띄우기
 
@@ -202,6 +202,7 @@ curl https://<호스트>/healthz   # ok
 2. **새로 필요한 것.** 지금 올라가 있는 커밋과 새 커밋 사이에 이 디렉터리가 어떻게 바뀌었는지 봅니다: `git diff <지금 커밋>..<새 커밋> -- deploy/k8s`. 위 표에 Secret의 키가 늘었거나 `config.yaml`이 새 파일을 가리키면, **그 Secret을 먼저 넣고** 설정과 digest는 그다음에 sync합니다.
    - 순서를 거꾸로 하면 새 파드의 `loft`와 `loft-admin`이 파일이 없다며 뜨지 않습니다(`digest: key: open /run/secrets/loft/digest.key: no such file or directory`). `Recreate`라 이전 파드는 이미 내려가 있으니, Secret을 넣을 때까지 끊깁니다.
    - Secret을 오버레이에 함께 두었다면(SOPS) 같은 커밋에 넣어 한 번에 sync하면 됩니다. 따로 넣는다면 먼저 넣습니다.
+   - **roster에 더 묻는 것.** 올릴 커밋의 `deploy/roster/app.yaml` 로 roster의 상자에서 설치를 다시 합니다: `r --as admin app install --tenant acme --file /dev/stdin < deploy/roster/app.yaml`(`r` 은 위 12). 더할 것이 없으면 아무것도 바뀌지 않습니다. 키가 모자라다고 하면 그 줄이 말하는 명령으로 새로 만들어 Secret `loft-roster-key` 에 넣고, digest는 그다음에 sync합니다([roster에 더 묻는 판으로 올릴 때](../../docs/dev/identity.md#roster에-더-묻는-판으로-올릴-때)).
 3. **스테이징.** 스테이징 오버레이의 digest를 바꿔 sync합니다. `healthz`, 로그인, 바꾼 기능을 확인합니다.
 4. **운영.** 같은 digest를 운영 오버레이에 넣고 sync합니다.
    - 순서는 이렇습니다: 이전 파드가 내려가고, 새 파드의 `migrate`가 테이블을 맞추고, 그다음 `loft`와 `loft-admin`이 뜹니다. 그동안 수십 초 끊깁니다.
