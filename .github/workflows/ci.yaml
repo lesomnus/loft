@@ -478,6 +478,57 @@ jobs:
           echo "${out}"
           docker compose logs loft | grep search
           exit 1
+      # Last, since it leaves them stopped.
+      - name: told to stop, each ends by its own path and writes what it read
+        run: |
+          # `docker compose stop` sends SIGTERM, which Loft once took for
+          # nothing: it died of it on the spot, status 143, and what it had
+          # read in its last second was on no access record. A page's stream,
+          # held open through Caddy, takes the whole grace and no more.
+          rows() {
+            docker compose exec -T postgres psql -U loft -d loft -Atc \
+              "SELECT count(*) FROM access WHERE action = '/loft.HolderService/List' AND result = 'ok'"
+          }
+          # stops SERVICE CONTAINERS: it stops inside what compose gives it, and
+          # every one of its containers ended with status 0.
+          stops() {
+            began="${SECONDS}"
+            docker compose stop "$1"
+            took=$((SECONDS - began))
+            codes="$(docker compose ps -aq "$1" | xargs docker inspect -f '{{.State.ExitCode}}' | tr '\n' ' ')"
+            echo "$1: stopped in ${took}s, with status ${codes}"
+            [ "${codes}" = "$(printf '0 %.0s' $(seq "$2"))" ]
+            [ "${took}" -lt 20 ]
+            [ "$(docker compose logs --no-log-prefix "$1" | grep -c 'stopping: what is being answered')" = "$2" ]
+          }
+
+          id="$(curl -skf -b jar -H 'content-type: application/json' -H 'connect-protocol-version: 1' \
+            -d '{"q":"서버를"}' https://localhost/loft.AssetService/Search | jq -r '.items[0].id')"
+          msg="{\"filters\":[{\"ref\":{\"id\":\"${id}\"}}]}"
+          { printf '\0\0\0'"\\x$(printf '%02x' "${#msg}")"; printf '%s' "${msg}"; } > watch-asked
+          curl -skN -b jar -H 'content-type: application/connect+json' -H 'connect-protocol-version: 1' \
+            --data-binary @watch-asked -o watch-heard https://localhost/loft.AssetService/Watch &
+          watch=$!
+          for i in $(seq 1 50); do [ -s watch-heard ] && break; sleep 0.2; done
+          grep -aq "${id}" watch-heard
+          kill -0 "${watch}"
+
+          # Two to each replica, and the stop at once: a row waits a second to
+          # be written with the others of its second.
+          sleep 2
+          before="$(rows)"
+          curl -skf -b jar -H 'content-type: application/json' -H 'connect-protocol-version: 1' -d '{}' \
+            -o /dev/null "https://localhost/loft.HolderService/List?[1-4]"
+          stops loft 2
+          wait "${watch}" || true
+          [ "$(docker compose logs --no-log-prefix loft | grep -c 'stopping: the grace ran out')" = 1 ]
+          [ "$(rows)" = "$((before + 4))" ]
+
+          curl -sf -H "authorization: Bearer $(cat secrets/admin_key)" \
+            -H 'content-type: application/json' -H 'connect-protocol-version: 1' -d '{}' \
+            -o /dev/null http://127.0.0.1:8081/loft.HolderService/List
+          stops loft-admin 1
+          [ "$(rows)" = "$((before + 5))" ]
       - if: failure()
         run: |
           ../../scripts/ports.sh failed 80 443
