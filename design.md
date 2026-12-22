@@ -1688,6 +1688,7 @@ Loft     테넌트 @acme(같은 ID) = 워크스페이스   admin(owner), kim(mem
   3. 설정의 `current`
 
   같은 수준에서 둘을 함께 주면 거절한다.
+- **주소의 CA**(`ca`): 배포가 사설 CA의 인증서로 직접 TLS를 하면(`server.tls`) `loft auth login --ca 파일`로 알려 준다. 두 종류 모두 가질 수 있고, 파일의 자리만 적어 부를 때마다 읽으며, 시스템의 CA에 더해 믿는다.
 - **설정 파일 없이.** 운영자는 플래그나 환경으로 그때만의 연결을 만든다. `loft --url http://127.0.0.1:8081 --key file:/run/secrets/admin_key trail verify`이고, `LOFT_ADMIN_URL`, `LOFT_ADMIN_KEY`로 줘도 된다. CI, `kubectl exec`, `scripts/*.sh`, staging이 이렇게 부른다. 사람의 연결은 `auth login`이 승인받은 세션이라 플래그로 만들지 않는다. 시험과 스크립트는 `LOFT_CLIENT_CONFIG`로 제 파일을 준다.
 - 옛 모양의 파일(`{url, cookie, key}`)은 읽지 않고 `loft auth login`을 다시 하라고 말한다. 출시 전이라 호환을 두지 않는다.
 - 운영자는 명령마다 워크스페이스를 주소로 준다. 사람의 명령은 워크스페이스를 말하지 않는다(D85).
