@@ -22,13 +22,11 @@
 package identity
 
 import (
+	"cmp"
 	"context"
-	"crypto/tls"
-	"crypto/x509"
 	"errors"
 	"fmt"
 	"log/slog"
-	"net"
 	"os"
 	"slices"
 	"strings"
@@ -39,18 +37,14 @@ import (
 	"github.com/lesomnus/z"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 
-	"github.com/lesomnus/payday/auth"
 	"github.com/lesomnus/payday/config"
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/roster/reach"
 	"github.com/lesomnus/roster/rstr"
-	rostercore "github.com/lesomnus/roster/server/core"
-	"github.com/lesomnus/roster/server/front"
 	"github.com/lesomnus/roster/standing"
+	"github.com/lesomnus/roster/tenancy"
 	"github.com/lesomnus/xli/cfg/ref"
 
 	"github.com/lesomnus/loft/internal/refusal"
@@ -62,7 +56,8 @@ type Config struct {
 	// Addr is an external roster's data plane. Empty runs one in this
 	// process, on Db.
 	Addr string `yaml:"addr"`
-	// Insecure dials an external roster in plaintext, for a lab.
+	// Insecure dials an external roster in plaintext, for a lab. It trusts
+	// nothing, so it is not said beside Ca.
 	Insecure bool `yaml:"insecure"`
 	// Ca pins the CA an external roster's certificate chains to, as PEM: the
 	// bundle itself, or `${file:/path}` -- a value, as payday's `tls.ca` is,
@@ -119,7 +114,7 @@ const Agent = "loft"
 
 // RosterAdministrator is the holder roster makes every tenant with, so that
 // somebody can administer it, with no way to sign in until it is given one.
-const RosterAdministrator = rostercore.Administers
+const RosterAdministrator = rstr.HolderAdministers
 
 // AgentMethods is everything that holder calls at roster, and what the
 // tenant's key on it allows:
@@ -134,8 +129,9 @@ const RosterAdministrator = rostercore.Administers
 //   - what roster's `reach` asks for ([reach.Methods]: what somebody may call,
 //     and the stream that says when that may have changed), which every call
 //     here is decided by (D89);
-//   - what Loft asks itself: checking a password, reading the tenant, and
-//     whose the key is;
+//   - what roster's `tenancy` asks for with a tenant's own key
+//     ([tenancy.MethodsOf]: whose the key is, and that tenant), and what Loft
+//     asks itself: checking a password, and the tenant again, for its name;
 //   - and the roles Loft ships (`policy.Roles`, #327's decision 31): written
 //     into the tenant and read back (`RoleService/Add`, `Get`), widened by
 //     what a release brings (`Widen`), and the first owner bound to one
@@ -148,10 +144,9 @@ const RosterAdministrator = rostercore.Administers
 // is never called as itself.
 var AgentMethods = func() []string {
 	out := []string{}
-	for _, m := range slices.Concat(standing.Methods, reach.Methods, []string{
+	for _, m := range slices.Concat(standing.Methods, reach.Methods, tenancy.MethodsOf(tenancy.Config{Key: rstr.PrefixTenant}), []string{
 		rstr.VouchService_Verify_FullMethodName,
 		rstr.TenantService_Get_FullMethodName,
-		rstr.MeService_Get_FullMethodName,
 	}, ownVerbs) {
 		if m == rstr.HolderService_Portrait_FullMethodName {
 			continue
@@ -174,7 +169,7 @@ var ownVerbs = []string{
 }
 
 // AllowMethods is what Loft is installed with at roster (`roster app install
-// --allow`, and `Allow` of roster's `cli.InstallApp` on the roster in this
+// --allow`, and `Allow` of roster's `embedded.App` on the roster in this
 // process): [AgentMethods] but the verbs over Loft's own roles, which
 // installing it gives it as `app-administrator`. It is the role of roster's
 // `loft-app`, bound to Loft's holder, on either roster.
@@ -211,10 +206,6 @@ var AllowMethods = slices.DeleteFunc(slices.Clone(AgentMethods), func(m string) 
 // serves (`--serves`), the role of Loft's `loft-everything` bound to Loft's
 // holder and to the people named to administer it.
 const LoftMethods = "/loft.*/*"
-
-// prefixTenantKey is what a tenant's key begins with, the way roster reads
-// it.
-const prefixTenantKey = "rt_"
 
 // Person is who roster said somebody is: the identifiers Loft's rows are
 // anchored on, and the names to make them with.
@@ -266,8 +257,12 @@ type Store struct {
 	cfg  Config
 	log  *slog.Logger
 	conn *grpc.ClientConn
-	// key is the one key, on an external roster.
-	key string
+
+	// key is the tenant's own key, on an external roster, and tenants roster's
+	// `tenancy` with it: which tenant it is of, and a call made as Loft's
+	// holder there.
+	key     string
+	tenants *tenancy.Tenancy
 
 	// The embedded roster, nil for an external one.
 	em *embedded
@@ -288,10 +283,6 @@ type Store struct {
 
 	// now is the clock, for the tests.
 	now func() time.Time
-
-	// The tenant a key is of, asked once.
-	tmu sync.Mutex
-	own string
 }
 
 // Open connects to roster, or builds and migrates the embedded one; Run serves
@@ -311,11 +302,9 @@ func Open(ctx context.Context, cfg Config, stateDir string, log *slog.Logger) (*
 			return nil, err
 		}
 		s.em = em
-		s.conn, err = grpc.NewClient("passthrough:///roster",
-			grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return em.lis.DialContext(ctx) }),
-			grpc.WithTransportCredentials(insecure.NewCredentials()))
+		s.conn, err = em.r.Dial()
 		if err != nil {
-			em.Close()
+			em.r.Close()
 			return nil, err
 		}
 		if err := s.keepAsking(); err != nil {
@@ -327,37 +316,28 @@ func Open(ctx context.Context, cfg Config, stateDir string, log *slog.Logger) (*
 	}
 
 	if cfg.Key == "" {
-		return nil, errors.New("auth.roster.key: an external roster is reached with the tenant's own key -- " + prefixTenantKey)
+		return nil, errors.New("auth.roster.key: an external roster is reached with the tenant's own key -- " + rstr.PrefixTenant)
 	}
 	v, err := ResolveRef(cfg.Key)
 	if err != nil {
 		return nil, fmt.Errorf("auth.roster.key: %w", err)
 	}
-	if !strings.HasPrefix(v, prefixTenantKey) {
-		return nil, fmt.Errorf("auth.roster.key: not %s, the tenant's own key: a deployment serves one tenant, as the holder its key hangs on (roster's docs/apps.md, shape C)", prefixTenantKey)
+	if !strings.HasPrefix(v, rstr.PrefixTenant) {
+		return nil, fmt.Errorf("auth.roster.key: not %s, the tenant's own key: a deployment serves one tenant, as the holder its key hangs on (roster's docs/apps.md, shape C)", rstr.PrefixTenant)
 	}
 	s.key = v
 
-	var creds credentials.TransportCredentials
-	switch {
-	case cfg.Insecure:
-		creds = insecure.NewCredentials()
-	case !cfg.Ca.IsZero():
+	d := tenancy.Dialing{Insecure: cfg.Insecure}
+	if !cfg.Ca.IsZero() {
 		pem, err := cfg.Ca.Value()
 		if err != nil {
 			return nil, fmt.Errorf("auth.roster.ca: %w", err)
 		}
-		pool := x509.NewCertPool()
-		if !pool.AppendCertsFromPEM([]byte(pem)) {
-			return nil, errors.New("auth.roster.ca: no certificate in it")
-		}
-		creds = credentials.NewTLS(&tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12})
-	default:
-		creds = credentials.NewTLS(&tls.Config{MinVersion: tls.VersionTLS12})
+		d.Ca = []byte(pem)
 	}
-	conn, err := grpc.NewClient(cfg.Addr, grpc.WithTransportCredentials(creds))
+	conn, err := tenancy.Dial(cfg.Addr, d)
 	if err != nil {
-		return nil, fmt.Errorf("auth.roster.addr: %w", err)
+		return nil, fmt.Errorf("auth.roster: %w", err)
 	}
 	s.conn = conn
 	if err := s.keepAsking(); err != nil {
@@ -369,12 +349,26 @@ func Open(ctx context.Context, cfg Config, stateDir string, log *slog.Logger) (*
 	return s, nil
 }
 
-// keepAsking is roster's `standing` and `reach` on the connection, either
-// roster's: what Loft keeps asking roster after a sign-in, and what somebody
-// may call, each written once in roster for every app that asks it (roster's
-// `docs/relying-app.md`, `docs/apps.md`). Both ask as Loft's holder in the
-// tenant, as everything here does.
+// keepAsking is roster's packages for an app on the connection, each written
+// once in roster for every app that asks it (roster's `docs/relying-app.md`,
+// `docs/apps.md`): on a roster of its own `tenancy`, which tenant the key is
+// of and a call made as Loft's holder there; and on either `standing` and
+// `reach`, what Loft keeps asking roster after a sign-in, and what somebody
+// may call. Those two ask as Loft's holder in the tenant, as everything here
+// does.
 func (s *Store) keepAsking() error {
+	if s.em == nil {
+		v, err := tenancy.New(tenancy.Config{
+			Conn: s.conn,
+			Key:  s.key,
+			Log:  s.log,
+			Now:  func() time.Time { return s.now() },
+		})
+		if err != nil {
+			return err
+		}
+		s.tenants = v
+	}
 	as := func(ctx context.Context) (context.Context, error) {
 		as, _, err := s.inTenant(ctx)
 		return as, err
@@ -458,7 +452,7 @@ func (s *Store) Spinners() []any {
 		return nil
 	}
 
-	return s.em.spinners()
+	return s.em.r.Loops()
 }
 
 // Close ends the connection and the embedded roster.
@@ -468,7 +462,7 @@ func (s *Store) Close() error {
 		err = s.conn.Close()
 	}
 	if s.em != nil {
-		err = errors.Join(err, s.em.Close())
+		err = errors.Join(err, s.em.r.Close())
 	}
 
 	return err
@@ -477,49 +471,16 @@ func (s *Store) Close() error {
 // as is a context that calls roster as Loft's holder in the tenant: the
 // `loft` holder the embedded roster has, or the holder the tenant's key hangs
 // on.
-func (s *Store) as(ctx context.Context, tenant string) (context.Context, error) {
+func (s *Store) as(ctx context.Context, d Tenant) (context.Context, error) {
 	if s.em != nil {
-		if err := s.ensureAgent(ctx, tenant); err != nil {
+		if err := s.ensureAgent(ctx, d.Alias); err != nil {
 			return nil, err
 		}
 
-		return auth.PlainProvider(front.TenantMark + tenant + "/" + Agent).Provide(ctx), nil
-	}
-	own, err := s.ownTenant(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if own != tenant {
-		return nil, fmt.Errorf("%w: @%s, and this deployment's key is @%s's", ErrNoTenant, tenant, own)
+		return s.em.r.As(d.Alias, Agent)(ctx)
 	}
 
-	return auth.BearerProvider(s.key).Provide(ctx), nil
-}
-
-// ownTenant is the tenant the key is of, asked once: roster's answer to who
-// the key is (`MeService.Get`), and that tenant's alias.
-func (s *Store) ownTenant(ctx context.Context) (string, error) {
-	s.tmu.Lock()
-	defer s.tmu.Unlock()
-	if s.own != "" {
-		return s.own, nil
-	}
-	as := auth.BearerProvider(s.key).Provide(ctx)
-	me, err := rstr.NewMeServiceClient(s.conn).Get(as, rstr.MeGetRequest_builder{}.Build())
-	if err != nil {
-		return "", fmt.Errorf("roster: whose this key is: %w", err)
-	}
-	id, err := pdid.From(me.GetTenant())
-	if err != nil {
-		return "", fmt.Errorf("roster: whose this key is: %w", err)
-	}
-	t, err := rstr.NewTenantServiceClient(s.conn).Get(as, rstr.TenantGetRequest_builder{Ref: rstr.TenantRef_builder{Id: id.Bytes()}.Build()}.Build())
-	if err != nil {
-		return "", fmt.Errorf("roster: tenant %s: %w", id, err)
-	}
-	s.own = t.GetAlias()
-
-	return s.own, nil
+	return s.tenants.Roster(ctx, d.Id)
 }
 
 // ensureAgent writes the `loft` holder, its role and the binding into a tenant
@@ -664,27 +625,33 @@ func personOf(v *rstr.Holder) (Person, error) {
 // not it is there yet: what the configuration names, [DefaultTenant] on the
 // roster in this process when it names none, and the key's own tenant on a
 // roster of its own.
-func (s *Store) TenantAlias(ctx context.Context) (string, error) { return s.tenantAlias(ctx) }
+func (s *Store) TenantAlias(ctx context.Context) (string, error) {
+	d, err := s.served(ctx)
 
-// tenantAlias is the alias the tenant goes by: what the configuration says,
-// and what the key is.
-func (s *Store) tenantAlias(ctx context.Context) (string, error) {
+	return d.Alias, err
+}
+
+// served is the tenant this deployment serves, as far as it is known before
+// it is read: on the roster in this process by the alias the configuration
+// says, and on a roster of its own whose the key is -- which a tenant the
+// configuration names is held to -- by roster's `tenancy`: read once, and a
+// read that failed answered for [tenancy.UnknownRetry] before roster is asked
+// again.
+func (s *Store) served(ctx context.Context) (Tenant, error) {
 	if s.em != nil {
-		if s.cfg.Tenant != "" {
-			return s.cfg.Tenant, nil
-		}
-
-		return DefaultTenant, nil
+		return Tenant{Alias: cmp.Or(s.cfg.Tenant, DefaultTenant)}, nil
 	}
-	own, err := s.ownTenant(ctx)
+	vs, err := s.tenants.Serves(ctx)
 	if err != nil {
-		return "", err
+		return Tenant{}, fmt.Errorf("roster: %w", err)
 	}
-	if s.cfg.Tenant != "" && s.cfg.Tenant != own {
-		return "", refusal.Errorf(codes.FailedPrecondition, "auth.roster.tenant: @%s, and this deployment's key is @%s's", s.cfg.Tenant, own)
+	// One: a tenant's own key is that tenant's alone.
+	own := vs[0]
+	if s.cfg.Tenant != "" && s.cfg.Tenant != own.Alias {
+		return Tenant{}, refusal.Errorf(codes.FailedPrecondition, "auth.roster.tenant: @%s, and this deployment's key is @%s's", s.cfg.Tenant, own.Alias)
 	}
 
-	return own, nil
+	return Tenant{Id: own.Id, Alias: own.Alias}, nil
 }
 
 // Tenant is the roster tenant this deployment serves, found once and kept.
@@ -695,20 +662,24 @@ func (s *Store) Tenant(ctx context.Context) (Tenant, error) {
 	if s.tenant.Alias != "" {
 		return s.tenant, nil
 	}
-	alias, err := s.tenantAlias(ctx)
+	d, err := s.served(ctx)
 	if err != nil {
 		return Tenant{}, err
 	}
-	as, err := s.as(ctx, alias)
+	as, err := s.as(ctx, d)
 	if err != nil {
 		return Tenant{}, err
 	}
-	v, err := rstr.NewTenantServiceClient(s.conn).Get(as, rstr.TenantGetRequest_builder{
-		Ref: rstr.TenantRef_builder{Alias: z.Ptr(alias)}.Build(),
-	}.Build())
+	// Read for its name, which `tenancy` leaves to whoever wants it, and on
+	// the roster in this process for its identifier.
+	ref := rstr.TenantRef_builder{Id: d.Id.Bytes()}.Build()
+	if d.Id == pdid.Nil {
+		ref = rstr.TenantRef_builder{Alias: z.Ptr(d.Alias)}.Build()
+	}
+	v, err := rstr.NewTenantServiceClient(s.conn).Get(as, rstr.TenantGetRequest_builder{Ref: ref}.Build())
 	if err != nil {
 		if status.Code(err) == codes.NotFound {
-			return Tenant{}, fmt.Errorf("%w (@%s)", ErrNoTenant, alias)
+			return Tenant{}, fmt.Errorf("%w (@%s)", ErrNoTenant, d.Alias)
 		}
 
 		return Tenant{}, fmt.Errorf("roster: %w", err)
@@ -717,7 +688,7 @@ func (s *Store) Tenant(ctx context.Context) (Tenant, error) {
 	if err != nil {
 		return Tenant{}, err
 	}
-	s.tenant = Tenant{Id: id, Alias: alias, Name: v.GetName()}
+	s.tenant = Tenant{Id: id, Alias: v.GetAlias(), Name: v.GetName()}
 
 	return s.tenant, nil
 }
@@ -729,7 +700,7 @@ func (s *Store) inTenant(ctx context.Context) (context.Context, Tenant, error) {
 	if err != nil {
 		return nil, Tenant{}, err
 	}
-	as, err := s.as(ctx, d.Alias)
+	as, err := s.as(ctx, d)
 	if err != nil {
 		return nil, Tenant{}, err
 	}

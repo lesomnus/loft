@@ -9,7 +9,7 @@ server/domain/              도메인 계층: 시간 기록, 예약 충돌, 지�
 server/policy/              처음 역할 다섯과 줄 수 있는 RPC, roster에 묻는 게이트
 server/session/             로그인(roster에 묻는다)과 DB에 두는 세션, GET /session
 server/tenancy/             워크스페이스가 처음 갖는 것, 처음 로그인한 사람이 구성원이 되는 일, 주소가 roster의 것을 따르는 일
-internal/identity/          roster: 따로 운영하는 것(gRPC) 또는 프로세스 안의 것(bufconn)
+internal/identity/          roster: 따로 운영하는 것(`tenancy`, gRPC) 또는 프로세스 안의 것(`embedded`, bufconn)
 server/storage/             첨부 파일과 서명된 다운로드 주소
 cmd/, cli/                  서버 조립, init, serve
 ts/src/                     React UI

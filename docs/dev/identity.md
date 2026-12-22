@@ -11,7 +11,7 @@
 
 ## 내장 roster
 
-roster를 Loft 프로세스 안에서 함께 띄우는 **내장** 모드는 따로 설치할 것이 없어 시험과 개발, 써 보기에 씁니다(loft#327의 결정 5). roster의 DB는 Loft의 SQLite 파일 옆 `data/roster.db` 이고(PostgreSQL이면 `auth.roster.db`), 사람은 그 안의 테넌트(`auth.roster.tenant`, 기본 `loft`)에 있습니다. Loft는 그 roster를 `bufconn` 으로 부릅니다.
+roster를 Loft 프로세스 안에서 함께 띄우는 **내장** 모드는 따로 설치할 것이 없어 시험과 개발, 써 보기에 씁니다(loft#327의 결정 5). roster의 DB는 Loft의 SQLite 파일 옆 `data/roster.db` 이고(PostgreSQL이면 `auth.roster.db`), 사람은 그 안의 테넌트(`auth.roster.tenant`, 기본 `loft`)에 있습니다. Loft는 그 roster를 roster가 앱에 내놓은 `embedded` 패키지로 띄우고 `bufconn` 으로 부릅니다. 따로 운영하는 roster에는 `tenancy` 패키지로 붙습니다(D95).
 
 - `loft init` 은 테넌트와 첫 사람(소유자, 아이디 기본 `admin`, 이름 기본 "관리자")을 만들고 비밀번호를 한 번 보여 줍니다. `--password` 로 정할 수도 있습니다.
 - 이 roster에는 사람을 넣는 화면이 없으므로, 운영자가 `loft holder add|password` 로 사람을 만들어 구성원으로 넣고 비밀번호를 정합니다. `loft init --demo` 의 사람도 같은 길로 만듭니다.
@@ -190,6 +190,6 @@ loft identity link --password demo1234      # 체험용 배포라면: 모두 같
 
 - 구성원마다 같은 ID로 내장 roster의 테넌트에 사람이 생기므로 이력에 남은 행위자는 그대로입니다. 테넌트가 아직 없으면(복구만 한 배포) 워크스페이스의 ID로, 이 배포가 섬기는 주소(`auth.roster.tenant`)에 먼저 만들고, 워크스페이스의 주소도 그것이 됩니다(D86).
 - 이 배포가 섬기는 워크스페이스의 구성원만 만듭니다.
-- 다시 돌려도 roster에 이미 있는 구성원은 건드리지 않습니다("nobody to make").
+- 다시 돌려도 roster에 이미 있는 구성원은 건드리지 않습니다("nobody to make"). 앞의 실행이 사람을 만들고 비밀번호를 주기 전에 끝났으면(명령을 끊었거나, `--password` 를 roster가 받지 않았거나) 그 사람은 로그인할 방법 없이 남아 있고, 다시 돌리면 그때 비밀번호를 줍니다.
 - roster가 삭제한 사람(잊힌 사람도, `loft identity depart` 로 떠난 사람도)은 그 ID로 다시 만들 수 없습니다. roster의 forget은 ID를 남깁니다. `link` 는 그 사람을 "erased at roster"라고 말하고 나머지를 만듭니다. 그 사람은 다음 대조에서 떠나는 중이 됩니다.
 - roster를 따로 운영하면 대신 roster 운영자가 실행할 명령(같은 ID로 사람 만들기)을 출력합니다. 운영자가 만들면 그 사람은 그대로 로그인할 수 있습니다.

@@ -31,10 +31,10 @@ type door struct {
 
 func (e *external) door(t *testing.T) door {
 	t.Helper()
-	conn := e.wire(t)
+	conn := e.Dial(t)
 	return door{
-		ctx:      auth.BearerProvider(e.admin).Provide(t.Context()),
-		tenant:   e.acme,
+		ctx:      auth.BearerProvider(e.Admin).Provide(t.Context()),
+		tenant:   e.Acme,
 		roles:    rstr.NewRoleServiceClient(conn),
 		bindings: rstr.NewBindingServiceClient(conn),
 	}
@@ -87,12 +87,7 @@ func until(t *testing.T, may func() error, want error, why string) {
 func opened(t *testing.T, e *external, s *Store, d door) {
 	t.Helper()
 	ctx := t.Context()
-	h, err := e.s.Ungated.Holder().Add(ctx, rstr.HolderAddRequest_builder{
-		Tenant: rstr.TenantRef_builder{Id: e.acme.Bytes()}.Build(), Alias: "canary", Name: "Canary",
-	}.Build())
-	require.NoError(t, err)
-	canary, err := pdid.From(h.GetId())
-	require.NoError(t, err)
+	canary := e.Person(t, e.Acme, "canary")
 	require.ErrorIs(t, s.Enters(ctx, canary), reach.ErrDenied)
 
 	bound := d.bind(t, "loft-member", canary)
@@ -149,15 +144,15 @@ func TestWhatSomebodyMayCallIsWhatRosterSaysNow(t *testing.T) {
 
 	book, approve := app.ReservationService_Add_FullMethodName, app.ReservationService_Approve_FullMethodName
 	may := func(method string) func() error {
-		return func() error { return s.Reach().May(ctx, e.kim, method) }
+		return func() error { return s.Reach().May(ctx, e.Kim, method) }
 	}
-	x.ErrorIs(s.Enters(ctx, e.kim), reach.ErrDenied, "no role of Loft's: nothing here")
-	member := d.bind(t, "loft-member", e.kim)
-	until(t, func() error { return s.Enters(ctx, e.kim) }, nil, "a member at roster")
+	x.ErrorIs(s.Enters(ctx, e.Kim), reach.ErrDenied, "no role of Loft's: nothing here")
+	member := d.bind(t, "loft-member", e.Kim)
+	until(t, func() error { return s.Enters(ctx, e.Kim) }, nil, "a member at roster")
 	x.NoError(may(book)())
 	x.ErrorIs(may(approve)(), reach.ErrDenied)
 
-	manager := d.bind(t, "loft-manager", e.kim)
+	manager := d.bind(t, "loft-manager", e.Kim)
 	until(t, may(approve), nil, "a manager too")
 	d.unbind(t, manager)
 	until(t, may(approve), reach.ErrDenied, "and a manager no more")
@@ -165,14 +160,14 @@ func TestWhatSomebodyMayCallIsWhatRosterSaysNow(t *testing.T) {
 	_, err = d.roles.Narrow(d.ctx, rstr.RoleNarrowRequest_builder{Ref: d.role("loft-member"), Methods: []string{book}}.Build())
 	x.NoError(err)
 	until(t, may(book), reach.ErrDenied, "the role they hold narrowed")
-	x.NoError(s.Enters(ctx, e.kim), "and what is left of it")
+	x.NoError(s.Enters(ctx, e.Kim), "and what is left of it")
 	wrote, err = s.WriteRoles(ctx, policy.Roles)
 	x.NoError(err)
 	x.Empty(wrote, "a role the tenant has is the tenant's, as it made it")
 	x.ErrorIs(may(book)(), reach.ErrDenied)
 
 	d.unbind(t, member)
-	until(t, func() error { return s.Enters(ctx, e.kim) }, reach.ErrDenied, "no role of Loft's left: nothing here")
+	until(t, func() error { return s.Enters(ctx, e.Kim) }, reach.ErrDenied, "no role of Loft's left: nothing here")
 }
 
 // TestARoleIsWidenedAsLoftAsks (D90): a role Loft wrote at roster is given

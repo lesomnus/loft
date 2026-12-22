@@ -75,7 +75,9 @@ func (a Routes) served(ctx context.Context) (*ent.Tenant, error) {
 // roster erased is said and made nobody: roster makes nobody else under an
 // identifier it erased. A roster of its own is its operator's to write to, so
 // for one this says what to make there. Somebody roster has already is left
-// as they are.
+// as they are -- but for one it has with no way in, whom a run before this
+// made and could not give a password ([identity.Store.Adopt]): they are given
+// it now, and said with the others.
 func (s operatorIdentity) Link(req *app.OperatorIdentityLinkRequest, out grpc.ServerStreamingServer[app.OperatorIdentityLinkResponse]) error {
 	ctx := operator.Frame(out.Context(), pdid.Nil)
 	t, err := s.a.served(ctx)
@@ -115,11 +117,24 @@ func (s operatorIdentity) Link(req *app.OperatorIdentityLinkRequest, out grpc.Se
 
 	// The ones roster has, by their identifier, are theirs already.
 	todo := []*ent.Holder{}
+	logins := map[pdid.Id]string{}
 	for _, h := range hs {
-		_, err := people.ById(ctx, pdid.Id(h.Id).String())
+		p, err := people.ById(ctx, pdid.Id(h.Id).String())
 		switch {
 		case err == nil:
-			done.SetHad(done.GetHad() + 1)
+			in := true
+			if people.Embedded() {
+				if in, err = people.HasWayIn(ctx, p.Id); err != nil {
+					return fmt.Errorf("roster: %w", err)
+				}
+			}
+			if in {
+				done.SetHad(done.GetHad() + 1)
+				break
+			}
+			// Under the login the run that made them gave them.
+			logins[p.Id] = p.Alias
+			todo = append(todo, h)
 		case errors.Is(err, identity.ErrNoPerson):
 			todo = append(todo, h)
 		default:
@@ -141,11 +156,12 @@ func (s operatorIdentity) Link(req *app.OperatorIdentityLinkRequest, out grpc.Se
 
 	chosen := map[string]bool{}
 	adoptees := make([]identity.Adoptee, 0, len(todo))
-	logins := map[pdid.Id]string{}
 	for _, h := range todo {
-		alias, err := s.freeAlias(ctx, h.Alias, chosen)
-		if err != nil {
-			return fmt.Errorf("roster: %w", err)
+		alias := logins[pdid.Id(h.Id)]
+		if alias == "" {
+			if alias, err = s.freeAlias(ctx, h.Alias, chosen); err != nil {
+				return fmt.Errorf("roster: %w", err)
+			}
 		}
 		chosen[alias] = true
 		logins[pdid.Id(h.Id)] = alias

@@ -383,7 +383,12 @@ People, their passwords and whether they may sign in are **roster's**
 (`internal/identity`, design 9.10). `auth.roster.addr` names an external one;
 empty runs one in this process on its own database (`roster.db` beside Loft's
 SQLite file, or `auth.roster.db`), reached over `bufconn` -- for tests and for
-trying Loft.
+trying Loft. Either is reached by what roster ships for the apps that ask it
+(D95), and Loft imports nothing else of roster's but its API (`rstr`):
+`embedded` is the one in this process, `tenancy` the connection to one of its
+own and which tenant its key is of, `standing` and `reach` what is asked over
+either, and `rostertest` an external one for a test. What is missing there is
+roster's to add, never a reason to import what is behind it.
 
 **One tenant (D85).** A deployment serves one roster tenant,
 `auth.roster.tenant` -- `loft` on the embedded roster; on an external one the
@@ -452,7 +457,8 @@ nothing of whom it could not ask, and fails no pass for it.
 
 Loft is an app at roster (roster's `docs/apps.md`), installed on either
 roster by one road with the same lists (D92): `roster app install` beside
-it, roster's `cli.InstallApp` in this process (`identity.embedded.agent`).
+it, `Install` of roster's `embedded` in this process
+(`identity.embedded.agent`).
 `--allow` is `identity.AllowMethods`, roster's role `loft-app`: what Loft
 asks roster, and no verb over Loft's roles; `--serves '/loft.*/*'` is
 `loft-everything`, a role of Loft's bound to its holder, so that the roles
@@ -496,7 +502,9 @@ roster, and destroying the workspace does not either: its
 people are the tenant's. A member a restore put back whom this deployment's
 roster does not have is made there by `loft identity link` (by the
 identifier they have here), unless roster erased somebody by it, which link
-says and makes nobody.
+says and makes nobody. A link that ends between somebody's row and their
+password leaves them there with no way in, and the next one gives it to them
+(`identity.Store.Adopt`).
 `auth.Plain` is not wired; tests mint a session with `Server.Sessions.Mint`,
 naming the member, and send its cookie -- the member bound a role at roster
 (`Identity.Bind`, after `Identity.WriteRoles`), or every call is refused --
