@@ -505,12 +505,13 @@ jobs:
           id="$(curl -skf -b jar -H 'content-type: application/json' -H 'connect-protocol-version: 1' \
             -d '{"q":"서버를"}' https://localhost/loft.AssetService/Search | jq -r '.items[0].id')"
           msg="{\"filters\":[{\"ref\":{\"id\":\"${id}\"}}]}"
-          { printf '\0\0\0'"\\x$(printf '%02x' "${#msg}")"; printf '%s' "${msg}"; } > watch-asked
+          # Enveloped, as a stream's message is: a flag, and four bytes of length.
+          { printf '\0\0\0\0'"\\x$(printf '%02x' "${#msg}")"; printf '%s' "${msg}"; } > watch-asked
           curl -skN -b jar -H 'content-type: application/connect+json' -H 'connect-protocol-version: 1' \
             --data-binary @watch-asked -o watch-heard https://localhost/loft.AssetService/Watch &
           watch=$!
           for i in $(seq 1 50); do [ -s watch-heard ] && break; sleep 0.2; done
-          grep -aq "${id}" watch-heard
+          grep -aq "${id}" watch-heard || { cat watch-heard; exit 1; }
           kill -0 "${watch}"
 
           # Two to each replica, and the stop at once: a row waits a second to
