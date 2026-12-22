@@ -205,6 +205,7 @@ curl https://<호스트>/healthz   # ok
    - **roster에 더 묻는 것.** 올릴 커밋의 `deploy/roster/app.yaml` 로 roster의 상자에서 설치를 다시 합니다: `r --as admin app install --tenant acme --file /dev/stdin < deploy/roster/app.yaml`(`r` 은 위 12). 더할 것이 없으면 아무것도 바뀌지 않습니다. 키가 모자라다고 하면 그 줄이 말하는 명령으로 새로 만들어 Secret `loft-roster-key` 에 넣고, digest는 그다음에 sync합니다([roster에 더 묻는 판으로 올릴 때](../../docs/dev/identity.md#roster에-더-묻는-판으로-올릴-때)).
 3. **스테이징.** 스테이징 오버레이의 digest를 바꿔 sync합니다. `healthz`, 로그인, 바꾼 기능을 확인합니다.
 4. **운영.** 같은 digest를 운영 오버레이에 넣고 sync합니다.
+   - 이전 파드는 답하던 것을 답하고 내려갑니다. 화면이 열려 있으면 5초쯤, 가장 오래 걸려 15초이고, 파드에는 30초(`terminationGracePeriodSeconds`)를 줍니다. 오버레이에서 15초 가까이로 줄이지 않습니다([멈출 때](../../docs/guide/operator.md#멈출-때)).
    - 순서는 이렇습니다: 이전 파드가 내려가고, 새 파드의 `migrate`가 테이블을 맞추고, 그다음 `loft`와 `loft-admin`이 뜹니다. 그동안 수십 초 끊깁니다.
    - 마이그레이션은 따로 하는 단계가 아니라 init 컨테이너입니다. 실패하면 파드가 뜨지 않고 다시 시도합니다. 이전 파드는 이미 없으니 그때는 되돌립니다.
 5. **확인.** `kubectl -n loft rollout status deploy/loft`로 상태를 보고 `kubectl -n loft logs deploy/loft --all-containers`로 로그를 봅니다.

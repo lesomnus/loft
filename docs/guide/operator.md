@@ -56,6 +56,23 @@ loft config env --set # 설정이 읽는 환경변수 가운데 정해진 것
 
 자세한 순서와 되돌리는 법은 `deploy/compose/README.md` 의 "새 버전으로 올리기"와 `deploy/k8s/README.md` 의 "새 버전 올리기", "되돌리기"에 있습니다.
 
+## 멈출 때
+
+`loft serve` 와 `loft-admin serve` 는 `SIGTERM`(`docker stop`, Kubernetes)이나 Ctrl-C를 받으면 스스로 정리하고 상태 0으로 끝납니다.
+
+1. **새 호출을 받지 않습니다.** 두 포트를 바로 닫고, 이미 열려 있던 gRPC 연결의 새 호출은 `Unavailable` 로 거절합니다.
+2. **답하던 호출은 끝까지 답합니다.** 신호부터 5초(`cmd.ShutdownGrace`)까지 기다립니다.
+3. **5초 뒤에도 열려 있는 것은 끊습니다.** 화면이 변경을 따라가려고 열어 둔 스트림(`Watch`)은 스스로 끝나지 않으므로, 누군가 화면을 열어 두었으면 5초를 다 씁니다. 5초가 넘게 걸리는 내보내기나 운영자의 긴 일도 여기서 끊기니, 끝난 뒤에 멈추거나 다시 돌립니다. 아무것도 열려 있지 않으면 바로 끝납니다.
+4. **남은 것을 씁니다.** 멈추는 동안 읽은 것까지 접속기록에 쓰고, 내장 roster가 있으면 roster의 접속기록도 쓰고, 마지막 로그를 수집기에 보냅니다.
+
+백그라운드 작업은 신호를 받을 때 멈추고 리스를 돌려줍니다. 8초(`cmd.ShutdownLimit`) 안에 멈추지 않은 것은 두고 끝냅니다. 하던 일은 다음에 뜬 프로세스가 이어서 합니다.
+
+DB나 수집기가 답하지 않아도 **가장 오래 걸려 15초**입니다(`cmd.StopLimit`). 그 전에 강제로 끝내면 4의 것을 잃으므로, 멈추게 하는 쪽이 그보다 오래 기다려야 합니다. `docker stop` 의 기본은 10초라서 `deploy/compose` 는 20초(`stop_grace_period`)로 정해 두었고, `deploy/k8s` 는 30초입니다. 직접 띄운 컨테이너는 `docker stop -t 20` 으로 멈춥니다.
+
+수집기 쪽은 내보내기의 큐를 켜 두었을 때(기본)의 이야기입니다. `otel:` 에서 큐를 끄면(`sending_queue: {enabled: false}`) 답하지 않는 수집기를 로그 한 줄마다 `timeout`(기본 10초)만큼 기다리고, 이 시간은 위의 15초에 들어 있지 않습니다. 떠 있는 동안에도 같습니다. 답하던 호출은 그래도 5초를 그대로 받고, 멈추는 데 걸리는 시간이 쓰는 줄마다 `timeout` 만큼 길어집니다. 아무것도 열려 있지 않은 `loft serve` 를 재어 보니 10초나 20초가 걸렸고, 큐를 켜면 1초였습니다. 20초는 백그라운드 작업의 마지막 로그가 첫 줄 뒤에서 기다리다 8초를 넘겨, 아래의 `a loop has not ended` 경고가 한 줄 더 쓰인 때입니다. 큐를 끈다면 `timeout` 을 1초쯤으로 둡니다.
+
+로그에는 멈추기 시작할 때 `stopping: what is being answered is waited for` 가, 끊은 것이 있으면 `stopping: the grace ran out, and what was still open was cut` 가 한 줄씩 남습니다. 앞의 것만 있으면 모두 답하고 멈춘 것입니다. `access: the record waiting to be written was lost …` 는 DB가 답하지 않아 접속기록 몇 행을 잃었다는 뜻이고, 행 수(`rows`)가 함께 남습니다. `stopping: a loop has not ended …` 는 제때 멈추지 않은 백그라운드 작업을 두고 끝냈다는 경고이고, `stopping: what the server was built on is not given back yet …` 는 DB나 브로커 연결, 내장 roster를 제때 닫지 못했다는 경고입니다.
+
 ## 계정: roster
 
 사람과 비밀번호는 roster의 것입니다([사람과 로그인](../dev/identity.md)). 구성원을 넣고 빼는 일은 roster의 화면에서 하고, Loft에 초대는 없습니다(D87).

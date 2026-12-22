@@ -80,7 +80,7 @@ func TestTheHttpListenerServesTheServersTls(t *testing.T) {
 			t.Cleanup(g.Stop)
 			stop, err := s.ServeHttp(ctx, c, g)
 			x.NoError(err)
-			t.Cleanup(stop)
+			t.Cleanup(func() { stop(context.Background()) })
 			addr := httpAddr(x, said.Bytes())
 
 			ours := &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12}
@@ -179,7 +179,7 @@ func TestACertificateThatDoesNotReadOpensNoHttpPort(t *testing.T) {
 		c.Server.Tls = v
 		stop, err := s.ServeHttp(ctx, c, g)
 		if stop != nil {
-			stop()
+			stop(context.Background())
 		}
 		g.Stop()
 		x.NoError(s.Close())

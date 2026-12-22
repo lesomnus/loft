@@ -154,7 +154,7 @@ LOFT_VERSION=$(git describe --tags --always) docker compose up -d --build
 
 설치를 다시 하면 새 판이 roster에 더 묻게 된 것만 테넌트에 더해지고, 더할 것이 없으면 아무것도 바뀌지 않습니다. 키가 모자라면(`does not cover …`) 그 줄이 말하는 명령으로 키를 새로 만들어 `.env`의 `ROSTER_KEY`를 바꾼 뒤 다음 줄로 갑니다([roster에 더 묻는 판으로 올릴 때](../../docs/dev/identity.md#roster에-더-묻는-판으로-올릴-때)).
 
-`migrate`가 먼저 테이블을 맞추고, 그다음 서버가 새 이미지로 바뀝니다. 바뀌는 동안 잠깐 끊깁니다. 끊김 없는 배포와 되돌리는 방법은 loft#39에서 정합니다.
+`migrate`가 먼저 테이블을 맞추고, 그다음 서버가 새 이미지로 바뀝니다. 이전 서버는 답하던 것을 답하고 멈추므로, 화면이 열려 있으면 5초쯤 걸립니다. 멈출 시간은 `compose.yaml`의 `stop_grace_period`(20초)이고, 그보다 짧게 멈추면(`docker compose stop -t 5`) 접속기록의 마지막 몇 행을 잃을 수 있습니다([멈출 때](../../docs/guide/operator.md#멈출-때)). 바뀌는 동안 잠깐 끊깁니다. 끊김 없는 배포와 되돌리는 방법은 loft#39에서 정합니다.
 
 ## 데이터가 있는 곳
 

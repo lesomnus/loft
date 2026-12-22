@@ -30,6 +30,7 @@ import (
 	"strings"
 
 	"github.com/lesomnus/payday/web"
+	"google.golang.org/grpc"
 
 	"github.com/lesomnus/loft/cmd"
 	"github.com/lesomnus/loft/internal/identity"
@@ -106,6 +107,13 @@ func (a Routes) Handler(ctx context.Context) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	return Http(g)
+}
+
+// Http is [Routes.Handler] on the server that answers its calls, for whoever
+// stops that server too (`loft-admin serve`).
+func Http(g *grpc.Server) (http.Handler, error) {
 	rpc, err := web.Transcode(g)
 	if err != nil {
 		return nil, err

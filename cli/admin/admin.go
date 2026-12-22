@@ -75,10 +75,13 @@ func newCmdServe(c *cmd.Config) *xli.Command {
 			if err != nil {
 				return err
 			}
-			defer s.Close()
+			defer s.CloseWithin(ctx)
 
-			routes := admin.Routes{S: s, C: *c, Operators: ops}
-			h, err := routes.Handler(ctx)
+			g, err := admin.Routes{S: s, C: *c, Operators: ops}.Grpc(ctx)
+			if err != nil {
+				return err
+			}
+			h, err := admin.Http(g)
 			if err != nil {
 				return err
 			}
@@ -87,14 +90,11 @@ func newCmdServe(c *cmd.Config) *xli.Command {
 				return err
 			}
 			log.From(ctx).InfoContext(ctx, "admin", slog.String("addr", l.Addr().String()), slog.Int("operators", len(ops)))
-			srv := serving(ctx, h)
-			go func() {
-				<-ctx.Done()
-				shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-				defer cancel()
-				_ = srv.Shutdown(shut)
-			}()
-			if err := srv.Serve(l); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			// Until it is told to stop, and then until what it was answering is
+			// answered, or cut: what is closed below is what that is answered
+			// with. Nothing waits to be written after it -- every read's row is
+			// written before its answer leaves here (`admin.Routes.Grpc`).
+			if err := cmd.ServeHttpUntil(ctx, serving(ctx, h), l, g); err != nil {
 				return err
 			}
 			return next(ctx)
@@ -105,12 +105,15 @@ func newCmdServe(c *cmd.Config) *xli.Command {
 // serving is an HTTP server for the entry point, on `ctx`: a client that
 // takes its time over its headers holds no connection for nothing, and one
 // that keeps a connection open between calls has it closed after a while. A
-// call, once made, may take as long as it takes.
+// call, once made, may take as long as it takes -- and is not ended by the
+// signal that ends ctx, but by its connection when a stop cuts it.
 func serving(ctx context.Context, h http.Handler) *http.Server {
+	base := context.WithoutCancel(ctx)
+
 	return &http.Server{
 		Handler:           h,
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       2 * time.Minute,
-		BaseContext:       func(net.Listener) context.Context { return ctx },
+		BaseContext:       func(net.Listener) context.Context { return base },
 	}
 }

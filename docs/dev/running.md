@@ -27,6 +27,7 @@ go run ./cmd/loft serve
 - 체험용 데이터 없이 실제로 쓰려면 `--demo` 를 뺍니다. `--password` 를 빼면 비밀번호를 만들어 출력합니다.
 - 소유자의 이름은 `--person`(기본 `관리자`)으로 정합니다. 사람 기록과 roster에 같은 이름이 들어갑니다.
 - 워크스페이스는 roster의 테넌트이고, 그 주소는 `auth.roster.tenant`(기본 `loft`)입니다. `--login` 을 빼면 소유자의 아이디는 `admin` 입니다. 배포는 워크스페이스 하나를 섬기므로 `init` 을 다시 하면 거절됩니다.
+- 서버는 Ctrl-C로 멈춥니다. 브라우저에 화면이 열려 있으면 5초쯤 걸립니다. 화면이 열어 둔 스트림(`Watch`)은 스스로 끝나지 않아서, 답하던 호출에 주는 시간을 다 기다린 뒤 끊기 때문입니다([멈출 때](../guide/operator.md#멈출-때)). 화면을 먼저 닫으면 바로 멈춥니다.
 - 처음부터 다시 하려면 `data/` 디렉터리를 지웁니다.
 
 사람은 Loft 프로세스 안에서 함께 뜨는 roster에 있습니다. roster의 DB는 Loft의 SQLite 파일 옆 `data/roster.db` 입니다([사람과 로그인](identity.md)). 이 내장 roster는 시험과 개발, 써 보기용입니다. 사람이 쓰는 배포는 roster를 곁에 따로 띄웁니다([`deploy/compose`](../../deploy/compose/README.md), design D91).

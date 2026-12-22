@@ -9,6 +9,8 @@ import (
 	// `otlp` is refused at start: what is left is the pretty exporter, and so
 	// stderr.
 	_ "github.com/lesomnus/mkot/otlp"
+	"github.com/lesomnus/otx"
+
 	"github.com/lesomnus/payday/config"
 )
 
@@ -63,21 +65,29 @@ func Telemetry(ctx context.Context, c *Config) (context.Context, func(), error) 
 
 	// Shutdown and not ForceFlush: shutting the providers down is what flushes
 	// the last batch, and a process that exits without it loses whatever that
-	// batch held. Within [flushWithin], and on a context of its own: the one a
-	// command stopped with ^C was given is cancelled, and would flush nothing.
-	return ctx, func() {
-		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), flushWithin)
-		defer cancel()
-		o.Shutdown(ctx)
-	}, nil
+	// batch held.
+	return ctx, func() { stopTelemetry(ctx, o) }, nil
 }
 
-// flushWithin is how long a process waits at its exit for its telemetry to
-// leave.
+// TelemetryGrace is how long what was logged, traced and measured last may take
+// to be sent once everything else has stopped. A second, because it comes after
+// all the rest of [StopLimit] and is in the way of every command's last line
+// too: a collector that does not answer costs the last batch, and not the exit.
+// It held every exit for the OTLP exporter's own timeout before there was one
+// here -- ten seconds, measured, for each signal with something left to send.
 //
-// A collector that does not answer held every exit for the OTLP exporter's own
-// timeout -- ten seconds, measured, for each signal with something left to
-// send: an operator's command at its last line, and `serve` for most of the
-// grace a pod is given to stop. An outage of the collector became a stall of
-// the deployment's own tools; now it costs what is in the last batch.
-var flushWithin = 5 * time.Second
+// That is with the exporter's queue, which is the default. With it turned off
+// there is no last batch: each line waits on the collector as it is written, for
+// the exporter's `timeout`, and nothing here bounds that.
+const TelemetryGrace = time.Second
+
+// stopTelemetry sends what `o` still holds and shuts it down.
+//
+// Not with `ctx` as it is: a process that is told to stop is told by that
+// context ending, so by now it is done, and an exporter handed a context that is
+// done gives up what it was holding -- which is everything said about the stop.
+func stopTelemetry(ctx context.Context, o *otx.Otx) {
+	last, cancel := context.WithTimeout(context.WithoutCancel(ctx), TelemetryGrace)
+	defer cancel()
+	o.Shutdown(last)
+}
