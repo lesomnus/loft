@@ -887,7 +887,8 @@ func TestTheRosterInThisProcessSaysWhereItIs(t *testing.T) {
 
 // TestTheRostersCaIsAValue: `auth.roster.ca` is the PEM, or `${file:…}`, as
 // payday's `tls.ca` is; one with no certificate in it is refused as the store
-// opens, by its key. On the roster in this process it is refused as any of an
+// opens, by its key, and so is one beside `insecure`, which would trust
+// nothing by it. On the roster in this process it is refused as any of an
 // external roster's keys is.
 func TestTheRostersCaIsAValue(t *testing.T) {
 	x := require.New(t)
@@ -897,6 +898,8 @@ func TestTheRostersCaIsAValue(t *testing.T) {
 	x.NoError(pem.UnmarshalText([]byte("no certificate")))
 	_, err := Open(ctx, Config{Addr: "127.0.0.1:1", Key: "rt_nobody", Ca: pem}, "", nil)
 	x.ErrorContains(err, "auth.roster: tenancy: Ca: no certificate in it")
+	_, err = Open(ctx, Config{Addr: "127.0.0.1:1", Key: "rt_nobody", Ca: pem, Insecure: true}, "", nil)
+	x.ErrorContains(err, "auth.roster: tenancy: Ca: roots to trust, beside plaintext")
 
 	var missing ref.String
 	x.NoError(missing.SetFile(filepath.Join(t.TempDir(), "none.pem")))

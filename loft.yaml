@@ -90,6 +90,7 @@ spin:
 #     # account_url: https://id.example.com/
 #     # console_url: https://roster.example.com/
 #     # ca: ${file:/etc/loft/roster-ca.pem}   # the PEM, or a reference to it
+#     # insecure: true   # plaintext, for a lab; refused beside `ca`
 #   # or, in this process on PostgreSQL:
 #   roster:
 #     db:

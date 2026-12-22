@@ -56,7 +56,8 @@ type Config struct {
 	// Addr is an external roster's data plane. Empty runs one in this
 	// process, on Db.
 	Addr string `yaml:"addr"`
-	// Insecure dials an external roster in plaintext, for a lab.
+	// Insecure dials an external roster in plaintext, for a lab. It trusts
+	// nothing, so it is not said beside Ca.
 	Insecure bool `yaml:"insecure"`
 	// Ca pins the CA an external roster's certificate chains to, as PEM: the
 	// bundle itself, or `${file:/path}` -- a value, as payday's `tls.ca` is,
@@ -327,7 +328,7 @@ func Open(ctx context.Context, cfg Config, stateDir string, log *slog.Logger) (*
 	s.key = v
 
 	d := tenancy.Dialing{Insecure: cfg.Insecure}
-	if !cfg.Insecure && !cfg.Ca.IsZero() {
+	if !cfg.Ca.IsZero() {
 		pem, err := cfg.Ca.Value()
 		if err != nil {
 			return nil, fmt.Errorf("auth.roster.ca: %w", err)
