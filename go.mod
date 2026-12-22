@@ -39,7 +39,7 @@ require (
 	github.com/lesomnus/payday v0.0.0-20261221080701-c7a0147c523e
 	github.com/lesomnus/payday/search/searchopensearch v0.0.0-20261221080701-c7a0147c523e
 	github.com/lesomnus/protobuf-patch v0.0.0-20260907061053-07bbf2b842da
-	github.com/lesomnus/roster v0.1.2-0.20261222064047-7e3796900b5c
+	github.com/lesomnus/roster v0.1.2-0.20261222082116-ccd8fce2eb5f
 	github.com/lesomnus/xli v0.0.0-20261009121920-4ce270c7448c
 	github.com/lesomnus/xli/cfg v0.1.4-0.20261123042429-3e6291b33598
 	github.com/lesomnus/z v0.0.0-20260907061127-c3858eb05878
