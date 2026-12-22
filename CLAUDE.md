@@ -456,22 +456,31 @@ replays nothing -- every `app.members.reconcile` by itself, and now with
 nothing of whom it could not ask, and fails no pass for it.
 
 Loft is an app at roster (roster's `docs/apps.md`), installed on either
-roster by one road with the same lists (D92): `roster app install` beside
-it, `Install` of roster's `embedded` in this process
-(`identity.embedded.agent`).
-`--allow` is `identity.AllowMethods`, roster's role `loft-app`: what Loft
-asks roster, and no verb over Loft's roles; `--serves '/loft.*/*'` is
-`loft-everything`, a role of Loft's bound to its holder, so that the roles
-it writes are grants it may make; and roster's `app-administrator`, bound
+roster by one road from one document (D92, D96): `roster app install --file`
+beside it, from `deploy/roster/app.yaml`, and `Install` of roster's `embedded`
+in this process (`identity.embedded.agent`), from the same document in Go
+(`internal/identity/document.go`). Tests hold the two to each other and to
+what the code asks. **A method Loft newly asks of roster is a new release at
+the end of both, and a release that shipped is never edited**, before launch
+as after it: the tenant records the last release it has had
+(`roster.app.release` on Loft's holder), and an edit to that one never
+reaches it. The document names no role: the ones Loft ships are written and
+widened by Loft, from `policy.Releases` (D90).
+Its `allow` is `identity.AllowMethods`, roster's role `loft-app`: what Loft
+asks roster, and no verb over Loft's roles, which are its `itself`; its
+`serves`, `/loft.*/*`, is `loft-everything`, a role of Loft's bound to its
+holder, so that the roles it writes are grants it may make; and roster's `app-administrator`, bound
 for Loft, is how it writes, widens and binds them. `--administer` names
 nobody in this process, and beside it whom the operator names -- the docs
 say the tenant's `admin` -- who then holds every method a role of Loft's may
 hold and binds Loft's roles at roster. The key allows
 `identity.AgentMethods`, the role and binding verbs among them. Every role
-Loft writes says `app`. Installing again leaves an existing role as it is:
-`loft-app` is changed with `roster role patch`, the whole list
-(`docs/dev/identity.md`), and in this process Loft adds to it what a later
-build asks.
+Loft writes says `app`. Installing again gives the tenant the releases it has
+not had and nothing else, so what a tenant took out of `loft-app` stays out:
+an operator does it before each upgrade, from the new build's file
+(`docs/dev/identity.md`), and in this process Loft does it as it first asks.
+A key does not follow; the install says which falls short, and the line that
+mints one that does not.
 
 Through roster's issuer instead (`auth.sso`, `server/sso`), Loft's relying
 party is payday's `authoidc.Page` (D94): `GET /oidc/login?with=<connection>`

@@ -6,7 +6,6 @@ import (
 	"io"
 	"log/slog"
 	"net"
-	"strings"
 	"testing"
 
 	"github.com/lesomnus/z"
@@ -60,7 +59,7 @@ func keyring(t *testing.T) (s *rostercmd.Server, addr string, acme pdid.Id, key 
 	x.NoError(err)
 
 	c.Client.As = "admin"
-	x.NoError(rostercli.NewCmdApp(&c).Run(ctx, []string{"install", "--tenant", "acme", "--allow", strings.Join(AllowMethods, ","), "--serves", LoftMethods, "--administer", RosterAdministrator, Agent}))
+	x.NoError(rostercli.NewCmdApp(&c).Run(ctx, []string{"install", "--tenant", "acme", "--file", documentFile, "--administer", RosterAdministrator}))
 	issued, err := s.Ungated.ApiKey().Issue(ctx, rstr.ApiKeyIssueRequest_builder{
 		Holder: rstr.HolderRef_builder{Slug: rstr.HolderRefBySlug_builder{Alias: z.Ptr(Agent), Tenant: tref}.Build()}.Build(),
 		Name:   "loft", Methods: AgentMethods,

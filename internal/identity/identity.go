@@ -66,10 +66,10 @@ type Config struct {
 	// Key is the key Loft acts with on an external roster: `env:NAME`,
 	// `file:PATH`, or the key itself. It is the tenant's own key (`rt_`,
 	// roster's `docs/apps.md` shape C), on the holder `loft` installing it
-	// as an app made there (`roster app install --tenant <alias> --allow ...
-	// --serves '/loft.*/*' loft`, then `roster key add --tenant <alias>
-	// --holder loft`, [AllowMethods]): one tenant, the key's own, which no
-	// call can name another of.
+	// as an app made there (`roster app install --tenant <alias> --file
+	// app.yaml`, `deploy/roster/app.yaml`, then `roster key add --tenant
+	// <alias> --holder loft`, [AgentMethods]): one tenant, the key's own,
+	// which no call can name another of.
 	Key string `yaml:"key"`
 	// Db is the embedded roster's database. Empty is `roster.db` in the
 	// directory Loft's own SQLite file is in.
@@ -168,29 +168,32 @@ var ownVerbs = []string{
 	rstr.BindingService_Add_FullMethodName,
 }
 
-// AllowMethods is what Loft is installed with at roster (`roster app install
-// --allow`, and `Allow` of roster's `embedded.App` on the roster in this
-// process): [AgentMethods] but the verbs over Loft's own roles, which
-// installing it gives it as `app-administrator`. It is the role of roster's
-// `loft-app`, bound to Loft's holder, on either roster.
+// AllowMethods is what Loft asks roster: [AgentMethods] but the verbs over
+// Loft's own roles, which installing it gives it as `app-administrator`. It is
+// the role of roster's `loft-app`, bound to Loft's holder, on either roster.
+//
+// This and [ownVerbs] are what the code asks; what Loft is installed with is
+// [document], which says the same release by release and is held to these by a
+// test. **A method added here is a new release there.**
 //
 // Installing Loft (roster's `docs/apps.md`, *Installing one*) writes beside it
-// `loft-everything`, a role of Loft's naming [LoftMethods] (`--serves`), bound
-// to Loft's holder -- so that the roles it writes are grants it may make --
-// and to the people `--administer` names, who hold every method of Loft's
-// a role may hold and may bind Loft's roles at roster; and binds
-// `app-administrator` for Loft to the holder and to the same people. An
-// external roster installs it so, with the tenant's key on that holder:
+// `loft-everything`, a role of Loft's naming [LoftMethods], bound to Loft's
+// holder -- so that the roles it writes are grants it may make -- and to the
+// people `--administer` names, who hold every method of Loft's a role may
+// hold and may bind Loft's roles at roster; and binds `app-administrator` for
+// Loft to the holder and to the same people. An external roster installs it
+// so, with the tenant's key on that holder:
 //
-//	roster --as <operator> app install --tenant acme --allow <AllowMethods, by commas> --serves '/loft.*/*' --administer admin loft
+//	roster --as <operator> app install --tenant acme --file /dev/stdin --administer admin < deploy/roster/app.yaml
 //	roster --as <operator> key add --tenant acme --holder loft --name loft --allow <AgentMethods, by commas>
 //
 // and the roster in this process the same way, naming nobody: Loft binds its
 // own roles there, and there are no screens to administer it by. Installing
-// again leaves a role the tenant has as the tenant has it: one is changed by
-// patching it, with the whole list, at roster's own box --
-//
-//	roster --as <operator> role patch @acme/loft-app '{"methods": [...], "date_updated_force": true}'
+// again, on either, gives the tenant the releases it has not had, puts back a
+// role or a binding of these that is gone, and leaves what else a role holds
+// as the tenant has it. A key does not follow: one that falls short of the
+// document is said by that command, with the line that mints one that does
+// not.
 //
 // While the role lacks one of them, nobody's person record is found by the
 // address they checked at roster, a session learns what roster says of its
@@ -202,8 +205,8 @@ var ownVerbs = []string{
 // the deployment's own door, which is not a role.
 var AllowMethods = slices.DeleteFunc(slices.Clone(AgentMethods), func(m string) bool { return slices.Contains(ownVerbs, m) })
 
-// LoftMethods is every method of Loft's, as a pattern: what installing Loft
-// serves (`--serves`), the role of Loft's `loft-everything` bound to Loft's
+// LoftMethods is every method of Loft's, as a pattern: what [document]
+// serves, the role of Loft's `loft-everything` bound to Loft's
 // holder and to the people named to administer it.
 const LoftMethods = "/loft.*/*"
 
@@ -483,15 +486,14 @@ func (s *Store) as(ctx context.Context, d Tenant) (context.Context, error) {
 	return s.tenants.Roster(ctx, d.Id)
 }
 
-// ensureAgent writes the `loft` holder, its role and the binding into a tenant
-// of the embedded roster, once.
+// ensureAgent installs Loft in a tenant of the embedded roster, once.
 func (s *Store) ensureAgent(ctx context.Context, tenant string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.agents[tenant] {
 		return nil
 	}
-	if err := s.em.agent(ctx, tenant); err != nil {
+	if err := s.em.agent(ctx, tenant, document); err != nil {
 		return err
 	}
 	s.agents[tenant] = true

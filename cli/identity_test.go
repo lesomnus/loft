@@ -213,8 +213,9 @@ func TestMembersToTryThingsOnAreGivenOnePassword(t *testing.T) {
 }
 
 // external is a roster of its own on a TCP listener with the tenant acme, Loft
-// installed into it as docs/dev/identity.md installs it, and the tenant's own
-// key for it (roster's docs/apps.md, shape C): what a roster operator stands
+// installed into it as docs/dev/identity.md installs it -- with the lists its
+// document comes to, since `rostertest` takes no document -- and the tenant's
+// own key for it (roster's docs/apps.md, shape C): what a roster operator stands
 // up.
 func external(t *testing.T) (e *rostertest.External, key string) {
 	t.Helper()

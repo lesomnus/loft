@@ -1,7 +1,6 @@
 package identity
 
 import (
-	"encoding/json"
 	"os"
 	"regexp"
 	"strings"
@@ -10,45 +9,56 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// TestTheInstallStepsGiveLoftWhatItAsks: the lists an external roster
-// installs Loft with, and the tenant's key, are written out where an
-// operator reads them -- the identity guide and both deployments' READMEs --
-// and run by CI's `bundle` step. Each `m=` there is [AllowMethods], the role
-// of roster's `roster app install --allow "$m"` writes, and each `k=` is
-// [AgentMethods], what `roster key add --allow "$k"` lets the key call: no
-// more and no less. Short of either, and a call is refused for want of
-// `HolderService/Reaches`, or `loft init` fails at roster writing the roles
-// Loft ships (D89); more is a method Loft never asks for. Loft's own methods
-// are `--serves '/loft.*/*'`, never a method of roster's role.
+// TestTheInstallStepsGiveLoftWhatItAsks: how a roster operator installs Loft
+// is written out where they read it, and run by CI's `bundle` step. Every
+// `app install` there is of Loft's document, and never of lists copied out of
+// it; and each `k=` is [AgentMethods], what `roster key add --allow "$k"` lets
+// the key call: no more and no less. Short of one, and a call is refused for
+// want of `HolderService/Reaches`, or `loft init` fails at roster writing the
+// roles Loft ships (D89); more is a method Loft never asks for.
+//
+// The key's list stays written out because installing mints no key, and
+// before there is one roster names a deployment's (`roster control key add
+// --narrowed`), which Loft, holding one tenant's own, does not take.
 func TestTheInstallStepsGiveLoftWhatItAsks(t *testing.T) {
-	for _, path := range []string{
-		"../../docs/dev/identity.md",
-		"../../deploy/compose/README.md",
-		"../../deploy/k8s/README.md",
-		"../../.github/workflows/ci.yaml",
+	for _, c := range []struct {
+		path string
+		// file is the document, from where the steps are run.
+		file string
+		// key says whether it mints the key, and so writes its list out.
+		key bool
+	}{
+		{"README.md", "deploy/roster/app.yaml", false},
+		{"docs/dev/identity.md", "deploy/roster/app.yaml", true},
+		{"deploy/compose/README.md", "../roster/app.yaml", true},
+		{"deploy/k8s/README.md", "deploy/roster/app.yaml", true},
+		{".github/workflows/ci.yaml", "../roster/app.yaml", true},
 	} {
-		t.Run(strings.TrimPrefix(path, "../../"), func(t *testing.T) {
+		t.Run(c.path, func(t *testing.T) {
 			x := require.New(t)
-			b, err := os.ReadFile(path)
+			b, err := os.ReadFile("../../" + c.path)
 			x.NoError(err)
 			s := readSteps(string(b))
-			x.NotEmpty(s.lists["m"], "no list of the methods Loft is installed with (`m=…`)")
-			x.NotEmpty(s.lists["k"], "no list of the methods its key allows (`k=…`)")
-			for _, l := range s.lists["m"] {
-				x.ElementsMatch(AllowMethods, l, "m")
-			}
-			for _, l := range s.lists["k"] {
-				x.ElementsMatch(AgentMethods, l, "k")
-			}
-			for _, l := range s.patches {
-				x.ElementsMatch(AllowMethods, l, "role patch")
-			}
+
 			x.NotEmpty(s.installs, "no `app install`")
 			for _, l := range s.installs {
-				x.Regexp(`--allow "\$\{?m\}?"`, l)
-				x.Contains(l, `--serves '/loft.*/*'`)
-				x.Regexp(`--administer \S+`, l)
+				x.Contains(l, "--file /dev/stdin", "roster's box has no file of Loft's")
+				x.Contains(l, "< "+c.file)
+				x.NotContains(l, "--serves", "the document says it")
+				x.NotRegexp(`app install [^<]*--allow`, l, "the document says it")
 				x.Regexp(`--as \S+`, l, "roster's box refuses it without who is at the shell")
+			}
+			// The first install names who administers Loft; one after an
+			// upgrade names nobody, who would be bound again.
+			x.Regexp(`app install [^<]*--administer \S+`, s.installs[0])
+			x.NotContains(string(b), "/loft-app '{", "loft-app is given a release, and not a list of its own")
+
+			if !c.key {
+				return
+			}
+			x.NotEmpty(s.lists, "no list of the methods its key allows (`k=…`)")
+			for _, l := range s.lists {
+				x.ElementsMatch(AgentMethods, l, "k")
 			}
 			x.NotEmpty(s.keys, "no `key add`")
 			for _, l := range s.keys {
@@ -59,57 +69,39 @@ func TestTheInstallStepsGiveLoftWhatItAsks(t *testing.T) {
 	}
 }
 
-var (
-	// listLine is a line of a shell variable the steps build a list in:
-	// `m=/roster…` begins one, and `m=$m,…` goes on with it; `k=$m,…` begins
-	// the key's with the install's.
-	listLine = regexp.MustCompile(`^\s*([mk])=(\$\{?([mk])\}?,)?(.*)$`)
-	// patchLine is `roster role patch` of Loft's install role, which is given
-	// the whole list.
-	patchLine = regexp.MustCompile(`role patch @\S+/loft-app '(\{.*\})'`)
-)
+// listLine is a line of the shell variable the steps build the key's list in:
+// `k=/roster…` begins one, and `k=$k,…` goes on with it.
+var listLine = regexp.MustCompile(`^\s*k=(\$\{?k\}?,)?(.*)$`)
 
 // steps is what a document says to run at roster.
 type steps struct {
-	// lists is every list of methods by the variable it is built in, as it
-	// stands at the end of each run of lines building it.
-	lists map[string][][]string
-	// patches is each list `roster role patch` gives the install's role.
-	patches [][]string
+	// lists is every list of methods for a key, as it stands at the end of
+	// the lines building it.
+	lists [][]string
 	// installs and keys are the `app install` and `key add` commands, with the
 	// line after where one goes on (`\`).
 	installs, keys []string
 }
 
 func readSteps(doc string) steps {
-	out := steps{lists: map[string][][]string{}}
+	out := steps{}
 	unquote := strings.NewReplacer(`'`, "", `"`, "")
-	vars := map[string][]string{}
-	last := ""
 	lines := strings.Split(doc, "\n")
 	for i, line := range lines {
 		if m := listLine.FindStringSubmatch(line); m != nil {
-			name, from := m[1], m[3]
 			v := []string{}
-			if from != "" {
-				v = append(v, vars[from]...)
-			}
-			for _, s := range strings.Split(unquote.Replace(m[4]), ",") {
+			for _, s := range strings.Split(unquote.Replace(m[2]), ",") {
 				if s = strings.TrimSpace(s); s != "" {
 					v = append(v, s)
 				}
 			}
-			vars[name] = v
-			if from == name && last == name {
-				ls := out.lists[name]
-				ls[len(ls)-1] = v
+			if n := len(out.lists); m[1] != "" && n > 0 {
+				out.lists[n-1] = append(out.lists[n-1], v...)
 			} else {
-				out.lists[name] = append(out.lists[name], v)
+				out.lists = append(out.lists, v)
 			}
-			last = name
 			continue
 		}
-		last = ""
 		whole := line
 		if strings.HasSuffix(strings.TrimSpace(line), `\`) && i+1 < len(lines) {
 			whole += " " + lines[i+1]
@@ -119,14 +111,6 @@ func readSteps(doc string) steps {
 			out.installs = append(out.installs, whole)
 		case strings.Contains(line, "key add --") && strings.Contains(whole, "--holder loft"):
 			out.keys = append(out.keys, whole)
-		}
-		if m := patchLine.FindStringSubmatch(line); m != nil {
-			var v struct {
-				Methods []string `json:"methods"`
-			}
-			if err := json.Unmarshal([]byte(m[1]), &v); err == nil {
-				out.patches = append(out.patches, v.Methods)
-			}
 		}
 	}
 	return out
