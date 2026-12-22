@@ -321,6 +321,12 @@ go run ./cmd/loft config env    # every variable this can be told through
 cd ts && npm install && npm run build   # or `npm run dev` on :5173, proxied to :8080
 ```
 
+`server.tls` is both listeners', gRPC's and the browser's: with a certificate
+the HTTP port answers TLS alone, health checks included, and with a client CA
+it asks a browser for a certificate too (`docs/dev/security.md`). Empty, which
+is what `deploy/` has behind its proxies, both are plaintext. The operator's
+entry point reads none of it.
+
 `init` puts up the roster tenant `auth.roster.tenant` names -- `loft`
 unless it names another -- as the workspace, and prints the owner's
 password; everybody `--demo` makes signs in with `demo1234`. Delete `data/` to start over -- and when the epoch has moved,

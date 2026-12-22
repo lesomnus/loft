@@ -912,6 +912,11 @@ func (s *Server) Serve(ctx context.Context, c Config, l net.Listener) error {
 // It is the **same** `g`: a page reaches the handlers a gRPC client reaches,
 // through the interceptors a gRPC client goes through, behind the same wall.
 // There is no second stack here for a rule to be missing from.
+//
+// And it is on the same TLS as the gRPC listener (`server.tls`): with a
+// certificate it speaks TLS and nothing else, and with a client CA it asks for
+// a certificate of it, or takes one (`client_cert_optional`). With neither it
+// is plaintext, which is what a proxy that ends TLS in front calls.
 func (s *Server) serveHttp(ctx context.Context, c Config, g *grpc.Server) (func(), error) {
 	if !c.Server.Http.Serves() {
 		return func() {}, nil
@@ -932,14 +937,30 @@ func (s *Server) serveHttp(ctx context.Context, c Config, g *grpc.Server) (func(
 		return nil, err
 	}
 
+	// Resolved before the port is opened: a certificate that cannot be read is
+	// a server that must not start, on this listener as on the other.
+	tlsConfig, err := c.Server.Tls.Server()
+	if err != nil {
+		return nil, err
+	}
+
 	l, err := net.Listen("tcp", c.Server.Http.Addr)
 	if err != nil {
 		return nil, err
 	}
 
 	srv := httpServer(ctx, front)
+	srv.TLSConfig = tlsConfig
 	go func() {
-		if err := srv.Serve(l); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		var err error
+		if tlsConfig != nil {
+			// ServeTLS says HTTP/2 to a client that speaks it, beside wrapping
+			// the listener. The pair is in TLSConfig, so no file is named.
+			err = srv.ServeTLS(l, "", "")
+		} else {
+			err = srv.Serve(l)
+		}
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.From(ctx).ErrorContext(ctx, "http", slog.Any("err", err))
 		}
 	}()
