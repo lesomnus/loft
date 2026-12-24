@@ -115,9 +115,10 @@ var Trail = []string{"audit", "archived", "access", "rowseal", "owed"}
 // session, a browser's or a terminal's, is the deployment's record of a
 // sign-in; a failed sign-in is an address's, before anybody is anybody; what
 // the search index has yet to hear of is the deployment's work, which a purge
-// adds to rather than takes from; and so is what levyan is to be told of who
-// pays, which outlives the workspace it is about (design 7.6).
-var Shared = []string{"session", "clilogin", "signinfailure", "searchstale", "levyannotice"}
+// adds to rather than takes from; so is what levyan is to be told of who
+// pays, which outlives the workspace it is about (design 7.6); and which payday
+// migrated the database is the database's one row (payday's `StoreMark`).
+var Shared = []string{"session", "clilogin", "signinfailure", "searchstale", "levyannotice", "storemark"}
 
 // Tables is every table a tenant has rows in, each before every table it
 // points at, so that deleting in this order leaves no reference dangling. The

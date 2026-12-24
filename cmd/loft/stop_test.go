@@ -26,7 +26,7 @@ func TestLoftStopsWhenItIsToldTo(t *testing.T) {
 				"server": map[string]any{"addr": "127.0.0.1:0", "http": map[string]any{"addr": addr, "allow_web": true}},
 			}, "serve")
 
-			v := p.Signalled(t, sig, cmd.StopLimit)
+			v := p.Signalled(t, sig, cmd.Stop.Total())
 			x.True(v.Exited(), "it died of the signal: %v\n%s", v.Signal(), p.Said())
 			x.Zero(v.ExitStatus(), p.Said())
 			x.Equal(1, strings.Count(p.Said(), "stopping: what is being answered"), "the log says once that a stop began\n%s", p.Said())

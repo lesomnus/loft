@@ -279,6 +279,7 @@ var Withheld = map[string]string{
 	"levyannotice":  "the deployment's: what levyan was told, and is to be told, of who pays for a workspace",
 	"entitlement":   "the copy of what levyan grants it, which levyan says again to a deployment it is restored into",
 	"outbox":        "the deployment's queue of what changed",
+	"storemark":     "the database's: which payday last migrated it",
 	"treelock":      "the deployment's bookkeeping",
 	"tagcounter":    "the deployment's bookkeeping: the last number made up for each prefix of tag, which a restored workspace counts again from its tags",
 	"legalhold":     "the operator's",

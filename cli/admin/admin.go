@@ -18,6 +18,7 @@ import (
 
 	"github.com/lesomnus/otx/log"
 	"github.com/lesomnus/payday/pdcmd"
+	"github.com/lesomnus/payday/serve"
 	"github.com/lesomnus/xli"
 	"github.com/lesomnus/xli/cfg"
 	"github.com/lesomnus/xli/flg"
@@ -75,7 +76,7 @@ func newCmdServe(c *cmd.Config) *xli.Command {
 			if err != nil {
 				return err
 			}
-			defer s.CloseWithin(ctx)
+			defer cmd.Stop.Close(ctx, s.Close)
 
 			g, err := admin.Routes{S: s, C: *c, Operators: ops}.Grpc(ctx)
 			if err != nil {
@@ -94,7 +95,10 @@ func newCmdServe(c *cmd.Config) *xli.Command {
 			// answered, or cut: what is closed below is what that is answered
 			// with. Nothing waits to be written after it -- every read's row is
 			// written before its answer leaves here (`admin.Routes.Grpc`).
-			if err := cmd.ServeHttpUntil(ctx, serving(ctx, h), l, g); err != nil {
+			if err := cmd.Stop.Serve(ctx, serve.Plane{
+				Grpc: g,
+				Http: []serve.Http{{Server: serving(ctx, h), On: []net.Listener{l}}},
+			}); err != nil {
 				return err
 			}
 			return next(ctx)

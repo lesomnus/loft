@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/lesomnus/payday/pdtest"
+	"github.com/lesomnus/payday/serve"
 	"github.com/stretchr/testify/require"
 
 	app "github.com/lesomnus/loft"
@@ -119,7 +120,7 @@ func (d *door) stopped(t *testing.T) {
 	select {
 	case err := <-d.ended:
 		require.NoError(t, err, "a stop that was asked for is not a failure")
-	case <-time.After(cmd.StopLimit + 2*time.Second):
+	case <-time.After(cmd.Stop.Total() + 2*time.Second):
 		require.FailNow(t, "the entry point was told to stop, and takes longer than it says it does")
 	}
 }
@@ -147,7 +148,7 @@ func TestACallTheEntryPointIsAnsweringWhenItStopsIsAnswered(t *testing.T) {
 	res.Body.Close()
 
 	d.stop()
-	x.Eventually(func() bool { return !d.listens() }, cmd.ShutdownGrace/2, 5*time.Millisecond, "the entry point goes on taking connections")
+	x.Eventually(func() bool { return !d.listens() }, serve.ShutdownGrace/2, 5*time.Millisecond, "the entry point goes on taking connections")
 	select {
 	case err := <-d.ended:
 		x.FailNow("the command returned with a call unanswered", "%v", err)
@@ -192,9 +193,9 @@ func TestTheEntryPointStopsWithAStreamOpen(t *testing.T) {
 	began := time.Now()
 	d.stop()
 	d.stopped(t)
-	x.GreaterOrEqual(time.Since(began), cmd.ShutdownGrace, "the stream was not given the grace, or was never open")
+	x.GreaterOrEqual(time.Since(began), serve.ShutdownGrace, "the stream was not given the grace, or was never open")
 
-	x.NoError(c.SetReadDeadline(time.Now().Add(cmd.ShutdownGrace)))
+	x.NoError(c.SetReadDeadline(time.Now().Add(serve.ShutdownGrace)))
 	_, err = io.Copy(io.Discard, c)
 	x.NotErrorIs(err, os.ErrDeadlineExceeded, "the command returned and left the stream open")
 }

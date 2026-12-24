@@ -15,6 +15,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	app "github.com/lesomnus/loft"
+	"github.com/lesomnus/loft/cmd"
 	"github.com/lesomnus/loft/server/operator"
 	"github.com/lesomnus/loft/server/pd"
 )
@@ -37,7 +38,7 @@ func (a Routes) Grpc(ctx context.Context, opts ...grpc.ServerOption) (*grpc.Serv
 		WithUnary(mayUnary).
 		WithStream(mayStream)
 
-	g := grpc.NewServer(append(opts, chain.ServerOptions()...)...)
+	g := cmd.Stop.NewServer(append(opts, chain.ServerOptions()...)...)
 	app.RegisterTenantServiceServer(g, tenants{a: a})
 	app.RegisterTenantContractServiceServer(g, contracts{a: a})
 	app.RegisterLegalHoldServiceServer(g, holds{a: a})

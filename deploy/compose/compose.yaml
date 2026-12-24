@@ -51,7 +51,7 @@ x-loft: &loft
   restart: unless-stopped
   # How long `docker stop` waits before it kills, where it would wait ten
   # seconds. Told to stop, Loft is gone at once with nothing open, five seconds
-  # later with a page open, and after fifteen at the worst (`cmd.StopLimit`):
+  # later with a page open, and after fifteen at the worst (`cmd.Stop.Total()`):
   # five for what it is answering, one for what it then cut, two for the access
   # record, six to give back what it opened (a roster in this process, which
   # this deployment has not, writes its own record in five of them), and one for

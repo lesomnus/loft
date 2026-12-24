@@ -44,7 +44,10 @@ var internal = []string{"session", "cli-login", "tree-lock"}
 // mount puts the schema's commands on `root`, beside what it holds already,
 // and refuses a word that would answer two (pdcmd's Mount).
 func mount(root *xli.Command) error {
-	t := pdcmd.NewIn(remote{}, "loft")
+	t, err := pdcmd.NewIn(remote{}, "loft")
+	if err != nil {
+		return err
+	}
 	// What each command calls, by its path: what says whether it is the
 	// operator's alone ([operatorOnly]).
 	calls := map[string][]string{}

@@ -10,6 +10,7 @@ import (
 
 	"github.com/goccy/go-yaml"
 	"github.com/lesomnus/otx/log"
+	"github.com/lesomnus/payday/serve"
 	"github.com/stretchr/testify/require"
 	collectorlogspb "go.opentelemetry.io/proto/otlp/collector/logs/v1"
 	"google.golang.org/grpc"
@@ -140,7 +141,7 @@ func TestACollectorThatDoesNotAnswerHoldsNoStop(t *testing.T) {
 
 	began := time.Now()
 	done()
-	x.Less(time.Since(began), cmd.TelemetryGrace+2*time.Second, "the stop waits on a collector that does not answer")
+	x.Less(time.Since(began), serve.TelemetryGrace+2*time.Second, "the stop waits on a collector that does not answer")
 }
 
 // sendingLogs is a deployment whose log goes to the collector at `addr`.
@@ -191,5 +192,5 @@ providers:
 
 	began := time.Now()
 	done()
-	x.Less(time.Since(began), cmd.TelemetryGrace+2*time.Second, "the exit waited on the collector")
+	x.Less(time.Since(began), serve.TelemetryGrace+2*time.Second, "the exit waited on the collector")
 }

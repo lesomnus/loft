@@ -68,7 +68,7 @@ resources:
    - `auth.roster`: roster의 주소, 섬기는 테넌트(`tenant`), roster 화면의 주소(`console_url`). 아래 12.
    - `app.trusted_proxies`: 인그레스 컨트롤러의 주소입니다(아래 5).
    - `app.mail`, `audit.by`: 정해지는 대로 넣습니다(loft#35).
-   - 감사 기록의 보존 기간(`audit.retain`, `audit.by`)이 하나도 없으면 보존 패스가 돌지 않아 체크포인트도 남지 않습니다. 지우지 않는 기간이라도 하나 둡니다(`docs/runbook/restore.md`).
+   - 감사 기록의 보존 기간(`audit.retain`, `audit.by`)이 하나도 없어도 `audit.archive` 나 `audit.digest.key` 가 있으면 보존 패스가 돌고, 보관소가 있으면 체크포인트가 남습니다. 기간이 없으면 오래되었다는 까닭으로 DB에서 나가는 행은 없습니다(`docs/runbook/restore.md`).
 4. **인그레스.** 호스트, TLS(cert-manager 등), 백엔드 `loft:8080`을 정합니다.
    - 실시간 화면(watch)은 끝나지 않는 응답입니다. 그래서 프록시가 응답을 모아 두거나 일찍 끊으면 안 됩니다.
    - ingress-nginx라면 `nginx.ingress.kubernetes.io/proxy-buffering: "off"`를 주고 `proxy-read-timeout`을 길게 잡습니다.

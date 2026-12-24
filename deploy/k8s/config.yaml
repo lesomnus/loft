@@ -172,9 +172,9 @@ audit:
 
   # How long a row stays in the database and the archive. Nothing moves or
   # goes until this says so, and the number is the regime's, not a default's
-  # (`loft.yaml` at the root says why). Until some window is set no pass
-  # runs, and so no checkpoint is taken either: the archive and the
-  # checkpoints above wait for it (`docs/runbook/restore.md`).
+  # (`loft.yaml` at the root says why). A pass runs without one, for the
+  # archive and the digest's key above: it checks the archive, pays the
+  # erasures owed and takes a checkpoint, and moves nothing by its age.
   #
   # The access record is the one kind whose regime is known (loft#136): PIPA's
   # safety measures keep one two years for a processor of fifty thousand
