@@ -903,12 +903,16 @@ func (b0 AccessListResponse_builder) Build() *AccessListResponse {
 	return m0
 }
 
+// AccessFilter is one thing a list of Accesss is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type AccessFilter struct {
 	state                    protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_ActorId       []byte                 `protobuf:"bytes,1,opt,name=actor_id,json=actorId"`
+	xxx_hidden_ActorId       []byte                 `protobuf:"bytes,8,opt,name=actor_id,json=actorId"`
 	xxx_hidden_TenantId      []byte                 `protobuf:"bytes,2,opt,name=tenant_id,json=tenantId"`
-	xxx_hidden_ActorTenantId []byte                 `protobuf:"bytes,3,opt,name=actor_tenant_id,json=actorTenantId"`
-	xxx_hidden_Kind          *string                `protobuf:"bytes,4,opt,name=kind"`
+	xxx_hidden_ActorTenantId []byte                 `protobuf:"bytes,16,opt,name=actor_tenant_id,json=actorTenantId"`
+	xxx_hidden_Kind          *string                `protobuf:"bytes,11,opt,name=kind"`
 	XXX_raceDetectHookData   protoimpl.RaceDetectHookData
 	XXX_presence             [1]uint32
 	unknownFields            protoimpl.UnknownFields
@@ -1727,10 +1731,10 @@ const file_loft_payday_access_svc_g_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2\f.loft.AccessR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x9a\x01\n" +
 	"\fAccessFilter\x12!\n" +
-	"\bactor_id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\aactorId\x12#\n" +
+	"\bactor_id\x18\b \x01(\fB\x06\xea\x82\x16\x02\x10@R\aactorId\x12#\n" +
 	"\ttenant_id\x18\x02 \x01(\fB\x06\xea\x82\x16\x02\x10@R\btenantId\x12.\n" +
-	"\x0factor_tenant_id\x18\x03 \x01(\fB\x06\xea\x82\x16\x02\x10@R\ractorTenantId\x12\x12\n" +
-	"\x04kind\x18\x04 \x01(\tR\x04kind\"\x94\x02\n" +
+	"\x0factor_tenant_id\x18\x10 \x01(\fB\x06\xea\x82\x16\x02\x10@R\ractorTenantId\x12\x12\n" +
+	"\x04kind\x18\v \x01(\tR\x04kind\"\x94\x02\n" +
 	"\x13AccessReviewRequest\x127\n" +
 	"\tdate_from\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\bdateFrom\x123\n" +
 	"\adate_to\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x06dateTo\x12\x1b\n" +

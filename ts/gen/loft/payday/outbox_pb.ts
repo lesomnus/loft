@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file loft/payday/outbox.proto.
  */
 export const file_loft_payday_outbox: GenFile = /*@__PURE__*/
-  fileDesc("Chhsb2Z0L3BheWRheS9vdXRib3gucHJvdG8SBGxvZnQixQIKBk91dGJveBIXCgJpZBgBIAEoDEIL6oIWBxBAKAGCAQASGQoJdGVuYW50X2lkGAIgASgMQgbqghYCEEASGAoIYWN0b3JfaWQYCCABKAxCBuqCFgIQQBIOCgZtZXRob2QYCSABKAkSCgoCYnkYCiABKAkSGQoJb2JqZWN0X2lkGAsgASgMQgbqghYCEEASDQoFcGF0Y2gYDCABKAwSOwoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIJ6oIWBUABggEAEhUKBWV2ZW50GBAgASgMQgbqghYCOAESFgoGcm91dGVzGBEgASgMQgbqghYCOAESFgoGc2lnbmFsGBIgASgMQgbqghYCOAE6I8r8FREaDxIFcXVldWUaBgoCaWQQAYq7FgoIBEICCgBIBCoAQh9aGGdpdGh1Yi5jb20vbGVzb21udXMvbG9mdJIDAggCYghlZGl0aW9uc3DoBw", [file_google_protobuf_timestamp, file_orm, file_payday]);
+  fileDesc("Chhsb2Z0L3BheWRheS9vdXRib3gucHJvdG8SBGxvZnQitAIKBk91dGJveBIXCgJpZBgBIAEoDEIL6oIWBxBAKAGCAQASGQoJdGVuYW50X2lkGAIgASgMQgbqghYCEEASGAoIYWN0b3JfaWQYCCABKAxCBuqCFgIQQBIOCgZtZXRob2QYCSABKAkSCgoCYnkYCiABKAkSGQoJb2JqZWN0X2lkGAsgASgMQgbqghYCEEASDQoFcGF0Y2gYDCABKAwSOwoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIJ6oIWBUABggEAEhUKBWV2ZW50GBAgASgMQgbqghYCOAESFgoGcm91dGVzGBEgASgMQgbqghYCOAESFgoGc2lnbmFsGBIgASgMQgbqghYCOAE6Esr8FQCKuxYKCARCAgoASAQqAEIfWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnSSAwIIAmIIZWRpdGlvbnNw6Ac", [file_google_protobuf_timestamp, file_orm, file_payday]);
 
 /**
  * Outbox is a write that has to be published even if this process does not
@@ -126,16 +126,22 @@ export type Outbox = Message<"loft.Outbox"> & {
   dateCreated?: Timestamp | undefined;
 
   /**
-   * Packed WatchEvent, absent on legacy key-only entries. Contains public data.
+   * A row is one of two kinds, by which recorder the app installed. The
+   * resource recorder (`pd.ResourceRecorder`) writes the change here as a
+   * packed `payday.WatchEvent`, whose data is public: what a caller may be sent
+   * is in the row. The outbox recorder (`pd.OutboxRecorder`) leaves it NULL:
+   * the row says which row changed, and a subscriber reads it to see how.
    *
    * @generated from field: bytes event = 16;
    */
   event: Uint8Array;
 
   /**
-   * Internal routing metadata captured with the write. Absent routes on old
-   * rows mean unknown scope and must use broad delivery. Signal carries only
-   * invalidation metadata, never request credentials or mutation patches.
+   * Internal routing metadata captured with the write, on both kinds. No
+   * routes -- NULL, or JSON's `null` -- is a write whose scope is not known,
+   * and is delivered to every subscription; an empty list is one that has none.
+   * Signal carries only invalidation metadata, never request credentials or
+   * mutation patches.
    *
    * @generated from field: bytes routes = 17;
    */

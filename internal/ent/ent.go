@@ -91,6 +91,8 @@ import (
 
 	entstockmovement "github.com/lesomnus/loft/internal/ent/stockmovement"
 
+	entstoremark "github.com/lesomnus/loft/internal/ent/storemark"
+
 	enttagcounter "github.com/lesomnus/loft/internal/ent/tagcounter"
 
 	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
@@ -199,6 +201,7 @@ func checkColumn(t, c string) error {
 			entstewardship.Table:     entstewardship.ValidColumn,
 			entstock.Table:           entstock.ValidColumn,
 			entstockmovement.Table:   entstockmovement.ValidColumn,
+			entstoremark.Table:       entstoremark.ValidColumn,
 			enttagcounter.Table:      enttagcounter.ValidColumn,
 			enttenant.Table:          enttenant.ValidColumn,
 			enttenantcontract.Table:  enttenantcontract.ValidColumn,

@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file loft/payday/audit_svc.g.proto.
  */
 export const file_loft_payday_audit_svc_g: GenFile = /*@__PURE__*/
-  fileDesc("Ch1sb2Z0L3BheWRheS9hdWRpdF9zdmMuZy5wcm90bxIEbG9mdCKFBAoPQXVkaXRBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEASHgoJdGVuYW50X2lkGAIgASgMQguqAQIIAuqCFgIQQBIdCghhY3Rvcl9pZBgIIAEoDEILqgECCALqghYCEEASGQoJY2FsbGVyX2lkGBcgASgMQgbqghYCEEASIAoQY2FsbGVyX3RlbmFudF9pZBgYIAEoDEIG6oIWAhBAEhAKCHByZXNlbmNlGBkgASgJEg4KBnJlYXNvbhgaIAEoCRIXCgh0cmFjZV9pZBgJIAEoDEIFqgECCAISFQoGYWN0aW9uGAogASgJQgWqAQIIAhIeCglvYmplY3RfaWQYCyABKAxCC6oBAggC6oIWAhBAEhQKBXBhdGNoGAwgASgMQgWqAQIIAhIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiQKD2FjdG9yX3RlbmFudF9pZBgQIAEoDEILqgECCALqghYCEEASFAoFdmFsdWUYESABKAxCBaoBAggCEiUKFWNvdW50ZXJwYXJ0X3RlbmFudF9pZBgSIAEoDEIG6oIWAhBAEg4KBmRvbWFpbhgTIAEoDRIOCgZmaWVsZHMYFCADKA0SDgoGZGlnZXN0GBUgASgMEhUKDWRpZ2VzdF9maWVsZHMYFiADKA0iUQoPQXVkaXRHZXRSZXF1ZXN0EhsKA3JlZhgBIAEoCzIOLmxvZnQuQXVkaXRSZWYSIQoGc2VsZWN0GAIgASgLMhEubG9mdC5BdWRpdFNlbGVjdCInCghBdWRpdFJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5IvYCCgtBdWRpdFNlbGVjdBILCgNhbGwYASABKAgSEQoJdGVuYW50X2lkGAIgASgIEhAKCGFjdG9yX2lkGAggASgIEhEKCWNhbGxlcl9pZBgXIAEoCBIYChBjYWxsZXJfdGVuYW50X2lkGBggASgIEhAKCHByZXNlbmNlGBkgASgIEg4KBnJlYXNvbhgaIAEoCBIQCgh0cmFjZV9pZBgJIAEoCBIOCgZhY3Rpb24YCiABKAgSEQoJb2JqZWN0X2lkGAsgASgIEg0KBXBhdGNoGAwgASgIEhQKDGRhdGVfY3JlYXRlZBgPIAEoCBIXCg9hY3Rvcl90ZW5hbnRfaWQYECABKAgSDQoFdmFsdWUYESABKAgSHQoVY291bnRlcnBhcnRfdGVuYW50X2lkGBIgASgIEg4KBmRvbWFpbhgTIAEoCBIOCgZmaWVsZHMYFCABKAgSDgoGZGlnZXN0GBUgASgIEhUKDWRpZ2VzdF9maWVsZHMYFiABKAginAEKEEF1ZGl0TGlzdFJlcXVlc3QSIgoHZmlsdGVycxgBIAMoCzIRLmxvZnQuQXVkaXRGaWx0ZXISEwoEc2l6ZRgCIAEoBUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCEhYKB3JldmVyc2UYBCABKAhCBaoBAggCEiEKBnNlbGVjdBgGIAEoCzIRLmxvZnQuQXVkaXRTZWxlY3QiRAoRQXVkaXRMaXN0UmVzcG9uc2USGgoFaXRlbXMYASADKAsyCy5sb2Z0LkF1ZGl0EhMKBG5leHQYAiABKAlCBaoBAggCIuMCCgtBdWRpdEZpbHRlchIZCglvYmplY3RfaWQYASABKAxCBuqCFgIQQBIYCghhY3Rvcl9pZBgCIAEoDEIG6oIWAhBAEhkKCXRlbmFudF9pZBgDIAEoDEIG6oIWAhBAEh8KD2FjdG9yX3RlbmFudF9pZBgEIAEoDEIG6oIWAhBAEiUKFWNvdW50ZXJwYXJ0X3RlbmFudF9pZBgFIAEoDEIG6oIWAhBAEg4KBmFjdGlvbhgGIAEoCRIOCgZkb21haW4YByABKA0SEAoIdHJhY2VfaWQYCCABKAwSGQoJY2FsbGVyX2lkGAkgASgMQgbqghYCEEASNgoRZGF0ZV9jcmVhdGVkX2Zyb20YhgggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI3ChJkYXRlX2NyZWF0ZWRfdW50aWwYhwggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCI/ChJBdWRpdFJlY2VudFJlcXVlc3QSEwoEc2l6ZRgBIAEoDUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCIkYKE0F1ZGl0UmVjZW50UmVzcG9uc2USGgoFaXRlbXMYASADKAsyCy5sb2Z0LkF1ZGl0EhMKBG5leHQYAiABKAlCBaoBAggCMtwBCgxBdWRpdFNlcnZpY2USKQoDQWRkEhUubG9mdC5BdWRpdEFkZFJlcXVlc3QaCy5sb2Z0LkF1ZGl0EikKA0dldBIVLmxvZnQuQXVkaXRHZXRSZXF1ZXN0GgsubG9mdC5BdWRpdBI3CgRMaXN0EhYubG9mdC5BdWRpdExpc3RSZXF1ZXN0GhcubG9mdC5BdWRpdExpc3RSZXNwb25zZRI9CgZSZWNlbnQSGC5sb2Z0LkF1ZGl0UmVjZW50UmVxdWVzdBoZLmxvZnQuQXVkaXRSZWNlbnRSZXNwb25zZUIaWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnRiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_loft_payday_audit, file_orm]);
+  fileDesc("Ch1sb2Z0L3BheWRheS9hdWRpdF9zdmMuZy5wcm90bxIEbG9mdCKFBAoPQXVkaXRBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEASHgoJdGVuYW50X2lkGAIgASgMQguqAQIIAuqCFgIQQBIdCghhY3Rvcl9pZBgIIAEoDEILqgECCALqghYCEEASGQoJY2FsbGVyX2lkGBcgASgMQgbqghYCEEASIAoQY2FsbGVyX3RlbmFudF9pZBgYIAEoDEIG6oIWAhBAEhAKCHByZXNlbmNlGBkgASgJEg4KBnJlYXNvbhgaIAEoCRIXCgh0cmFjZV9pZBgJIAEoDEIFqgECCAISFQoGYWN0aW9uGAogASgJQgWqAQIIAhIeCglvYmplY3RfaWQYCyABKAxCC6oBAggC6oIWAhBAEhQKBXBhdGNoGAwgASgMQgWqAQIIAhIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiQKD2FjdG9yX3RlbmFudF9pZBgQIAEoDEILqgECCALqghYCEEASFAoFdmFsdWUYESABKAxCBaoBAggCEiUKFWNvdW50ZXJwYXJ0X3RlbmFudF9pZBgSIAEoDEIG6oIWAhBAEg4KBmRvbWFpbhgTIAEoDRIOCgZmaWVsZHMYFCADKA0SDgoGZGlnZXN0GBUgASgMEhUKDWRpZ2VzdF9maWVsZHMYFiADKA0iUQoPQXVkaXRHZXRSZXF1ZXN0EhsKA3JlZhgBIAEoCzIOLmxvZnQuQXVkaXRSZWYSIQoGc2VsZWN0GAIgASgLMhEubG9mdC5BdWRpdFNlbGVjdCInCghBdWRpdFJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASABCBQoDa2V5IvYCCgtBdWRpdFNlbGVjdBILCgNhbGwYASABKAgSEQoJdGVuYW50X2lkGAIgASgIEhAKCGFjdG9yX2lkGAggASgIEhEKCWNhbGxlcl9pZBgXIAEoCBIYChBjYWxsZXJfdGVuYW50X2lkGBggASgIEhAKCHByZXNlbmNlGBkgASgIEg4KBnJlYXNvbhgaIAEoCBIQCgh0cmFjZV9pZBgJIAEoCBIOCgZhY3Rpb24YCiABKAgSEQoJb2JqZWN0X2lkGAsgASgIEg0KBXBhdGNoGAwgASgIEhQKDGRhdGVfY3JlYXRlZBgPIAEoCBIXCg9hY3Rvcl90ZW5hbnRfaWQYECABKAgSDQoFdmFsdWUYESABKAgSHQoVY291bnRlcnBhcnRfdGVuYW50X2lkGBIgASgIEg4KBmRvbWFpbhgTIAEoCBIOCgZmaWVsZHMYFCABKAgSDgoGZGlnZXN0GBUgASgIEhUKDWRpZ2VzdF9maWVsZHMYFiABKAginAEKEEF1ZGl0TGlzdFJlcXVlc3QSIgoHZmlsdGVycxgBIAMoCzIRLmxvZnQuQXVkaXRGaWx0ZXISEwoEc2l6ZRgCIAEoBUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCEhYKB3JldmVyc2UYBCABKAhCBaoBAggCEiEKBnNlbGVjdBgGIAEoCzIRLmxvZnQuQXVkaXRTZWxlY3QiRAoRQXVkaXRMaXN0UmVzcG9uc2USGgoFaXRlbXMYASADKAsyCy5sb2Z0LkF1ZGl0EhMKBG5leHQYAiABKAlCBaoBAggCIuMCCgtBdWRpdEZpbHRlchIZCglvYmplY3RfaWQYCyABKAxCBuqCFgIQQBIYCghhY3Rvcl9pZBgIIAEoDEIG6oIWAhBAEhkKCXRlbmFudF9pZBgCIAEoDEIG6oIWAhBAEh8KD2FjdG9yX3RlbmFudF9pZBgQIAEoDEIG6oIWAhBAEiUKFWNvdW50ZXJwYXJ0X3RlbmFudF9pZBgSIAEoDEIG6oIWAhBAEg4KBmFjdGlvbhgKIAEoCRIOCgZkb21haW4YEyABKA0SEAoIdHJhY2VfaWQYCSABKAwSGQoJY2FsbGVyX2lkGBcgASgMQgbqghYCEEASNgoRZGF0ZV9jcmVhdGVkX2Zyb20YhgggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI3ChJkYXRlX2NyZWF0ZWRfdW50aWwYhwggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCI/ChJBdWRpdFJlY2VudFJlcXVlc3QSEwoEc2l6ZRgBIAEoDUIFqgECCAISFAoFYWZ0ZXIYAyABKAlCBaoBAggCIkYKE0F1ZGl0UmVjZW50UmVzcG9uc2USGgoFaXRlbXMYASADKAsyCy5sb2Z0LkF1ZGl0EhMKBG5leHQYAiABKAlCBaoBAggCMtwBCgxBdWRpdFNlcnZpY2USKQoDQWRkEhUubG9mdC5BdWRpdEFkZFJlcXVlc3QaCy5sb2Z0LkF1ZGl0EikKA0dldBIVLmxvZnQuQXVkaXRHZXRSZXF1ZXN0GgsubG9mdC5BdWRpdBI3CgRMaXN0EhYubG9mdC5BdWRpdExpc3RSZXF1ZXN0GhcubG9mdC5BdWRpdExpc3RSZXNwb25zZRI9CgZSZWNlbnQSGC5sb2Z0LkF1ZGl0UmVjZW50UmVxdWVzdBoZLmxvZnQuQXVkaXRSZWNlbnRSZXNwb25zZUIaWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnRiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_loft_payday_audit, file_orm]);
 
 /**
  * @generated from message loft.AuditAddRequest
@@ -370,51 +370,56 @@ export const AuditListResponseSchema: GenMessage<AuditListResponse> = /*@__PURE_
   messageDesc(file_loft_payday_audit_svc_g, 5);
 
 /**
+ * AuditFilter is one thing a list of Audits is asked for: the rows
+ * that all it says is true of. A field compared for equality has the number
+ * of the entity's own field, `ref` that of the key, and the two that bound a
+ * field numbered n are 1000 + 2n and 1001 + 2n.
+ *
  * @generated from message loft.AuditFilter
  */
 export type AuditFilter = Message<"loft.AuditFilter"> & {
   /**
-   * @generated from field: bytes object_id = 1;
+   * @generated from field: bytes object_id = 11;
    */
   objectId: Uint8Array;
 
   /**
-   * @generated from field: bytes actor_id = 2;
+   * @generated from field: bytes actor_id = 8;
    */
   actorId: Uint8Array;
 
   /**
-   * @generated from field: bytes tenant_id = 3;
+   * @generated from field: bytes tenant_id = 2;
    */
   tenantId: Uint8Array;
 
   /**
-   * @generated from field: bytes actor_tenant_id = 4;
+   * @generated from field: bytes actor_tenant_id = 16;
    */
   actorTenantId: Uint8Array;
 
   /**
-   * @generated from field: bytes counterpart_tenant_id = 5;
+   * @generated from field: bytes counterpart_tenant_id = 18;
    */
   counterpartTenantId: Uint8Array;
 
   /**
-   * @generated from field: string action = 6;
+   * @generated from field: string action = 10;
    */
   action: string;
 
   /**
-   * @generated from field: uint32 domain = 7;
+   * @generated from field: uint32 domain = 19;
    */
   domain: number;
 
   /**
-   * @generated from field: bytes trace_id = 8;
+   * @generated from field: bytes trace_id = 9;
    */
   traceId: Uint8Array;
 
   /**
-   * @generated from field: bytes caller_id = 9;
+   * @generated from field: bytes caller_id = 23;
    */
   callerId: Uint8Array;
 

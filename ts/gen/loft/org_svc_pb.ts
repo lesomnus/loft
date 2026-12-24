@@ -23,7 +23,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file loft/org_svc.g.proto.
  */
 export const file_loft_org_svc_g: GenFile = /*@__PURE__*/
-  fileDesc("ChRsb2Z0L29yZ19zdmMuZy5wcm90bxIEbG9mdCKWAwoPUGFydHlBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEASHwoGdGVuYW50GAIgASgLMg8ubG9mdC5UZW5hbnRSZWYSEwoEbmFtZRgFIAEoCUIFqgECCAISEwoEZGVzYxgGIAEoCUIFqgECCAISMQoGbGFiZWxzGAcgAygLMiEubG9mdC5QYXJ0eUFkZFJlcXVlc3QuTGFiZWxzRW50cnkSEwoEa2luZBgIIAEoCUIFqgECCAISGQoJcGFyZW50X2lkGAkgASgMQgbqghYCEEASHwoGaG9sZGVyGAogASgLMg8ubG9mdC5Ib2xkZXJSZWYSFAoFZW1haWwYCyABKAlCBaoBAggCEhQKBXBob25lGAwgASgJQgWqAQIIAhIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhMKBGNvZGUYECABKAlCBaoBAggCGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiUQoPUGFydHlHZXRSZXF1ZXN0EhsKA3JlZhgBIAEoCzIOLmxvZnQuUGFydHlSZWYSIQoGc2VsZWN0GAIgASgLMhEubG9mdC5QYXJ0eVNlbGVjdCJRCghQYXJ0eVJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASAASKAoGaG9sZGVyGAogASgLMhYubG9mdC5QYXJ0eVJlZkJ5SG9sZGVySABCBQoDa2V5IjMKEFBhcnR5UmVmQnlIb2xkZXISHwoGaG9sZGVyGAogASgLMg8ubG9mdC5Ib2xkZXJSZWYinAIKC1BhcnR5U2VsZWN0EgsKA2FsbBgBIAEoCBIiCgZ0ZW5hbnQYAiABKAsyEi5sb2Z0LlRlbmFudFNlbGVjdBIMCgRuYW1lGAUgASgIEgwKBGRlc2MYBiABKAgSDgoGbGFiZWxzGAcgASgIEgwKBGtpbmQYCCABKAgSEQoJcGFyZW50X2lkGAkgASgIEiIKBmhvbGRlchgKIAEoCzISLmxvZnQuSG9sZGVyU2VsZWN0Eg0KBWVtYWlsGAsgASgIEg0KBXBob25lGAwgASgIEhQKDGRhdGVfdXBkYXRlZBgNIAEoCBITCgtkYXRlX2VyYXNlZBgOIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgSDAoEY29kZRgQIAEoCCKhAwoRUGFydHlQYXRjaFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZhIMCgRuYW1lGAogASgJEgwKBGRlc2MYDCABKAkSMwoGbGFiZWxzGA4gAygLMiMubG9mdC5QYXJ0eVBhdGNoUmVxdWVzdC5MYWJlbHNFbnRyeRIMCgRraW5kGBAgASgJEhkKCXBhcmVudF9pZBgSIAEoDEIG6oIWAhBAEhYKDnBhcmVudF9pZF9udWxsGBMgASgIEh8KBmhvbGRlchgUIAEoCzIPLmxvZnQuSG9sZGVyUmVmEhMKC2hvbGRlcl9udWxsGBUgASgIEg0KBWVtYWlsGBYgASgJEg0KBXBob25lGBggASgJEjAKDGRhdGVfdXBkYXRlZBgaIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSZGF0ZV91cGRhdGVkX2ZvcmNlGBsgASgIEgwKBGNvZGUYICABKAkaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIkChJQYXJ0eUVyYXNlUmVzcG9uc2USDgoGZXJhc2VkGAEgASgIIpwBChBQYXJ0eUxpc3RSZXF1ZXN0EiIKB2ZpbHRlcnMYASADKAsyES5sb2Z0LlBhcnR5RmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAhIhCgZzZWxlY3QYBiABKAsyES5sb2Z0LlBhcnR5U2VsZWN0IkQKEVBhcnR5TGlzdFJlc3BvbnNlEhoKBWl0ZW1zGAEgAygLMgsubG9mdC5QYXJ0eRITCgRuZXh0GAIgASgJQgWqAQIIAiLSAQoLUGFydHlGaWx0ZXISGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZhIMCgRraW5kGAIgASgJEhkKCXBhcmVudF9pZBgDIAEoDEIG6oIWAhBAEh8KBmhvbGRlchgEIAEoCzIPLmxvZnQuSG9sZGVyUmVmEi0KBmxhYmVscxgFIAMoCzIdLmxvZnQuUGFydHlGaWx0ZXIuTGFiZWxzRW50cnkaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJVChFQYXJ0eVdhdGNoUmVxdWVzdBIiCgdmaWx0ZXJzGAEgAygLMhEubG9mdC5QYXJ0eUZpbHRlchIcCg1za2lwX3NuYXBzaG90GAIgASgIQgWqAQIIAiI5ChJQYXJ0eVdhdGNoUmVzcG9uc2USIwoFaXRlbXMYASADKAsyFC5sb2Z0LlBhcnR5V2F0Y2hJdGVtIk8KDlBhcnR5V2F0Y2hJdGVtEgoKAmlkGAEgASgMEhoKBXZhbHVlGAIgASgLMgsubG9mdC5QYXJ0eRIVCgZhY3Rpb24YAyABKAlCBaoBAggCIhAKDlBhcnR5TWVSZXF1ZXN0ItQCCg9QYXJ0eU1lUmVzcG9uc2USHAoGaG9sZGVyGAEgASgLMgwubG9mdC5Ib2xkZXISGgoFcGFydHkYAiABKAsyCy5sb2Z0LlBhcnR5EhwKBnRlbmFudBgDIAEoCzIMLmxvZnQuVGVuYW50Eg8KB21ldGhvZHMYESADKAkSGgoLYWNjb3VudF91cmwYCCABKAlCBaoBAggCEhoKC2NvbnNvbGVfdXJsGBAgASgJQgWqAQIIAhIXCgh0aW1lem9uZRgJIAEoCUIFqgECCAISFwoIY3VycmVuY3kYCiABKAlCBaoBAggCEhsKDHJlc3RvcmVfZGF5cxgLIAEoDUIFqgECCAISHQoOd29ya3NwYWNlX25hbWUYDSABKAlCBaoBAggCEhkKCnJlc3RyaWN0ZWQYDiABKAhCBaoBAggCEhcKCHJlYWRvbmx5GA8gASgIQgWqAQIIAiLMAgoSUGFydHlVcGRhdGVSZXF1ZXN0EhsKA3JlZhgBIAEoCzIOLmxvZnQuUGFydHlSZWYSEwoEbmFtZRgCIAEoCUIFqgECCAISEwoEZGVzYxgDIAEoCUIFqgECCAISEwoEa2luZBgEIAEoCUIFqgECCAISGAoJcGFyZW50X2lkGAUgASgMQgWqAQIIAhIaCgtwYXJlbnRfbnVsbBgGIAEoCEIFqgECCAISFAoFZW1haWwYByABKAlCBaoBAggCEhQKBXBob25lGAggASgJQgWqAQIIAhITCgRjb2RlGAkgASgJQgWqAQIIAhI0CgZsYWJlbHMYCiADKAsyJC5sb2Z0LlBhcnR5VXBkYXRlUmVxdWVzdC5MYWJlbHNFbnRyeRotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIjcKGFBhcnR5UHNldWRvbnltaXplUmVxdWVzdBIbCgNyZWYYASABKAsyDi5sb2Z0LlBhcnR5UmVmIlYKFlBhcnR5TGlua01lbWJlclJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZhIfCgZob2xkZXIYAiABKAsyDy5sb2Z0LkhvbGRlclJlZiI3ChhQYXJ0eVVubGlua01lbWJlclJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZiJnChJQYXJ0eVNlYXJjaFJlcXVlc3QSEAoBcRgBIAEoCUIFqgECCAISEwoEa2luZBgCIAEoCUIFqgECCAISEwoEc2l6ZRgDIAEoDUIFqgECCAISFQoGb2Zmc2V0GAQgASgNQgWqAQIIAiJHChNQYXJ0eVNlYXJjaFJlc3BvbnNlEhoKBWl0ZW1zGAEgAygLMgsubG9mdC5QYXJ0eRIUCgV0b3RhbBgCIAEoDUIFqgECCAIykwUKDFBhcnR5U2VydmljZRIpCgNBZGQSFS5sb2Z0LlBhcnR5QWRkUmVxdWVzdBoLLmxvZnQuUGFydHkSKQoDR2V0EhUubG9mdC5QYXJ0eUdldFJlcXVlc3QaCy5sb2Z0LlBhcnR5Ei0KBVBhdGNoEhcubG9mdC5QYXJ0eVBhdGNoUmVxdWVzdBoLLmxvZnQuUGFydHkSMQoFRXJhc2USDi5sb2Z0LlBhcnR5UmVmGhgubG9mdC5QYXJ0eUVyYXNlUmVzcG9uc2USNwoETGlzdBIWLmxvZnQuUGFydHlMaXN0UmVxdWVzdBoXLmxvZnQuUGFydHlMaXN0UmVzcG9uc2USPAoFV2F0Y2gSFy5sb2Z0LlBhcnR5V2F0Y2hSZXF1ZXN0GhgubG9mdC5QYXJ0eVdhdGNoUmVzcG9uc2UwARIxCgJNZRIULmxvZnQuUGFydHlNZVJlcXVlc3QaFS5sb2Z0LlBhcnR5TWVSZXNwb25zZRIvCgZVcGRhdGUSGC5sb2Z0LlBhcnR5VXBkYXRlUmVxdWVzdBoLLmxvZnQuUGFydHkSOwoMUHNldWRvbnltaXplEh4ubG9mdC5QYXJ0eVBzZXVkb255bWl6ZVJlcXVlc3QaCy5sb2Z0LlBhcnR5EjcKCkxpbmtNZW1iZXISHC5sb2Z0LlBhcnR5TGlua01lbWJlclJlcXVlc3QaCy5sb2Z0LlBhcnR5EjsKDFVubGlua01lbWJlchIeLmxvZnQuUGFydHlVbmxpbmtNZW1iZXJSZXF1ZXN0GgsubG9mdC5QYXJ0eRI9CgZTZWFyY2gSGC5sb2Z0LlBhcnR5U2VhcmNoUmVxdWVzdBoZLmxvZnQuUGFydHlTZWFyY2hSZXNwb25zZTIQCg5TZXNzaW9uU2VydmljZTIRCg9DbGlMb2dpblNlcnZpY2UyFgoUU2lnbkluRmFpbHVyZVNlcnZpY2VCGloYZ2l0aHViLmNvbS9sZXNvbW51cy9sb2Z0YghlZGl0aW9uc3DoBw", [file_google_protobuf_timestamp, file_loft_org, file_loft_payday_holder, file_loft_payday_holder_svc_g, file_loft_payday_tenant, file_loft_payday_tenant_svc_g, file_orm]);
+  fileDesc("ChRsb2Z0L29yZ19zdmMuZy5wcm90bxIEbG9mdCKWAwoPUGFydHlBZGRSZXF1ZXN0EhIKAmlkGAEgASgMQgbqghYCEEASHwoGdGVuYW50GAIgASgLMg8ubG9mdC5UZW5hbnRSZWYSEwoEbmFtZRgFIAEoCUIFqgECCAISEwoEZGVzYxgGIAEoCUIFqgECCAISMQoGbGFiZWxzGAcgAygLMiEubG9mdC5QYXJ0eUFkZFJlcXVlc3QuTGFiZWxzRW50cnkSEwoEa2luZBgIIAEoCUIFqgECCAISGQoJcGFyZW50X2lkGAkgASgMQgbqghYCEEASHwoGaG9sZGVyGAogASgLMg8ubG9mdC5Ib2xkZXJSZWYSFAoFZW1haWwYCyABKAlCBaoBAggCEhQKBXBob25lGAwgASgJQgWqAQIIAhIwCgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhMKBGNvZGUYECABKAlCBaoBAggCGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiUQoPUGFydHlHZXRSZXF1ZXN0EhsKA3JlZhgBIAEoCzIOLmxvZnQuUGFydHlSZWYSIQoGc2VsZWN0GAIgASgLMhEubG9mdC5QYXJ0eVNlbGVjdCJRCghQYXJ0eVJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASAASKAoGaG9sZGVyGAogASgLMhYubG9mdC5QYXJ0eVJlZkJ5SG9sZGVySABCBQoDa2V5IjMKEFBhcnR5UmVmQnlIb2xkZXISHwoGaG9sZGVyGAogASgLMg8ubG9mdC5Ib2xkZXJSZWYinAIKC1BhcnR5U2VsZWN0EgsKA2FsbBgBIAEoCBIiCgZ0ZW5hbnQYAiABKAsyEi5sb2Z0LlRlbmFudFNlbGVjdBIMCgRuYW1lGAUgASgIEgwKBGRlc2MYBiABKAgSDgoGbGFiZWxzGAcgASgIEgwKBGtpbmQYCCABKAgSEQoJcGFyZW50X2lkGAkgASgIEiIKBmhvbGRlchgKIAEoCzISLmxvZnQuSG9sZGVyU2VsZWN0Eg0KBWVtYWlsGAsgASgIEg0KBXBob25lGAwgASgIEhQKDGRhdGVfdXBkYXRlZBgNIAEoCBITCgtkYXRlX2VyYXNlZBgOIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgSDAoEY29kZRgQIAEoCCKhAwoRUGFydHlQYXRjaFJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZhIMCgRuYW1lGAogASgJEgwKBGRlc2MYDCABKAkSMwoGbGFiZWxzGA4gAygLMiMubG9mdC5QYXJ0eVBhdGNoUmVxdWVzdC5MYWJlbHNFbnRyeRIMCgRraW5kGBAgASgJEhkKCXBhcmVudF9pZBgSIAEoDEIG6oIWAhBAEhYKDnBhcmVudF9pZF9udWxsGBMgASgIEh8KBmhvbGRlchgUIAEoCzIPLmxvZnQuSG9sZGVyUmVmEhMKC2hvbGRlcl9udWxsGBUgASgIEg0KBWVtYWlsGBYgASgJEg0KBXBob25lGBggASgJEjAKDGRhdGVfdXBkYXRlZBgaIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSZGF0ZV91cGRhdGVkX2ZvcmNlGBsgASgIEgwKBGNvZGUYICABKAkaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIkChJQYXJ0eUVyYXNlUmVzcG9uc2USDgoGZXJhc2VkGAEgASgIIpwBChBQYXJ0eUxpc3RSZXF1ZXN0EiIKB2ZpbHRlcnMYASADKAsyES5sb2Z0LlBhcnR5RmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAhIhCgZzZWxlY3QYBiABKAsyES5sb2Z0LlBhcnR5U2VsZWN0IkQKEVBhcnR5TGlzdFJlc3BvbnNlEhoKBWl0ZW1zGAEgAygLMgsubG9mdC5QYXJ0eRITCgRuZXh0GAIgASgJQgWqAQIIAiLSAQoLUGFydHlGaWx0ZXISGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZhIMCgRraW5kGAggASgJEhkKCXBhcmVudF9pZBgJIAEoDEIG6oIWAhBAEh8KBmhvbGRlchgKIAEoCzIPLmxvZnQuSG9sZGVyUmVmEi0KBmxhYmVscxgHIAMoCzIdLmxvZnQuUGFydHlGaWx0ZXIuTGFiZWxzRW50cnkaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJVChFQYXJ0eVdhdGNoUmVxdWVzdBIiCgdmaWx0ZXJzGAEgAygLMhEubG9mdC5QYXJ0eUZpbHRlchIcCg1za2lwX3NuYXBzaG90GAIgASgIQgWqAQIIAiI5ChJQYXJ0eVdhdGNoUmVzcG9uc2USIwoFaXRlbXMYASADKAsyFC5sb2Z0LlBhcnR5V2F0Y2hJdGVtIk8KDlBhcnR5V2F0Y2hJdGVtEgoKAmlkGAEgASgMEhoKBXZhbHVlGAIgASgLMgsubG9mdC5QYXJ0eRIVCgZhY3Rpb24YAyABKAlCBaoBAggCIhAKDlBhcnR5TWVSZXF1ZXN0ItQCCg9QYXJ0eU1lUmVzcG9uc2USHAoGaG9sZGVyGAEgASgLMgwubG9mdC5Ib2xkZXISGgoFcGFydHkYAiABKAsyCy5sb2Z0LlBhcnR5EhwKBnRlbmFudBgDIAEoCzIMLmxvZnQuVGVuYW50Eg8KB21ldGhvZHMYESADKAkSGgoLYWNjb3VudF91cmwYCCABKAlCBaoBAggCEhoKC2NvbnNvbGVfdXJsGBAgASgJQgWqAQIIAhIXCgh0aW1lem9uZRgJIAEoCUIFqgECCAISFwoIY3VycmVuY3kYCiABKAlCBaoBAggCEhsKDHJlc3RvcmVfZGF5cxgLIAEoDUIFqgECCAISHQoOd29ya3NwYWNlX25hbWUYDSABKAlCBaoBAggCEhkKCnJlc3RyaWN0ZWQYDiABKAhCBaoBAggCEhcKCHJlYWRvbmx5GA8gASgIQgWqAQIIAiLMAgoSUGFydHlVcGRhdGVSZXF1ZXN0EhsKA3JlZhgBIAEoCzIOLmxvZnQuUGFydHlSZWYSEwoEbmFtZRgCIAEoCUIFqgECCAISEwoEZGVzYxgDIAEoCUIFqgECCAISEwoEa2luZBgEIAEoCUIFqgECCAISGAoJcGFyZW50X2lkGAUgASgMQgWqAQIIAhIaCgtwYXJlbnRfbnVsbBgGIAEoCEIFqgECCAISFAoFZW1haWwYByABKAlCBaoBAggCEhQKBXBob25lGAggASgJQgWqAQIIAhITCgRjb2RlGAkgASgJQgWqAQIIAhI0CgZsYWJlbHMYCiADKAsyJC5sb2Z0LlBhcnR5VXBkYXRlUmVxdWVzdC5MYWJlbHNFbnRyeRotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIjcKGFBhcnR5UHNldWRvbnltaXplUmVxdWVzdBIbCgNyZWYYASABKAsyDi5sb2Z0LlBhcnR5UmVmIlYKFlBhcnR5TGlua01lbWJlclJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZhIfCgZob2xkZXIYAiABKAsyDy5sb2Z0LkhvbGRlclJlZiI3ChhQYXJ0eVVubGlua01lbWJlclJlcXVlc3QSGwoDcmVmGAEgASgLMg4ubG9mdC5QYXJ0eVJlZiJnChJQYXJ0eVNlYXJjaFJlcXVlc3QSEAoBcRgBIAEoCUIFqgECCAISEwoEa2luZBgCIAEoCUIFqgECCAISEwoEc2l6ZRgDIAEoDUIFqgECCAISFQoGb2Zmc2V0GAQgASgNQgWqAQIIAiJHChNQYXJ0eVNlYXJjaFJlc3BvbnNlEhoKBWl0ZW1zGAEgAygLMgsubG9mdC5QYXJ0eRIUCgV0b3RhbBgCIAEoDUIFqgECCAIykwUKDFBhcnR5U2VydmljZRIpCgNBZGQSFS5sb2Z0LlBhcnR5QWRkUmVxdWVzdBoLLmxvZnQuUGFydHkSKQoDR2V0EhUubG9mdC5QYXJ0eUdldFJlcXVlc3QaCy5sb2Z0LlBhcnR5Ei0KBVBhdGNoEhcubG9mdC5QYXJ0eVBhdGNoUmVxdWVzdBoLLmxvZnQuUGFydHkSMQoFRXJhc2USDi5sb2Z0LlBhcnR5UmVmGhgubG9mdC5QYXJ0eUVyYXNlUmVzcG9uc2USNwoETGlzdBIWLmxvZnQuUGFydHlMaXN0UmVxdWVzdBoXLmxvZnQuUGFydHlMaXN0UmVzcG9uc2USPAoFV2F0Y2gSFy5sb2Z0LlBhcnR5V2F0Y2hSZXF1ZXN0GhgubG9mdC5QYXJ0eVdhdGNoUmVzcG9uc2UwARIxCgJNZRIULmxvZnQuUGFydHlNZVJlcXVlc3QaFS5sb2Z0LlBhcnR5TWVSZXNwb25zZRIvCgZVcGRhdGUSGC5sb2Z0LlBhcnR5VXBkYXRlUmVxdWVzdBoLLmxvZnQuUGFydHkSOwoMUHNldWRvbnltaXplEh4ubG9mdC5QYXJ0eVBzZXVkb255bWl6ZVJlcXVlc3QaCy5sb2Z0LlBhcnR5EjcKCkxpbmtNZW1iZXISHC5sb2Z0LlBhcnR5TGlua01lbWJlclJlcXVlc3QaCy5sb2Z0LlBhcnR5EjsKDFVubGlua01lbWJlchIeLmxvZnQuUGFydHlVbmxpbmtNZW1iZXJSZXF1ZXN0GgsubG9mdC5QYXJ0eRI9CgZTZWFyY2gSGC5sb2Z0LlBhcnR5U2VhcmNoUmVxdWVzdBoZLmxvZnQuUGFydHlTZWFyY2hSZXNwb25zZTIQCg5TZXNzaW9uU2VydmljZTIRCg9DbGlMb2dpblNlcnZpY2UyFgoUU2lnbkluRmFpbHVyZVNlcnZpY2VCGloYZ2l0aHViLmNvbS9sZXNvbW51cy9sb2Z0YghlZGl0aW9uc3DoBw", [file_google_protobuf_timestamp, file_loft_org, file_loft_payday_holder, file_loft_payday_holder_svc_g, file_loft_payday_tenant, file_loft_payday_tenant_svc_g, file_orm]);
 
 /**
  * @generated from message loft.PartyAddRequest
@@ -470,6 +470,11 @@ export const PartyListResponseSchema: GenMessage<PartyListResponse> = /*@__PURE_
   messageDesc(file_loft_org_svc_g, 8);
 
 /**
+ * PartyFilter is one thing a list of Partys is asked for: the rows
+ * that all it says is true of. A field compared for equality has the number
+ * of the entity's own field, `ref` that of the key, and the two that bound a
+ * field numbered n are 1000 + 2n and 1001 + 2n.
+ *
  * @generated from message loft.PartyFilter
  */
 export type PartyFilter = Message<"loft.PartyFilter"> & {
@@ -479,22 +484,22 @@ export type PartyFilter = Message<"loft.PartyFilter"> & {
   ref?: PartyRef | undefined;
 
   /**
-   * @generated from field: string kind = 2;
+   * @generated from field: string kind = 8;
    */
   kind: string;
 
   /**
-   * @generated from field: bytes parent_id = 3;
+   * @generated from field: bytes parent_id = 9;
    */
   parentId: Uint8Array;
 
   /**
-   * @generated from field: loft.HolderRef holder = 4;
+   * @generated from field: loft.HolderRef holder = 10;
    */
   holder?: HolderRef | undefined;
 
   /**
-   * @generated from field: map<string, string> labels = 5;
+   * @generated from field: map<string, string> labels = 7;
    */
   labels: { [key: string]: string };
 };
@@ -514,8 +519,8 @@ export type PartyWatchRequest = Message<"loft.PartyWatchRequest"> & {
    * Which rows to watch, each named by its filter's ref. A filter that names
    * no row is refused, though List takes it: what a stream is about is the
    * rows its filters name, resolved once when it opens, and not what a List
-   * of the same filters would answer later. The first message is that List's
-   * answer now.
+   * of the same filters would answer later. It begins with that List's answer
+   * now.
    *
    * Required, and bounded as a List's filters are. A watch with no filters
    * would be the whole table, forever, which is the one shape that has no cap
@@ -526,7 +531,8 @@ export type PartyWatchRequest = Message<"loft.PartyWatchRequest"> & {
   filters: PartyFilter[];
 
   /**
-   * Skip what is there now and send only what changes from here.
+   * Skip what is there now and send only what changes from here. A row erased
+   * before this stream sent it is then not said.
    *
    * Off by default, and the default is the safe one: a client that does not
    * know the current state and did not ask for it holds something wrong until
@@ -549,7 +555,7 @@ export const PartyWatchRequestSchema: GenMessage<PartyWatchRequest> = /*@__PURE_
  */
 export type PartyWatchResponse = Message<"loft.PartyWatchResponse"> & {
   /**
-   * What changed, or -- in the first message -- everything that matches.
+   * What changed, or -- as the stream begins -- a page of what matches.
    *
    * @generated from field: repeated loft.PartyWatchItem items = 1;
    */
@@ -596,8 +602,8 @@ export type PartyWatchItem = Message<"loft.PartyWatchItem"> & {
    * caller of *that* RPC asked for and not the write it became, so an RPC
    * written by hand is here under its own name.
    *
-   * Empty in the first message, which is not something anybody asked for -- it
-   * is what is already there.
+   * Empty for what a stream begins with, which is not something anybody asked
+   * for -- it is what is already there.
    *
    * @generated from field: string action = 3 [features.field_presence = IMPLICIT];
    */
@@ -979,15 +985,21 @@ export const PartyService: GenService<{
    * write to it -- what they may see changed, not the row -- is not said, and a
    * client goes on holding it for as long as the stream is open.
    *
-   * A stream that cannot keep up is ended, and is not let skip: an open stream
-   * has missed nothing. One that ended has, and asking again is how it is put
-   * right, since the first message of the new one is everything that matches
-   * then; a row that stopped matching in between is in no message of either.
+   * A stream that cannot keep up is ended, and is not let skip. One that ended
+   * has missed changes, and asking again is how it is put right, since the new
+   * one begins with everything that matches then; a row that stopped matching in
+   * between is in no message of either.
    *
-   * The first message is everything that matches right now, so a client does
-   * not have to List first and race the subscription. A row may arrive twice --
-   * once in that first message and once as a change that happened while it was
-   * being read -- and that is harmless, since each is the whole row.
+   * An open stream can miss one too: a change that was never announced, as when
+   * the server that wrote it stopped first. Whether that can happen is the
+   * deployment's to say (payday's docs/watch-routing.md, "What an open stream is
+   * promised").
+   *
+   * It begins with everything that matches right now, so a client does not have
+   * to List first and race the subscription: a message for each page of the List,
+   * and none where nothing matches. A row may arrive twice -- once there and once
+   * as a change that happened while it was being read -- and that is harmless,
+   * since each is the whole row.
    *
    * @generated from rpc loft.PartyService.Watch
    */

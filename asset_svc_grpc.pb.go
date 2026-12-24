@@ -69,15 +69,21 @@ type AssetServiceClient interface {
 	// write to it -- what they may see changed, not the row -- is not said, and a
 	// client goes on holding it for as long as the stream is open.
 	//
-	// A stream that cannot keep up is ended, and is not let skip: an open stream
-	// has missed nothing. One that ended has, and asking again is how it is put
-	// right, since the first message of the new one is everything that matches
-	// then; a row that stopped matching in between is in no message of either.
+	// A stream that cannot keep up is ended, and is not let skip. One that ended
+	// has missed changes, and asking again is how it is put right, since the new
+	// one begins with everything that matches then; a row that stopped matching in
+	// between is in no message of either.
 	//
-	// The first message is everything that matches right now, so a client does
-	// not have to List first and race the subscription. A row may arrive twice --
-	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless, since each is the whole row.
+	// An open stream can miss one too: a change that was never announced, as when
+	// the server that wrote it stopped first. Whether that can happen is the
+	// deployment's to say (payday's docs/watch-routing.md, "What an open stream is
+	// promised").
+	//
+	// It begins with everything that matches right now, so a client does not have
+	// to List first and race the subscription: a message for each page of the List,
+	// and none where nothing matches. A row may arrive twice -- once there and once
+	// as a change that happened while it was being read -- and that is harmless,
+	// since each is the whole row.
 	Watch(ctx context.Context, in *AssetWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[AssetWatchResponse], error)
 	// Move puts an asset inside another from a moment on: on a shelf, into a
 	// computer, into a rack at a U position. Without `to` it takes it out of
@@ -401,15 +407,21 @@ type AssetServiceServer interface {
 	// write to it -- what they may see changed, not the row -- is not said, and a
 	// client goes on holding it for as long as the stream is open.
 	//
-	// A stream that cannot keep up is ended, and is not let skip: an open stream
-	// has missed nothing. One that ended has, and asking again is how it is put
-	// right, since the first message of the new one is everything that matches
-	// then; a row that stopped matching in between is in no message of either.
+	// A stream that cannot keep up is ended, and is not let skip. One that ended
+	// has missed changes, and asking again is how it is put right, since the new
+	// one begins with everything that matches then; a row that stopped matching in
+	// between is in no message of either.
 	//
-	// The first message is everything that matches right now, so a client does
-	// not have to List first and race the subscription. A row may arrive twice --
-	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless, since each is the whole row.
+	// An open stream can miss one too: a change that was never announced, as when
+	// the server that wrote it stopped first. Whether that can happen is the
+	// deployment's to say (payday's docs/watch-routing.md, "What an open stream is
+	// promised").
+	//
+	// It begins with everything that matches right now, so a client does not have
+	// to List first and race the subscription: a message for each page of the List,
+	// and none where nothing matches. A row may arrive twice -- once there and once
+	// as a change that happened while it was being read -- and that is harmless,
+	// since each is the whole row.
 	Watch(*AssetWatchRequest, grpc.ServerStreamingServer[AssetWatchResponse]) error
 	// Move puts an asset inside another from a moment on: on a shelf, into a
 	// computer, into a rack at a U position. Without `to` it takes it out of
@@ -1213,15 +1225,21 @@ type LabelServiceClient interface {
 	// write to it -- what they may see changed, not the row -- is not said, and a
 	// client goes on holding it for as long as the stream is open.
 	//
-	// A stream that cannot keep up is ended, and is not let skip: an open stream
-	// has missed nothing. One that ended has, and asking again is how it is put
-	// right, since the first message of the new one is everything that matches
-	// then; a row that stopped matching in between is in no message of either.
+	// A stream that cannot keep up is ended, and is not let skip. One that ended
+	// has missed changes, and asking again is how it is put right, since the new
+	// one begins with everything that matches then; a row that stopped matching in
+	// between is in no message of either.
 	//
-	// The first message is everything that matches right now, so a client does
-	// not have to List first and race the subscription. A row may arrive twice --
-	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless, since each is the whole row.
+	// An open stream can miss one too: a change that was never announced, as when
+	// the server that wrote it stopped first. Whether that can happen is the
+	// deployment's to say (payday's docs/watch-routing.md, "What an open stream is
+	// promised").
+	//
+	// It begins with everything that matches right now, so a client does not have
+	// to List first and race the subscription: a message for each page of the List,
+	// and none where nothing matches. A row may arrive twice -- once there and once
+	// as a change that happened while it was being read -- and that is harmless,
+	// since each is the whole row.
 	Watch(ctx context.Context, in *LabelWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LabelWatchResponse], error)
 	// Print makes labels, with this deployment's own address: new ones to bind
 	// later, or one for each asset given, bound already.
@@ -1373,15 +1391,21 @@ type LabelServiceServer interface {
 	// write to it -- what they may see changed, not the row -- is not said, and a
 	// client goes on holding it for as long as the stream is open.
 	//
-	// A stream that cannot keep up is ended, and is not let skip: an open stream
-	// has missed nothing. One that ended has, and asking again is how it is put
-	// right, since the first message of the new one is everything that matches
-	// then; a row that stopped matching in between is in no message of either.
+	// A stream that cannot keep up is ended, and is not let skip. One that ended
+	// has missed changes, and asking again is how it is put right, since the new
+	// one begins with everything that matches then; a row that stopped matching in
+	// between is in no message of either.
 	//
-	// The first message is everything that matches right now, so a client does
-	// not have to List first and race the subscription. A row may arrive twice --
-	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless, since each is the whole row.
+	// An open stream can miss one too: a change that was never announced, as when
+	// the server that wrote it stopped first. Whether that can happen is the
+	// deployment's to say (payday's docs/watch-routing.md, "What an open stream is
+	// promised").
+	//
+	// It begins with everything that matches right now, so a client does not have
+	// to List first and race the subscription: a message for each page of the List,
+	// and none where nothing matches. A row may arrive twice -- once there and once
+	// as a change that happened while it was being read -- and that is harmless,
+	// since each is the whole row.
 	Watch(*LabelWatchRequest, grpc.ServerStreamingServer[LabelWatchResponse]) error
 	// Print makes labels, with this deployment's own address: new ones to bind
 	// later, or one for each asset given, bound already.
@@ -1713,15 +1737,21 @@ type AttachmentServiceClient interface {
 	// write to it -- what they may see changed, not the row -- is not said, and a
 	// client goes on holding it for as long as the stream is open.
 	//
-	// A stream that cannot keep up is ended, and is not let skip: an open stream
-	// has missed nothing. One that ended has, and asking again is how it is put
-	// right, since the first message of the new one is everything that matches
-	// then; a row that stopped matching in between is in no message of either.
+	// A stream that cannot keep up is ended, and is not let skip. One that ended
+	// has missed changes, and asking again is how it is put right, since the new
+	// one begins with everything that matches then; a row that stopped matching in
+	// between is in no message of either.
 	//
-	// The first message is everything that matches right now, so a client does
-	// not have to List first and race the subscription. A row may arrive twice --
-	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless, since each is the whole row.
+	// An open stream can miss one too: a change that was never announced, as when
+	// the server that wrote it stopped first. Whether that can happen is the
+	// deployment's to say (payday's docs/watch-routing.md, "What an open stream is
+	// promised").
+	//
+	// It begins with everything that matches right now, so a client does not have
+	// to List first and race the subscription: a message for each page of the List,
+	// and none where nothing matches. A row may arrive twice -- once there and once
+	// as a change that happened while it was being read -- and that is harmless,
+	// since each is the whole row.
 	Watch(ctx context.Context, in *AttachmentWatchRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[AttachmentWatchResponse], error)
 	Upload(ctx context.Context, in *AttachmentUploadRequest, opts ...grpc.CallOption) (*Attachment, error)
 	// Url answers a short-lived signed address to download the file.
@@ -1849,15 +1879,21 @@ type AttachmentServiceServer interface {
 	// write to it -- what they may see changed, not the row -- is not said, and a
 	// client goes on holding it for as long as the stream is open.
 	//
-	// A stream that cannot keep up is ended, and is not let skip: an open stream
-	// has missed nothing. One that ended has, and asking again is how it is put
-	// right, since the first message of the new one is everything that matches
-	// then; a row that stopped matching in between is in no message of either.
+	// A stream that cannot keep up is ended, and is not let skip. One that ended
+	// has missed changes, and asking again is how it is put right, since the new
+	// one begins with everything that matches then; a row that stopped matching in
+	// between is in no message of either.
 	//
-	// The first message is everything that matches right now, so a client does
-	// not have to List first and race the subscription. A row may arrive twice --
-	// once in that first message and once as a change that happened while it was
-	// being read -- and that is harmless, since each is the whole row.
+	// An open stream can miss one too: a change that was never announced, as when
+	// the server that wrote it stopped first. Whether that can happen is the
+	// deployment's to say (payday's docs/watch-routing.md, "What an open stream is
+	// promised").
+	//
+	// It begins with everything that matches right now, so a client does not have
+	// to List first and race the subscription: a message for each page of the List,
+	// and none where nothing matches. A row may arrive twice -- once there and once
+	// as a change that happened while it was being read -- and that is harmless,
+	// since each is the whole row.
 	Watch(*AttachmentWatchRequest, grpc.ServerStreamingServer[AttachmentWatchResponse]) error
 	Upload(context.Context, *AttachmentUploadRequest) (*Attachment, error)
 	// Url answers a short-lived signed address to download the file.

@@ -205,10 +205,14 @@ message PlacementListResponse {
   string next = 2 [features.field_presence = IMPLICIT];
 }
 
+// PlacementFilter is one thing a list of Placements is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 message PlacementFilter {
   PlacementRef ref = 1;
-  AssetRef child = 2;
-  AssetRef parent = 3;
+  AssetRef child = 8;
+  AssetRef parent = 9;
 }
 
 message LinkAddRequest {
@@ -354,11 +358,15 @@ message LinkListResponse {
   string next = 2 [features.field_presence = IMPLICIT];
 }
 
+// LinkFilter is one thing a list of Links is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 message LinkFilter {
   LinkRef ref = 1;
-  AssetRef source = 2;
-  AssetRef target = 3;
-  string kind = 4;
+  AssetRef source = 8;
+  AssetRef target = 9;
+  string kind = 10;
 }
 
 message StewardshipAddRequest {
@@ -498,9 +506,13 @@ message StewardshipListResponse {
   string next = 2 [features.field_presence = IMPLICIT];
 }
 
+// StewardshipFilter is one thing a list of Stewardships is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 message StewardshipFilter {
   StewardshipRef ref = 1;
-  AssetRef asset = 2;
-  PartyRef party = 3;
-  string role = 4;
+  AssetRef asset = 8;
+  PartyRef party = 9;
+  string role = 10;
 }

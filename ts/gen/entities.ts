@@ -35,6 +35,7 @@ import { PurchaseSchema, PurchaseLineSchema, WorkOrderSchema } from './loft/work
 import { RowSealSchema } from './loft/payday/rowseal_pb.js'
 import { SearchStaleSchema } from './loft/payday/searchstale_pb.js'
 import { StockSchema, StockMovementSchema } from './loft/stock_pb.js'
+import { StoreMarkSchema } from './loft/payday/storemark_pb.js'
 import { TenantSchema } from './loft/payday/tenant_pb.js'
 import { AccessService } from './loft/payday/access_svc_pb.js'
 import { AccessReviewService, LegalHoldService, NotificationService, TenantContractService } from './loft/ops_svc_pb.js'
@@ -58,6 +59,7 @@ import { PurchaseService, PurchaseLineService, WorkOrderService } from './loft/w
 import { RowSealService } from './loft/payday/rowseal_svc_pb.js'
 import { SearchStaleService } from './loft/payday/searchstale_svc_pb.js'
 import { StockService, StockMovementService } from './loft/stock_svc_pb.js'
+import { StoreMarkService } from './loft/payday/storemark_svc_pb.js'
 import { TenantService } from './loft/payday/tenant_svc_pb.js'
 
 /** loft.Access, as the store holds it. */
@@ -511,6 +513,16 @@ export const StockMovement = {
 	service: StockMovementService,
 } as const satisfies EntityDesc
 
+/** loft.StoreMark, as the store holds it. */
+export const StoreMark = {
+	typeName: "loft.StoreMark",
+	schema: StoreMarkSchema,
+	domain: 253,
+	key: "id",
+	ids: ["id"],
+	service: StoreMarkService,
+} as const satisfies EntityDesc
+
 /** loft.TagCounter, as the store holds it. */
 export const TagCounter = {
 	typeName: "loft.TagCounter",
@@ -571,5 +583,5 @@ export const WorkOrder = {
 } as const satisfies EntityDesc
 
 /** Every entity of this app, which is what a store is opened over. */
-export const entities = [Access, AccessReview, Allocation, Archived, Asset, AssetType, Attachment, Audit, Bookable, CliLogin, CountFinding, Custody, CustodyLine, Entitlement, Event, Fact, Holder, InventoryCount, ItemModel, Label, LegalHold, LevyanNotice, Link, Notification, Outbox, Owed, Party, Placement, Purchase, PurchaseLine, Reservation, ReservationItem, RowSeal, SearchStale, Session, SignInFailure, Stewardship, Stock, StockMovement, TagCounter, Tenant, TenantContract, TreeLock, WorkOrder] as const
+export const entities = [Access, AccessReview, Allocation, Archived, Asset, AssetType, Attachment, Audit, Bookable, CliLogin, CountFinding, Custody, CustodyLine, Entitlement, Event, Fact, Holder, InventoryCount, ItemModel, Label, LegalHold, LevyanNotice, Link, Notification, Outbox, Owed, Party, Placement, Purchase, PurchaseLine, Reservation, ReservationItem, RowSeal, SearchStale, Session, SignInFailure, Stewardship, Stock, StockMovement, StoreMark, TagCounter, Tenant, TenantContract, TreeLock, WorkOrder] as const
 

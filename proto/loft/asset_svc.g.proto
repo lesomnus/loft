@@ -33,15 +33,21 @@ service AssetService {
   // write to it -- what they may see changed, not the row -- is not said, and a
   // client goes on holding it for as long as the stream is open.
   //
-  // A stream that cannot keep up is ended, and is not let skip: an open stream
-  // has missed nothing. One that ended has, and asking again is how it is put
-  // right, since the first message of the new one is everything that matches
-  // then; a row that stopped matching in between is in no message of either.
+  // A stream that cannot keep up is ended, and is not let skip. One that ended
+  // has missed changes, and asking again is how it is put right, since the new
+  // one begins with everything that matches then; a row that stopped matching in
+  // between is in no message of either.
   //
-  // The first message is everything that matches right now, so a client does
-  // not have to List first and race the subscription. A row may arrive twice --
-  // once in that first message and once as a change that happened while it was
-  // being read -- and that is harmless, since each is the whole row.
+  // An open stream can miss one too: a change that was never announced, as when
+  // the server that wrote it stopped first. Whether that can happen is the
+  // deployment's to say (payday's docs/watch-routing.md, "What an open stream is
+  // promised").
+  //
+  // It begins with everything that matches right now, so a client does not have
+  // to List first and race the subscription: a message for each page of the List,
+  // and none where nothing matches. A row may arrive twice -- once there and once
+  // as a change that happened while it was being read -- and that is harmless,
+  // since each is the whole row.
   rpc Watch(AssetWatchRequest) returns (stream AssetWatchResponse);
   // Move puts an asset inside another from a moment on: on a shelf, into a
   // computer, into a rack at a U position. Without `to` it takes it out of
@@ -127,15 +133,21 @@ service LabelService {
   // write to it -- what they may see changed, not the row -- is not said, and a
   // client goes on holding it for as long as the stream is open.
   //
-  // A stream that cannot keep up is ended, and is not let skip: an open stream
-  // has missed nothing. One that ended has, and asking again is how it is put
-  // right, since the first message of the new one is everything that matches
-  // then; a row that stopped matching in between is in no message of either.
+  // A stream that cannot keep up is ended, and is not let skip. One that ended
+  // has missed changes, and asking again is how it is put right, since the new
+  // one begins with everything that matches then; a row that stopped matching in
+  // between is in no message of either.
   //
-  // The first message is everything that matches right now, so a client does
-  // not have to List first and race the subscription. A row may arrive twice --
-  // once in that first message and once as a change that happened while it was
-  // being read -- and that is harmless, since each is the whole row.
+  // An open stream can miss one too: a change that was never announced, as when
+  // the server that wrote it stopped first. Whether that can happen is the
+  // deployment's to say (payday's docs/watch-routing.md, "What an open stream is
+  // promised").
+  //
+  // It begins with everything that matches right now, so a client does not have
+  // to List first and race the subscription: a message for each page of the List,
+  // and none where nothing matches. A row may arrive twice -- once there and once
+  // as a change that happened while it was being read -- and that is harmless,
+  // since each is the whole row.
   rpc Watch(LabelWatchRequest) returns (stream LabelWatchResponse);
   // Print makes labels, with this deployment's own address: new ones to bind
   // later, or one for each asset given, bound already.
@@ -167,15 +179,21 @@ service AttachmentService {
   // write to it -- what they may see changed, not the row -- is not said, and a
   // client goes on holding it for as long as the stream is open.
   //
-  // A stream that cannot keep up is ended, and is not let skip: an open stream
-  // has missed nothing. One that ended has, and asking again is how it is put
-  // right, since the first message of the new one is everything that matches
-  // then; a row that stopped matching in between is in no message of either.
+  // A stream that cannot keep up is ended, and is not let skip. One that ended
+  // has missed changes, and asking again is how it is put right, since the new
+  // one begins with everything that matches then; a row that stopped matching in
+  // between is in no message of either.
   //
-  // The first message is everything that matches right now, so a client does
-  // not have to List first and race the subscription. A row may arrive twice --
-  // once in that first message and once as a change that happened while it was
-  // being read -- and that is harmless, since each is the whole row.
+  // An open stream can miss one too: a change that was never announced, as when
+  // the server that wrote it stopped first. Whether that can happen is the
+  // deployment's to say (payday's docs/watch-routing.md, "What an open stream is
+  // promised").
+  //
+  // It begins with everything that matches right now, so a client does not have
+  // to List first and race the subscription: a message for each page of the List,
+  // and none where nothing matches. A row may arrive twice -- once there and once
+  // as a change that happened while it was being read -- and that is harmless,
+  // since each is the whole row.
   rpc Watch(AttachmentWatchRequest) returns (stream AttachmentWatchResponse);
   rpc Upload(AttachmentUploadRequest) returns (Attachment);
   // Url answers a short-lived signed address to download the file.
@@ -419,32 +437,37 @@ message AssetListResponse {
   string next = 2 [features.field_presence = IMPLICIT];
 }
 
+// AssetFilter is one thing a list of Assets is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 message AssetFilter {
   AssetRef ref = 1;
-  string kind = 2;
-  string status = 3;
-  AssetTypeRef type = 4;
-  ItemModelRef model = 5;
-  bytes parent_id = 6 [(orm.field) = {type: TYPE_UUID}];
-  PartyRef custodian = 7;
-  string tag = 8;
-  map<string, string> labels = 9;
-  map<string, string> attributes = 10;
+  string kind = 8;
+  string status = 16;
+  AssetTypeRef type = 9;
+  ItemModelRef model = 10;
+  bytes parent_id = 18 [(orm.field) = {type: TYPE_UUID}];
+  PartyRef custodian = 21;
+  string tag = 11;
+  map<string, string> labels = 7;
+  map<string, string> attributes = 22;
 }
 
 message AssetWatchRequest {
   // Which rows to watch, each named by its filter's ref. A filter that names
   // no row is refused, though List takes it: what a stream is about is the
   // rows its filters name, resolved once when it opens, and not what a List
-  // of the same filters would answer later. The first message is that List's
-  // answer now.
+  // of the same filters would answer later. It begins with that List's answer
+  // now.
   //
   // Required, and bounded as a List's filters are. A watch with no filters
   // would be the whole table, forever, which is the one shape that has no cap
   // at all.
   repeated AssetFilter filters = 1;
 
-  // Skip what is there now and send only what changes from here.
+  // Skip what is there now and send only what changes from here. A row erased
+  // before this stream sent it is then not said.
   //
   // Off by default, and the default is the safe one: a client that does not
   // know the current state and did not ask for it holds something wrong until
@@ -453,7 +476,7 @@ message AssetWatchRequest {
 }
 
 message AssetWatchResponse {
-  // What changed, or -- in the first message -- everything that matches.
+  // What changed, or -- as the stream begins -- a page of what matches.
   repeated AssetWatchItem items = 1;
 }
 
@@ -478,8 +501,8 @@ message AssetWatchItem {
   // caller of *that* RPC asked for and not the write it became, so an RPC
   // written by hand is here under its own name.
   //
-  // Empty in the first message, which is not something anybody asked for -- it
-  // is what is already there.
+  // Empty for what a stream begins with, which is not something anybody asked
+  // for -- it is what is already there.
   string action = 3 [features.field_presence = IMPLICIT];
 }
 
@@ -897,26 +920,31 @@ message LabelListResponse {
   string next = 2 [features.field_presence = IMPLICIT];
 }
 
+// LabelFilter is one thing a list of Labels is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 message LabelFilter {
   LabelRef ref = 1;
-  bytes subject_id = 2 [(orm.field) = {type: TYPE_UUID}];
-  string state = 3;
-  string batch = 4;
+  bytes subject_id = 9 [(orm.field) = {type: TYPE_UUID}];
+  string state = 10;
+  string batch = 16;
 }
 
 message LabelWatchRequest {
   // Which rows to watch, each named by its filter's ref. A filter that names
   // no row is refused, though List takes it: what a stream is about is the
   // rows its filters name, resolved once when it opens, and not what a List
-  // of the same filters would answer later. The first message is that List's
-  // answer now.
+  // of the same filters would answer later. It begins with that List's answer
+  // now.
   //
   // Required, and bounded as a List's filters are. A watch with no filters
   // would be the whole table, forever, which is the one shape that has no cap
   // at all.
   repeated LabelFilter filters = 1;
 
-  // Skip what is there now and send only what changes from here.
+  // Skip what is there now and send only what changes from here. A row erased
+  // before this stream sent it is then not said.
   //
   // Off by default, and the default is the safe one: a client that does not
   // know the current state and did not ask for it holds something wrong until
@@ -925,7 +953,7 @@ message LabelWatchRequest {
 }
 
 message LabelWatchResponse {
-  // What changed, or -- in the first message -- everything that matches.
+  // What changed, or -- as the stream begins -- a page of what matches.
   repeated LabelWatchItem items = 1;
 }
 
@@ -950,8 +978,8 @@ message LabelWatchItem {
   // caller of *that* RPC asked for and not the write it became, so an RPC
   // written by hand is here under its own name.
   //
-  // Empty in the first message, which is not something anybody asked for -- it
-  // is what is already there.
+  // Empty for what a stream begins with, which is not something anybody asked
+  // for -- it is what is already there.
   string action = 3 [features.field_presence = IMPLICIT];
 }
 
@@ -1108,24 +1136,29 @@ message AttachmentListResponse {
   string next = 2 [features.field_presence = IMPLICIT];
 }
 
+// AttachmentFilter is one thing a list of Attachments is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 message AttachmentFilter {
   AttachmentRef ref = 1;
-  bytes subject_id = 2 [(orm.field) = {type: TYPE_UUID}];
+  bytes subject_id = 8 [(orm.field) = {type: TYPE_UUID}];
 }
 
 message AttachmentWatchRequest {
   // Which rows to watch, each named by its filter's ref. A filter that names
   // no row is refused, though List takes it: what a stream is about is the
   // rows its filters name, resolved once when it opens, and not what a List
-  // of the same filters would answer later. The first message is that List's
-  // answer now.
+  // of the same filters would answer later. It begins with that List's answer
+  // now.
   //
   // Required, and bounded as a List's filters are. A watch with no filters
   // would be the whole table, forever, which is the one shape that has no cap
   // at all.
   repeated AttachmentFilter filters = 1;
 
-  // Skip what is there now and send only what changes from here.
+  // Skip what is there now and send only what changes from here. A row erased
+  // before this stream sent it is then not said.
   //
   // Off by default, and the default is the safe one: a client that does not
   // know the current state and did not ask for it holds something wrong until
@@ -1134,7 +1167,7 @@ message AttachmentWatchRequest {
 }
 
 message AttachmentWatchResponse {
-  // What changed, or -- in the first message -- everything that matches.
+  // What changed, or -- as the stream begins -- a page of what matches.
   repeated AttachmentWatchItem items = 1;
 }
 
@@ -1159,8 +1192,8 @@ message AttachmentWatchItem {
   // caller of *that* RPC asked for and not the write it became, so an RPC
   // written by hand is here under its own name.
   //
-  // Empty in the first message, which is not something anybody asked for -- it
-  // is what is already there.
+  // Empty for what a stream begins with, which is not something anybody asked
+  // for -- it is what is already there.
   string action = 3 [features.field_presence = IMPLICIT];
 }
 

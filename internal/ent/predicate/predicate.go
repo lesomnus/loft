@@ -167,6 +167,9 @@ type Stock func(*sql.Selector)
 // StockMovement is the predicate function for stockmovement builders.
 type StockMovement func(*sql.Selector)
 
+// StoreMark is the predicate function for storemark builders.
+type StoreMark func(*sql.Selector)
+
 // TagCounter is the predicate function for tagcounter builders.
 type TagCounter func(*sql.Selector)
 

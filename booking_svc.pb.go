@@ -2099,12 +2099,16 @@ func (b0 BookableListResponse_builder) Build() *BookableListResponse {
 	return m0
 }
 
+// BookableFilter is one thing a list of Bookables is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type BookableFilter struct {
 	state                     protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref            *BookableRef           `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Asset          *AssetRef              `protobuf:"bytes,2,opt,name=asset"`
-	xxx_hidden_ExclusiveGroup *string                `protobuf:"bytes,3,opt,name=exclusive_group,json=exclusiveGroup"`
-	xxx_hidden_Enabled        bool                   `protobuf:"varint,4,opt,name=enabled"`
+	xxx_hidden_Asset          *AssetRef              `protobuf:"bytes,8,opt,name=asset"`
+	xxx_hidden_ExclusiveGroup *string                `protobuf:"bytes,21,opt,name=exclusive_group,json=exclusiveGroup"`
+	xxx_hidden_Enabled        bool                   `protobuf:"varint,23,opt,name=enabled"`
 	XXX_raceDetectHookData    protoimpl.RaceDetectHookData
 	XXX_presence              [1]uint32
 	unknownFields             protoimpl.UnknownFields
@@ -2320,14 +2324,15 @@ type BookableWatchRequest_builder struct {
 	// Which rows to watch, each named by its filter's ref. A filter that names
 	// no row is refused, though List takes it: what a stream is about is the
 	// rows its filters name, resolved once when it opens, and not what a List
-	// of the same filters would answer later. The first message is that List's
-	// answer now.
+	// of the same filters would answer later. It begins with that List's answer
+	// now.
 	//
 	// Required, and bounded as a List's filters are. A watch with no filters
 	// would be the whole table, forever, which is the one shape that has no cap
 	// at all.
 	Filters []*BookableFilter
-	// Skip what is there now and send only what changes from here.
+	// Skip what is there now and send only what changes from here. A row erased
+	// before this stream sent it is then not said.
 	//
 	// Off by default, and the default is the safe one: a client that does not
 	// know the current state and did not ask for it holds something wrong until
@@ -2392,7 +2397,7 @@ func (x *BookableWatchResponse) SetItems(v []*BookableWatchItem) {
 type BookableWatchResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// What changed, or -- in the first message -- everything that matches.
+	// What changed, or -- as the stream begins -- a page of what matches.
 	Items []*BookableWatchItem
 }
 
@@ -2521,8 +2526,8 @@ type BookableWatchItem_builder struct {
 	// caller of *that* RPC asked for and not the write it became, so an RPC
 	// written by hand is here under its own name.
 	//
-	// Empty in the first message, which is not something anybody asked for -- it
-	// is what is already there.
+	// Empty for what a stream begins with, which is not something anybody asked
+	// for -- it is what is already there.
 	Action string
 }
 
@@ -5954,12 +5959,16 @@ func (b0 ReservationListResponse_builder) Build() *ReservationListResponse {
 	return m0
 }
 
+// ReservationFilter is one thing a list of Reservations is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type ReservationFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *ReservationRef        `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Party       *PartyRef              `protobuf:"bytes,2,opt,name=party"`
-	xxx_hidden_Status      *string                `protobuf:"bytes,3,opt,name=status"`
-	xxx_hidden_SeriesId    []byte                 `protobuf:"bytes,4,opt,name=series_id,json=seriesId"`
+	xxx_hidden_Party       *PartyRef              `protobuf:"bytes,8,opt,name=party"`
+	xxx_hidden_Status      *string                `protobuf:"bytes,10,opt,name=status"`
+	xxx_hidden_SeriesId    []byte                 `protobuf:"bytes,18,opt,name=series_id,json=seriesId"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -6178,14 +6187,15 @@ type ReservationWatchRequest_builder struct {
 	// Which rows to watch, each named by its filter's ref. A filter that names
 	// no row is refused, though List takes it: what a stream is about is the
 	// rows its filters name, resolved once when it opens, and not what a List
-	// of the same filters would answer later. The first message is that List's
-	// answer now.
+	// of the same filters would answer later. It begins with that List's answer
+	// now.
 	//
 	// Required, and bounded as a List's filters are. A watch with no filters
 	// would be the whole table, forever, which is the one shape that has no cap
 	// at all.
 	Filters []*ReservationFilter
-	// Skip what is there now and send only what changes from here.
+	// Skip what is there now and send only what changes from here. A row erased
+	// before this stream sent it is then not said.
 	//
 	// Off by default, and the default is the safe one: a client that does not
 	// know the current state and did not ask for it holds something wrong until
@@ -6250,7 +6260,7 @@ func (x *ReservationWatchResponse) SetItems(v []*ReservationWatchItem) {
 type ReservationWatchResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// What changed, or -- in the first message -- everything that matches.
+	// What changed, or -- as the stream begins -- a page of what matches.
 	Items []*ReservationWatchItem
 }
 
@@ -6379,8 +6389,8 @@ type ReservationWatchItem_builder struct {
 	// caller of *that* RPC asked for and not the write it became, so an RPC
 	// written by hand is here under its own name.
 	//
-	// Empty in the first message, which is not something anybody asked for -- it
-	// is what is already there.
+	// Empty for what a stream begins with, which is not something anybody asked
+	// for -- it is what is already there.
 	Action string
 }
 
@@ -8842,11 +8852,15 @@ func (b0 ReservationItemListResponse_builder) Build() *ReservationItemListRespon
 	return m0
 }
 
+// ReservationItemFilter is one thing a list of ReservationItems is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type ReservationItemFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *ReservationItemRef    `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Reservation *ReservationRef        `protobuf:"bytes,2,opt,name=reservation"`
-	xxx_hidden_Resource    *AssetRef              `protobuf:"bytes,3,opt,name=resource"`
+	xxx_hidden_Reservation *ReservationRef        `protobuf:"bytes,8,opt,name=reservation"`
+	xxx_hidden_Resource    *AssetRef              `protobuf:"bytes,9,opt,name=resource"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
 }
@@ -10550,12 +10564,16 @@ func (b0 AllocationListResponse_builder) Build() *AllocationListResponse {
 	return m0
 }
 
+// AllocationFilter is one thing a list of Allocations is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type AllocationFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *AllocationRef         `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Resource    *AssetRef              `protobuf:"bytes,2,opt,name=resource"`
-	xxx_hidden_RefId       []byte                 `protobuf:"bytes,3,opt,name=ref_id,json=refId"`
-	xxx_hidden_Kind        *string                `protobuf:"bytes,4,opt,name=kind"`
+	xxx_hidden_Resource    *AssetRef              `protobuf:"bytes,8,opt,name=resource"`
+	xxx_hidden_RefId       []byte                 `protobuf:"bytes,10,opt,name=ref_id,json=refId"`
+	xxx_hidden_Kind        *string                `protobuf:"bytes,9,opt,name=kind"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -10801,9 +10819,9 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x9e\x01\n" +
 	"\x0eBookableFilter\x12#\n" +
 	"\x03ref\x18\x01 \x01(\v2\x11.loft.BookableRefR\x03ref\x12$\n" +
-	"\x05asset\x18\x02 \x01(\v2\x0e.loft.AssetRefR\x05asset\x12'\n" +
-	"\x0fexclusive_group\x18\x03 \x01(\tR\x0eexclusiveGroup\x12\x18\n" +
-	"\aenabled\x18\x04 \x01(\bR\aenabled\"r\n" +
+	"\x05asset\x18\b \x01(\v2\x0e.loft.AssetRefR\x05asset\x12'\n" +
+	"\x0fexclusive_group\x18\x15 \x01(\tR\x0eexclusiveGroup\x12\x18\n" +
+	"\aenabled\x18\x17 \x01(\bR\aenabled\"r\n" +
 	"\x14BookableWatchRequest\x12.\n" +
 	"\afilters\x18\x01 \x03(\v2\x14.loft.BookableFilterR\afilters\x12*\n" +
 	"\rskip_snapshot\x18\x02 \x01(\bB\x05\xaa\x01\x02\b\x02R\fskipSnapshot\"F\n" +
@@ -10963,9 +10981,10 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x9e\x01\n" +
 	"\x11ReservationFilter\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.loft.ReservationRefR\x03ref\x12$\n" +
-	"\x05party\x18\x02 \x01(\v2\x0e.loft.PartyRefR\x05party\x12\x16\n" +
-	"\x06status\x18\x03 \x01(\tR\x06status\x12#\n" +
-	"\tseries_id\x18\x04 \x01(\fB\x06\xea\x82\x16\x02\x10@R\bseriesId\"x\n" +
+	"\x05party\x18\b \x01(\v2\x0e.loft.PartyRefR\x05party\x12\x16\n" +
+	"\x06status\x18\n" +
+	" \x01(\tR\x06status\x12#\n" +
+	"\tseries_id\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\bseriesId\"x\n" +
 	"\x17ReservationWatchRequest\x121\n" +
 	"\afilters\x18\x01 \x03(\v2\x17.loft.ReservationFilterR\afilters\x12*\n" +
 	"\rskip_snapshot\x18\x02 \x01(\bB\x05\xaa\x01\x02\b\x02R\fskipSnapshot\"L\n" +
@@ -11079,8 +11098,8 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xa7\x01\n" +
 	"\x15ReservationItemFilter\x12*\n" +
 	"\x03ref\x18\x01 \x01(\v2\x18.loft.ReservationItemRefR\x03ref\x126\n" +
-	"\vreservation\x18\x02 \x01(\v2\x14.loft.ReservationRefR\vreservation\x12*\n" +
-	"\bresource\x18\x03 \x01(\v2\x0e.loft.AssetRefR\bresource\"\xd3\x03\n" +
+	"\vreservation\x18\b \x01(\v2\x14.loft.ReservationRefR\vreservation\x12*\n" +
+	"\bresource\x18\t \x01(\v2\x0e.loft.AssetRefR\bresource\"\xd3\x03\n" +
 	"\x14AllocationAddRequest\x12\x16\n" +
 	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12*\n" +
@@ -11142,9 +11161,10 @@ const file_loft_booking_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x98\x01\n" +
 	"\x10AllocationFilter\x12%\n" +
 	"\x03ref\x18\x01 \x01(\v2\x13.loft.AllocationRefR\x03ref\x12*\n" +
-	"\bresource\x18\x02 \x01(\v2\x0e.loft.AssetRefR\bresource\x12\x1d\n" +
-	"\x06ref_id\x18\x03 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x05refId\x12\x12\n" +
-	"\x04kind\x18\x04 \x01(\tR\x04kind2\xfa\x04\n" +
+	"\bresource\x18\b \x01(\v2\x0e.loft.AssetRefR\bresource\x12\x1d\n" +
+	"\x06ref_id\x18\n" +
+	" \x01(\fB\x06\xea\x82\x16\x02\x10@R\x05refId\x12\x12\n" +
+	"\x04kind\x18\t \x01(\tR\x04kind2\xfa\x04\n" +
 	"\x0fBookableService\x12/\n" +
 	"\x03Add\x12\x18.loft.BookableAddRequest\x1a\x0e.loft.Bookable\x12/\n" +
 	"\x03Get\x12\x18.loft.BookableGetRequest\x1a\x0e.loft.Bookable\x123\n" +
