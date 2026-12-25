@@ -106,7 +106,7 @@ resources:
 8. **PostgreSQL.** Loft의 데이터베이스 하나입니다. roster의 것은 roster의 배포가 씁니다(아래 12). 내장 roster로 써 볼 때만 그 데이터베이스가 하나 더 필요합니다.
    - 필요한 확장은 `btree_gist` 하나입니다. 검색은 9의 검색 엔진이 답하고, 없으면 데이터베이스가 인덱스 없이 답합니다.
    - 어디서 돌릴지(operator인지 관리형인지)는 백업과 함께 정합니다(loft#37).
-   - LISTEN과 세션 잠금은 트랜잭션 모드 풀러를 거치면 안 됩니다. 풀러를 쓴다면 `watch.dsn`과 `spin.dsn`에 DB로 바로 가는 주소를 줍니다.
+   - LISTEN과 세션 잠금은 트랜잭션 모드 풀러를 거치면 안 됩니다. 풀러를 쓴다면 `watch.dsn`과 `spin.dsn`에 DB로 바로 가는 주소를 줍니다. `migrate` 컨테이너도 세션 잠금을 쥐므로, 그 컨테이너의 `db.dsn`도 DB로 바로 가는 주소여야 합니다.
 9. **검색(선택).** OpenSearch와 한국어 분석기 nori가 검색에 답하게 합니다(D31).
    - 클러스터는 이 구성에 들어 있지 않습니다. 공식 Helm 차트나 OpenSearch Kubernetes Operator로 따로 띄웁니다. 이미지는 nori를 넣은 `deploy/opensearch`를 씁니다.
    - 클러스터에 Loft의 role과 사용자를 만듭니다. role은 bulk 쓰기와 자기 인덱스뿐입니다([검색 엔진](../../docs/dev/search.md#운영-구성에서-켜기)).
