@@ -3308,18 +3308,22 @@ func (b0 AssetListResponse_builder) Build() *AssetListResponse {
 	return m0
 }
 
+// AssetFilter is one thing a list of Assets is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type AssetFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *AssetRef              `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Kind        *string                `protobuf:"bytes,2,opt,name=kind"`
-	xxx_hidden_Status      *string                `protobuf:"bytes,3,opt,name=status"`
-	xxx_hidden_Type        *AssetTypeRef          `protobuf:"bytes,4,opt,name=type"`
-	xxx_hidden_Model       *ItemModelRef          `protobuf:"bytes,5,opt,name=model"`
-	xxx_hidden_ParentId    []byte                 `protobuf:"bytes,6,opt,name=parent_id,json=parentId"`
-	xxx_hidden_Custodian   *PartyRef              `protobuf:"bytes,7,opt,name=custodian"`
-	xxx_hidden_Tag         *string                `protobuf:"bytes,8,opt,name=tag"`
-	xxx_hidden_Labels      map[string]string      `protobuf:"bytes,9,rep,name=labels" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	xxx_hidden_Attributes  map[string]string      `protobuf:"bytes,10,rep,name=attributes" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	xxx_hidden_Kind        *string                `protobuf:"bytes,8,opt,name=kind"`
+	xxx_hidden_Status      *string                `protobuf:"bytes,16,opt,name=status"`
+	xxx_hidden_Type        *AssetTypeRef          `protobuf:"bytes,9,opt,name=type"`
+	xxx_hidden_Model       *ItemModelRef          `protobuf:"bytes,10,opt,name=model"`
+	xxx_hidden_ParentId    []byte                 `protobuf:"bytes,18,opt,name=parent_id,json=parentId"`
+	xxx_hidden_Custodian   *PartyRef              `protobuf:"bytes,21,opt,name=custodian"`
+	xxx_hidden_Tag         *string                `protobuf:"bytes,11,opt,name=tag"`
+	xxx_hidden_Labels      map[string]string      `protobuf:"bytes,7,rep,name=labels" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	xxx_hidden_Attributes  map[string]string      `protobuf:"bytes,22,rep,name=attributes" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -3676,14 +3680,15 @@ type AssetWatchRequest_builder struct {
 	// Which rows to watch, each named by its filter's ref. A filter that names
 	// no row is refused, though List takes it: what a stream is about is the
 	// rows its filters name, resolved once when it opens, and not what a List
-	// of the same filters would answer later. The first message is that List's
-	// answer now.
+	// of the same filters would answer later. It begins with that List's answer
+	// now.
 	//
 	// Required, and bounded as a List's filters are. A watch with no filters
 	// would be the whole table, forever, which is the one shape that has no cap
 	// at all.
 	Filters []*AssetFilter
-	// Skip what is there now and send only what changes from here.
+	// Skip what is there now and send only what changes from here. A row erased
+	// before this stream sent it is then not said.
 	//
 	// Off by default, and the default is the safe one: a client that does not
 	// know the current state and did not ask for it holds something wrong until
@@ -3748,7 +3753,7 @@ func (x *AssetWatchResponse) SetItems(v []*AssetWatchItem) {
 type AssetWatchResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// What changed, or -- in the first message -- everything that matches.
+	// What changed, or -- as the stream begins -- a page of what matches.
 	Items []*AssetWatchItem
 }
 
@@ -3877,8 +3882,8 @@ type AssetWatchItem_builder struct {
 	// caller of *that* RPC asked for and not the write it became, so an RPC
 	// written by hand is here under its own name.
 	//
-	// Empty in the first message, which is not something anybody asked for -- it
-	// is what is already there.
+	// Empty for what a stream begins with, which is not something anybody asked
+	// for -- it is what is already there.
 	Action string
 }
 
@@ -9052,12 +9057,16 @@ func (b0 LabelListResponse_builder) Build() *LabelListResponse {
 	return m0
 }
 
+// LabelFilter is one thing a list of Labels is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type LabelFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *LabelRef              `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_SubjectId   []byte                 `protobuf:"bytes,2,opt,name=subject_id,json=subjectId"`
-	xxx_hidden_State       *string                `protobuf:"bytes,3,opt,name=state"`
-	xxx_hidden_Batch       *string                `protobuf:"bytes,4,opt,name=batch"`
+	xxx_hidden_SubjectId   []byte                 `protobuf:"bytes,9,opt,name=subject_id,json=subjectId"`
+	xxx_hidden_State       *string                `protobuf:"bytes,10,opt,name=state"`
+	xxx_hidden_Batch       *string                `protobuf:"bytes,16,opt,name=batch"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -9284,14 +9293,15 @@ type LabelWatchRequest_builder struct {
 	// Which rows to watch, each named by its filter's ref. A filter that names
 	// no row is refused, though List takes it: what a stream is about is the
 	// rows its filters name, resolved once when it opens, and not what a List
-	// of the same filters would answer later. The first message is that List's
-	// answer now.
+	// of the same filters would answer later. It begins with that List's answer
+	// now.
 	//
 	// Required, and bounded as a List's filters are. A watch with no filters
 	// would be the whole table, forever, which is the one shape that has no cap
 	// at all.
 	Filters []*LabelFilter
-	// Skip what is there now and send only what changes from here.
+	// Skip what is there now and send only what changes from here. A row erased
+	// before this stream sent it is then not said.
 	//
 	// Off by default, and the default is the safe one: a client that does not
 	// know the current state and did not ask for it holds something wrong until
@@ -9356,7 +9366,7 @@ func (x *LabelWatchResponse) SetItems(v []*LabelWatchItem) {
 type LabelWatchResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// What changed, or -- in the first message -- everything that matches.
+	// What changed, or -- as the stream begins -- a page of what matches.
 	Items []*LabelWatchItem
 }
 
@@ -9485,8 +9495,8 @@ type LabelWatchItem_builder struct {
 	// caller of *that* RPC asked for and not the write it became, so an RPC
 	// written by hand is here under its own name.
 	//
-	// Empty in the first message, which is not something anybody asked for -- it
-	// is what is already there.
+	// Empty for what a stream begins with, which is not something anybody asked
+	// for -- it is what is already there.
 	Action string
 }
 
@@ -11452,10 +11462,14 @@ func (b0 AttachmentListResponse_builder) Build() *AttachmentListResponse {
 	return m0
 }
 
+// AttachmentFilter is one thing a list of Attachments is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type AttachmentFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *AttachmentRef         `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_SubjectId   []byte                 `protobuf:"bytes,2,opt,name=subject_id,json=subjectId"`
+	xxx_hidden_SubjectId   []byte                 `protobuf:"bytes,8,opt,name=subject_id,json=subjectId"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -11618,14 +11632,15 @@ type AttachmentWatchRequest_builder struct {
 	// Which rows to watch, each named by its filter's ref. A filter that names
 	// no row is refused, though List takes it: what a stream is about is the
 	// rows its filters name, resolved once when it opens, and not what a List
-	// of the same filters would answer later. The first message is that List's
-	// answer now.
+	// of the same filters would answer later. It begins with that List's answer
+	// now.
 	//
 	// Required, and bounded as a List's filters are. A watch with no filters
 	// would be the whole table, forever, which is the one shape that has no cap
 	// at all.
 	Filters []*AttachmentFilter
-	// Skip what is there now and send only what changes from here.
+	// Skip what is there now and send only what changes from here. A row erased
+	// before this stream sent it is then not said.
 	//
 	// Off by default, and the default is the safe one: a client that does not
 	// know the current state and did not ask for it holds something wrong until
@@ -11690,7 +11705,7 @@ func (x *AttachmentWatchResponse) SetItems(v []*AttachmentWatchItem) {
 type AttachmentWatchResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// What changed, or -- in the first message -- everything that matches.
+	// What changed, or -- as the stream begins -- a page of what matches.
 	Items []*AttachmentWatchItem
 }
 
@@ -11819,8 +11834,8 @@ type AttachmentWatchItem_builder struct {
 	// caller of *that* RPC asked for and not the write it became, so an RPC
 	// written by hand is here under its own name.
 	//
-	// Empty in the first message, which is not something anybody asked for -- it
-	// is what is already there.
+	// Empty for what a stream begins with, which is not something anybody asked
+	// for -- it is what is already there.
 	Action string
 }
 
@@ -12243,17 +12258,17 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x86\x04\n" +
 	"\vAssetFilter\x12 \n" +
 	"\x03ref\x18\x01 \x01(\v2\x0e.loft.AssetRefR\x03ref\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x16\n" +
-	"\x06status\x18\x03 \x01(\tR\x06status\x12&\n" +
-	"\x04type\x18\x04 \x01(\v2\x12.loft.AssetTypeRefR\x04type\x12(\n" +
-	"\x05model\x18\x05 \x01(\v2\x12.loft.ItemModelRefR\x05model\x12#\n" +
-	"\tparent_id\x18\x06 \x01(\fB\x06\xea\x82\x16\x02\x10@R\bparentId\x12,\n" +
-	"\tcustodian\x18\a \x01(\v2\x0e.loft.PartyRefR\tcustodian\x12\x10\n" +
-	"\x03tag\x18\b \x01(\tR\x03tag\x125\n" +
-	"\x06labels\x18\t \x03(\v2\x1d.loft.AssetFilter.LabelsEntryR\x06labels\x12A\n" +
+	"\x04kind\x18\b \x01(\tR\x04kind\x12\x16\n" +
+	"\x06status\x18\x10 \x01(\tR\x06status\x12&\n" +
+	"\x04type\x18\t \x01(\v2\x12.loft.AssetTypeRefR\x04type\x12(\n" +
+	"\x05model\x18\n" +
+	" \x01(\v2\x12.loft.ItemModelRefR\x05model\x12#\n" +
+	"\tparent_id\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\bparentId\x12,\n" +
+	"\tcustodian\x18\x15 \x01(\v2\x0e.loft.PartyRefR\tcustodian\x12\x10\n" +
+	"\x03tag\x18\v \x01(\tR\x03tag\x125\n" +
+	"\x06labels\x18\a \x03(\v2\x1d.loft.AssetFilter.LabelsEntryR\x06labels\x12A\n" +
 	"\n" +
-	"attributes\x18\n" +
-	" \x03(\v2!.loft.AssetFilter.AttributesEntryR\n" +
+	"attributes\x18\x16 \x03(\v2!.loft.AssetFilter.AttributesEntryR\n" +
 	"attributes\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -12528,9 +12543,10 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\vLabelFilter\x12 \n" +
 	"\x03ref\x18\x01 \x01(\v2\x0e.loft.LabelRefR\x03ref\x12%\n" +
 	"\n" +
-	"subject_id\x18\x02 \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\x12\x14\n" +
-	"\x05state\x18\x03 \x01(\tR\x05state\x12\x14\n" +
-	"\x05batch\x18\x04 \x01(\tR\x05batch\"l\n" +
+	"subject_id\x18\t \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\x12\x14\n" +
+	"\x05state\x18\n" +
+	" \x01(\tR\x05state\x12\x14\n" +
+	"\x05batch\x18\x10 \x01(\tR\x05batch\"l\n" +
 	"\x11LabelWatchRequest\x12+\n" +
 	"\afilters\x18\x01 \x03(\v2\x11.loft.LabelFilterR\afilters\x12*\n" +
 	"\rskip_snapshot\x18\x02 \x01(\bB\x05\xaa\x01\x02\b\x02R\fskipSnapshot\"@\n" +
@@ -12624,7 +12640,7 @@ const file_loft_asset_svc_g_proto_rawDesc = "" +
 	"\x10AttachmentFilter\x12%\n" +
 	"\x03ref\x18\x01 \x01(\v2\x13.loft.AttachmentRefR\x03ref\x12%\n" +
 	"\n" +
-	"subject_id\x18\x02 \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\"v\n" +
+	"subject_id\x18\b \x01(\fB\x06\xea\x82\x16\x02\x10@R\tsubjectId\"v\n" +
 	"\x16AttachmentWatchRequest\x120\n" +
 	"\afilters\x18\x01 \x03(\v2\x16.loft.AttachmentFilterR\afilters\x12*\n" +
 	"\rskip_snapshot\x18\x02 \x01(\bB\x05\xaa\x01\x02\b\x02R\fskipSnapshot\"J\n" +

@@ -4,7 +4,7 @@ Loft가 내보내는 것과, 그중 무엇을 대시보드에 두고 무엇에 �
 
 ## 무엇이 나가나
 
-`otel:`(`deploy/k8s/config.yaml`)이 OTLP로 수집기에 보내는 것입니다. 서버(`loft serve`)와 운영자 진입점(`loft-admin serve`)이 같은 설정으로 보내고, 둘 다 `service.name`이 `loft`입니다.
+`otel:`(`deploy/k8s/config.yaml`)이 OTLP로 수집기에 보내는 것입니다. 서버(`loft serve`)와 운영자 진입점(`loft-admin serve`)이 같은 설정으로 보내고, 둘 다 `service.name`이 `loft`입니다. 빌드에 찍힌 버전은 `service.version`으로 함께 나가므로, 리소스 속성 전체로 묶는 대시보드나 알림은 릴리스마다 갈라집니다. `service.name`으로 묶습니다.
 
 | 신호 | 내용 |
 | --- | --- |

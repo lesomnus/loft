@@ -2111,13 +2111,17 @@ func (b0 WorkOrderListResponse_builder) Build() *WorkOrderListResponse {
 	return m0
 }
 
+// WorkOrderFilter is one thing a list of WorkOrders is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type WorkOrderFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *WorkOrderRef          `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Asset       *AssetRef              `protobuf:"bytes,2,opt,name=asset"`
-	xxx_hidden_Status      *string                `protobuf:"bytes,3,opt,name=status"`
-	xxx_hidden_Kind        *string                `protobuf:"bytes,4,opt,name=kind"`
-	xxx_hidden_Vendor      *PartyRef              `protobuf:"bytes,5,opt,name=vendor"`
+	xxx_hidden_Asset       *AssetRef              `protobuf:"bytes,8,opt,name=asset"`
+	xxx_hidden_Status      *string                `protobuf:"bytes,10,opt,name=status"`
+	xxx_hidden_Kind        *string                `protobuf:"bytes,9,opt,name=kind"`
+	xxx_hidden_Vendor      *PartyRef              `protobuf:"bytes,16,opt,name=vendor"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -2360,14 +2364,15 @@ type WorkOrderWatchRequest_builder struct {
 	// Which rows to watch, each named by its filter's ref. A filter that names
 	// no row is refused, though List takes it: what a stream is about is the
 	// rows its filters name, resolved once when it opens, and not what a List
-	// of the same filters would answer later. The first message is that List's
-	// answer now.
+	// of the same filters would answer later. It begins with that List's answer
+	// now.
 	//
 	// Required, and bounded as a List's filters are. A watch with no filters
 	// would be the whole table, forever, which is the one shape that has no cap
 	// at all.
 	Filters []*WorkOrderFilter
-	// Skip what is there now and send only what changes from here.
+	// Skip what is there now and send only what changes from here. A row erased
+	// before this stream sent it is then not said.
 	//
 	// Off by default, and the default is the safe one: a client that does not
 	// know the current state and did not ask for it holds something wrong until
@@ -2432,7 +2437,7 @@ func (x *WorkOrderWatchResponse) SetItems(v []*WorkOrderWatchItem) {
 type WorkOrderWatchResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// What changed, or -- in the first message -- everything that matches.
+	// What changed, or -- as the stream begins -- a page of what matches.
 	Items []*WorkOrderWatchItem
 }
 
@@ -2561,8 +2566,8 @@ type WorkOrderWatchItem_builder struct {
 	// caller of *that* RPC asked for and not the write it became, so an RPC
 	// written by hand is here under its own name.
 	//
-	// Empty in the first message, which is not something anybody asked for -- it
-	// is what is already there.
+	// Empty for what a stream begins with, which is not something anybody asked
+	// for -- it is what is already there.
 	Action string
 }
 
@@ -4781,11 +4786,15 @@ func (b0 PurchaseListResponse_builder) Build() *PurchaseListResponse {
 	return m0
 }
 
+// PurchaseFilter is one thing a list of Purchases is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type PurchaseFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *PurchaseRef           `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Vendor      *PartyRef              `protobuf:"bytes,2,opt,name=vendor"`
-	xxx_hidden_Status      *string                `protobuf:"bytes,3,opt,name=status"`
+	xxx_hidden_Vendor      *PartyRef              `protobuf:"bytes,8,opt,name=vendor"`
+	xxx_hidden_Status      *string                `protobuf:"bytes,10,opt,name=status"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -4972,14 +4981,15 @@ type PurchaseWatchRequest_builder struct {
 	// Which rows to watch, each named by its filter's ref. A filter that names
 	// no row is refused, though List takes it: what a stream is about is the
 	// rows its filters name, resolved once when it opens, and not what a List
-	// of the same filters would answer later. The first message is that List's
-	// answer now.
+	// of the same filters would answer later. It begins with that List's answer
+	// now.
 	//
 	// Required, and bounded as a List's filters are. A watch with no filters
 	// would be the whole table, forever, which is the one shape that has no cap
 	// at all.
 	Filters []*PurchaseFilter
-	// Skip what is there now and send only what changes from here.
+	// Skip what is there now and send only what changes from here. A row erased
+	// before this stream sent it is then not said.
 	//
 	// Off by default, and the default is the safe one: a client that does not
 	// know the current state and did not ask for it holds something wrong until
@@ -5044,7 +5054,7 @@ func (x *PurchaseWatchResponse) SetItems(v []*PurchaseWatchItem) {
 type PurchaseWatchResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// What changed, or -- in the first message -- everything that matches.
+	// What changed, or -- as the stream begins -- a page of what matches.
 	Items []*PurchaseWatchItem
 }
 
@@ -5173,8 +5183,8 @@ type PurchaseWatchItem_builder struct {
 	// caller of *that* RPC asked for and not the write it became, so an RPC
 	// written by hand is here under its own name.
 	//
-	// Empty in the first message, which is not something anybody asked for -- it
-	// is what is already there.
+	// Empty for what a stream begins with, which is not something anybody asked
+	// for -- it is what is already there.
 	Action string
 }
 
@@ -6907,11 +6917,15 @@ func (b0 PurchaseLineListResponse_builder) Build() *PurchaseLineListResponse {
 	return m0
 }
 
+// PurchaseLineFilter is one thing a list of PurchaseLines is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type PurchaseLineFilter struct {
 	state               protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref      *PurchaseLineRef       `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Purchase *PurchaseRef           `protobuf:"bytes,2,opt,name=purchase"`
-	xxx_hidden_Model    *ItemModelRef          `protobuf:"bytes,3,opt,name=model"`
+	xxx_hidden_Purchase *PurchaseRef           `protobuf:"bytes,8,opt,name=purchase"`
+	xxx_hidden_Model    *ItemModelRef          `protobuf:"bytes,9,opt,name=model"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -7116,10 +7130,11 @@ const file_loft_work_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xb1\x01\n" +
 	"\x0fWorkOrderFilter\x12$\n" +
 	"\x03ref\x18\x01 \x01(\v2\x12.loft.WorkOrderRefR\x03ref\x12$\n" +
-	"\x05asset\x18\x02 \x01(\v2\x0e.loft.AssetRefR\x05asset\x12\x16\n" +
-	"\x06status\x18\x03 \x01(\tR\x06status\x12\x12\n" +
-	"\x04kind\x18\x04 \x01(\tR\x04kind\x12&\n" +
-	"\x06vendor\x18\x05 \x01(\v2\x0e.loft.PartyRefR\x06vendor\"t\n" +
+	"\x05asset\x18\b \x01(\v2\x0e.loft.AssetRefR\x05asset\x12\x16\n" +
+	"\x06status\x18\n" +
+	" \x01(\tR\x06status\x12\x12\n" +
+	"\x04kind\x18\t \x01(\tR\x04kind\x12&\n" +
+	"\x06vendor\x18\x10 \x01(\v2\x0e.loft.PartyRefR\x06vendor\"t\n" +
 	"\x15WorkOrderWatchRequest\x12/\n" +
 	"\afilters\x18\x01 \x03(\v2\x15.loft.WorkOrderFilterR\afilters\x12*\n" +
 	"\rskip_snapshot\x18\x02 \x01(\bB\x05\xaa\x01\x02\b\x02R\fskipSnapshot\"H\n" +
@@ -7220,8 +7235,9 @@ const file_loft_work_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"u\n" +
 	"\x0ePurchaseFilter\x12#\n" +
 	"\x03ref\x18\x01 \x01(\v2\x11.loft.PurchaseRefR\x03ref\x12&\n" +
-	"\x06vendor\x18\x02 \x01(\v2\x0e.loft.PartyRefR\x06vendor\x12\x16\n" +
-	"\x06status\x18\x03 \x01(\tR\x06status\"r\n" +
+	"\x06vendor\x18\b \x01(\v2\x0e.loft.PartyRefR\x06vendor\x12\x16\n" +
+	"\x06status\x18\n" +
+	" \x01(\tR\x06status\"r\n" +
 	"\x14PurchaseWatchRequest\x12.\n" +
 	"\afilters\x18\x01 \x03(\v2\x14.loft.PurchaseFilterR\afilters\x12*\n" +
 	"\rskip_snapshot\x18\x02 \x01(\bB\x05\xaa\x01\x02\b\x02R\fskipSnapshot\"F\n" +
@@ -7300,8 +7316,8 @@ const file_loft_work_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x96\x01\n" +
 	"\x12PurchaseLineFilter\x12'\n" +
 	"\x03ref\x18\x01 \x01(\v2\x15.loft.PurchaseLineRefR\x03ref\x12-\n" +
-	"\bpurchase\x18\x02 \x01(\v2\x11.loft.PurchaseRefR\bpurchase\x12(\n" +
-	"\x05model\x18\x03 \x01(\v2\x12.loft.ItemModelRefR\x05model2\xa2\x04\n" +
+	"\bpurchase\x18\b \x01(\v2\x11.loft.PurchaseRefR\bpurchase\x12(\n" +
+	"\x05model\x18\t \x01(\v2\x12.loft.ItemModelRefR\x05model2\xa2\x04\n" +
 	"\x10WorkOrderService\x121\n" +
 	"\x03Add\x12\x19.loft.WorkOrderAddRequest\x1a\x0f.loft.WorkOrder\x121\n" +
 	"\x03Get\x12\x19.loft.WorkOrderGetRequest\x1a\x0f.loft.WorkOrder\x125\n" +

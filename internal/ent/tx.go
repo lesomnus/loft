@@ -90,6 +90,8 @@ type Tx struct {
 	Stock *StockClient
 	// StockMovement is the client for interacting with the StockMovement builders.
 	StockMovement *StockMovementClient
+	// StoreMark is the client for interacting with the StoreMark builders.
+	StoreMark *StoreMarkClient
 	// TagCounter is the client for interacting with the TagCounter builders.
 	TagCounter *TagCounterClient
 	// Tenant is the client for interacting with the Tenant builders.
@@ -270,6 +272,7 @@ func (tx *Tx) init() {
 	tx.Stewardship = NewStewardshipClient(tx.config)
 	tx.Stock = NewStockClient(tx.config)
 	tx.StockMovement = NewStockMovementClient(tx.config)
+	tx.StoreMark = NewStoreMarkClient(tx.config)
 	tx.TagCounter = NewTagCounterClient(tx.config)
 	tx.Tenant = NewTenantClient(tx.config)
 	tx.TenantContract = NewTenantContractClient(tx.config)

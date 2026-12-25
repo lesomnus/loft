@@ -28,6 +28,7 @@ cp .env.example .env && chmod 600 .env
 | --- | --- | --- |
 | `LOFT_DOMAIN` | 사람들이 여는 주소. 라벨 QR이 이 주소를 담으므로 **라벨을 인쇄하기 전에 정하고 바꾸지 않습니다**(loft#35) | |
 | `ROSTER_DOMAIN` | roster 화면의 주소. 테넌트의 관리자가 여기서 구성원을 넣고 뺍니다. 세션 쿠키가 호스트에만 붙으므로 Loft와 다른 호스트입니다. Loft의 사람 화면이 이리로 갑니다(`auth.roster.console_url`) | |
+| `LOFT_PUBLISH_ADDR` | Caddy가 80/443을 여는 이 호스트의 주소 하나. 비우면 모든 주소이고, 사람들이 여는 서버는 비워 둡니다 | |
 | `LOFT_TENANT` | 이 배포가 섬기는 roster 테넌트의 별칭(`auth.roster.tenant`). 그 테넌트가 곧 워크스페이스입니다(D85). roster에 먼저 만들고(아래 "처음 띄우기"), `loft init`이 세웁니다 | |
 | `POSTGRES_PASSWORD` | Loft의 DB 비밀번호. 영숫자만(DB 주소에 그대로 들어갑니다) | `openssl rand -hex 24` |
 | `ROSTER_DB_PASSWORD` | roster의 DB 사용자 비밀번호. Loft의 사용자는 roster의 행에 닿지 않습니다. 영숫자만 | `openssl rand -hex 24` |

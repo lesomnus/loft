@@ -8,7 +8,10 @@
 # CI's `bundle` job publishes Caddy on 80 and 443, and on 2026-12-22 the
 # daemon twice answered `failed to bind host port 0.0.0.0:443/tcp: address
 # already in use` on a runner where nothing of the job's had the port. What
-# had it is not known, and the job's log did not say. `before` runs on every
+# had it then is not known, and the job's log did not say. Since 2026-12-25 it
+# is known: the runner's own `outbound-proxy`, on 127.0.0.2:443, which is there
+# in `before` and is no matter to a Caddy published on 127.0.0.1 alone, as the
+# job publishes it. `before` runs on every
 # run, ahead of the first `docker compose up`; `failed` runs as soon as one has
 # failed, since what has the port may be gone seconds later. It may be gone
 # by then: compose says that a container could not start only once the others

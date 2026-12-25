@@ -366,9 +366,13 @@ jobs:
           # Search on, as deploy/compose/README.md's "검색을 켜려면" turns it on.
           ./search-init.sh
           echo 'COMPOSE_FILE=compose.yaml:compose.search.yaml' >> .env
-      # Caddy publishes 80 and 443, and twice could not have 443 on a runner
-      # where nothing of this job's had it (2026-12-22). What the host looked
-      # like before, on every run; and below, once an `up` has failed.
+          # Not on every address, as a deployment is: the hosted runner has an
+          # `outbound-proxy` of its own on 127.0.0.2:443 since 2026-12-25, and
+          # beside it nobody can have 0.0.0.0:443. All below asks 127.0.0.1.
+          echo 'LOFT_PUBLISH_ADDR=127.0.0.1' >> .env
+      # Caddy publishes 80 and 443, and has been refused 443 on a runner where
+      # nothing of this job's had it. What the host looked like before, on
+      # every run; and below, once an `up` has failed.
       - name: who has Caddy's ports, before
         run: ../../scripts/ports.sh before 80 443
       - name: roster first, and the tenant at it Loft is installed in

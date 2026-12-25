@@ -215,7 +215,17 @@ func runs(ctx context.Context, self *xli.Command, these []*xli.Command) bool {
 // 2026-11-09): a change that breaks what an earlier build stored carries no
 // step of its own here, and a deployment from before it is made again from
 // nothing (`.github/compat-epoch`).
+//
+// And the store says which payday migrated it (`valid.Migrate`, payday's
+// `StoreMark`): one a newer payday wrote, or another app, is refused before a
+// table of it is touched, and `serve` with `db.migrate: false` refuses one that
+// says nothing (`valid.Store`).
 func Migrate(ctx context.Context, s *cmd.Server) error {
+	return valid.Migrate(ctx, s.Db, s.Dialect, pd.App, func(ctx context.Context) error { return migrate(ctx, s) })
+}
+
+// migrate is what [Migrate] does to the tables.
+func migrate(ctx context.Context, s *cmd.Server) error {
 	if err := rename.Tables(ctx, s.Db, s.Dialect, pd.TableRenames); err != nil {
 		return err
 	}

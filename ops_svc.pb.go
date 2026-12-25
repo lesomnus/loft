@@ -1837,11 +1837,15 @@ func (b0 NotificationListResponse_builder) Build() *NotificationListResponse {
 	return m0
 }
 
+// NotificationFilter is one thing a list of Notifications is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type NotificationFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *NotificationRef       `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Holder      *HolderRef             `protobuf:"bytes,2,opt,name=holder"`
-	xxx_hidden_Kind        *string                `protobuf:"bytes,3,opt,name=kind"`
+	xxx_hidden_Holder      *HolderRef             `protobuf:"bytes,8,opt,name=holder"`
+	xxx_hidden_Kind        *string                `protobuf:"bytes,9,opt,name=kind"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -3547,6 +3551,10 @@ func (b0 TenantContractListResponse_builder) Build() *TenantContractListResponse
 	return m0
 }
 
+// TenantContractFilter is one thing a list of TenantContracts is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type TenantContractFilter struct {
 	state          protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref *TenantContractRef     `protobuf:"bytes,1,opt,name=ref"`
@@ -4737,6 +4745,10 @@ func (b0 LegalHoldListResponse_builder) Build() *LegalHoldListResponse {
 	return m0
 }
 
+// LegalHoldFilter is one thing a list of LegalHolds is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type LegalHoldFilter struct {
 	state          protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref *LegalHoldRef          `protobuf:"bytes,1,opt,name=ref"`
@@ -6028,6 +6040,10 @@ func (b0 AccessReviewListResponse_builder) Build() *AccessReviewListResponse {
 	return m0
 }
 
+// AccessReviewFilter is one thing a list of AccessReviews is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type AccessReviewFilter struct {
 	state         protoimpl.MessageState `protogen:"opaque.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -6152,8 +6168,8 @@ const file_loft_ops_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"z\n" +
 	"\x12NotificationFilter\x12'\n" +
 	"\x03ref\x18\x01 \x01(\v2\x15.loft.NotificationRefR\x03ref\x12'\n" +
-	"\x06holder\x18\x02 \x01(\v2\x0f.loft.HolderRefR\x06holder\x12\x12\n" +
-	"\x04kind\x18\x03 \x01(\tR\x04kind\"T\n" +
+	"\x06holder\x18\b \x01(\v2\x0f.loft.HolderRefR\x06holder\x12\x12\n" +
+	"\x04kind\x18\t \x01(\tR\x04kind\"T\n" +
 	"\x18NotificationInboxRequest\x12\x1d\n" +
 	"\x06unread\x18\x01 \x01(\bB\x05\xaa\x01\x02\b\x02R\x06unread\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\rB\x05\xaa\x01\x02\b\x02R\x04size\"d\n" +

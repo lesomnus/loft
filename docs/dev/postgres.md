@@ -30,6 +30,8 @@ PostgreSQL로 띄우면 내장 roster를 쓰는 배포가 운영처럼 보이므
 loft migrate     # 이 빌드의 모양으로 테이블을 맞추고 끝남 ("the database is in this build's shape")
 ```
 
+한 데이터베이스를 두 프로세스가 함께 마이그레이션하면 차례로 합니다. 뒤의 것은 `valid: another process is migrating this database; waiting for it` 를 로그에 남기고 앞의 것이 끝날 때까지 기다립니다. 세션 잠금으로 하는 일이라, 트랜잭션 모드의 풀러를 쓰더라도 마이그레이션하는 프로세스의 `db.dsn` 은 DB로 바로 가는 주소여야 합니다.
+
 ### 행이 많은 표에 새 인덱스를 미리 짓기
 
 새 빌드가 선언한 인덱스는 `loft migrate` 가 만듭니다. 행이 있는 표에 인덱스를 만드는 동안 PostgreSQL은 그 표에 쓰기를 막습니다. payday가 잰 것으로는 감사 기록 100만 행에 7–9초, 접속기록 30만 행에 1–3초가 걸립니다(`audit_by_time`, `access_by_time`, payday#157). `Recreate` 로 올리는 배포([`deploy/k8s`](../../deploy/k8s/README.md))는 마이그레이션하는 동안 어차피 서비스가 내려가 있으므로 따로 할 일이 없습니다.

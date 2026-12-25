@@ -207,10 +207,14 @@ message NotificationListResponse {
   string next = 2 [features.field_presence = IMPLICIT];
 }
 
+// NotificationFilter is one thing a list of Notifications is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 message NotificationFilter {
   NotificationRef ref = 1;
-  HolderRef holder = 2;
-  string kind = 3;
+  HolderRef holder = 8;
+  string kind = 9;
 }
 
 message NotificationInboxRequest {
@@ -336,6 +340,10 @@ message TenantContractListResponse {
   string next = 2 [features.field_presence = IMPLICIT];
 }
 
+// TenantContractFilter is one thing a list of TenantContracts is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 message TenantContractFilter {
   TenantContractRef ref = 1;
 }
@@ -436,6 +444,10 @@ message LegalHoldListResponse {
   string next = 2 [features.field_presence = IMPLICIT];
 }
 
+// LegalHoldFilter is one thing a list of LegalHolds is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 message LegalHoldFilter {
   LegalHoldRef ref = 1;
 }
@@ -537,4 +549,8 @@ message AccessReviewListResponse {
   string next = 2 [features.field_presence = IMPLICIT];
 }
 
+// AccessReviewFilter is one thing a list of AccessReviews is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 message AccessReviewFilter {}

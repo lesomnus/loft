@@ -2011,11 +2011,15 @@ func (b0 PlacementListResponse_builder) Build() *PlacementListResponse {
 	return m0
 }
 
+// PlacementFilter is one thing a list of Placements is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type PlacementFilter struct {
 	state             protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref    *PlacementRef          `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Child  *AssetRef              `protobuf:"bytes,2,opt,name=child"`
-	xxx_hidden_Parent *AssetRef              `protobuf:"bytes,3,opt,name=parent"`
+	xxx_hidden_Child  *AssetRef              `protobuf:"bytes,8,opt,name=child"`
+	xxx_hidden_Parent *AssetRef              `protobuf:"bytes,9,opt,name=parent"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -3907,12 +3911,16 @@ func (b0 LinkListResponse_builder) Build() *LinkListResponse {
 	return m0
 }
 
+// LinkFilter is one thing a list of Links is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type LinkFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *LinkRef               `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Source      *AssetRef              `protobuf:"bytes,2,opt,name=source"`
-	xxx_hidden_Target      *AssetRef              `protobuf:"bytes,3,opt,name=target"`
-	xxx_hidden_Kind        *string                `protobuf:"bytes,4,opt,name=kind"`
+	xxx_hidden_Source      *AssetRef              `protobuf:"bytes,8,opt,name=source"`
+	xxx_hidden_Target      *AssetRef              `protobuf:"bytes,9,opt,name=target"`
+	xxx_hidden_Kind        *string                `protobuf:"bytes,10,opt,name=kind"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -5706,12 +5714,16 @@ func (b0 StewardshipListResponse_builder) Build() *StewardshipListResponse {
 	return m0
 }
 
+// StewardshipFilter is one thing a list of Stewardships is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type StewardshipFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *StewardshipRef        `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Asset       *AssetRef              `protobuf:"bytes,2,opt,name=asset"`
-	xxx_hidden_Party       *PartyRef              `protobuf:"bytes,3,opt,name=party"`
-	xxx_hidden_Role        *string                `protobuf:"bytes,4,opt,name=role"`
+	xxx_hidden_Asset       *AssetRef              `protobuf:"bytes,8,opt,name=asset"`
+	xxx_hidden_Party       *PartyRef              `protobuf:"bytes,9,opt,name=party"`
+	xxx_hidden_Role        *string                `protobuf:"bytes,10,opt,name=role"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -5939,8 +5951,8 @@ const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x85\x01\n" +
 	"\x0fPlacementFilter\x12$\n" +
 	"\x03ref\x18\x01 \x01(\v2\x12.loft.PlacementRefR\x03ref\x12$\n" +
-	"\x05child\x18\x02 \x01(\v2\x0e.loft.AssetRefR\x05child\x12&\n" +
-	"\x06parent\x18\x03 \x01(\v2\x0e.loft.AssetRefR\x06parent\"\x9f\x05\n" +
+	"\x05child\x18\b \x01(\v2\x0e.loft.AssetRefR\x05child\x12&\n" +
+	"\x06parent\x18\t \x01(\v2\x0e.loft.AssetRefR\x06parent\"\x9f\x05\n" +
 	"\x0eLinkAddRequest\x12\x16\n" +
 	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x128\n" +
@@ -6018,9 +6030,10 @@ const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\n" +
 	"LinkFilter\x12\x1f\n" +
 	"\x03ref\x18\x01 \x01(\v2\r.loft.LinkRefR\x03ref\x12&\n" +
-	"\x06source\x18\x02 \x01(\v2\x0e.loft.AssetRefR\x06source\x12&\n" +
-	"\x06target\x18\x03 \x01(\v2\x0e.loft.AssetRefR\x06target\x12\x12\n" +
-	"\x04kind\x18\x04 \x01(\tR\x04kind\"\x8a\x04\n" +
+	"\x06source\x18\b \x01(\v2\x0e.loft.AssetRefR\x06source\x12&\n" +
+	"\x06target\x18\t \x01(\v2\x0e.loft.AssetRefR\x06target\x12\x12\n" +
+	"\x04kind\x18\n" +
+	" \x01(\tR\x04kind\"\x8a\x04\n" +
 	"\x15StewardshipAddRequest\x12\x16\n" +
 	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12'\n" +
 	"\x06tenant\x18\x02 \x01(\v2\x0f.loft.TenantRefR\x06tenant\x12$\n" +
@@ -6083,9 +6096,10 @@ const file_loft_history_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x9b\x01\n" +
 	"\x11StewardshipFilter\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.loft.StewardshipRefR\x03ref\x12$\n" +
-	"\x05asset\x18\x02 \x01(\v2\x0e.loft.AssetRefR\x05asset\x12$\n" +
-	"\x05party\x18\x03 \x01(\v2\x0e.loft.PartyRefR\x05party\x12\x12\n" +
-	"\x04role\x18\x04 \x01(\tR\x04role2\xf5\x02\n" +
+	"\x05asset\x18\b \x01(\v2\x0e.loft.AssetRefR\x05asset\x12$\n" +
+	"\x05party\x18\t \x01(\v2\x0e.loft.PartyRefR\x05party\x12\x12\n" +
+	"\x04role\x18\n" +
+	" \x01(\tR\x04role2\xf5\x02\n" +
 	"\x10PlacementService\x121\n" +
 	"\x03Add\x12\x19.loft.PlacementAddRequest\x1a\x0f.loft.Placement\x12H\n" +
 	"\aAddMany\x12\x1d.loft.PlacementAddManyRequest\x1a\x1e.loft.PlacementAddManyResponse\x121\n" +

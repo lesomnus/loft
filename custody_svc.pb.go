@@ -2210,13 +2210,17 @@ func (b0 CustodyListResponse_builder) Build() *CustodyListResponse {
 	return m0
 }
 
+// CustodyFilter is one thing a list of Custodys is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type CustodyFilter struct {
 	state                    protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref           *CustodyRef            `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Party         *PartyRef              `protobuf:"bytes,2,opt,name=party"`
-	xxx_hidden_Status        *string                `protobuf:"bytes,3,opt,name=status"`
-	xxx_hidden_Kind          *string                `protobuf:"bytes,4,opt,name=kind"`
-	xxx_hidden_ReservationId []byte                 `protobuf:"bytes,5,opt,name=reservation_id,json=reservationId"`
+	xxx_hidden_Party         *PartyRef              `protobuf:"bytes,8,opt,name=party"`
+	xxx_hidden_Status        *string                `protobuf:"bytes,10,opt,name=status"`
+	xxx_hidden_Kind          *string                `protobuf:"bytes,9,opt,name=kind"`
+	xxx_hidden_ReservationId []byte                 `protobuf:"bytes,18,opt,name=reservation_id,json=reservationId"`
 	XXX_raceDetectHookData   protoimpl.RaceDetectHookData
 	XXX_presence             [1]uint32
 	unknownFields            protoimpl.UnknownFields
@@ -2467,14 +2471,15 @@ type CustodyWatchRequest_builder struct {
 	// Which rows to watch, each named by its filter's ref. A filter that names
 	// no row is refused, though List takes it: what a stream is about is the
 	// rows its filters name, resolved once when it opens, and not what a List
-	// of the same filters would answer later. The first message is that List's
-	// answer now.
+	// of the same filters would answer later. It begins with that List's answer
+	// now.
 	//
 	// Required, and bounded as a List's filters are. A watch with no filters
 	// would be the whole table, forever, which is the one shape that has no cap
 	// at all.
 	Filters []*CustodyFilter
-	// Skip what is there now and send only what changes from here.
+	// Skip what is there now and send only what changes from here. A row erased
+	// before this stream sent it is then not said.
 	//
 	// Off by default, and the default is the safe one: a client that does not
 	// know the current state and did not ask for it holds something wrong until
@@ -2539,7 +2544,7 @@ func (x *CustodyWatchResponse) SetItems(v []*CustodyWatchItem) {
 type CustodyWatchResponse_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
-	// What changed, or -- in the first message -- everything that matches.
+	// What changed, or -- as the stream begins -- a page of what matches.
 	Items []*CustodyWatchItem
 }
 
@@ -2668,8 +2673,8 @@ type CustodyWatchItem_builder struct {
 	// caller of *that* RPC asked for and not the write it became, so an RPC
 	// written by hand is here under its own name.
 	//
-	// Empty in the first message, which is not something anybody asked for -- it
-	// is what is already there.
+	// Empty for what a stream begins with, which is not something anybody asked
+	// for -- it is what is already there.
 	Action string
 }
 
@@ -5301,12 +5306,16 @@ func (b0 CustodyLineListResponse_builder) Build() *CustodyLineListResponse {
 	return m0
 }
 
+// CustodyLineFilter is one thing a list of CustodyLines is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type CustodyLineFilter struct {
 	state              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref     *CustodyLineRef        `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Custody *CustodyRef            `protobuf:"bytes,2,opt,name=custody"`
-	xxx_hidden_Asset   *AssetRef              `protobuf:"bytes,3,opt,name=asset"`
-	xxx_hidden_Stock   *StockRef              `protobuf:"bytes,4,opt,name=stock"`
+	xxx_hidden_Custody *CustodyRef            `protobuf:"bytes,8,opt,name=custody"`
+	xxx_hidden_Asset   *AssetRef              `protobuf:"bytes,9,opt,name=asset"`
+	xxx_hidden_Stock   *StockRef              `protobuf:"bytes,10,opt,name=stock"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -5533,10 +5542,11 @@ const file_loft_custody_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xb4\x01\n" +
 	"\rCustodyFilter\x12\"\n" +
 	"\x03ref\x18\x01 \x01(\v2\x10.loft.CustodyRefR\x03ref\x12$\n" +
-	"\x05party\x18\x02 \x01(\v2\x0e.loft.PartyRefR\x05party\x12\x16\n" +
-	"\x06status\x18\x03 \x01(\tR\x06status\x12\x12\n" +
-	"\x04kind\x18\x04 \x01(\tR\x04kind\x12-\n" +
-	"\x0ereservation_id\x18\x05 \x01(\fB\x06\xea\x82\x16\x02\x10@R\rreservationId\"p\n" +
+	"\x05party\x18\b \x01(\v2\x0e.loft.PartyRefR\x05party\x12\x16\n" +
+	"\x06status\x18\n" +
+	" \x01(\tR\x06status\x12\x12\n" +
+	"\x04kind\x18\t \x01(\tR\x04kind\x12-\n" +
+	"\x0ereservation_id\x18\x12 \x01(\fB\x06\xea\x82\x16\x02\x10@R\rreservationId\"p\n" +
 	"\x13CustodyWatchRequest\x12-\n" +
 	"\afilters\x18\x01 \x03(\v2\x13.loft.CustodyFilterR\afilters\x12*\n" +
 	"\rskip_snapshot\x18\x02 \x01(\bB\x05\xaa\x01\x02\b\x02R\fskipSnapshot\"D\n" +
@@ -5659,9 +5669,10 @@ const file_loft_custody_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\xb3\x01\n" +
 	"\x11CustodyLineFilter\x12&\n" +
 	"\x03ref\x18\x01 \x01(\v2\x14.loft.CustodyLineRefR\x03ref\x12*\n" +
-	"\acustody\x18\x02 \x01(\v2\x10.loft.CustodyRefR\acustody\x12$\n" +
-	"\x05asset\x18\x03 \x01(\v2\x0e.loft.AssetRefR\x05asset\x12$\n" +
-	"\x05stock\x18\x04 \x01(\v2\x0e.loft.StockRefR\x05stock2\xa3\x05\n" +
+	"\acustody\x18\b \x01(\v2\x10.loft.CustodyRefR\acustody\x12$\n" +
+	"\x05asset\x18\t \x01(\v2\x0e.loft.AssetRefR\x05asset\x12$\n" +
+	"\x05stock\x18\n" +
+	" \x01(\v2\x0e.loft.StockRefR\x05stock2\xa3\x05\n" +
 	"\x0eCustodyService\x12-\n" +
 	"\x03Add\x12\x17.loft.CustodyAddRequest\x1a\r.loft.Custody\x12-\n" +
 	"\x03Get\x12\x17.loft.CustodyGetRequest\x1a\r.loft.Custody\x121\n" +

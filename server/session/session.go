@@ -156,13 +156,15 @@ func grantOf(b []byte) (frame.Grant, error) {
 	return id.Grant, nil
 }
 
+// Put writes a new session, which is all it is asked for: the idle clock is
+// moved with [Store.Renew].
 func (s Store) Put(ctx context.Context, v authsession.Session) error {
 	member, err := pdid.Parse(v.Id)
 	if err != nil {
 		return err
 	}
 	// What the sign-in kept beside the session: the issuer's ID token, for
-	// signing out (`server/sso`). Written once, when the row is.
+	// signing out (`server/sso`).
 	var held []byte
 	if len(v.Held) > 0 {
 		if held, err = json.Marshal(v.Held); err != nil {
@@ -170,18 +172,7 @@ func (s Store) Put(ctx context.Context, v authsession.Session) error {
 		}
 	}
 
-	// Put is also how the idle clock moves: the same key, again.
 	now := moment.Now()
-	n, err := s.Db.Session.Update().
-		Where(session.Secret(s.Kept(v.Key)), session.DateErasedIsNil()).
-		SetNillableDateIdle(nonzero(v.Idle)).
-		SetNillableDateExpired(nonzero(v.Expires)).
-		SetDateUpdated(now).
-		Save(ctx)
-	if err != nil || n > 0 {
-		return err
-	}
-
 	create := s.Db.Session.Create().
 		SetId(pdid.New(pd.SessionDomain).Uuid()).
 		SetHolder(member.Uuid()).
@@ -195,6 +186,28 @@ func (s Store) Put(ctx context.Context, v authsession.Session) error {
 		create.SetHeld(held)
 	}
 	return create.Exec(ctx)
+}
+
+// Renew moves the idle clock of the session `key` names, and nothing else of
+// it. One statement, so that a session a sign-out deleted meanwhile is not
+// brought back.
+func (s Store) Renew(ctx context.Context, key string, idle time.Time) error {
+	q := s.Db.Session.Update().
+		Where(session.Secret(s.Kept(key)), session.DateErasedIsNil()).
+		SetDateUpdated(moment.Now())
+	if v := nonzero(idle); v != nil {
+		q = q.SetDateIdle(*v)
+	} else {
+		q = q.ClearDateIdle()
+	}
+	n, err := q.Save(ctx)
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return authsession.ErrNoSession
+	}
+	return nil
 }
 
 func (s Store) Get(ctx context.Context, key string) (authsession.Session, error) {

@@ -68,7 +68,7 @@ resources:
    - `auth.roster`: roster의 주소, 섬기는 테넌트(`tenant`), roster 화면의 주소(`console_url`). 아래 12.
    - `app.trusted_proxies`: 인그레스 컨트롤러의 주소입니다(아래 5).
    - `app.mail`, `audit.by`: 정해지는 대로 넣습니다(loft#35).
-   - 감사 기록의 보존 기간(`audit.retain`, `audit.by`)이 하나도 없으면 보존 패스가 돌지 않아 체크포인트도 남지 않습니다. 지우지 않는 기간이라도 하나 둡니다(`docs/runbook/restore.md`).
+   - 감사 기록의 보존 기간(`audit.retain`, `audit.by`)이 하나도 없어도 `audit.archive` 나 `audit.digest.key` 가 있으면 보존 패스가 돌고, 보관소가 있으면 체크포인트가 남습니다. 기간이 없으면 오래되었다는 까닭으로 DB에서 나가는 행은 없습니다(`docs/runbook/restore.md`).
 4. **인그레스.** 호스트, TLS(cert-manager 등), 백엔드 `loft:8080`을 정합니다.
    - 실시간 화면(watch)은 끝나지 않는 응답입니다. 그래서 프록시가 응답을 모아 두거나 일찍 끊으면 안 됩니다.
    - ingress-nginx라면 `nginx.ingress.kubernetes.io/proxy-buffering: "off"`를 주고 `proxy-read-timeout`을 길게 잡습니다.
@@ -106,7 +106,7 @@ resources:
 8. **PostgreSQL.** Loft의 데이터베이스 하나입니다. roster의 것은 roster의 배포가 씁니다(아래 12). 내장 roster로 써 볼 때만 그 데이터베이스가 하나 더 필요합니다.
    - 필요한 확장은 `btree_gist` 하나입니다. 검색은 9의 검색 엔진이 답하고, 없으면 데이터베이스가 인덱스 없이 답합니다.
    - 어디서 돌릴지(operator인지 관리형인지)는 백업과 함께 정합니다(loft#37).
-   - LISTEN과 세션 잠금은 트랜잭션 모드 풀러를 거치면 안 됩니다. 풀러를 쓴다면 `watch.dsn`과 `spin.dsn`에 DB로 바로 가는 주소를 줍니다.
+   - LISTEN과 세션 잠금은 트랜잭션 모드 풀러를 거치면 안 됩니다. 풀러를 쓴다면 `watch.dsn`과 `spin.dsn`에 DB로 바로 가는 주소를 줍니다. `migrate` 컨테이너도 세션 잠금을 쥐므로, 그 컨테이너의 `db.dsn`도 DB로 바로 가는 주소여야 합니다.
 9. **검색(선택).** OpenSearch와 한국어 분석기 nori가 검색에 답하게 합니다(D31).
    - 클러스터는 이 구성에 들어 있지 않습니다. 공식 Helm 차트나 OpenSearch Kubernetes Operator로 따로 띄웁니다. 이미지는 nori를 넣은 `deploy/opensearch`를 씁니다.
    - 클러스터에 Loft의 role과 사용자를 만듭니다. role은 bulk 쓰기와 자기 인덱스뿐입니다([검색 엔진](../../docs/dev/search.md#운영-구성에서-켜기)).

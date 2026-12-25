@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/lesomnus/payday/auth/authsession"
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/z"
 	"google.golang.org/grpc/metadata"
@@ -15,6 +16,7 @@ import (
 	app "github.com/lesomnus/loft"
 	"github.com/lesomnus/loft/cmd"
 	"github.com/lesomnus/loft/internal/identity"
+	"github.com/lesomnus/loft/internal/moment"
 	"github.com/lesomnus/loft/server/session"
 )
 
@@ -134,4 +136,32 @@ func TestASessionNarrowedIsToldWhatItMayCall(t *testing.T) {
 	x.NoError(err)
 	x.NoError(w.s.Ent.Holder.UpdateOneId(id.Uuid()).SetDateErased(time.Now()).Exec(t.Context()))
 	x.Equal(http.StatusUnauthorized, w.page(narrowed, http.MethodGet, "/session").Code, "a membership ended here is nobody's session")
+}
+
+// TestARenewalMovesTheIdleClockAndBringsNoSessionBack: the idle clock is moved
+// on the row a key names and nothing else of it is, and a session signed out
+// meanwhile stays out.
+func TestARenewalMovesTheIdleClockAndBringsNoSessionBack(t *testing.T) {
+	w := newWorld(t)
+	x := w.x
+	ctx := context.Background()
+	store := session.Store{Db: w.s.Ent, Key: session.KeyFrom([]byte("a signing key"))}
+	kim := w.memberId(w.holder("kim", "member"))
+	ends, idle := time.Now().Add(time.Hour), time.Now().Add(time.Minute)
+	x.NoError(store.Put(ctx, authsession.Session{Key: "k", Id: kim.String(), Expires: ends, Idle: idle}))
+	was, err := store.Get(ctx, "k")
+	x.NoError(err)
+
+	later := idle.Add(time.Minute)
+	x.NoError(store.Renew(ctx, "k", later))
+	is, err := store.Get(ctx, "k")
+	x.NoError(err)
+	x.Equal(moment.Of(later).UTC(), is.Idle.UTC())
+	x.Equal(was.Expires, is.Expires)
+	x.Equal(was.CredentialId, is.CredentialId, "it is another session")
+
+	x.NoError(store.Del(ctx, "k"))
+	x.ErrorIs(store.Renew(ctx, "k", later), authsession.ErrNoSession)
+	_, err = store.Get(ctx, "k")
+	x.ErrorIs(err, authsession.ErrNoSession, "a renewal brought it back")
 }

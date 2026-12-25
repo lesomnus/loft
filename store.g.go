@@ -67,6 +67,7 @@ type Server interface {
 	Owed() OwedServiceServer
 	RowSeal() RowSealServiceServer
 	SearchStale() SearchStaleServiceServer
+	StoreMark() StoreMarkServiceServer
 	WorkOrder() WorkOrderServiceServer
 	Purchase() PurchaseServiceServer
 	PurchaseLine() PurchaseLineServiceServer
@@ -118,6 +119,7 @@ func RegisterServer(g grpc.ServiceRegistrar, s Server) {
 	RegisterOwedServiceServer(g, s.Owed())
 	RegisterRowSealServiceServer(g, s.RowSeal())
 	RegisterSearchStaleServiceServer(g, s.SearchStale())
+	RegisterStoreMarkServiceServer(g, s.StoreMark())
 	RegisterWorkOrderServiceServer(g, s.WorkOrder())
 	RegisterPurchaseServiceServer(g, s.Purchase())
 	RegisterPurchaseLineServiceServer(g, s.PurchaseLine())
@@ -165,6 +167,7 @@ type UnimplementedServer struct {
 	OwedServer            OwedServiceServer
 	RowSealServer         RowSealServiceServer
 	SearchStaleServer     SearchStaleServiceServer
+	StoreMarkServer       StoreMarkServiceServer
 	WorkOrderServer       WorkOrderServiceServer
 	PurchaseServer        PurchaseServiceServer
 	PurchaseLineServer    PurchaseLineServiceServer
@@ -261,6 +264,9 @@ func (UnimplementedServer) RowSeal() RowSealServiceServer { return Unimplemented
 func (UnimplementedServer) SearchStale() SearchStaleServiceServer {
 	return UnimplementedSearchStaleServiceServer{}
 }
+func (UnimplementedServer) StoreMark() StoreMarkServiceServer {
+	return UnimplementedStoreMarkServiceServer{}
+}
 func (UnimplementedServer) WorkOrder() WorkOrderServiceServer {
 	return UnimplementedWorkOrderServiceServer{}
 }
@@ -313,6 +319,7 @@ type StaticServer struct {
 	OwedServer            OwedServiceServer
 	RowSealServer         RowSealServiceServer
 	SearchStaleServer     SearchStaleServiceServer
+	StoreMarkServer       StoreMarkServiceServer
 	WorkOrderServer       WorkOrderServiceServer
 	PurchaseServer        PurchaseServiceServer
 	PurchaseLineServer    PurchaseLineServiceServer
@@ -359,6 +366,7 @@ func (s StaticServer) Outbox() OutboxServiceServer                   { return s.
 func (s StaticServer) Owed() OwedServiceServer                       { return s.OwedServer }
 func (s StaticServer) RowSeal() RowSealServiceServer                 { return s.RowSealServer }
 func (s StaticServer) SearchStale() SearchStaleServiceServer         { return s.SearchStaleServer }
+func (s StaticServer) StoreMark() StoreMarkServiceServer             { return s.StoreMarkServer }
 func (s StaticServer) WorkOrder() WorkOrderServiceServer             { return s.WorkOrderServer }
 func (s StaticServer) Purchase() PurchaseServiceServer               { return s.PurchaseServer }
 func (s StaticServer) PurchaseLine() PurchaseLineServiceServer       { return s.PurchaseLineServer }
@@ -405,6 +413,7 @@ type Client interface {
 	Owed() OwedServiceClient
 	RowSeal() RowSealServiceClient
 	SearchStale() SearchStaleServiceClient
+	StoreMark() StoreMarkServiceClient
 	WorkOrder() WorkOrderServiceClient
 	Purchase() PurchaseServiceClient
 	PurchaseLine() PurchaseLineServiceClient
@@ -453,6 +462,7 @@ func NewClient(c *grpc.ClientConn) Client {
 		_Owed:            NewOwedServiceClient(c),
 		_RowSeal:         NewRowSealServiceClient(c),
 		_SearchStale:     NewSearchStaleServiceClient(c),
+		_StoreMark:       NewStoreMarkServiceClient(c),
 		_WorkOrder:       NewWorkOrderServiceClient(c),
 		_Purchase:        NewPurchaseServiceClient(c),
 		_PurchaseLine:    NewPurchaseLineServiceClient(c),
@@ -501,6 +511,7 @@ type client struct {
 	_Owed            OwedServiceClient
 	_RowSeal         RowSealServiceClient
 	_SearchStale     SearchStaleServiceClient
+	_StoreMark       StoreMarkServiceClient
 	_WorkOrder       WorkOrderServiceClient
 	_Purchase        PurchaseServiceClient
 	_PurchaseLine    PurchaseLineServiceClient
@@ -547,6 +558,7 @@ func (c *client) Outbox() OutboxServiceClient                   { return c._Outb
 func (c *client) Owed() OwedServiceClient                       { return c._Owed }
 func (c *client) RowSeal() RowSealServiceClient                 { return c._RowSeal }
 func (c *client) SearchStale() SearchStaleServiceClient         { return c._SearchStale }
+func (c *client) StoreMark() StoreMarkServiceClient             { return c._StoreMark }
 func (c *client) WorkOrder() WorkOrderServiceClient             { return c._WorkOrder }
 func (c *client) Purchase() PurchaseServiceClient               { return c._Purchase }
 func (c *client) PurchaseLine() PurchaseLineServiceClient       { return c._PurchaseLine }

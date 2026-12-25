@@ -65,6 +65,7 @@ import (
 	entStewardship "github.com/lesomnus/loft/internal/ent/stewardship"
 	entStock "github.com/lesomnus/loft/internal/ent/stock"
 	entStockMovement "github.com/lesomnus/loft/internal/ent/stockmovement"
+	entStoreMark "github.com/lesomnus/loft/internal/ent/storemark"
 	entTagCounter "github.com/lesomnus/loft/internal/ent/tagcounter"
 	entTenant "github.com/lesomnus/loft/internal/ent/tenant"
 	entTenantContract "github.com/lesomnus/loft/internal/ent/tenantcontract"
@@ -631,6 +632,8 @@ func WithAdmission(check Admission, entities ...string) Option {
 		a.methods["/loft.RowSealService"] = "loft.RowSeal"
 		a.types["SearchStale"] = "loft.SearchStale"
 		a.methods["/loft.SearchStaleService"] = "loft.SearchStale"
+		a.types["StoreMark"] = "loft.StoreMark"
+		a.methods["/loft.StoreMarkService"] = "loft.StoreMark"
 		a.types["WorkOrder"] = "loft.WorkOrder"
 		a.methods["/loft.WorkOrderService"] = "loft.WorkOrder"
 		a.types["Purchase"] = "loft.Purchase"
@@ -822,6 +825,7 @@ type Scope interface {
 	OwedScope(ctx context.Context) (predicate.Owed, error)
 	RowSealScope(ctx context.Context) (predicate.RowSeal, error)
 	SearchStaleScope(ctx context.Context) (predicate.SearchStale, error)
+	StoreMarkScope(ctx context.Context) (predicate.StoreMark, error)
 	WorkOrderScope(ctx context.Context) (predicate.WorkOrder, error)
 	PurchaseScope(ctx context.Context) (predicate.Purchase, error)
 	PurchaseLineScope(ctx context.Context) (predicate.PurchaseLine, error)
@@ -960,6 +964,9 @@ func (Unscoped) RowSealScope(_ context.Context) (predicate.RowSeal, error) {
 	return nil, nil
 }
 func (Unscoped) SearchStaleScope(_ context.Context) (predicate.SearchStale, error) {
+	return nil, nil
+}
+func (Unscoped) StoreMarkScope(_ context.Context) (predicate.StoreMark, error) {
 	return nil, nil
 }
 func (Unscoped) WorkOrderScope(_ context.Context) (predicate.WorkOrder, error) {
@@ -1811,6 +1818,26 @@ func (ss Scopes) SearchStaleScope(ctx context.Context) (predicate.SearchStale, e
 	return entSearchStale.And(ps...), nil
 }
 
+func (ss Scopes) StoreMarkScope(ctx context.Context) (predicate.StoreMark, error) {
+	ps := make([]predicate.StoreMark, 0, len(ss))
+	for _, s := range ss {
+		p, err := s.StoreMarkScope(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if p == nil {
+			continue
+		}
+
+		ps = append(ps, p)
+	}
+	if len(ps) == 0 {
+		return nil, nil
+	}
+
+	return entStoreMark.And(ps...), nil
+}
+
 func (ss Scopes) WorkOrderScope(ctx context.Context) (predicate.WorkOrder, error) {
 	ps := make([]predicate.WorkOrder, 0, len(ss))
 	for _, s := range ss {
@@ -2194,6 +2221,9 @@ func (s Server) Owed() loft.OwedServiceServer       { return OwedServiceServer{S
 func (s Server) RowSeal() loft.RowSealServiceServer { return RowSealServiceServer{Store: s.Store} }
 func (s Server) SearchStale() loft.SearchStaleServiceServer {
 	return SearchStaleServiceServer{Store: s.Store}
+}
+func (s Server) StoreMark() loft.StoreMarkServiceServer {
+	return StoreMarkServiceServer{Store: s.Store}
 }
 func (s Server) WorkOrder() loft.WorkOrderServiceServer {
 	return WorkOrderServiceServer{Store: s.Store}

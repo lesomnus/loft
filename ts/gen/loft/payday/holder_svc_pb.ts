@@ -17,7 +17,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file loft/payday/holder_svc.g.proto.
  */
 export const file_loft_payday_holder_svc_g: GenFile = /*@__PURE__*/
-  fileDesc("Ch5sb2Z0L3BheWRheS9ob2xkZXJfc3ZjLmcucHJvdG8SBGxvZnQi5AIKEEhvbGRlckFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQBIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZhIUCgVhbGlhcxgEIAEoCUIFqgECCAISEwoEbmFtZRgFIAEoCUIFqgECCAISEwoEZGVzYxgGIAEoCUIFqgECCAISMgoGbGFiZWxzGAcgAygLMiIubG9mdC5Ib2xkZXJBZGRSZXF1ZXN0LkxhYmVsc0VudHJ5EjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLQoJZGF0ZV9sZWZ0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIXCghtYWlsX29mZhgLIAEoCEIFqgECCAIaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJUChBIb2xkZXJHZXRSZXF1ZXN0EhwKA3JlZhgBIAEoCzIPLmxvZnQuSG9sZGVyUmVmEiIKBnNlbGVjdBgCIAEoCzISLmxvZnQuSG9sZGVyU2VsZWN0Ik8KCUhvbGRlclJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASAASJQoEc2x1ZxgEIAEoCzIVLmxvZnQuSG9sZGVyUmVmQnlTbHVnSABCBQoDa2V5IkEKD0hvbGRlclJlZkJ5U2x1ZxINCgVhbGlhcxgEIAEoCRIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZiLgAQoMSG9sZGVyU2VsZWN0EgsKA2FsbBgBIAEoCBIiCgZ0ZW5hbnQYAiABKAsyEi5sb2Z0LlRlbmFudFNlbGVjdBINCgVhbGlhcxgEIAEoCBIMCgRuYW1lGAUgASgIEgwKBGRlc2MYBiABKAgSDgoGbGFiZWxzGAcgASgIEhQKDGRhdGVfdXBkYXRlZBgNIAEoCBITCgtkYXRlX2VyYXNlZBgOIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgSEQoJZGF0ZV9sZWZ0GAogASgIEhAKCG1haWxfb2ZmGAsgASgIIukCChJIb2xkZXJQYXRjaFJlcXVlc3QSHAoDcmVmGAEgASgLMg8ubG9mdC5Ib2xkZXJSZWYSDQoFYWxpYXMYCCABKAkSDAoEbmFtZRgKIAEoCRIMCgRkZXNjGAwgASgJEjQKBmxhYmVscxgOIAMoCzIkLmxvZnQuSG9sZGVyUGF0Y2hSZXF1ZXN0LkxhYmVsc0VudHJ5EjAKDGRhdGVfdXBkYXRlZBgaIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSZGF0ZV91cGRhdGVkX2ZvcmNlGBsgASgIEi0KCWRhdGVfbGVmdBgUIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFgoOZGF0ZV9sZWZ0X251bGwYFSABKAgSEAoIbWFpbF9vZmYYFiABKAgaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIlChNIb2xkZXJFcmFzZVJlc3BvbnNlEg4KBmVyYXNlZBgBIAEoCCKfAQoRSG9sZGVyTGlzdFJlcXVlc3QSIwoHZmlsdGVycxgBIAMoCzISLmxvZnQuSG9sZGVyRmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAhIiCgZzZWxlY3QYBiABKAsyEi5sb2Z0LkhvbGRlclNlbGVjdCJGChJIb2xkZXJMaXN0UmVzcG9uc2USGwoFaXRlbXMYASADKAsyDC5sb2Z0LkhvbGRlchITCgRuZXh0GAIgASgJQgWqAQIIAiKsAQoMSG9sZGVyRmlsdGVyEhwKA3JlZhgBIAEoCzIPLmxvZnQuSG9sZGVyUmVmEh8KBnRlbmFudBgCIAEoCzIPLmxvZnQuVGVuYW50UmVmEi4KBmxhYmVscxgDIAMoCzIeLmxvZnQuSG9sZGVyRmlsdGVyLkxhYmVsc0VudHJ5Gi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiVwoSSG9sZGVyV2F0Y2hSZXF1ZXN0EiMKB2ZpbHRlcnMYASADKAsyEi5sb2Z0LkhvbGRlckZpbHRlchIcCg1za2lwX3NuYXBzaG90GAIgASgIQgWqAQIIAiI7ChNIb2xkZXJXYXRjaFJlc3BvbnNlEiQKBWl0ZW1zGAEgAygLMhUubG9mdC5Ib2xkZXJXYXRjaEl0ZW0iUQoPSG9sZGVyV2F0Y2hJdGVtEgoKAmlkGAEgASgMEhsKBXZhbHVlGAIgASgLMgwubG9mdC5Ib2xkZXISFQoGYWN0aW9uGAMgASgJQgWqAQIIAjLKAgoNSG9sZGVyU2VydmljZRIrCgNBZGQSFi5sb2Z0LkhvbGRlckFkZFJlcXVlc3QaDC5sb2Z0LkhvbGRlchIrCgNHZXQSFi5sb2Z0LkhvbGRlckdldFJlcXVlc3QaDC5sb2Z0LkhvbGRlchIvCgVQYXRjaBIYLmxvZnQuSG9sZGVyUGF0Y2hSZXF1ZXN0GgwubG9mdC5Ib2xkZXISMwoFRXJhc2USDy5sb2Z0LkhvbGRlclJlZhoZLmxvZnQuSG9sZGVyRXJhc2VSZXNwb25zZRI5CgRMaXN0EhcubG9mdC5Ib2xkZXJMaXN0UmVxdWVzdBoYLmxvZnQuSG9sZGVyTGlzdFJlc3BvbnNlEj4KBVdhdGNoEhgubG9mdC5Ib2xkZXJXYXRjaFJlcXVlc3QaGS5sb2Z0LkhvbGRlcldhdGNoUmVzcG9uc2UwAUIaWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnRiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_loft_payday_holder, file_loft_payday_tenant_svc_g, file_orm]);
+  fileDesc("Ch5sb2Z0L3BheWRheS9ob2xkZXJfc3ZjLmcucHJvdG8SBGxvZnQi5AIKEEhvbGRlckFkZFJlcXVlc3QSEgoCaWQYASABKAxCBuqCFgIQQBIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZhIUCgVhbGlhcxgEIAEoCUIFqgECCAISEwoEbmFtZRgFIAEoCUIFqgECCAISEwoEZGVzYxgGIAEoCUIFqgECCAISMgoGbGFiZWxzGAcgAygLMiIubG9mdC5Ib2xkZXJBZGRSZXF1ZXN0LkxhYmVsc0VudHJ5EjAKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLQoJZGF0ZV9sZWZ0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIXCghtYWlsX29mZhgLIAEoCEIFqgECCAIaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJUChBIb2xkZXJHZXRSZXF1ZXN0EhwKA3JlZhgBIAEoCzIPLmxvZnQuSG9sZGVyUmVmEiIKBnNlbGVjdBgCIAEoCzISLmxvZnQuSG9sZGVyU2VsZWN0Ik8KCUhvbGRlclJlZhIUCgJpZBgBIAEoDEIG6oIWAhBASAASJQoEc2x1ZxgEIAEoCzIVLmxvZnQuSG9sZGVyUmVmQnlTbHVnSABCBQoDa2V5IkEKD0hvbGRlclJlZkJ5U2x1ZxINCgVhbGlhcxgEIAEoCRIfCgZ0ZW5hbnQYAiABKAsyDy5sb2Z0LlRlbmFudFJlZiLgAQoMSG9sZGVyU2VsZWN0EgsKA2FsbBgBIAEoCBIiCgZ0ZW5hbnQYAiABKAsyEi5sb2Z0LlRlbmFudFNlbGVjdBINCgVhbGlhcxgEIAEoCBIMCgRuYW1lGAUgASgIEgwKBGRlc2MYBiABKAgSDgoGbGFiZWxzGAcgASgIEhQKDGRhdGVfdXBkYXRlZBgNIAEoCBITCgtkYXRlX2VyYXNlZBgOIAEoCBIUCgxkYXRlX2NyZWF0ZWQYDyABKAgSEQoJZGF0ZV9sZWZ0GAogASgIEhAKCG1haWxfb2ZmGAsgASgIIukCChJIb2xkZXJQYXRjaFJlcXVlc3QSHAoDcmVmGAEgASgLMg8ubG9mdC5Ib2xkZXJSZWYSDQoFYWxpYXMYCCABKAkSDAoEbmFtZRgKIAEoCRIMCgRkZXNjGAwgASgJEjQKBmxhYmVscxgOIAMoCzIkLmxvZnQuSG9sZGVyUGF0Y2hSZXF1ZXN0LkxhYmVsc0VudHJ5EjAKDGRhdGVfdXBkYXRlZBgaIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGgoSZGF0ZV91cGRhdGVkX2ZvcmNlGBsgASgIEi0KCWRhdGVfbGVmdBgUIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFgoOZGF0ZV9sZWZ0X251bGwYFSABKAgSEAoIbWFpbF9vZmYYFiABKAgaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIlChNIb2xkZXJFcmFzZVJlc3BvbnNlEg4KBmVyYXNlZBgBIAEoCCKfAQoRSG9sZGVyTGlzdFJlcXVlc3QSIwoHZmlsdGVycxgBIAMoCzISLmxvZnQuSG9sZGVyRmlsdGVyEhMKBHNpemUYAiABKAVCBaoBAggCEhQKBWFmdGVyGAMgASgJQgWqAQIIAhIWCgdyZXZlcnNlGAQgASgIQgWqAQIIAhIiCgZzZWxlY3QYBiABKAsyEi5sb2Z0LkhvbGRlclNlbGVjdCJGChJIb2xkZXJMaXN0UmVzcG9uc2USGwoFaXRlbXMYASADKAsyDC5sb2Z0LkhvbGRlchITCgRuZXh0GAIgASgJQgWqAQIIAiKsAQoMSG9sZGVyRmlsdGVyEhwKA3JlZhgBIAEoCzIPLmxvZnQuSG9sZGVyUmVmEh8KBnRlbmFudBgCIAEoCzIPLmxvZnQuVGVuYW50UmVmEi4KBmxhYmVscxgHIAMoCzIeLmxvZnQuSG9sZGVyRmlsdGVyLkxhYmVsc0VudHJ5Gi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiVwoSSG9sZGVyV2F0Y2hSZXF1ZXN0EiMKB2ZpbHRlcnMYASADKAsyEi5sb2Z0LkhvbGRlckZpbHRlchIcCg1za2lwX3NuYXBzaG90GAIgASgIQgWqAQIIAiI7ChNIb2xkZXJXYXRjaFJlc3BvbnNlEiQKBWl0ZW1zGAEgAygLMhUubG9mdC5Ib2xkZXJXYXRjaEl0ZW0iUQoPSG9sZGVyV2F0Y2hJdGVtEgoKAmlkGAEgASgMEhsKBXZhbHVlGAIgASgLMgwubG9mdC5Ib2xkZXISFQoGYWN0aW9uGAMgASgJQgWqAQIIAjLKAgoNSG9sZGVyU2VydmljZRIrCgNBZGQSFi5sb2Z0LkhvbGRlckFkZFJlcXVlc3QaDC5sb2Z0LkhvbGRlchIrCgNHZXQSFi5sb2Z0LkhvbGRlckdldFJlcXVlc3QaDC5sb2Z0LkhvbGRlchIvCgVQYXRjaBIYLmxvZnQuSG9sZGVyUGF0Y2hSZXF1ZXN0GgwubG9mdC5Ib2xkZXISMwoFRXJhc2USDy5sb2Z0LkhvbGRlclJlZhoZLmxvZnQuSG9sZGVyRXJhc2VSZXNwb25zZRI5CgRMaXN0EhcubG9mdC5Ib2xkZXJMaXN0UmVxdWVzdBoYLmxvZnQuSG9sZGVyTGlzdFJlc3BvbnNlEj4KBVdhdGNoEhgubG9mdC5Ib2xkZXJXYXRjaFJlcXVlc3QaGS5sb2Z0LkhvbGRlcldhdGNoUmVzcG9uc2UwAUIaWhhnaXRodWIuY29tL2xlc29tbnVzL2xvZnRiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_loft_payday_holder, file_loft_payday_tenant_svc_g, file_orm]);
 
 /**
  * @generated from message loft.HolderAddRequest
@@ -414,6 +414,11 @@ export const HolderListResponseSchema: GenMessage<HolderListResponse> = /*@__PUR
   messageDesc(file_loft_payday_holder_svc_g, 8);
 
 /**
+ * HolderFilter is one thing a list of Holders is asked for: the rows
+ * that all it says is true of. A field compared for equality has the number
+ * of the entity's own field, `ref` that of the key, and the two that bound a
+ * field numbered n are 1000 + 2n and 1001 + 2n.
+ *
  * @generated from message loft.HolderFilter
  */
 export type HolderFilter = Message<"loft.HolderFilter"> & {
@@ -428,7 +433,7 @@ export type HolderFilter = Message<"loft.HolderFilter"> & {
   tenant?: TenantRef | undefined;
 
   /**
-   * @generated from field: map<string, string> labels = 3;
+   * @generated from field: map<string, string> labels = 7;
    */
   labels: { [key: string]: string };
 };
@@ -448,8 +453,8 @@ export type HolderWatchRequest = Message<"loft.HolderWatchRequest"> & {
    * Which rows to watch, each named by its filter's ref. A filter that names
    * no row is refused, though List takes it: what a stream is about is the
    * rows its filters name, resolved once when it opens, and not what a List
-   * of the same filters would answer later. The first message is that List's
-   * answer now.
+   * of the same filters would answer later. It begins with that List's answer
+   * now.
    *
    * Required, and bounded as a List's filters are. A watch with no filters
    * would be the whole table, forever, which is the one shape that has no cap
@@ -460,7 +465,8 @@ export type HolderWatchRequest = Message<"loft.HolderWatchRequest"> & {
   filters: HolderFilter[];
 
   /**
-   * Skip what is there now and send only what changes from here.
+   * Skip what is there now and send only what changes from here. A row erased
+   * before this stream sent it is then not said.
    *
    * Off by default, and the default is the safe one: a client that does not
    * know the current state and did not ask for it holds something wrong until
@@ -483,7 +489,7 @@ export const HolderWatchRequestSchema: GenMessage<HolderWatchRequest> = /*@__PUR
  */
 export type HolderWatchResponse = Message<"loft.HolderWatchResponse"> & {
   /**
-   * What changed, or -- in the first message -- everything that matches.
+   * What changed, or -- as the stream begins -- a page of what matches.
    *
    * @generated from field: repeated loft.HolderWatchItem items = 1;
    */
@@ -530,8 +536,8 @@ export type HolderWatchItem = Message<"loft.HolderWatchItem"> & {
    * caller of *that* RPC asked for and not the write it became, so an RPC
    * written by hand is here under its own name.
    *
-   * Empty in the first message, which is not something anybody asked for -- it
-   * is what is already there.
+   * Empty for what a stream begins with, which is not something anybody asked
+   * for -- it is what is already there.
    *
    * @generated from field: string action = 3 [features.field_presence = IMPLICIT];
    */
@@ -610,15 +616,21 @@ export const HolderService: GenService<{
    * write to it -- what they may see changed, not the row -- is not said, and a
    * client goes on holding it for as long as the stream is open.
    *
-   * A stream that cannot keep up is ended, and is not let skip: an open stream
-   * has missed nothing. One that ended has, and asking again is how it is put
-   * right, since the first message of the new one is everything that matches
-   * then; a row that stopped matching in between is in no message of either.
+   * A stream that cannot keep up is ended, and is not let skip. One that ended
+   * has missed changes, and asking again is how it is put right, since the new
+   * one begins with everything that matches then; a row that stopped matching in
+   * between is in no message of either.
    *
-   * The first message is everything that matches right now, so a client does
-   * not have to List first and race the subscription. A row may arrive twice --
-   * once in that first message and once as a change that happened while it was
-   * being read -- and that is harmless, since each is the whole row.
+   * An open stream can miss one too: a change that was never announced, as when
+   * the server that wrote it stopped first. Whether that can happen is the
+   * deployment's to say (payday's docs/watch-routing.md, "What an open stream is
+   * promised").
+   *
+   * It begins with everything that matches right now, so a client does not have
+   * to List first and race the subscription: a message for each page of the List,
+   * and none where nothing matches. A row may arrive twice -- once there and once
+   * as a change that happened while it was being read -- and that is harmless,
+   * since each is the whole row.
    *
    * @generated from rpc loft.HolderService.Watch
    */

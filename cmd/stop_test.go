@@ -24,6 +24,7 @@ import (
 	"github.com/lesomnus/payday/access"
 	"github.com/lesomnus/payday/auth"
 	"github.com/lesomnus/payday/config"
+	"github.com/lesomnus/payday/serve"
 	"github.com/lesomnus/payday/watch"
 	rostercmd "github.com/lesomnus/roster/cmd"
 	"github.com/stretchr/testify/require"
@@ -242,7 +243,7 @@ func (v *stopping) ended(t *testing.T, cut bool) {
 	select {
 	case err := <-v.served:
 		require.NoError(t, err, "a stop that was asked for is not a failure")
-	case <-time.After(cmd.ShutdownLimit + stopSlack):
+	case <-time.After(cmd.Stop.Limit() + stopSlack):
 		require.FailNow(t, "the server was told to stop, and takes longer than it says it does")
 	}
 
@@ -379,7 +380,7 @@ func refuses(t *testing.T, addr string, why string) {
 		c.Close()
 
 		return false
-	}, cmd.ShutdownGrace/2, 5*time.Millisecond, why)
+	}, serve.ShutdownGrace/2, 5*time.Millisecond, why)
 }
 
 // TestAStopIsOverBeforeWhateverStopsItKills: what a process does on its way
@@ -394,12 +395,10 @@ func TestAStopIsOverBeforeWhateverStopsItKills(t *testing.T) {
 	const over = time.Second
 
 	x := require.New(t)
-	x.Equal(cmd.ShutdownGrace+cmd.CutGrace+cmd.LastWrite, cmd.ShutdownLimit, "a part of the server's stop is not in the sum")
-	x.Equal(cmd.ShutdownLimit+cmd.CloseGrace+cmd.TelemetryGrace, cmd.StopLimit, "a part of the process's stop is not in the sum")
 
 	// The roster in this process writes its access record once more as it is
 	// closed, for as long as roster gives that.
-	x.Less(rostercmd.ShutdownGrace, cmd.CloseGrace, "roster is given up on before it gives up")
+	x.Less(rostercmd.ShutdownGrace, cmd.Stop.CloseGrace, "roster is given up on before it gives up")
 
 	var compose struct {
 		Services map[string]struct {
@@ -414,7 +413,7 @@ func TestAStopIsOverBeforeWhateverStopsItKills(t *testing.T) {
 	for _, name := range []string{"loft", "loft-admin"} {
 		given, err := time.ParseDuration(compose.Services[name].Grace)
 		x.NoError(err, "%s: with no stop_grace_period it is ten seconds", name)
-		x.GreaterOrEqual(given, cmd.StopLimit+over, "compose kills %s before its stop is over", name)
+		x.GreaterOrEqual(given, cmd.Stop.Total()+over, "compose kills %s before its stop is over", name)
 	}
 
 	b, err = os.ReadFile("../deploy/k8s/loft.yaml")
@@ -423,7 +422,7 @@ func TestAStopIsOverBeforeWhateverStopsItKills(t *testing.T) {
 	x.Len(m, 1, "the one pod says how long its stop is given")
 	given, err := time.ParseDuration(string(m[0][1]) + "s")
 	x.NoError(err)
-	x.GreaterOrEqual(given, cmd.StopLimit+over, "Kubernetes kills the pod before its stop is over")
+	x.GreaterOrEqual(given, cmd.Stop.Total()+over, "Kubernetes kills the pod before its stop is over")
 }
 
 // TestALoopThatDoesNotEndHoldsNoStop: the loops are told to stop at the moment
@@ -441,7 +440,7 @@ func TestALoopThatDoesNotEndHoldsNoStop(t *testing.T) {
 
 	ended := make(chan error, 1)
 	go func() {
-		ended <- cmd.Beside(ctx,
+		ended <- cmd.Stop.Beside(ctx,
 			func(context.Context) error { <-never; return nil },
 			func(ctx context.Context) error { <-ctx.Done(); return nil },
 		)
@@ -451,7 +450,7 @@ func TestALoopThatDoesNotEndHoldsNoStop(t *testing.T) {
 	select {
 	case err := <-ended:
 		x.NoError(err)
-	case <-time.After(cmd.ShutdownLimit + stopSlack):
+	case <-time.After(cmd.Stop.Limit() + stopSlack):
 		x.FailNow("the stop waits on a loop that does not end")
 	}
 	x.Equal(1, said.about(saidLoop), "it was left, and the log does not say so")
@@ -467,7 +466,7 @@ func TestALoopThatEndsIsWaitedFor(t *testing.T) {
 	stop()
 
 	given := false
-	x.NoError(cmd.Beside(ctx,
+	x.NoError(cmd.Stop.Beside(ctx,
 		func(ctx context.Context) error {
 			<-ctx.Done()
 			time.Sleep(100 * time.Millisecond)
@@ -487,8 +486,8 @@ func TestTheServerAndItsLoopsStopEachOther(t *testing.T) {
 	falls := func(context.Context) error { return fell }
 	runs := func(ctx context.Context) error { <-ctx.Done(); return nil }
 
-	require.ErrorIs(t, cmd.Beside(t.Context(), falls, runs), fell)
-	require.ErrorIs(t, cmd.Beside(t.Context(), runs, falls), fell)
+	require.ErrorIs(t, cmd.Stop.Beside(t.Context(), falls, runs), fell)
+	require.ErrorIs(t, cmd.Stop.Beside(t.Context(), runs, falls), fell)
 }
 
 // TestACallBeingAnsweredWhenTheServerStopsIsAnsweredAndRecorded: a call that is
@@ -560,7 +559,7 @@ func TestALineThatWaitsTakesNothingFromWhatIsBeingAnswered(t *testing.T) {
 
 	said := make(chan struct{})
 	v.said.began = func() {
-		time.Sleep(cmd.ShutdownGrace + 500*time.Millisecond)
+		time.Sleep(serve.ShutdownGrace + 500*time.Millisecond)
 		close(said)
 	}
 
@@ -648,7 +647,7 @@ func TestAStopEndsWhateverIsOpen(t *testing.T) {
 
 		select {
 		case <-cut:
-		case <-time.After(cmd.ShutdownGrace):
+		case <-time.After(serve.ShutdownGrace):
 			require.FailNow(t, "the server returned and left the stream open")
 		}
 	}
@@ -770,7 +769,7 @@ type closingBroker struct {
 func (b closingBroker) Close() error { return b.close() }
 
 // TestWhatIsNotGivenBackHoldsNoStop: what the server was built on is given back
-// as the process goes, for [cmd.CloseGrace] at most, and what was not is said.
+// as the process goes, for [cmd.Stop]'s `CloseGrace` at most, and what was not is said.
 func TestWhatIsNotGivenBackHoldsNoStop(t *testing.T) {
 	never := make(chan struct{})
 	t.Cleanup(func() { close(never) })
@@ -797,11 +796,11 @@ func TestWhatIsNotGivenBackHoldsNoStop(t *testing.T) {
 			ended := make(chan struct{})
 			go func() {
 				defer close(ended)
-				s.CloseWithin(ctx)
+				cmd.Stop.Close(ctx, s.Close)
 			}()
 			select {
 			case <-ended:
-			case <-time.After(cmd.CloseGrace + stopSlack):
+			case <-time.After(cmd.Stop.CloseGrace + stopSlack):
 				x.FailNow("the exit waits on what is not given back")
 			}
 			for _, v := range []string{saidRefused, saidLeft} {
@@ -820,8 +819,8 @@ func TestWhatIsNotGivenBackHoldsNoStop(t *testing.T) {
 // compiles as well.
 func TestTheServeCommandsStopWithinTheirBounds(t *testing.T) {
 	for p, vs := range map[string][]string{
-		"../cli/serve.go":       {"defer done()", "defer s.CloseWithin(ctx)", "return cmd.Beside(ctx,"},
-		"../cli/admin/admin.go": {"defer done()", "defer s.CloseWithin(ctx)", "cmd.ServeHttpUntil(ctx,"},
+		"../cli/serve.go":       {"defer done()", "defer cmd.Stop.Close(ctx, s.Close)", "return cmd.Stop.Beside(ctx,"},
+		"../cli/admin/admin.go": {"defer done()", "defer cmd.Stop.Close(ctx, s.Close)", "cmd.Stop.Serve(ctx,"},
 	} {
 		b, err := os.ReadFile(p)
 		require.NoError(t, err)

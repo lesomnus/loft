@@ -121,7 +121,7 @@ spec:
       enableServiceLinks: false
       # What the pod is given to stop before it is killed, which both of its
       # processes are told at once: fifteen seconds at the worst
-      # (`cmd.StopLimit`), and five with a page open. Kubernetes' own default,
+      # (`cmd.Stop.Total()`), and five with a page open. Kubernetes' own default,
       # written down because it is what those are held to.
       terminationGracePeriodSeconds: 30
       securityContext:

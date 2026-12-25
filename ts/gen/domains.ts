@@ -129,6 +129,9 @@ export const StockDomain = 29
 /** The domain identifiers of loft.StockMovement carry. */
 export const StockMovementDomain = 30
 
+/** The domain identifiers of loft.StoreMark carry. */
+export const StoreMarkDomain = 253
+
 /** The domain identifiers of loft.TagCounter carry. */
 export const TagCounterDomain = 49
 
@@ -185,6 +188,7 @@ pdid.register("loft.SignInFailure", SignInFailureDomain, "sign-in-failure")
 pdid.register("loft.Stewardship", StewardshipDomain, "stewardship")
 pdid.register("loft.Stock", StockDomain, "stock")
 pdid.register("loft.StockMovement", StockMovementDomain, "stock-movement")
+pdid.register("loft.StoreMark", StoreMarkDomain, "store-mark")
 pdid.register("loft.TagCounter", TagCounterDomain, "tag-counter")
 pdid.register("loft.Tenant", TenantDomain, "tenant")
 pdid.register("loft.TenantContract", TenantContractDomain, "tenant-contract")
