@@ -164,10 +164,12 @@ services:
     environment:
       LOFT_DOMAIN: ${LOFT_DOMAIN:?}
       ROSTER_DOMAIN: ${ROSTER_DOMAIN:?}
+    # On every address of the host, IPv6's too, unless LOFT_PUBLISH_ADDR names
+    # one.
     ports:
-      - 80:80
-      - 443:443
-      - 443:443/udp
+      - ${LOFT_PUBLISH_ADDR:+${LOFT_PUBLISH_ADDR}:}80:80
+      - ${LOFT_PUBLISH_ADDR:+${LOFT_PUBLISH_ADDR}:}443:443
+      - ${LOFT_PUBLISH_ADDR:+${LOFT_PUBLISH_ADDR}:}443:443/udp
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
