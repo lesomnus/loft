@@ -1,4 +1,5 @@
 {
+  "version": 1,
   "kinds": {
     "access.review": "loft.AccessReviewed",
     "account.depart": "loft.AccountDeparted",
