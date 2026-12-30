@@ -84,6 +84,10 @@ const (
 	// errOver is roster's word: nobody there, or suspended, erased or signed
 	// out everywhere since the token was issued. Which one is the log's.
 	errOver = auth.Refusal("this sign-in is over: sign in again")
+	// errEnded is a membership ended here. The browser is what takes one up
+	// again, so it says so: signing the terminal in again alone gets a token
+	// refused the same.
+	errEnded = auth.Refusal("your membership here was ended: sign in to Loft in a browser once, then sign the terminal in again")
 	// errClient is a token the issuer gave some other client of its own.
 	errClient = auth.Refusal("this token was not issued to loft's command line")
 )
@@ -166,9 +170,13 @@ func (t *tokens) claims(ctx context.Context, v *oidc.IDToken) (auth.Identity, er
 		return auth.Identity{}, fmt.Errorf("%w: %w", auth.ErrUnavailable, err)
 	}
 
+	if err := t.ended(ctx, member); err != nil {
+		return auth.Identity{}, err
+	}
+
 	k := token{id: a.Id, subject: a.Subject}
 	if !t.seen.has(k) {
-		if err := t.enter(ctx, member, a); err != nil {
+		if err := t.enter(ctx, a.Subject); err != nil {
 			return auth.Identity{}, err
 		}
 		t.seen.put(k, a.DateExpired)
@@ -178,34 +186,43 @@ func (t *tokens) claims(ctx context.Context, v *oidc.IDToken) (auth.Identity, er
 }
 
 // enter is a token's first call here, which is what the callback is to a
-// browser: whoever it names is made a member, or is one again.
+// browser: whoever it names is made a member, if they never were one.
 //
 // Once for a token and not at every call, because it asks roster three things
 // and may write rows, and what it finds out is held to otherwise from then on:
 // what somebody may call by the gate, that they are good by [session.Held], and
-// that they are a member by the resolver, which reads the row. A session asks
-// it once too, as it begins.
-func (t *tokens) enter(ctx context.Context, member pdid.Id, a authoidc.AccessClaims) error {
-	// A membership ended here takes with it what it was signed in with (D88).
-	// Taken up again by a token from before the end, it would be theirs again
-	// for a terminal having gone on calling, and only in a process that had
-	// not met the token yet -- the one that had answers by the resolver, which
-	// finds no such member.
-	ended, err := t.db.Holder.Query().Where(holder.Id(member.Uuid()), holder.DateErasedGTE(a.DateIssued)).Exist(ctx)
-	if err != nil {
-		return fmt.Errorf("%w: %w", auth.ErrUnavailable, err)
-	}
-	if ended {
-		return fmt.Errorf("%w: their membership ended after it was issued", errOver)
-	}
-
-	switch _, err := t.rp.member(ctx, a.Subject); {
+// that they are a member still by [tokens.ended]. A session asks it once too,
+// as it begins.
+func (t *tokens) enter(ctx context.Context, sub string) error {
+	switch _, err := t.rp.member(ctx, sub, t.rp.members.Enter); {
 	case errors.Is(err, errNobody):
 		return fmt.Errorf("%w: %v", errOver, err)
+	case errors.Is(err, tenancy.ErrEnded):
+		// Ended since [tokens.ended] was asked.
+		return errEnded
 	case errors.Is(err, tenancy.ErrNoRole):
 		return err
 	case err != nil:
 		return fmt.Errorf("%w: %w", auth.ErrUnavailable, err)
+	}
+	return nil
+}
+
+// ended refuses somebody whose membership ended here, however new their token
+// is: the callback takes one up again (D88), and a token does not (D97). A
+// terminal renews its token with nobody there, so taken up by one, whoever was
+// ended would be back within the hour for a terminal left running, which is
+// nobody's decision; at a browser, it is a person asking to come in.
+//
+// On every call, for the sentence: the resolver finds no such member either,
+// and says only that it does not know who is asking.
+func (t *tokens) ended(ctx context.Context, member pdid.Id) error {
+	ended, err := t.db.Holder.Query().Where(holder.Id(member.Uuid()), holder.DateErasedNotNil()).Exist(ctx)
+	switch {
+	case err != nil:
+		return fmt.Errorf("%w: %w", auth.ErrUnavailable, err)
+	case ended:
+		return errEnded
 	}
 	return nil
 }

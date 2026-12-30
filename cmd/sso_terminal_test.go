@@ -318,11 +318,11 @@ func TestATokenIsHeldToRosterOnEveryCall(t *testing.T) {
 	})
 }
 
-// TestAMembershipEndedHereIsNotTakenUpByATokenFromBefore: what somebody was
-// signed in with ends with their membership (D88), in every process -- one
-// that never met the token among them -- and a sign-in after it takes it up
-// again.
-func TestAMembershipEndedHereIsNotTakenUpByATokenFromBefore(t *testing.T) {
+// TestAMembershipEndedHereIsNotTakenUpByAToken: not by one from before the
+// end, and not by one a terminal was renewed after it, which takes nobody at
+// all. Their browser's sign-in takes it up (D88), and the terminal is served
+// again after that (D97).
+func TestAMembershipEndedHereIsNotTakenUpByAToken(t *testing.T) {
 	w := newTerminalWorld(t)
 	x := w.x
 	park := w.person("park")
@@ -332,14 +332,56 @@ func TestAMembershipEndedHereIsNotTakenUpByATokenFromBefore(t *testing.T) {
 
 	_, err = w.s.Base.Holder().Erase(context.Background(), app.HolderRef_builder{Id: park.Bytes()}.Build())
 	x.NoError(err)
-	w.refused(t, met, codes.Unauthenticated, http.StatusUnauthorized)
-	w.refused(t, unmet, codes.Unauthenticated, http.StatusUnauthorized)
-	x.False(w.isMember(park))
-
 	w.is.Clock(func() time.Time { return time.Now().Add(2 * time.Second) })
+	renewed := w.terminal(park)
+
+	const what = "sign in to Loft in a browser once, then sign the terminal in again"
+	for name, token := range map[string]string{"met": met, "unmet": unmet, "renewed": renewed} {
+		err := w.refused(t, token, codes.Unauthenticated, http.StatusUnauthorized)
+		x.Contains(status.Convert(err).Message(), what, name)
+		_, body := w.whoami(token)
+		x.Contains(body, what, name)
+		x.False(w.isMember(park), name)
+	}
+
+	w.is.Clock(time.Now)
+	w.is.SignInAs(park.String())
+	x.Equal("/", w.through(w.browser(), "with=google").Header.Get("Location"))
+	x.True(w.isMember(park))
 	_, err = w.me(w.terminal(park))
 	x.NoError(err)
-	x.True(w.isMember(park))
+}
+
+// TestAMembershipEndedWhileATokenIsReadStaysEnded: roster is asked between the
+// two, so one may end after the token's holder was found to have none ended.
+func TestAMembershipEndedWhileATokenIsReadStaysEnded(t *testing.T) {
+	w := newTerminalWorld(t)
+	x := w.x
+	park := w.person("park")
+	_, err := w.me(w.terminal(park))
+	x.NoError(err)
+
+	rp, err := sso.New(w.c.Auth.Sso, w.app.URL, true, w.s.Sessions, w.s.Identity, ending{w.s.Members, func() {
+		_, err := w.s.Base.Holder().Erase(context.Background(), app.HolderRef_builder{Id: park.Bytes()}.Build())
+		x.NoError(err)
+	}})
+	x.NoError(err)
+	h, err := rp.Tokens(t.Context(), w.s.Identity, w.s.Ent)
+	x.NoError(err)
+	_, err = h.Handle(metadata.NewIncomingContext(t.Context(), metadata.Pairs("authorization", "Bearer "+w.terminal(park))))
+	x.ErrorContains(err, "your membership here was ended")
+	x.False(w.isMember(park))
+}
+
+// ending ends a membership as a token's holder is about to be taken for one.
+type ending struct {
+	sso.Members
+	end func()
+}
+
+func (e ending) Enter(ctx context.Context, p identity.Person) (*ent.Holder, error) {
+	e.end()
+	return e.Members.Enter(ctx, p)
 }
 
 func TestATokenIntoAClosedWorkspaceIsRefusedAsASessionIs(t *testing.T) {
@@ -468,7 +510,7 @@ func TestATokensMemberIsLookedUpOnce(t *testing.T) {
 		x.WithinDuration(time.Now().Add(time.Hour), id.DateExpired, time.Hour, "it ends as the token does")
 		x.False(id.DateExpired.IsZero())
 	}
-	x.EqualValues(2, n.of.Load(), "once for each token")
+	x.EqualValues(2, n.entered.Load(), "once for each token")
 	x.EqualValues(4, n.asked.Load(), "at every call")
 }
 
@@ -476,12 +518,16 @@ type lookups struct {
 	members sso.Members
 	held    session.Held
 
-	of, asked atomic.Int32
+	entered, asked atomic.Int32
 }
 
 func (c *lookups) Of(ctx context.Context, p identity.Person) (*ent.Holder, error) {
-	c.of.Add(1)
 	return c.members.Of(ctx, p)
+}
+
+func (c *lookups) Enter(ctx context.Context, p identity.Person) (*ent.Holder, error) {
+	c.entered.Add(1)
+	return c.members.Enter(ctx, p)
 }
 
 func (c *lookups) Held(ctx context.Context, who pdid.Id, began time.Time) error {

@@ -103,6 +103,19 @@ const Readmitted = "loft.holder.readmit"
 // membership whose roles roster took away signs in to nothing either, and one
 // ended here is not taken up again for it.
 func (m Members) Of(ctx context.Context, p identity.Person) (*ent.Holder, error) {
+	return m.of(ctx, p, true)
+}
+
+// Enter is [Members.Of] for a road that may make a member of somebody new and
+// takes no ended membership up again: [ErrEnded] for one. A sign-in is
+// somebody at a browser asking to come in; a terminal's access token is not --
+// it is renewed for weeks with nobody there -- so it is no answer to whether a
+// membership ended here is wanted back (D97).
+func (m Members) Enter(ctx context.Context, p identity.Person) (*ent.Holder, error) {
+	return m.of(ctx, p, false)
+}
+
+func (m Members) of(ctx context.Context, p identity.Person, again bool) (*ent.Holder, error) {
 	db := ent.NewClient(ent.Driver(m.Drv))
 	// The workspace first: before `loft init` there is nothing to come in
 	// to, and roster has no role of Loft's to say so with.
@@ -112,7 +125,7 @@ func (m Members) Of(ctx context.Context, p identity.Person) (*ent.Holder, error)
 		return nil, err
 	}
 	h, err := m.here(ctx, db, p)
-	if err != nil && !errors.Is(err, errNotYet) && !errors.Is(err, errEnded) {
+	if err != nil && !errors.Is(err, errNotYet) && (!again || !errors.Is(err, ErrEnded)) {
 		return nil, err
 	}
 	if err := m.enters(ctx, p.Id); err != nil {
@@ -122,7 +135,7 @@ func (m Members) Of(ctx context.Context, p identity.Person) (*ent.Holder, error)
 		return h, nil
 	}
 
-	if err := m.make(ctx, p); err != nil {
+	if err := m.make(ctx, p, again); err != nil {
 		// Two first sign-ins at once: the one that lost reads what the
 		// other made.
 		if h, e := m.here(ctx, db, p); e == nil {
@@ -133,10 +146,11 @@ func (m Members) Of(ctx context.Context, p identity.Person) (*ent.Holder, error)
 	return m.here(ctx, db, p)
 }
 
-var (
-	errNotYet = errors.New("not a member yet")
-	errEnded  = errors.New("a membership ended here")
-)
+// ErrEnded is a membership that ended here, asked of a road that takes none up
+// again ([Members.Enter]).
+var ErrEnded = errors.New("a membership ended here")
+
+var errNotYet = errors.New("not a member yet")
 
 // enters is nil for somebody roster binds a role of Loft's, [ErrNoRole] for
 // somebody it binds none, and a roster that could not be asked as itself.
@@ -159,15 +173,15 @@ func (m Members) here(ctx context.Context, db *ent.Client, p identity.Person) (*
 	case err != nil:
 		return nil, err
 	case h.DateErased != nil:
-		return nil, errEnded
+		return nil, ErrEnded
 	case pdid.Id(h.TenantId) != p.Tenant:
 		return nil, fmt.Errorf("%w: a member of another workspace", ErrNoWorkspace)
 	}
 	return h, nil
 }
 
-func (m Members) make(ctx context.Context, p identity.Person) error {
-	return m.admit(ctx, p, pdid.Nil, "", true)
+func (m Members) make(ctx context.Context, p identity.Person, again bool) error {
+	return m.admit(ctx, p, pdid.Nil, "", true, again)
 }
 
 // Admit makes somebody roster has a member of the workspace: their membership
@@ -194,7 +208,7 @@ func (m Members) Admit(ctx context.Context, p identity.Person, role string, reco
 			return nil, fmt.Errorf("%w: %q", ErrRole, role)
 		}
 	}
-	if err := m.admit(ctx, p, record, email, false); err != nil {
+	if err := m.admit(ctx, p, record, email, false, true); err != nil {
 		return nil, err
 	}
 	if r.Alias != "" && m.People != nil {
@@ -207,8 +221,10 @@ func (m Members) Admit(ctx context.Context, p identity.Person, role string, reco
 
 // admit is a new membership and the person record it is, in one transaction:
 // `record` when it names one, the one found at an address roster checked when
-// `find`, or a new one.
-func (m Members) admit(ctx context.Context, p identity.Person, record pdid.Id, email string, find bool) error {
+// `find`, or a new one. A membership ended here is taken up again when
+// `again`, and is [ErrEnded] otherwise -- told in the transaction, since one
+// may end after [Members.here] read that there was none.
+func (m Members) admit(ctx context.Context, p identity.Person, record pdid.Id, email string, find, again bool) error {
 	tdrv, tx, err := dialect.BeginTx(ctx, m.Drv)
 	if err != nil {
 		return err
@@ -236,6 +252,8 @@ func (m Members) admit(ctx context.Context, p identity.Person, record pdid.Id, e
 		return fmt.Errorf("%w: a member of another workspace", ErrNoWorkspace)
 	case was.DateErased == nil:
 		return fmt.Errorf("@%s: %w", p.Alias, ErrMember)
+	case !again:
+		return ErrEnded
 	default:
 		ended = true
 	}

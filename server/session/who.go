@@ -138,7 +138,11 @@ func (a Who) asking(w http.ResponseWriter, r *http.Request) (*ent.Holder, authse
 		return nil, authsession.Session{}, false
 	case err != nil:
 		log.From(ctx).WarnContext(ctx, "session: a token was refused", slog.Any("err", err))
-		http.Error(w, "who is asking?", http.StatusUnauthorized)
+		// In the words an RPC tells it in, since some say what to do next: a
+		// membership ended here is taken up again at a browser alone.
+		why := auth.Refusal("who is asking?")
+		errors.As(err, &why)
+		http.Error(w, why.Error(), http.StatusUnauthorized)
 		return nil, authsession.Session{}, false
 	}
 

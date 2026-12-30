@@ -46,6 +46,7 @@
   - 공개 서버가 읽는 유일한 bearer이고, 설정에 적은 배포만 읽습니다(`TestADeploymentWithNoTerminalBlockReadsNoBearer`).
   - 다른 API나 다른 클라이언트의 토큰, ID 토큰, 만료된 토큰, 서명이 다른 토큰은 받지 않습니다(`TestATokenThatIsNotThisTerminalsIsRefused`).
   - 호출마다 roster에 비추어 봅니다. 정지, 삭제, 모든 곳에서 로그아웃은 이미 발급된 토큰도 끝냅니다(`TestATokenIsHeldToRosterOnEveryCall`).
+  - 여기서 끝낸 구성원 자격은 새로 발급된 토큰으로도 되살아나지 않습니다. 브라우저로 로그인해야 되살아납니다(D97, `TestAMembershipEndedHereIsNotTakenUpByAToken`).
   - 남는 것: 모든 곳에서 로그아웃한 뒤에도 issuer가 refresh token을 받아 주면 그 터미널은 새 토큰으로 이어집니다. 끝내려면 issuer에서 그 승인을 거둡니다([보안](dev/security.md#터미널의-액세스-토큰)).
 
 - **검색 색인**(D31, D93, loft#83).

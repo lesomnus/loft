@@ -131,9 +131,11 @@ type People interface {
 
 // Members is who somebody roster vouched for is here: their membership, made
 // the first time they sign in and taken up again by one ended here
-// ([tenancy.Members.Of]).
+// ([tenancy.Members.Of]) -- or, for a terminal's access token, not taken up
+// again ([tenancy.Members.Enter]).
 type Members interface {
 	Of(ctx context.Context, p identity.Person) (*ent.Holder, error)
+	Enter(ctx context.Context, p identity.Person) (*ent.Holder, error)
 }
 
 // Rp is the relying party.
@@ -262,16 +264,18 @@ func (rp *Rp) connection(r *http.Request) (url.Values, error) {
 }
 
 // member is who `sub` is here: the holder roster has by that identifier, and
-// their membership of the workspace, made the first time they sign in.
+// their membership of the workspace, made the first time they sign in, as
+// `come` has it: [Members.Of] or [Members.Enter].
 // Somebody the tenant does not have -- an issuer in front of another tenant
 // than this deployment's, or shared with other apps -- is refused
 // ([errNobody]), and so is somebody roster binds no role of Loft's
 // ([tenancy.ErrNoRole], D89); anything else is [errUnavailable].
 //
 // The one answer to that, for the callback and for an access token
-// ([Rp.Tokens]) alike, so that nobody is a member by one road and not by the
-// other.
-func (rp *Rp) member(ctx context.Context, sub string) (*ent.Holder, error) {
+// ([Rp.Tokens]) alike. What the two differ in is a membership ended here,
+// which the callback takes up again and a token is refused for
+// ([tenancy.ErrEnded], D97).
+func (rp *Rp) member(ctx context.Context, sub string, come func(context.Context, identity.Person) (*ent.Holder, error)) (*ent.Holder, error) {
 	p, err := rp.people.ById(ctx, sub)
 	switch {
 	case errors.Is(err, identity.ErrNoPerson):
@@ -280,9 +284,9 @@ func (rp *Rp) member(ctx context.Context, sub string) (*ent.Holder, error) {
 		return nil, fmt.Errorf("%w: %w", errUnavailable, err)
 	}
 
-	h, err := rp.members.Of(ctx, p)
+	h, err := come(ctx, p)
 	switch {
-	case errors.Is(err, tenancy.ErrNoRole):
+	case errors.Is(err, tenancy.ErrNoRole), errors.Is(err, tenancy.ErrEnded):
 		return nil, err
 	case err != nil:
 		return nil, fmt.Errorf("%w: somebody roster vouched for is no member here: %w", errUnavailable, err)
@@ -293,7 +297,7 @@ func (rp *Rp) member(ctx context.Context, sub string) (*ent.Holder, error) {
 
 // session is the session a callback mints: the member the ID token names.
 func (rp *Rp) session(ctx context.Context, s authoidc.PageSignedIn) (authsession.Session, error) {
-	h, err := rp.member(ctx, s.IdToken.Subject)
+	h, err := rp.member(ctx, s.IdToken.Subject, rp.members.Of)
 	if err != nil {
 		return authsession.Session{}, err
 	}
