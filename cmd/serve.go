@@ -25,6 +25,7 @@ import (
 	"github.com/lesomnus/payday/access"
 	"github.com/lesomnus/payday/audit"
 	"github.com/lesomnus/payday/auth"
+	"github.com/lesomnus/payday/auth/authoidc"
 	"github.com/lesomnus/payday/auth/authsession"
 	"github.com/lesomnus/payday/config"
 	"github.com/lesomnus/payday/entitle"
@@ -1155,6 +1156,12 @@ func (s *Server) Routes(mux *http.ServeMux, c Config) {
 	// Through roster's issuer, and what the sign-in page is told about the
 	// ways in; see `server/sso`.
 	s.Sso.Mount(mux)
+
+	// How a terminal signs in here, for `loft auth login` to ask: 404 where no
+	// issuer signs one in, said rather than left to the page below, which
+	// answers any address with itself. GET alone, since a pattern of every
+	// method and the page's `GET /` would each be the narrower.
+	mux.Handle("GET "+authoidc.TerminalWayPath, c.Auth.Sso.TerminalWay().Handler())
 
 	// Attachments, by the signed links the API answers with.
 	mux.Handle("GET /files/", s.Deps.Sign.Handler(s.Deps.Files, time.Now))

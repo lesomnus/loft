@@ -127,7 +127,7 @@ Loft가 roster에 새 메서드를 묻게 하는 변경은 `deploy/roster/app.ya
 - `loft init` 전이라 워크스페이스가 없으면 로그인은 503입니다.
 - 로그인한 사람이 roster에서 중지·삭제되거나 "모든 곳에서 로그아웃"되면 Loft의 세션도 끝납니다. 외부 roster면 roster가 말하는 즉시(roster의 동기화 스트림), 그렇지 않아도 30초 안에 끝납니다. roster에 물을 수 없으면 로그인과 세션이 거부됩니다(503).
 - 화면이 가장 먼저 묻는 것은 `GET /session` 입니다(`session.Who`). 세션이 누구인지(구성원의 ID, 아이디, 이름), `--allow` 로 좁힌 메서드, 결제를 다루는 배포인지, 워크스페이스(ID, 주소, 이름, 시간대, 닫혔으면 닫힌 때와 지워질 때)를 답합니다. 닫힌 워크스페이스는 RPC를 받지 않으므로 그 안내는 이것으로 그립니다.
-- 터미널의 로그인(`loft auth login`)은 브라우저에서 승인하는 같은 구성원의 세션입니다([터미널과 비서](../guide/terminal.md)). 로그인 실패와 터미널 로그인의 제한은 [보안](security.md#로그인-제한)에 있습니다.
+- 터미널의 로그인(`loft auth login`)은 배포가 `auth.sso.terminal` 을 적었으면 issuer로 하고(아래의 *터미널*), 아니면 브라우저에서 승인하는 같은 구성원의 세션입니다([터미널과 비서](../guide/terminal.md)). 로그인 실패와 터미널 로그인의 제한은 [보안](security.md#로그인-제한)에 있습니다.
 
 ## SSO
 
@@ -167,6 +167,40 @@ roster 쪽에 필요한 것:
 - **Hydra 클라이언트**: 비밀이 있는(confidential) 클라이언트로 `token_endpoint_auth_method: client_secret_basic`, `grant_types: ["authorization_code"]`, `redirect_uris: ["<app_url>/oidc/callback"]`, `post_logout_redirect_uris: ["<app_url>/"]`, `scope: openid`. `<app_url>` 은 브라우저가 Loft에 오는 주소(`app.app_url`, 없으면 `app.public_url`)의 스킴과 호스트입니다. `/sso/callback` 에서 옮겨 오는 배포는 [판을 올릴 때](../runbook/upgrade.md#sso-경로가-oidc로)를 봅니다.
 - **테넌트에 앱 호스트의 `Host` 행**: Login App은 돌아갈 주소의 호스트로 테넌트를 찾습니다(`roster host add` 에 `{"tenant": {"alias": "acme"}, "name": "loft.example"}`).
 - **테넌트의 연결** `google`·`microsoft`·`github`: roster `docs/operating.md` 의 *GitHub*, *Any Microsoft account*. 버튼이 이름 붙인 연결로 Login App이 바로 보내는 것은 roster#103부터이고, 테넌트에 없는 이름이면 roster의 로그인 화면이 나옵니다.
+
+### 터미널
+
+`auth.sso.terminal` 을 적으면 `loft auth login` 이 같은 issuer로 로그인합니다(D97). 적지 않으면 앱에서 승인합니다. 적어도 앱의 승인은 남습니다(`--allow`, `https` 가 아닌 주소).
+
+```yaml
+auth:
+  sso:
+    issuer: https://id.loft.example
+    # client_id, client_secret, providers는 위와 같음
+    terminal:
+      client_id: loft-cli                  # 터미널의 클라이언트. 위의 client_id가 아님
+      audience: urn:example:loft:api       # 이 API의 이름. 어느 클라이언트의 이름과도 다르게
+      untyped_access_token: true           # issuer가 액세스 토큰의 typ를 JWT로 적으면 (Hydra)
+      # scopes: [openid, offline, offline_access]
+```
+
+issuer에는 터미널의 클라이언트를 **새로** 등록합니다. 앱의 클라이언트는 비밀이 있어 함께 쓰지 못합니다.
+
+| 무엇 | 값 |
+| --- | --- |
+| 종류 | 비밀이 없는(public) 클라이언트, `token_endpoint_auth_method: none` |
+| `grant_types` | `authorization_code`, `refresh_token`, `urn:ietf:params:oauth:grant-type:device_code` |
+| `response_types` | `code` (PKCE `S256`) |
+| `redirect_uris` | `http://127.0.0.1/callback` 과 `http://[::1]/callback`. 포트는 로그인마다 다르므로, issuer가 루프백 주소의 포트를 보지 않아야 합니다(RFC 8252 7.3) |
+| `scope` | `openid offline offline_access` |
+| `audience` | 위의 `audience` 와 같은 이름 |
+| 액세스 토큰 | 서명된 JWT. Loft는 issuer에 토큰을 물어보지 않고 서명을 확인하므로 불투명한(opaque) 토큰은 받지 못합니다 |
+
+- roster의 Login App은 돌아갈 주소의 호스트로 테넌트를 찾는데, 터미널의 주소는 루프백이라 그것으로는 알 수 없습니다. 클라이언트의 `redirect_uris` 에 테넌트의 `Host` 행이 있는 앱의 주소(`<app_url>/oidc/callback`)를 함께 적습니다. 터미널은 그 주소를 쓰지 않습니다. 등록이 맞는지는 `roster login doctor` 가 말합니다(roster의 `docs/login.md`, *A command line*).
+- device code를 켜지 않은 issuer에서는 브라우저가 있는 컴퓨터의 로그인만 됩니다. `--device`, `--no-wait` 와 SSH로 들어간 컴퓨터의 로그인은 실패합니다.
+- 액세스 토큰의 기한은 issuer가 정합니다. 한 시간쯤이 알맞습니다. 짧으면 열어 둔 `watch` 가 그만큼 자주 끊기고, 길면 잃어버린 토큰이 그만큼 오래 갑니다.
+- 배포는 이것을 `GET /.well-known/payday-terminal` 에서 말하고, 적지 않은 배포는 404로 답합니다. **서버를 모두 올린 뒤에 새 `loft` 를 나눠 줍니다.** 이것을 모르는 이전 서버는 그 주소에 화면을 돌려주므로 새 `loft` 의 로그인이 오류로 끝납니다.
+- 배포가 받는 토큰과 그 한계는 [보안](security.md#터미널의-액세스-토큰)에, 쓰는 법은 [터미널과 비서](../guide/terminal.md#로그인)에 있습니다.
 
 Go 테스트는 payday의 `auth/authoidc/oidctest` 로, 브라우저 테스트는 `internal/oidctest` 를 따로 띄운 issuer로 로그인합니다([테스트](testing.md)).
 

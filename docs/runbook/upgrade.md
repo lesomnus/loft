@@ -12,6 +12,16 @@
 - 행이 많은 표에 새 인덱스를 미리 짓는 법과, 짓다 만 인덱스(`INVALID`)나 이 빌드가 선언하지 않은 NOT NULL 열이 있으면 `loft migrate` 가 멈추는 것은 [PostgreSQL](../dev/postgres.md#마이그레이션)에 있습니다.
 - 감사 기록의 서명 키를 처음 둘 때 한 번 받아들이는 것은 [감사 기록 위변조 감지 대응](trail-integrity.md#서명-키를-처음-둘-때)에 있습니다.
 
+## 터미널이 issuer로 로그인
+
+`loft auth login` 은 배포에 어떻게 로그인하는지 먼저 묻습니다(`GET /.well-known/payday-terminal`, D97). 이전 서버는 그 주소에 화면을 돌려주므로 새 `loft` 의 로그인이 오류로 끝납니다.
+
+1. **서버를 모두 올립니다.** `auth.sso.terminal` 을 적지 않으면 터미널의 로그인은 전과 같고, 더 할 일이 없습니다.
+2. issuer로 로그인하게 하려면 터미널의 클라이언트를 issuer에 등록하고([터미널](../dev/identity.md#터미널)) `auth.sso.terminal` 을 적어 다시 띄웁니다.
+3. 그 뒤에 새 `loft` 를 나눠 줍니다. 이미 로그인한 터미널은 그대로 쓰이고, 다음에 로그인할 때 issuer로 갑니다. 이전 `loft` 는 전처럼 앱에서 승인합니다.
+
+`loft` 를 부르는 스크립트가 실패를 `1` 로 견주고 있으면 고칩니다. 종료 코드가 까닭마다 다릅니다([종료 코드](../guide/terminal.md#종료-코드)).
+
 ## SSO 경로가 /oidc로
 
 `auth.sso.issuer` 를 둔 배포만 할 일이 있습니다. SSO가 없는 배포는 할 것이 없습니다.

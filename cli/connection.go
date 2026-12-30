@@ -16,6 +16,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/lesomnus/payday/auth/authoidc"
 	"github.com/lesomnus/xli/cfg"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -34,8 +35,9 @@ import (
 type Kind string
 
 const (
-	// Person is a person's: the app's public address, and the session a
-	// person signed in there approved for this terminal (`loft auth login`).
+	// Person is a person's: the app's public address, and how this terminal
+	// signed in there (`loft auth login`) -- through the deployment's issuer,
+	// or with the session a person signed in there approved for it.
 	Person Kind = "person"
 
 	// Operator is an operator's: the entry point's address (`loft-admin
@@ -53,13 +55,26 @@ type Connection struct {
 	// signed (`server.tls`). Empty is the system's alone.
 	Ca string `json:"ca,omitempty"`
 
-	// Cookie and Key are a person's session: the cookie it is carried in,
-	// and the key this terminal made up, which is the session. An
+	// Way is a person's sign-in through the deployment's issuer: what the
+	// deployment said of it as they signed in, kept so that signing out is
+	// told to the issuer while the deployment is down. The login itself is in
+	// a file of this connection's own (`login.go`), which is what payday
+	// renews and locks, and not in this one.
+	Way *authoidc.TerminalWay `json:"way,omitempty"`
+
+	// Cookie and Key are a session somebody approved: the cookie it is carried
+	// in, and the key this terminal made up, which is the session. An
 	// operator's Key is where their key is -- `env:NAME` or `file:PATH` --
 	// and never the key: that is in no file this keeps, no shell's history
 	// and no process list.
 	Cookie string `json:"cookie,omitempty"`
 	Key    string `json:"key,omitempty"`
+
+	// file is where the login of [Connection.Way] is kept.
+	file string
+	// bearer is a token to call with ahead of what is kept: `LOFT_TOKEN`'s, or
+	// a sign-in's that the deployment has not taken yet.
+	bearer func(ctx context.Context) (string, error)
 }
 
 // connections is the client's file: every connection by its name, and the
@@ -67,6 +82,17 @@ type Connection struct {
 type connections struct {
 	Current     string                 `json:"current,omitempty"`
 	Connections map[string]*Connection `json:"connections,omitempty"`
+
+	// Begun is a sign-in `--no-wait` began, for `--wait` to finish: which
+	// connection it is to be. It is not one yet, so nothing uses it, and the
+	// one in use stays in use.
+	Begun *begun `json:"begun,omitempty"`
+}
+
+type begun struct {
+	Name string `json:"name"`
+	Url  string `json:"url"`
+	Ca   string `json:"ca,omitempty"`
 }
 
 // defaultEntryPoint is where `loft-admin serve` listens when nothing says
@@ -75,13 +101,29 @@ const defaultEntryPoint = "http://127.0.0.1:8081"
 
 // TerminalReads is what the terminal reads of the environment itself, under
 // the deployment's prefix and beside its configuration: which connection, the
-// entry point's, and the client's own file. A loader told of them takes none
-// of them for a typo of its own.
-var TerminalReads = cfg.Reads("CLIENT_CONFIG", "CONNECTION", "ADMIN_URL", "ADMIN_KEY")
+// entry point's, a person's token, and the client's own file. A loader told of
+// them takes none of them for a typo of its own.
+var TerminalReads = cfg.Reads("CLIENT_CONFIG", "CONNECTION", "ADMIN_URL", "ADMIN_KEY", "TOKEN")
+
+// tokenEnv names the variable a person's access token is read from, ahead of
+// what their connection keeps: for automation, which has nobody to sign in. An
+// operator's connection is opened with its key and reads none.
+const tokenEnv = "LOFT_TOKEN"
+
+// envNoToken is the environment to a command that is about what is kept, and not
+// about calling: signing in and out.
+func envNoToken(name string) string {
+	if name == tokenEnv {
+		return ""
+	}
+	return os.Getenv(name)
+}
+
+func tokenGiven() string { return strings.TrimSpace(os.Getenv(tokenEnv)) }
 
 var (
-	errNoConnection = errors.New("no connection: `loft auth login --url <the app's address>`, or the entry point's with --url and --key (LOFT_ADMIN_URL, LOFT_ADMIN_KEY)")
-	errLiteralKey   = errors.New("a key is named by reference -- env:NAME or file:PATH -- and never written out, so that it is in no file, shell history or process list")
+	errNoConnection error = signedOut("no connection: `loft auth login --url <the app's address>`, or the entry point's with --url and --key (LOFT_ADMIN_URL, LOFT_ADMIN_KEY)")
+	errLiteralKey         = errors.New("a key is named by reference -- env:NAME or file:PATH -- and never written out, so that it is in no file, shell history or process list")
 )
 
 // clientConfigPath is where the connections are kept: `LOFT_CLIENT_CONFIG`,
@@ -121,6 +163,9 @@ func loadConnections() (*connections, error) {
 		if err := c.valid(); err != nil {
 			return nil, fmt.Errorf("%s: connection %q: %w", p, name, err)
 		}
+		if c.Way != nil {
+			c.file = loginFileOf(p, name)
+		}
 	}
 	return cs, nil
 }
@@ -142,6 +187,15 @@ func (cs *connections) save() error {
 	return os.WriteFile(p, append(b, '\n'), 0o600)
 }
 
+// forget takes the connection `name` out of the file.
+func (cs *connections) forget(name string) error {
+	delete(cs.Connections, name)
+	if cs.Current == name {
+		cs.Current = ""
+	}
+	return cs.save()
+}
+
 // names is the connections' names, in order.
 func (cs *connections) names() []string {
 	out := make([]string, 0, len(cs.Connections))
@@ -152,10 +206,14 @@ func (cs *connections) names() []string {
 	return out
 }
 
-// valid refuses a connection of no kind, or an operator's that holds a key.
+// valid refuses a connection of no kind, an operator's that holds a key, and a
+// person's signed in both ways or through an issuer it does not name.
 func (c *Connection) valid() error {
 	switch c.Kind {
 	case Person:
+		if c.Way != nil && (c.Way.Issuer == "" || c.Way.ClientId == "" || c.Key != "") {
+			return errors.New("a sign-in through an issuer names the issuer and the client, and holds no session's key: `loft auth login` again")
+		}
 	case Operator:
 		if !isKeyRef(c.Key) {
 			return errLiteralKey
@@ -263,8 +321,15 @@ func (cs *connections) choose(flags Choice, env func(string) string) (chosen, er
 		return chosen{}, errors.New("--connection or --key, not both")
 	case flags.Key != "":
 		return adhoc(flags.Url, flags.Key, "--key")
+	case flags.Url != "" && env(tokenEnv) != "" && env("LOFT_ADMIN_KEY") == "":
+		// A person's token and where it is for, for this command alone: a
+		// machine nobody signed in on keeps no connection to name.
+		if _, err := url.Parse(flags.Url); err != nil {
+			return chosen{}, fmt.Errorf("--url: %w", err)
+		}
+		return chosen{Connection: &Connection{Kind: Person, Url: strings.TrimSuffix(flags.Url, "/")}}, nil
 	case flags.Url != "":
-		return chosen{}, errors.New("--url names the operator's entry point: give --key too, or --connection")
+		return chosen{}, errors.New("--url names the operator's entry point: give --key too, or --connection; or with a person's token in LOFT_TOKEN, the app's address")
 	case flags.Name != "":
 		return named(flags.Name, "--connection")
 	}
@@ -294,12 +359,29 @@ func chooseFor(ctx context.Context) (*connections, chosen, error) {
 	if err != nil {
 		none := &connections{Connections: map[string]*Connection{}}
 		if c, aerr := none.choose(choiceOf(ctx), os.Getenv); aerr == nil && c.Name == "" {
-			return none, c, nil
+			return none, c.withToken(), nil
 		}
 		return nil, chosen{}, err
 	}
 	c, err := cs.choose(choiceOf(ctx), os.Getenv)
-	return cs, c, err
+	if err != nil {
+		return cs, c, err
+	}
+	return cs, c.withToken(), nil
+}
+
+// withToken is the connection called with the token in the environment, when
+// there is one and it is a person's: whoever set it for a command meant that
+// command, whatever is signed in here. Signing out asks for the connection
+// itself, since what it ends is what is kept.
+func (c chosen) withToken() chosen {
+	v := tokenGiven()
+	if v == "" || c.Connection == nil || c.Kind != Person {
+		return c
+	}
+	with := *c.Connection
+	with.bearer = func(context.Context) (string, error) { return v, nil }
+	return chosen{Name: c.Name, Connection: &with}
 }
 
 // personFor is the connection the command running on `ctx` uses, which has
@@ -326,9 +408,15 @@ func (c *Connection) dial() (*connectConn, error) {
 	}
 	h := http.Header{}
 	h.Set("User-Agent", "loft-cli")
+	var token func(context.Context) (string, error)
 	switch c.Kind {
 	case Person:
-		h.Set("Cookie", c.Cookie+"="+c.Key)
+		if token, err = c.token(); err != nil {
+			return nil, err
+		}
+		if token == nil {
+			h.Set("Cookie", c.Cookie+"="+c.Key)
+		}
 	case Operator:
 		key, err := keyOf(c.Key)
 		if err != nil {
@@ -338,7 +426,7 @@ func (c *Connection) dial() (*connectConn, error) {
 	default:
 		return nil, fmt.Errorf("a connection of kind %q", c.Kind)
 	}
-	return &connectConn{base: strings.TrimSuffix(c.Url, "/"), client: client, header: h, kind: c.Kind}, nil
+	return &connectConn{base: strings.TrimSuffix(c.Url, "/"), client: client, header: h, token: token, kind: c.Kind}, nil
 }
 
 // client is what a connection's calls are made with: one that believes the
@@ -393,8 +481,26 @@ func believing(pem []byte) (*http.Transport, error) {
 	return t, nil
 }
 
-// signedIn is whether a person's connection holds a session.
-func (c *Connection) signedIn() bool { return c.Kind == Person && c.Url != "" && c.Key != "" }
+// signedIn is whether a person's connection has something to call with: a
+// token given, a login of the issuer's, or a session. A login that is there and
+// does not read is one: the call says what is wrong with it, where "not signed
+// in" would have somebody sign in over it.
+func (c *Connection) signedIn() bool {
+	switch {
+	case c.Kind != Person || c.Url == "":
+		return false
+	case c.bearer != nil:
+		return true
+	case c.Way != nil:
+		t, err := c.terminal()
+		if err != nil {
+			return true
+		}
+		_, err = t.State()
+		return !errors.Is(err, authoidc.ErrNotSignedIn)
+	}
+	return c.Key != ""
+}
 
 // operatorOnly is whether `method` is the operator's alone: what the entry
 // point serves ([operator.Table]) and no role of a workspace is given
@@ -438,7 +544,7 @@ func refusal(kind Kind, method string, err error) error {
 	return status.FromProto(p).Err()
 }
 
-// signedInFor is [personFor], refused when the connection holds no session.
+// signedInFor is [personFor], refused when nobody is signed in on it.
 func signedInFor(ctx context.Context, what string) (*connections, chosen, error) {
 	cs, c, err := personFor(ctx, what)
 	if err != nil {

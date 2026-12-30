@@ -495,8 +495,16 @@ never finished, and the sign-out is refused from any origin but this one.
 /session` with 403. Go tests sign in through payday's
 `auth/authoidc/oidctest`, an issuer that holds a relying party to what it has
 to send; the browser tests through `internal/oidctest`, served by its
-`cmd/oidctest` in a process of its own. There are no terms to agree to: the service's terms are the
-portal's (D84).
+`cmd/oidctest` in a process of its own.
+
+A terminal signs in through the same issuer where `auth.sso.terminal` names
+its client and what this API is called (D97, `server/sso/terminal.go`): the
+public server then takes that client's access tokens beside the cookie, as the
+member `sub` names, and says so at `/.well-known/payday-terminal` -- 404 with
+no such block, never the page. A token makes a first-time member as the
+callback does, and never takes up a membership ended here: a terminal renews
+its token with nobody there. There are no terms to agree to: the service's
+terms are the portal's (D84).
 
 There are no invitations (D87): somebody roster has is a member from the
 first time they sign in, and nothing is left to tell them. Mail is
@@ -592,11 +600,18 @@ Who a command is, is its **connection's**, kept by name in the client's file
 (`LOFT_CLIENT_CONFIG`, `cli/connection.go`). A person's is asked of a running
 deployment over the address a browser reaches it at (`cli/connect.go` speaks
 Connect to the same transcoder the page does), signed in with `loft auth
-login`, which a person signed in at the app approves (`server/clilogin`): the
-terminal makes up its session key and sends only its hash, so the session is a
-browser's session in every respect. An operator's is the entry point's address
-and where their key is (`env:`/`file:`, never the key), asked who it is
-(`OperatorAuthService.Whoami`) before it is kept. A command uses the
+login`. That asks the deployment which way (D97, `cli/login.go`): through its
+issuer where it names one, by payday's `pdcmd.Login`, whose flags, words and
+exit codes these are -- never written again here -- with a login file for each
+connection beside the client's; and otherwise, and always for `--allow` and an
+address in the clear, by a person signed in at the app approving it
+(`server/clilogin`), where the terminal makes up its session key and sends only
+its hash, so the session is a browser's session in every respect. A call asks
+for its token as it begins, and a stream ends with the token it was opened
+with: `watch --retry` opens it again. `LOFT_TOKEN` is ahead of what a person's
+connection keeps, and an operator's reads none. An operator's is the entry
+point's address and where their key is (`env:`/`file:`, never the key), asked
+who it is (`OperatorAuthService.Whoami`) before it is kept. A command uses the
 connection `--connection` (or `--key` with `--url`, for the command alone)
 names, else `LOFT_CONNECTION` (or `LOFT_ADMIN_KEY`), else the one `loft auth
 switch` chose; a call of the other kind is told which connection it wants

@@ -122,8 +122,10 @@ spin:
 # `audience` what this API is called: the name of no client, or an ID token
 # would pass for an access token. `scopes` are what the command line asks for,
 # payday's own when unset. `untyped_access_token` is for an issuer that types
-# its access tokens `JWT`, as Hydra does. Unset, the server reads no bearer,
-# and a terminal signs in by being approved at the app, as it may beside this.
+# its access tokens `JWT`, as Hydra does. The server says all of it at
+# `/.well-known/payday-terminal`, where `loft auth login` asks which way to go.
+# Unset, that is 404, the server reads no bearer, and a terminal signs in by
+# being approved at the app, as one narrowed with `--allow` does beside this.
 #
 # auth:
 #   sso:

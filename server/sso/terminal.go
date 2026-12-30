@@ -58,6 +58,18 @@ func (t Terminal) On() bool {
 	return t.ClientId != "" || t.Audience != "" || len(t.Scopes) > 0 || t.UntypedAccessToken
 }
 
+// TerminalWay is what this deployment says of signing a terminal in to it,
+// which `loft auth login` asks before it does (payday's `authoidc.TerminalWay`):
+// the issuer and the command line's client there, so that a person's machine is
+// configured with the deployment's address and nothing else. The zero one for a
+// deployment with no block, whose terminals are approved at the app.
+func (c Config) TerminalWay() authoidc.TerminalWay {
+	if !c.Terminal.On() {
+		return authoidc.TerminalWay{}
+	}
+	return authoidc.TerminalWay{Issuer: c.Issuer, ClientId: c.Terminal.ClientId, Audience: c.Terminal.Audience, Scopes: c.Terminal.Scopes}
+}
+
 // terminal refuses a block that could not work, or would take a token it
 // should not.
 func (c Config) terminal() error {

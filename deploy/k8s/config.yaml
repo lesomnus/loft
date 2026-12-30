@@ -106,8 +106,9 @@ auth:
   # `terminal` has the server take the access tokens that issuer gives a
   # command line: a public client of its own there, with no secret to mount,
   # and an audience that is the name of no client. Hydra types its access
-  # tokens `JWT`, which `untyped_access_token` says. Unset, a terminal is
-  # approved at the app.
+  # tokens `JWT`, which `untyped_access_token` says. `loft auth login` asks the
+  # server for these; how the client is registered is docs/dev/identity.md's.
+  # Unset, a terminal is approved at the app.
   # sso:
   #   issuer: https://id.example.com
   #   client_id: loft
