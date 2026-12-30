@@ -53,3 +53,32 @@ func TestTheRedirectIsTheDeploymentsOidcCallback(t *testing.T) {
 	x.NoError(err)
 	x.Equal("https://loft.example/oidc/callback", rp.Redirect())
 }
+
+// A terminal's block that could not sign anybody in, or that would take a
+// token it should not, is refused as it is read: half of one among them,
+// which read as none would leave a deployment wondering why its terminals are
+// still approved by hand.
+func TestATerminalsBlockThatCannotWorkIsRefused(t *testing.T) {
+	x := require.New(t)
+	sessions := authsession.New(authsession.NewMemStore())
+	at := func(with func(*sso.Config)) error {
+		c := sso.Config{
+			Issuer: "https://id.example", ClientId: "loft", ClientSecret: "s",
+			Terminal: sso.Terminal{ClientId: "loft-cli", Audience: "urn:example:loft:api"},
+		}
+		with(&c)
+		_, err := sso.New(c, "https://loft.example", true, sessions, nil, nil)
+		return err
+	}
+	x.NoError(at(func(c *sso.Config) {}))
+	x.NoError(at(func(c *sso.Config) { c.Terminal = sso.Terminal{} }), "none is a deployment whose terminals are approved")
+
+	x.ErrorContains(at(func(c *sso.Config) { *c = sso.Config{Terminal: c.Terminal} }), "auth.sso.issuer")
+	x.ErrorContains(at(func(c *sso.Config) { c.Terminal.ClientId = "" }), "auth.sso.terminal.client_id")
+	x.ErrorContains(at(func(c *sso.Config) { c.Terminal.ClientId = "loft" }), "auth.sso.terminal.client_id")
+	x.ErrorContains(at(func(c *sso.Config) { c.Terminal.Audience = "" }), "auth.sso.terminal.audience")
+	x.ErrorContains(at(func(c *sso.Config) { c.Terminal.Audience = "loft" }), "auth.sso.terminal.audience")
+	x.ErrorContains(at(func(c *sso.Config) { c.Terminal.Audience = "loft-cli" }), "auth.sso.terminal.audience")
+	x.ErrorContains(at(func(c *sso.Config) { c.Terminal = sso.Terminal{Scopes: []string{"openid"}} }), "auth.sso.terminal.client_id")
+	x.ErrorContains(at(func(c *sso.Config) { c.Terminal = sso.Terminal{UntypedAccessToken: true} }), "auth.sso.terminal.client_id")
+}

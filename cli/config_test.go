@@ -9,6 +9,7 @@ import (
 
 	"github.com/lesomnus/loft/cli"
 	"github.com/lesomnus/loft/cmd"
+	"github.com/lesomnus/loft/server/sso"
 )
 
 // TestAKeyThatNamedAFileIsRefusedWhereTheFileIsRead: a certificate or a CA
@@ -61,4 +62,31 @@ func TestTheSearchBlockIsPaydays(t *testing.T) {
 	env := run(t, root(), "config", "env")
 	x.Contains(env, "LOFT_SEARCH_ENGINE")
 	x.Contains(env, "LOFT_SEARCH_OPTIONS")
+}
+
+// TestATerminalsClientIsTheDeploymentsToSay: `auth.sso.terminal` is read from
+// the file and from the environment, as every block is.
+func TestATerminalsClientIsTheDeploymentsToSay(t *testing.T) {
+	x := require.New(t)
+	p := filepath.Join(t.TempDir(), "loft.yaml")
+	x.NoError(os.WriteFile(p, []byte(`auth:
+  sso:
+    issuer: https://id.example.com
+    terminal:
+      client_id: loft-cli
+      audience: urn:example:loft:api
+      scopes: [openid, offline, offline_access]
+      untyped_access_token: true
+`), 0o600))
+	c := cmd.Config{}
+	x.NoError(cli.Cmd(&c).Run(t.Context(), []string{"--config", p, "config"}))
+	x.Equal(sso.Terminal{
+		ClientId: "loft-cli", Audience: "urn:example:loft:api",
+		Scopes: []string{"openid", "offline", "offline_access"}, UntypedAccessToken: true,
+	}, c.Auth.Sso.Terminal)
+
+	env := run(t, root(), "config", "env")
+	for _, v := range []string{"CLIENT_ID", "AUDIENCE", "SCOPES", "UNTYPED_ACCESS_TOKEN"} {
+		x.Contains(env, "LOFT_AUTH_SSO_TERMINAL_"+v)
+	}
 }

@@ -102,12 +102,22 @@ auth:
   # `<app_url>/` as where a sign-out comes back to; the issuer and
   # `app.public_url` are HTTPS. The secret is the overlay's Secret, mounted
   # beside the roster key.
+  #
+  # `terminal` has the server take the access tokens that issuer gives a
+  # command line: a public client of its own there, with no secret to mount,
+  # and an audience that is the name of no client. Hydra types its access
+  # tokens `JWT`, which `untyped_access_token` says. Unset, a terminal is
+  # approved at the app.
   # sso:
   #   issuer: https://id.example.com
   #   client_id: loft
   #   client_secret: file:/run/secrets/loft-sso/secret
   #   providers:
   #     - { connection: google, label: Google, mark: google }
+  #   terminal:
+  #     client_id: loft-cli
+  #     audience: urn:example:loft:api
+  #     untyped_access_token: true
 
 app:
   # Where people open it, and what a label's QR code carries: decided before

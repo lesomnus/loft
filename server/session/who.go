@@ -12,10 +12,12 @@ import (
 	"github.com/lesomnus/payday/auth/authsession"
 	"github.com/lesomnus/payday/frame"
 	"github.com/lesomnus/payday/pdid"
+	"google.golang.org/grpc/metadata"
 
 	"github.com/lesomnus/loft/internal/ent"
 	"github.com/lesomnus/loft/internal/ent/holder"
 	"github.com/lesomnus/loft/internal/identity"
+	"github.com/lesomnus/loft/server/tenancy"
 )
 
 // Answer is what `GET /session` says of the session asking: who it is, what
@@ -68,6 +70,13 @@ type Who struct {
 	Sessions *authsession.Sessions
 	Db       *ent.Client
 
+	// Tokens reads a terminal's access token, for a deployment that takes the
+	// issuer's (`sso.Rp.Tokens`); nil for one that reads no bearer. This route
+	// alone beside the RPCs answers one: the rest are a session's to ask
+	// ([SignedIn]), since what they do -- approve a terminal -- makes a
+	// session that would outlive the token that asked for it.
+	Tokens auth.Handler
+
 	// Zone is the deployment's zone, what a workspace that says none of its
 	// own is told in.
 	Zone *time.Location
@@ -76,7 +85,7 @@ type Who struct {
 }
 
 func (a Who) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	h, s, ok := reading(w, r, a.Sessions, a.Db)
+	h, s, ok := a.asking(w, r)
 	if !ok {
 		return
 	}
@@ -100,6 +109,42 @@ func (a Who) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		v.Workspace.Closed, v.Workspace.Destroy = t.DateClosed, t.DateDestroyed
 	}
 	answer(w, http.StatusOK, v)
+}
+
+// asking is who asks: the session's member, or an access token's when the
+// request carries no session -- in the order the RPCs read them
+// (`cmd.Build`), so that both say the same of one request.
+func (a Who) asking(w http.ResponseWriter, r *http.Request) (*ent.Holder, authsession.Session, bool) {
+	if a.Tokens == nil || a.Sessions.KeyOf(r.Header.Values("Cookie")) != "" {
+		return reading(w, r, a.Sessions, a.Db)
+	}
+
+	// The handler reads a call's metadata, which is what the header is to an
+	// RPC once it is one.
+	ctx := metadata.NewIncomingContext(r.Context(), metadata.MD{auth.Header: r.Header.Values("Authorization")})
+	id, err := a.Tokens.Handle(ctx)
+	switch {
+	case errors.Is(err, auth.ErrUnavailable):
+		// Before the rest, as payday asks it: could not tell is never no. And
+		// said, since what could not be asked is somebody's to look at.
+		log.From(ctx).WarnContext(ctx, "session: a token nobody could check", slog.Any("err", err))
+		fail(w, r, err)
+		return nil, authsession.Session{}, false
+	case errors.Is(err, tenancy.ErrNoRole):
+		http.Error(w, NoRole, http.StatusForbidden)
+		return nil, authsession.Session{}, false
+	case errors.Is(err, auth.ErrNoCredential):
+		http.Error(w, "who is asking?", http.StatusUnauthorized)
+		return nil, authsession.Session{}, false
+	case err != nil:
+		log.From(ctx).WarnContext(ctx, "session: a token was refused", slog.Any("err", err))
+		http.Error(w, "who is asking?", http.StatusUnauthorized)
+		return nil, authsession.Session{}, false
+	}
+
+	// What a session of theirs would let its caller see, which is what
+	// [Answer.Identity] names.
+	return member(w, r, a.Db, authsession.Session{Id: id.Id, Grant: id.Grant})
 }
 
 func or(v, otherwise string) string {
@@ -154,6 +199,13 @@ func reading(w http.ResponseWriter, r *http.Request, sessions *authsession.Sessi
 		fail(w, r, err)
 		return nil, authsession.Session{}, false
 	}
+
+	return member(w, r, db, v)
+}
+
+// member is whom `v` names, with their workspace.
+func member(w http.ResponseWriter, r *http.Request, db *ent.Client, v authsession.Session) (*ent.Holder, authsession.Session, bool) {
+	ctx := r.Context()
 	id, err := pdid.Parse(v.Id)
 	if err != nil {
 		http.Error(w, "who is asking?", http.StatusUnauthorized)

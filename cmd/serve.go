@@ -185,6 +185,12 @@ type Server struct {
 	// the sign-in page is told about the ways in.
 	Sso *sso.Rp
 
+	// Tokens reads the access token a terminal signed in through the issuer
+	// carries (`auth.sso.terminal`), and is nil where a deployment has no such
+	// block. [Server.Auth] asks it already; `GET /session` is told of it
+	// ([Server.Routes]).
+	Tokens auth.Handler
+
 	// Auth is how a credential is read, and nothing that faces anybody is
 	// [auth.Plain] -- which believes what the caller writes about themselves.
 	// Replacing it is the first thing this app has to do that payday cannot do
@@ -443,9 +449,10 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	s.Members = tenancy.Members{Base: base, Drv: drv, People: people, Audit: content}
 	s.Roles = tenancy.Roles{Base: base, People: people}
 
-	// Who is calling is a session cookie, held on every call to what roster
-	// says of its person, and what they may call is what roster says of them
-	// too, asked at every call (`server/policy`, D89).
+	// Who is calling is a session cookie -- and an issuer's access token
+	// beside it, where the deployment takes a terminal's (below) -- held on
+	// every call to what roster says of its person, and what they may call is
+	// what roster says of them too, asked at every call (`server/policy`, D89).
 	store := session.Store{Db: client, People: people, Key: session.KeyFrom(deps.Sign.Key)}
 	opts2 := []authsession.Option{
 		authsession.WithIdle(or(c.App.Session.Idle, 24*time.Hour)),
@@ -482,6 +489,24 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	}
 	if s.Sso, err = sso.New(c.Auth.Sso, c.App.App(), !c.Auth.SsoOnly, s.Sessions, people, s.Members); err != nil {
 		return nil, err
+	}
+	if s.Tokens, err = s.Sso.Tokens(ctx, people, client); err != nil {
+		return nil, err
+	}
+	if s.Tokens != nil {
+		// The session first. A request with a session's cookie is then read
+		// exactly as it was before there were tokens, whatever else it
+		// carries: a proxy that signs people in to itself puts a bearer of its
+		// own beside a browser's cookie, and asked first, this would refuse
+		// everybody behind it for a token that was never Loft's to read. The
+		// other way round costs nothing, since a terminal signed in through
+		// the issuer sends no cookie. A cookie that is no good is refused and
+		// not passed on (`auth.Seq`).
+		//
+		// And not under `authoidc.OnlyJwt`, which passes a bearer that is no
+		// JWT on to whoever reads one next. Nobody does here: it would be a
+		// token nobody refused, answered as if none had been sent.
+		s.Auth = auth.Seq(s.Auth, s.Tokens)
 	}
 	// Who read or wrote whose personal data (loft#136). A read's row is
 	// written a second later with the others, by a loop each process runs for
@@ -1117,6 +1142,7 @@ func (s *Server) Routes(mux *http.ServeMux, c Config) {
 	mux.Handle("GET /session", session.Who{
 		Sessions: s.Sessions,
 		Db:       s.Ent,
+		Tokens:   s.Tokens,
 		Zone:     s.Deps.Locale.Zone(),
 		// Whether the page offers the workspace's billing (design 7.9).
 		Billing: c.App.Billing.Levyan.On(),

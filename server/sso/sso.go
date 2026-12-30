@@ -32,7 +32,7 @@
 // clears the cookie is a sign-out, whether or not the cookie came with the
 // request.
 //
-// Who `sub` is, is asked of roster and of the workspace ([Rp.session]): a
+// Who `sub` is, is asked of roster and of the workspace ([Rp.member]): a
 // holder of the tenant, and a member here with a role of Loft's. Anybody else
 // the issuer signs in is refused, which is what an issuer shared with other
 // apps needs.
@@ -41,6 +41,12 @@
 // [Config.Providers] names. Each names its connection in the authorization
 // request (`connection=`), and roster's Login App sends the browser straight
 // there rather than drawing a page that asks again.
+//
+// # And a terminal
+//
+// A command line may sign in through the same issuer ([Config.Terminal]), and
+// then holds the issuer's tokens itself: no session is minted, and its access
+// token is read on every call as the member it names ([Rp.Tokens]).
 package sso
 
 import (
@@ -82,6 +88,10 @@ type Config struct {
 	// Providers are the buttons the sign-in page draws, in order. None is one
 	// button, and roster's page asks which.
 	Providers []Provider `yaml:"providers"`
+
+	// Terminal is a command line signing in through the same issuer. Empty is
+	// none, and it signs in by being approved at the app.
+	Terminal Terminal `yaml:"terminal"`
 }
 
 // On says whether people sign in through an issuer here.
@@ -155,6 +165,9 @@ var (
 // than a deployment that does not start.
 func New(c Config, origin string, password bool, sessions *authsession.Sessions, people People, members Members, opts ...authoidc.PageOption) (*Rp, error) {
 	rp := &Rp{c: c, password: password, people: people, members: members}
+	if err := c.terminal(); err != nil {
+		return nil, err
+	}
 	if !c.On() {
 		return rp, nil
 	}
@@ -248,26 +261,41 @@ func (rp *Rp) connection(r *http.Request) (url.Values, error) {
 	return nil, errNoSuchWay
 }
 
-// session is who `sub` is here: the holder roster has by that identifier, and
+// member is who `sub` is here: the holder roster has by that identifier, and
 // their membership of the workspace, made the first time they sign in.
 // Somebody the tenant does not have -- an issuer in front of another tenant
-// than this deployment's, or shared with other apps -- is refused, and so is
-// somebody roster binds no role of Loft's (D89).
-func (rp *Rp) session(ctx context.Context, s authoidc.PageSignedIn) (authsession.Session, error) {
-	p, err := rp.people.ById(ctx, s.IdToken.Subject)
+// than this deployment's, or shared with other apps -- is refused
+// ([errNobody]), and so is somebody roster binds no role of Loft's
+// ([tenancy.ErrNoRole], D89); anything else is [errUnavailable].
+//
+// The one answer to that, for the callback and for an access token
+// ([Rp.Tokens]) alike, so that nobody is a member by one road and not by the
+// other.
+func (rp *Rp) member(ctx context.Context, sub string) (*ent.Holder, error) {
+	p, err := rp.people.ById(ctx, sub)
 	switch {
 	case errors.Is(err, identity.ErrNoPerson):
-		return authsession.Session{}, fmt.Errorf("%w: %w", errNobody, err)
+		return nil, fmt.Errorf("%w: %w", errNobody, err)
 	case err != nil:
-		return authsession.Session{}, fmt.Errorf("%w: %w", errUnavailable, err)
+		return nil, fmt.Errorf("%w: %w", errUnavailable, err)
 	}
 
 	h, err := rp.members.Of(ctx, p)
 	switch {
 	case errors.Is(err, tenancy.ErrNoRole):
-		return authsession.Session{}, err
+		return nil, err
 	case err != nil:
-		return authsession.Session{}, fmt.Errorf("%w: somebody roster vouched for is no member here: %w", errUnavailable, err)
+		return nil, fmt.Errorf("%w: somebody roster vouched for is no member here: %w", errUnavailable, err)
+	}
+
+	return h, nil
+}
+
+// session is the session a callback mints: the member the ID token names.
+func (rp *Rp) session(ctx context.Context, s authoidc.PageSignedIn) (authsession.Session, error) {
+	h, err := rp.member(ctx, s.IdToken.Subject)
+	if err != nil {
+		return authsession.Session{}, err
 	}
 
 	return authsession.Session{Id: pdid.Id(h.Id).String(), Grant: frame.Whole()}, nil

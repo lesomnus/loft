@@ -6,12 +6,12 @@
 
 | 항목 | 결과 | 어디서 지키나 |
 | --- | --- | --- |
-| `auth.Plain`을 아무도 닿는 곳에 두지 않는다 | 문제없음 | 공개 서버는 세션 쿠키로 읽습니다(`cmd.Build`가 `Server.Auth`를 채움). Plain은 내장 roster를 프로세스 안에서(bufconn) 부를 때만 씁니다(`internal/identity`) |
+| `auth.Plain`을 아무도 닿는 곳에 두지 않는다 | 문제없음 | 공개 서버는 세션 쿠키로 읽고, `auth.sso.terminal` 을 적은 배포에서만 issuer의 액세스 토큰(bearer)도 읽습니다(`cmd.Build`가 `Server.Auth`를 채움. 아래 "터미널의 액세스 토큰"). Plain은 내장 roster를 프로세스 안에서(bufconn) 부를 때만 씁니다(`internal/identity`) |
 | 벽 밖(`global: {}`)의 엔티티 목록을 읽는다 | 7개, 모두 RPC로 열려 있지 않음 | Session, CliLogin, SignInFailure, SearchStale(payday의 검색 큐), Outbox, Archived, StoreMark(payday가 이 DB를 어느 판으로 옮겼는지 적은 한 행)(Consent는 roster의 동의 원장으로 가며 지웠고, 약관 동의는 D84가, 주소 보류 AliasHold는 D86이 걷어냈습니다). 어느 역할에도 이들의 RPC를 줄 수 없고(`policy.Grantable`), 처음 역할에 넣으면 `TestNothingBeyondTheWallMayBeGiven` 이 실패합니다 |
 | 서빙하는 서버는 벽이 있는 것이고, 벽 없는 것은 서빙하지 않는다 | 문제없음 | `app.RegisterServer(g, s.Walled)`(`cmd/serve.go`) |
 | `gate.Interceptor`가 `auth.Interceptor` 뒤에 있다 | 문제없음 | `Server.Grpc`의 순서: auth → 호출 제한 → gate → watch → 닫힌 워크스페이스 |
 | 정책이 gate에, 그리고 `ResourceService`를 서빙한다면 그 Guard에도 간다 | 문제없음 | `gate.Interceptor(s.Policy)`. 행을 보내는 `ResourceService`는 서빙하지 않아 Guard가 갈 곳이 없고, 엔티티의 Watch는 RPC라 gate를 지납니다. 서빙되는 스택이 표대로인지는 `TestEveryMethodIsAsTheTableSaysForEveryRole`이 봅니다 |
-| 발급하는 자격증명의 Grant가 의도한 것이다 | 의도한 것 | 브라우저와 터미널 세션은 `frame.Whole()`입니다. 좁히는 것은 roster의 역할과 벽입니다 |
+| 발급하는 자격증명의 Grant가 의도한 것이다 | 의도한 것 | 브라우저와 터미널 세션, issuer의 액세스 토큰은 `frame.Whole()`입니다. 좁히는 것은 roster의 역할과 벽입니다. 메서드로 좁힌 터미널(`--allow`)은 앱에서 승인한 세션뿐이고, 액세스 토큰은 좁힐 수 없습니다 |
 | field 3을 선언했다면 `pd.Grouped`가 있다 | 해당 없음 | field 3을 선언한 엔티티가 없습니다 |
 | 두 번째 엣지가 같은 테넌트여야 하면 `agrees:`를 쓴다 | 문제없음 | 17개 엔티티가 `agrees:`를 씁니다. 바꿀 수 있는 엣지에는 쓸 수 없어서(payday는 바뀌지 않는 경로만 비교) 아래 셋은 gate가 엣지마다 벽을 거쳐 읽는 것으로 지킵니다 |
 
@@ -28,6 +28,7 @@
 | 공개 바이너리에 운영자 코드가 없다 | 문제없음 | `TestThePublicBinaryLinksNoOperatorCode`(새로)가 `go list -deps`로 확인합니다 |
 | 보안 헤더와 CSP | 문제없음 | 아래 "보안 헤더와 CSP" 참고 |
 | 로그인과 터미널 로그인 제한 | 문제없음 | 아래 "로그인 제한" 참고 |
+| 터미널의 액세스 토큰(`auth.sso.terminal`) | 문제없음 | 아래 "터미널의 액세스 토큰" 참고 |
 | 검색 클러스터(OpenSearch)에 가는 것 | 문제없음 | 아래 "검색 색인" 참고 |
 
 - **운영자 진입점.**
@@ -41,6 +42,11 @@
   - 같은 주소에서 같은 아이디로 15분에 10번, 한 주소에서 터미널 로그인은 10분에 20번까지입니다. DB에서 세므로 서버가 여러 대여도 한 번에 셉니다(`cmd/limits_test.go`).
   - 계정 잠금은 roster가 합니다.
   - 이 제한은 `app.trusted_proxies`가 맞아야 맞게 셉니다(`deploy/k8s/README.md`).
+- **터미널의 액세스 토큰.**
+  - 공개 서버가 읽는 유일한 bearer이고, 설정에 적은 배포만 읽습니다(`TestADeploymentWithNoTerminalBlockReadsNoBearer`).
+  - 다른 API나 다른 클라이언트의 토큰, ID 토큰, 만료된 토큰, 서명이 다른 토큰은 받지 않습니다(`TestATokenThatIsNotThisTerminalsIsRefused`).
+  - 호출마다 roster에 비추어 봅니다. 정지, 삭제, 모든 곳에서 로그아웃은 이미 발급된 토큰도 끝냅니다(`TestATokenIsHeldToRosterOnEveryCall`).
+  - 남는 것: 모든 곳에서 로그아웃한 뒤에도 issuer가 refresh token을 받아 주면 그 터미널은 새 토큰으로 이어집니다. 끝내려면 issuer에서 그 승인을 거둡니다([보안](dev/security.md#터미널의-액세스-토큰)).
 
 - **검색 색인**(D31, D93, loft#83).
   - 색인은 DB의 사본이고, payday가 지킵니다. 자산의 이름, 태그, 시리얼, 유형·모델의 이름, 사람·팀·거래처의 이름과 코드가 들어갑니다. 사람의 이름과 코드는 `personal` 이라 색인도 개인정보를 담는 곳입니다. 이메일과 전화번호는 넣지 않습니다. 자산의 문서는 보유자 이름을 담지 않습니다(검색할 때 DB에서 잇습니다).

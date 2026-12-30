@@ -116,6 +116,15 @@ spin:
 # `sso_only` turns the password form off, which is what a deployment whose
 # people all arrive that way says.
 #
+# `sso.terminal` has the public server take the access tokens the same issuer
+# gives a command line, as the member each names (docs/dev/identity.md, SSO).
+# `client_id` is a client of its own there, a public one with no secret, and
+# `audience` what this API is called: the name of no client, or an ID token
+# would pass for an access token. `scopes` are what the command line asks for,
+# payday's own when unset. `untyped_access_token` is for an issuer that types
+# its access tokens `JWT`, as Hydra does. Unset, the server reads no bearer,
+# and a terminal signs in by being approved at the app, as it may beside this.
+#
 # auth:
 #   sso:
 #     issuer: https://id.loft.example
@@ -125,6 +134,11 @@ spin:
 #       - { connection: google, label: Google, mark: google }
 #       - { connection: microsoft, label: Microsoft, mark: microsoft }
 #       - { connection: github, label: GitHub, mark: github }
+#     terminal:
+#       client_id: loft-cli
+#       audience: urn:example:loft:api
+#       scopes: [openid, offline, offline_access]
+#       untyped_access_token: true
 #   sso_only: true
 
 # loft's own.
