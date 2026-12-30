@@ -24,6 +24,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/lesomnus/payday/auth"
 	"github.com/lesomnus/payday/config"
@@ -502,6 +503,42 @@ func TestTheSameIdentityOnEitherRoster(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestASessionEndsWithTheAccountsPeriod: a period roster gives an account ends
+// with nobody writing anything and no event sent, so what was known of the
+// person before is what has to end the session, at the moment and not
+// [HeldTtl] after it; and before the period begins there is no sign-in.
+func TestASessionEndsWithTheAccountsPeriod(t *testing.T) {
+	ctx := t.Context()
+	s := bothRosters(t)[0]
+	period := func(x *require.Assertions, from, until time.Time) {
+		ref := rstr.HolderRef_builder{Id: s.person.Bytes()}.Build()
+		h, err := s.s.em.own.Holder().Get(ctx, rstr.HolderGetRequest_builder{Ref: ref}.Build())
+		x.NoError(err)
+		_, err = s.s.em.own.Holder().Schedule(ctx, rstr.HolderScheduleRequest_builder{
+			Ref: ref, DateUpdated: h.GetDateUpdated(), DateStarted: timestamppb.New(from), DateExpired: timestamppb.New(until),
+		}.Build())
+		x.NoError(err)
+		s.s.Recheck(s.person)
+	}
+	x := require.New(t)
+	now := time.Now()
+	s.s.now = func() time.Time { return now }
+
+	until := now.Add(time.Hour)
+	period(x, now.Add(-time.Hour), until)
+	x.NoError(s.s.Held(ctx, s.person, now))
+	now = until.Add(-time.Second)
+	x.NoError(s.s.Held(ctx, s.person, until.Add(-time.Hour)), "within it")
+	now = until
+	x.ErrorIs(s.s.Held(ctx, s.person, until.Add(-time.Hour)), ErrRefused, "over, a second after roster was last asked")
+
+	now = time.Now()
+	period(x, now.Add(time.Hour), now.Add(2*time.Hour))
+	x.ErrorIs(s.s.Held(ctx, s.person, now), ErrRefused)
+	_, err := s.s.Verify(ctx, s.login, s.pass)
+	x.ErrorIs(err, ErrRefused, "a sign-in before it begins")
 }
 
 // cutting is roster as a store asks it, over a connection of its own: one that

@@ -721,13 +721,13 @@ func (s *Store) ConsolePage() string { return s.cfg.ConsoleUrl }
 
 // Standing is what roster says of somebody now -- when everything issued to
 // them before stopped being good, when they were suspended, when they were
-// erased, and when the tenant they are in was closed (roster#105) -- as
-// roster's `standing` says it.
+// erased, when the tenant they are in was closed (roster#105), and the period
+// their account may be used in (roster#871) -- as roster's `standing` says it.
 type Standing = standing.Standing
 
 // StandingOf is what roster says of somebody now, asked every time and kept
 // nowhere. [ErrNoPerson] is somebody roster does not have any more; anything
-// else is a roster that could not be asked. It reads the four facts and
+// else is a roster that could not be asked. It reads those facts and
 // nothing of the person's: a read of those would be a row of roster's access
 // record every time a session is held to it.
 func (s *Store) StandingOf(ctx context.Context, holder pdid.Id) (Standing, error) {
@@ -745,8 +745,8 @@ const HeldRetry = standing.HeldRetry
 
 // Held says whether a session that began at `began` is still good, by what
 // roster says of the member it names: [ErrRefused] when they were suspended,
-// erased or signed out everywhere since, the tenant closed -- or are not there
-// at all -- and [ErrUnreachable] when roster could not be asked, which is a
+// erased or signed out everywhere since, the tenant closed, their account's
+// period not begun or over -- or are not there at all -- and [ErrUnreachable] when roster could not be asked, which is a
 // refusal too. Believed for [HeldTtl], and a roster that could not be asked
 // for [HeldRetry]; a call that ends while roster is asked keeps nothing of it.
 func (s *Store) Held(ctx context.Context, holder pdid.Id, began time.Time) error {
