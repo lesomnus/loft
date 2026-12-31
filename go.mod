@@ -34,6 +34,7 @@ require (
 	github.com/google/jsonschema-go v0.4.4
 	github.com/jackc/pgx/v5 v5.10.0
 	github.com/lesomnus/flob v0.0.0-20261223155031-1de316a62b34
+	github.com/lesomnus/grpc-dgram v0.0.0-20261225001705-011355bfb7cf
 	github.com/lesomnus/levyan/api v0.0.0-20261130071547-bb102d756faa
 	github.com/lesomnus/mkot/otlp v0.0.0-20261216151957-49154bad5785
 	github.com/lesomnus/otx v0.0.0-20261017184159-4cba7a26b155

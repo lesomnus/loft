@@ -6,8 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/lesomnus/z"
@@ -49,21 +47,10 @@ type embedded struct {
 const DbFile = "roster.db"
 
 func openEmbedded(ctx context.Context, cfg Config, stateDir string, log *slog.Logger) (*embedded, error) {
-	db := cfg.Db
-	if db.Driver == "" {
-		if stateDir == "" {
-			return nil, errors.New("auth.roster.db: the roster in this process needs a database, and there is no directory to put one in")
-		}
-		if err := os.MkdirAll(stateDir, 0o700); err != nil {
-			return nil, err
-		}
-		db.Driver = "sqlite3"
-		db.Dsn = "file:" + filepath.Join(stateDir, DbFile) + "?_pragma=foreign_keys(1)&_pragma=journal_mode(wal)&_pragma=busy_timeout(10000)"
+	db, err := embeddedDb(cfg.Db, stateDir)
+	if err != nil {
+		return nil, err
 	}
-	// Brought into this build's shape as it opens, always, whatever
-	// `auth.roster.db` says: it is Loft's own to keep, and nobody runs roster's
-	// commands on it.
-	db.Migrate = true
 	r, err := rosterembedded.Open(ctx, rosterembedded.Config{
 		Db: db,
 		// Nothing watches roster's rows from here, and a broker would be the
@@ -479,6 +466,46 @@ func (s *Store) Adopt(ctx context.Context, people []Adoptee, password string) (A
 	}
 
 	return out, nil
+}
+
+// Placed is somebody [Store.Place] puts at roster, and the alias of the role
+// they are bound to there, if any.
+type Placed struct {
+	Adoptee
+	Role string
+}
+
+// Place puts people the tenant at the roster in this process does not have
+// there, by the identifiers they have here, bound to their roles, which
+// [Store.WriteRoles] wrote. They get no way in: it is for the sandbox, where
+// nobody signs in by a password and everybody is put back at each start. So it
+// writes as the roster's own and not as the holder Loft is there, whom roster
+// would ask, for each, what they may give.
+func (s *Store) Place(ctx context.Context, people []Placed) error {
+	if s.em == nil {
+		return ErrExternal
+	}
+	d, err := s.Tenant(ctx)
+	if err != nil {
+		return err
+	}
+	ctx = frame.Without(ctx)
+	tref := rstr.TenantRef_builder{Id: d.Id.Bytes()}.Build()
+	for _, p := range people {
+		if err := s.add(ctx, d, p.Adoptee); err != nil {
+			return fmt.Errorf("@%s/%s: %w", d.Alias, p.Alias, err)
+		}
+		if p.Role == "" {
+			continue
+		}
+		if _, err := s.em.own.Binding().Add(ctx, rstr.BindingAddRequest_builder{
+			Role:   rstr.RoleRef_builder{Slug: rstr.RoleRefBySlug_builder{Alias: z.Ptr(p.Role), Tenant: tref}.Build()}.Build(),
+			Holder: rstr.HolderRef_builder{Id: p.Id.Bytes()}.Build(),
+		}.Build()); err != nil {
+			return fmt.Errorf("@%s/%s: %s: %w", d.Alias, p.Alias, p.Role, err)
+		}
+	}
+	return nil
 }
 
 // add makes somebody of the tenant by the identifier and login they have

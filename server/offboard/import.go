@@ -17,7 +17,6 @@ import (
 	"uuid"
 
 	"github.com/lesomnus/payday/pdid"
-	"github.com/protobuf-orm/ent/dialect/sql/schema"
 	"github.com/protobuf-orm/protobuf-orm/ormpb"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -30,7 +29,6 @@ import (
 	app "github.com/lesomnus/loft"
 	"github.com/lesomnus/loft/internal/ent"
 	"github.com/lesomnus/loft/internal/ent/attachment"
-	"github.com/lesomnus/loft/internal/ent/migrate"
 	enttenant "github.com/lesomnus/loft/internal/ent/tenant"
 	"github.com/lesomnus/loft/internal/moment"
 	"github.com/lesomnus/loft/internal/refusal"
@@ -516,14 +514,15 @@ var (
 
 // planOf is the [plan] of a table, or what in its schema has no place to go.
 func planOf(table string) (*plan, error) {
-	i := slices.IndexFunc(migrate.Tables, func(t *schema.Table) bool { return t.Name == table })
+	ts, err := tables()
+	if err != nil {
+		return nil, err
+	}
+	i := slices.IndexFunc(ts, func(t tableOf) bool { return t.name == table })
 	if i < 0 {
 		return nil, fmt.Errorf("no table %s", table)
 	}
-	columns := map[string]*schema.Column{}
-	for _, c := range migrate.Tables[i].Columns {
-		columns[c.Name] = c
-	}
+	columns := ts[i].nullable
 
 	// The message the table's rows are: ent names a table after its entity,
 	// in lower case and without separators.
@@ -562,7 +561,7 @@ func planOf(table string) (*plan, error) {
 		s := setter{f: f}
 
 		name := string(f.Name())
-		if f.Kind() == protoreflect.MessageKind && !f.IsMap() && columns[name] == nil {
+		if _, ok := columns[name]; !ok && f.Kind() == protoreflect.MessageKind && !f.IsMap() {
 			// An edge, which the row has by the key of the row it names.
 			if f.IsList() {
 				// The rows of an edge to many are the other table's.
@@ -574,11 +573,11 @@ func planOf(table string) (*plan, error) {
 			}
 			name += "_id"
 		}
-		c := columns[name]
-		if c == nil {
+		nullable, ok := columns[name]
+		if !ok {
 			return nil, fmt.Errorf("%s.%s: no column is it", table, f.Name())
 		}
-		s.nullable = c.Nullable
+		s.nullable = nullable
 
 		m, ok := builder.MethodByName("Set" + goName(name))
 		if !ok {

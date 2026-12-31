@@ -122,7 +122,7 @@ E2E_ONLY=app E2E_PORT=<포트> npx playwright test e2e/work.spec.ts            #
 
 ## Nox Studio
 
-디자이너는 Nox Studio로 화면을 고칩니다. 띄우고 쓰는 법은 [studio.md](studio.md)에 있습니다.
+디자이너는 Nox Studio로 화면을 고칩니다. `npm run studio` 하나로 데모 데이터가 든 화면이 열립니다. 쓰는 법은 [studio.md](studio.md)에 있습니다.
 
 ## Nox의 버전
 

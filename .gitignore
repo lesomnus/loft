@@ -4,6 +4,7 @@ node_modules/
 *.db
 *.db-*
 /data/
+/ts/studio/.sandbox/
 test-results/
 playwright-report/
 

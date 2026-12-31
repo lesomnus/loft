@@ -812,23 +812,21 @@ func (s *Server) Offboard(c Config) offboard.Deployment {
 	return d
 }
 
-// Grpc builds the server every call arrives at.
+// Chain is what every call goes through before the server that answers it, over
+// gRPC and, in the sandbox (`wasm`), over the page's message port alike.
 //
 // The chain is payday's and the order is this app's to read: what records a
 // call is outside everything, then the recovery, then the deadline a call that
 // named none is given, then how often one caller may ask, then what is closed
 // to callers entirely.
-//
-// It is separate from [Server.Serve] so that a test can travel exactly this
-// and answer on a listener that is a channel; see pdtest.
-func (s *Server) Grpc(ctx context.Context, c Config, opts ...grpc.ServerOption) (*grpc.Server, error) {
+func (s *Server) Chain(ctx context.Context, c Config) (grpcx.Chain, error) {
 	// Who is calling comes first, since everything after it reads the frame,
 	// and what reads it is [Server.Auth]. A server that names none is refused
 	// rather than given one: a fallback here would be served to whoever can
 	// reach this the day the line in [Build] is lost.
 	h := s.Auth
 	if h == nil {
-		return nil, auth.ErrNoHandler
+		return grpcx.Chain{}, auth.ErrNoHandler
 	}
 
 	// One limiter for both halves, so that a caller's calls and the streams it
@@ -846,7 +844,18 @@ func (s *Server) Grpc(ctx context.Context, c Config, opts ...grpc.ServerOption) 
 	// inside the gate and the watch's interceptor, and nothing with no
 	// engine.
 	chain = chain.WithUnary(s.Unary()...)
-	chain = chain.WithUnary(grpcx.ClosedUnary(c.Server.Closed()))
+	return chain.WithUnary(grpcx.ClosedUnary(c.Server.Closed())), nil
+}
+
+// Grpc builds the server every call arrives at, behind [Server.Chain].
+//
+// It is separate from [Server.Serve] so that a test can travel exactly this
+// and answer on a listener that is a channel; see pdtest.
+func (s *Server) Grpc(ctx context.Context, c Config, opts ...grpc.ServerOption) (*grpc.Server, error) {
+	chain, err := s.Chain(ctx, c)
+	if err != nil {
+		return nil, err
+	}
 
 	os := append(opts, chain.ServerOptions()...)
 	// A certificate that cannot be read is a server that must not start, which
@@ -1037,12 +1046,16 @@ func depsOf(c Config) (*domain.Deps, error) {
 			return nil, err
 		}
 	}
-	files := c.App.Files
-	if files == "" {
-		files = filepath.Join("data", "files")
-	}
-	if err := os.MkdirAll(files, 0o750); err != nil {
-		return nil, err
+	files := c.Files
+	if files == nil {
+		dir := c.App.Files
+		if dir == "" {
+			dir = filepath.Join("data", "files")
+		}
+		if err := os.MkdirAll(dir, 0o750); err != nil {
+			return nil, err
+		}
+		files = storage.Dir(dir)
 	}
 
 	sender, err := mail.New(c.App.Mail, identity.ResolveRef, slog.Default())
@@ -1058,7 +1071,7 @@ func depsOf(c Config) (*domain.Deps, error) {
 	}
 
 	return &domain.Deps{
-		Files:         storage.Dir(files),
+		Files:         files,
 		Sign:          storage.Signer{Key: key, TTL: 10 * time.Minute},
 		Links:         c.App.Links(),
 		NoShowAfter:   c.App.NoShowAfter,
