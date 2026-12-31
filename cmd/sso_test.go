@@ -482,23 +482,23 @@ func TestASignInIsHeldByTheBrowserAndNothingHere(t *testing.T) {
 	// the life of the process is kept before anything is counted.
 	_ = w.through(w.browser(), "with=google")
 
-	// One that would not fit the cookie the browser holds it in is not begun
-	// at all (payday's `authoidc.ErrPageFlowTooLarge`): the browser would drop
-	// the cookie, and the sign-in fail once somebody had finished it.
 	begin := func(next string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(http.MethodGet, "/oidc/login?with=google&next="+url.QueryEscape(next), nil)
 		res := httptest.NewRecorder()
 		w.mux.ServeHTTP(res, r)
 		return res
 	}
+
+	// A path no cookie could bring back is not begun at all (payday's
+	// `authoidc.ErrPageFlowTooLarge`): the browser would drop the cookie, and
+	// come back from the issuer to nothing.
 	over := begin("/" + strings.Repeat("a", 32<<10))
 	x.Equal(http.StatusSeeOther, over.Code)
-	x.Equal("/?signin=failed", over.Header().Get("Location"))
+	x.Equal("/?signin=failed", over.Header().Get("Location"), "a sign-in that could not end was sent to the issuer")
 	x.Empty(over.Result().Cookies())
 
-	// As long as fits, and so many that they come to what a thousand of 32 KiB
-	// did.
-	const n = 16000
+	// As long as one that is may be, near enough.
+	const n = 16 << 10
 	long := "/" + strings.Repeat("a", 2<<10)
 	before := w.sessions()
 	held := func() uint64 {
@@ -513,7 +513,7 @@ func TestASignInIsHeldByTheBrowserAndNothingHere(t *testing.T) {
 	}
 	now := held()
 
-	// What they would hold at 2 KiB each is 32 MiB; a quarter
+	// What that many of them would hold at 2 KiB each is 32 MiB; a quarter
 	// of that is room for whatever else the process did meanwhile.
 	grew := int64(now) - int64(was)
 	x.Less(grew, int64(8<<20), "%d sign-ins begun by nobody left %d bytes held", n, grew)

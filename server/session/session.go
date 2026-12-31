@@ -108,7 +108,7 @@ var whole = []byte("whole")
 // token: an attenuation of whatever the member may do, which the gRPC chain
 // holds every call to. A row says [whole] for none, which is what a sign-in
 // writes: a terminal narrowed to some methods (`loft auth login --allow`) comes
-// with a key of roster's and has no row (D97).
+// with a key of roster's and has no row (D98).
 func grantOf(b []byte) (frame.Grant, error) {
 	if bytes.Equal(b, whole) {
 		return frame.Whole(), nil

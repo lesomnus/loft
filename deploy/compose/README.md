@@ -97,7 +97,7 @@ curl https://$LOFT_DOMAIN/healthz     # ok
 
 ## 터미널에서
 
-**이 구성에서는 사람이 터미널로 로그인하지 못합니다.** `loft auth login` 은 roster의 계정 앱이나 발급자에서 하는데(D97), 여기의 roster가 `ROSTER_DOMAIN` 에 내놓는 것은 user console뿐이고 둘 다 없습니다. 그래서 `auth.terminal` 을 적지 않았고, 명령은 종료 코드 6으로 끝납니다. 켜려면 계정 앱을 제 호스트로 띄우고(roster `docs/operating.md` 의 *One process, or six*, `account.terminal: true`) 그 주소를 `auth.terminal.account` 에 적습니다([터미널](../../docs/dev/identity.md#터미널)).
+**이 구성에서는 사람이 터미널로 로그인하지 못합니다.** `loft auth login` 은 roster의 계정 앱이나 발급자에서 하는데(D98), 여기의 roster가 `ROSTER_DOMAIN` 에 내놓는 것은 user console뿐이고 둘 다 없습니다. 그래서 `auth.terminal` 을 적지 않았고, 명령은 종료 코드 6으로 끝납니다. 켜려면 계정 앱을 제 호스트로 띄우고(roster `docs/operating.md` 의 *One process, or six*, `account.terminal: true`) 그 주소를 `auth.terminal.account` 에 적습니다([터미널](../../docs/dev/identity.md#터미널)).
 
 **스크립트는 됩니다.** roster 운영자가 상자에서 그 사람의 키를 Loft를 위해 만들어 줍니다. 부를 수 있는 메서드를 적고, 그 사람의 역할에 있는 것만 불립니다.
 

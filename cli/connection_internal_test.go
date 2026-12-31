@@ -156,7 +156,7 @@ func TestAKeyIsNamedAndNeverKept(t *testing.T) {
 	x.Equal(cs, got)
 }
 
-// TestASessionKeptBeforeIsNoCredential: a terminal signed in before D97 held a
+// TestASessionKeptBeforeIsNoCredential: a terminal signed in before D98 held a
 // session in the file. The connection is still one, with nobody signed in on
 // it, and the session is out of the file when it is next written.
 func TestASessionKeptBeforeIsNoCredential(t *testing.T) {

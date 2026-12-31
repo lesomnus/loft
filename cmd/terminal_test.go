@@ -25,7 +25,7 @@ import (
 	"github.com/lesomnus/loft/server/tenancy"
 )
 
-// Signing in from a terminal (`auth.terminal`, D97): where this server says it
+// Signing in from a terminal (`auth.terminal`, D98): where this server says it
 // is done, and the issuer's access token it leaves, read as the member it
 // names. A key of roster's is read by the same handler: `internal/identity`'s
 // tests hold it to either roster, and `cli`'s sign one in at an account app.
@@ -250,7 +250,7 @@ func TestATokenIsHeldToRosterOnEveryCall(t *testing.T) {
 // TestAMembershipEndedHereIsNotTakenUpByAToken: not by one from before the
 // end, and not by one a terminal renewed after it, which takes nobody at all.
 // Their browser's sign-in takes it up (D88), and the terminal is served again
-// after that (D97).
+// after that (D98).
 func TestAMembershipEndedHereIsNotTakenUpByAToken(t *testing.T) {
 	w := newTerminalWorld(t)
 	x := w.x

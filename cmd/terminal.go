@@ -18,7 +18,7 @@ import (
 
 // TerminalConfig is `auth.terminal`: where somebody signs in from a terminal
 // (`loft auth login`), which is roster's to carry out and this server's to
-// name (D97). It is answered to anybody at [terminal.WayPath], so nothing in it
+// name (D98). It is answered to anybody at [terminal.WayPath], so nothing in it
 // is a secret.
 //
 // Two roads, and a deployment may have either or both: the issuer of
@@ -91,7 +91,7 @@ const errEnded = auth.Refusal("your membership here was ended: sign in to Loft i
 // bearers is who a terminal's credential is here: whom roster says it is
 // ([identity.Store.Bearer]), who is a member. Somebody who was never one is made
 // one by the first call, as by the first sign-in in a browser (D87); a
-// membership ended here is not taken up again (D97), since a terminal renews
+// membership ended here is not taken up again (D98), since a terminal renews
 // its token with nobody there, and one left running would bring its person back
 // within the hour.
 type bearers struct {

@@ -44,7 +44,7 @@ SSO 로그인이 payday의 `authoidc.Page` 로 옮겨 가며(D94) 브라우저�
 
 ## 터미널의 로그인이 roster로
 
-`loft auth login` 이 앱에서 승인받던 길이 없어지고 roster에서 로그인합니다(D97). 순서대로 합니다.
+`loft auth login` 이 앱에서 승인받던 길이 없어지고 roster에서 로그인합니다(D98). 순서대로 합니다.
 
 1. **roster를 먼저 올립니다.** 키가 로그인으로 생긴 것인지 말하는 roster여야 합니다(이 빌드의 `go.mod` 가 가리키는 판부터). `deploy/compose` 는 그 이미지를 이미 고릅니다. 사람 화면의 파일이 이미지에서 `/usr/share/roster/user` 에서 `/usr/share/roster/console` 로 옮겨졌으므로, roster의 설정을 따로 갖고 있으면 `server.console.dir` 도 함께 고칩니다. 그대로 두면 roster가 뜨지 않습니다.
 2. **설치를 다시 하고 키를 새로 만듭니다**(외부 roster). Loft가 roster에 `/payday.TokenService/Introspect` 를 더 묻습니다. [설치 문서](../../deploy/roster/app.yaml)로 같은 설치를 다시 하고, 설치가 말하는 `roster key add` 줄로 Loft의 키를 새로 만들어 바꿉니다([roster에 더 묻는 판으로 올릴 때](../dev/identity.md#roster에-더-묻는-판으로-올릴-때)). 하지 않아도 브라우저는 그대로이고, roster의 키로 부르는 것만 `Unavailable` 입니다.

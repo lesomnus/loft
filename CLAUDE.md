@@ -333,6 +333,14 @@ go run ./cmd/loft config env    # every variable this can be told through
 cd ts && npm install && npm run build   # or `npm run dev` on :5173, proxied to :8080
 ```
 
+`cd ts && npm run studio` is Nox Studio on the Loft that runs in the page
+(`scripts/sandbox.sh` builds it and the demo's rows into `ts/studio/.sandbox`;
+`docs/dev/studio.md`). So what `cmd` reaches must also link for `js/wasm`,
+which the `go` job builds, and what only a process can do goes behind `!js`.
+The demo `init --demo` makes is in `internal/setup`, for both. After a change
+of the schema, `PDTEST_UPDATE=1 go test ./wasm/schema` writes `schema.sql`
+again, or `go test ./...` fails.
+
 `server.tls` is both listeners', gRPC's and the browser's: with a certificate
 the HTTP port answers TLS alone, health checks included, and with a client CA
 it asks a browser for a certificate too (`docs/dev/security.md`). Empty, which
@@ -398,7 +406,7 @@ own and which tenant its key is of, `standing` and `reach` what is asked over
 either, and `rostertest` an external one for a test. What is missing there is
 roster's to add, never a reason to import what is behind it.
 
-**A terminal's bearer (D97)** is read beside the cookie by roster's
+**A terminal's bearer (D98)** is read beside the cookie by roster's
 `relying.Api` (`identity.Store.Bearer`, `bearers` in `cmd/terminal.go`): a key
 of roster's for Loft, on any deployment, and an access token of
 `auth.sso.issuer`'s where `auth.terminal` names a client and an audience. Where
@@ -534,7 +542,7 @@ identifier they have here), unless roster erased somebody by it, which link
 says and makes nobody. A link that ends between somebody's row and their
 password leaves them there with no way in, and the next one gives it to them
 (`identity.Store.Adopt`).
-`auth.Plain` is not wired; tests mint a session with `Server.Sessions.Mint`,
+`auth.Plain` is wired only in `wasm/main.go`, the Loft that runs in a page for Nox Studio (D97), and never in what `serve` runs; tests mint a session with `Server.Sessions.Mint`,
 naming the member, and send its cookie -- the member bound a role at roster
 (`Identity.Bind`, after `Identity.WriteRoles`), or every call is refused --
 and set `c.Auth.Roster.Db` to a
@@ -612,7 +620,7 @@ Who a command is, is its **connection's**, kept by name in the client's file
 (`LOFT_CLIENT_CONFIG`, `cli/connection.go`). A person's is asked of a running
 deployment over the address a browser reaches it at (`cli/connect.go` speaks
 Connect to the same transcoder the page does), signed in with `loft auth
-login`, which with `logout` and `status` is roster's (`authcmd`, D97): what it
+login`, which with `logout` and `status` is roster's (`authcmd`, D98): what it
 asks, says and exits with is written there and never again here, and what is
 missing in it is roster's to add. Loft's is which deployment (`cli/auth.go`),
 where that is kept, a file a connection beside the client's, and who the server

@@ -3,12 +3,6 @@ package cmd
 import (
 	"context"
 
-	// The exporter a collector is reached with. mkot knows an exporter by the
-	// name a package registers, and without this one an `otel:` naming
-	// `otlp` is refused at start: what is left is the pretty exporter, and so
-	// stderr.
-	_ "github.com/lesomnus/mkot/otlp"
-
 	"github.com/lesomnus/payday/config"
 )
 
@@ -39,11 +33,9 @@ import (
 //
 // # In the sandbox
 //
-// The same three calls, in `wasm/main.go`, with no configuration to read: the
+// The same call, in `wasm/main.go`, with no configuration to read: the
 // defaults give the pretty exporter, and on Wasm that writes to the browser's
-// console rather than to a stderr nothing reads. The request logger is named
-// there rather than through `grpcx`, since a message port has no
-// `grpc.ServerOption`.
+// console rather than to a stderr nothing reads.
 func Telemetry(ctx context.Context, c *Config) (context.Context, func(), error) {
 	ctx, o, err := c.Otel.Build(ctx, config.Service{
 		Name: Name,

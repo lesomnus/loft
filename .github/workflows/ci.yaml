@@ -84,6 +84,10 @@ jobs:
         run: go vet ./...
       - name: test on SQLite
         run: go test ./...
+      # Loft in a page, for Nox Studio (docs/dev/studio.md): refused where it
+      # links what a page has no use for.
+      - name: the sandbox builds
+        run: scripts/sandbox.sh "${RUNNER_TEMP}/sandbox"
       # Saved by this job alone, the one that compiles all of it, for every
       # job of the next run to restore.
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -450,7 +454,7 @@ jobs:
       - name: a person's key, as a script calls with one
         run: |
           # As README.md's "터미널에서" makes one: read by asking the roster
-          # beside Loft whose it is (D97), which the tenant's `loft-app` and
+          # beside Loft whose it is (D98), which the tenant's `loft-app` and
           # Loft's own key both have to allow. It may call what it names, and
           # nothing else of what its person may.
           roster() { docker compose exec -T roster /usr/local/bin/roster "$@"; }

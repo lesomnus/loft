@@ -23,10 +23,8 @@ import (
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/payday/trail"
 	"github.com/protobuf-orm/ent/dialect"
-	"github.com/protobuf-orm/ent/dialect/sql/schema"
 
 	"github.com/lesomnus/loft/internal/ent"
-	"github.com/lesomnus/loft/internal/ent/migrate"
 	"github.com/lesomnus/loft/server/retention"
 	"github.com/lesomnus/loft/server/storage"
 )
@@ -129,18 +127,22 @@ var Shared = []string{"session", "signinfailure", "searchstale", "levyannotice",
 // It is read off the schema rather than written out, so that an entity added
 // later is purged without anybody remembering to.
 func Tables() ([]string, error) {
+	ts, err := tables()
+	if err != nil {
+		return nil, err
+	}
 	refs := map[string][]string{}
-	for _, t := range migrate.Tables {
-		if t.Name == "tenant" || slices.Contains(Trail, t.Name) || slices.Contains(Shared, t.Name) {
+	for _, t := range ts {
+		if t.name == "tenant" || slices.Contains(Trail, t.name) || slices.Contains(Shared, t.name) {
 			continue
 		}
-		if !slices.ContainsFunc(t.Columns, func(c *schema.Column) bool { return c.Name == "tenant_id" }) {
-			return nil, fmt.Errorf("%s has no tenant_id: a purge cannot tell whose its rows are", t.Name)
+		if _, ok := t.nullable["tenant_id"]; !ok {
+			return nil, fmt.Errorf("%s has no tenant_id: a purge cannot tell whose its rows are", t.name)
 		}
-		refs[t.Name] = nil
-		for _, fk := range t.ForeignKeys {
-			if r := fk.RefTable.Name; r != t.Name && r != "tenant" {
-				refs[t.Name] = append(refs[t.Name], r)
+		refs[t.name] = nil
+		for _, r := range t.refs {
+			if r != t.name && r != "tenant" {
+				refs[t.name] = append(refs[t.name], r)
 			}
 		}
 	}

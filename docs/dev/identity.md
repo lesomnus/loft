@@ -173,7 +173,7 @@ Go 테스트는 payday의 `auth/authoidc/oidctest` 로, 브라우저 테스트�
 
 ## 터미널
 
-`loft auth login` 은 배포에 어디서 로그인하는지 묻고(`GET /.well-known/roster-terminal`), 배포는 `auth.terminal` 에 적힌 대로 답합니다(D97). 로그인 자체는 roster의 일입니다(`authcmd`, `signin`).
+`loft auth login` 은 배포에 어디서 로그인하는지 묻고(`GET /.well-known/roster-terminal`), 배포는 `auth.terminal` 에 적힌 대로 답합니다(D98). 로그인 자체는 roster의 일입니다(`authcmd`, `signin`).
 
 ```yaml
 auth:

@@ -14,7 +14,7 @@ go install ./cmd/loft
 
 ## 로그인
 
-터미널은 배포가 말하는 곳에서 로그인합니다(D97). roster의 발급자이거나 roster의 계정 앱이고, 어느 쪽인지 사람이 고르지 않습니다. 로그인의 명령과 그 플래그는 roster의 것입니다(roster `docs/usage/command-line.md`).
+터미널은 배포가 말하는 곳에서 로그인합니다(D98). roster의 발급자이거나 roster의 계정 앱이고, 어느 쪽인지 사람이 고르지 않습니다. 로그인의 명령과 그 플래그는 roster의 것입니다(roster `docs/usage/command-line.md`).
 
 ```sh
 loft auth login --url https://loft.example       # 어떻게 로그인할지 터미널에서 묻습니다

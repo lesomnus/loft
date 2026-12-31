@@ -110,7 +110,7 @@ func (m Members) Of(ctx context.Context, p identity.Person) (*ent.Holder, error)
 // takes no ended membership up again: [ErrEnded] for one. A sign-in is
 // somebody at a browser asking to come in; a terminal's access token is not --
 // it is renewed for weeks with nobody there -- so it is no answer to whether a
-// membership ended here is wanted back (D97).
+// membership ended here is wanted back (D98).
 func (m Members) Enter(ctx context.Context, p identity.Person) (*ent.Holder, error) {
 	return m.of(ctx, p, false)
 }

@@ -15,7 +15,7 @@ import (
 // The terminal's half of this app: everything it can do, asked of a running
 // deployment as the connection in use says (design 9.16) -- a person's, over
 // the address a browser reaches it at, as a member signed in from the terminal
-// (`loft auth login`, D97), through the same policy and the same wall as the
+// (`loft auth login`, D98), through the same policy and the same wall as the
 // page; or an operator's, of the entry point
 // with their key (D74).
 //

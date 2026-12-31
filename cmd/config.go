@@ -28,6 +28,7 @@ import (
 	"github.com/lesomnus/loft/server/pd"
 	"github.com/lesomnus/loft/server/retention"
 	"github.com/lesomnus/loft/server/sso"
+	"github.com/lesomnus/loft/server/storage"
 )
 
 // Name is what this app is called, and it is the only place it is written.
@@ -76,6 +77,11 @@ type Config struct {
 	// Admin is the operator's entry point, which `loft-admin serve` serves and
 	// `loft serve` does not (design 6장, decision 17).
 	Admin AdminConfig `yaml:"admin"`
+
+	// Files is where attachments are kept, in place of the directory
+	// `app.files` names: the sandbox's (`wasm`), which has none. No
+	// configuration says it.
+	Files storage.Store `yaml:"-"`
 }
 
 // AdminConfig is the operator's entry point: a listener of its own that only
@@ -117,7 +123,7 @@ type AuthConfig struct {
 	SsoOnly bool `yaml:"sso_only"`
 
 	// Terminal is where somebody signs in from a terminal (`loft auth login`):
-	// through Sso's issuer, at roster's account app, or both (D97). Empty is
+	// through Sso's issuer, at roster's account app, or both (D98). Empty is
 	// nobody, and a key of roster's for Loft is read either way.
 	Terminal TerminalConfig `yaml:"terminal"`
 }

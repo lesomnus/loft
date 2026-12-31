@@ -513,7 +513,7 @@ func TestTheSameIdentityOnEitherRoster(t *testing.T) {
 
 // TestAKeyFromATerminalIsItsPersonOnEitherRoster: a key of roster's for Loft is
 // read as whose it is, held to the methods it names, whichever roster it is of
-// (D97) -- and a sign-in that names none is all its person may do, where a key
+// (D98) -- and a sign-in that names none is all its person may do, where a key
 // made for a script that names none is nothing.
 func TestAKeyFromATerminalIsItsPersonOnEitherRoster(t *testing.T) {
 	const get, me = "/loft.AssetService/Get", "/loft.PartyService/Me"

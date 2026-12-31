@@ -112,7 +112,7 @@ func TestASessionIsToldWhoItIsAndItsWorkspace(t *testing.T) {
 }
 
 // TestASessionIsHeldToWhatItsRowAllows: a row that names methods is held to
-// them -- a terminal's before D97 -- whatever else no longer writes one; and
+// them -- a terminal's before D98 -- whatever else no longer writes one; and
 // nobody is told who they are without a session, or of a membership ended
 // since.
 func TestASessionIsHeldToWhatItsRowAllows(t *testing.T) {

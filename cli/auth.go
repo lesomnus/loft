@@ -20,7 +20,7 @@ import (
 )
 
 // NewCmdAuth is `loft auth`: a person's signing in, out, and as whom, which
-// are roster's commands (`authcmd`, D97), and beside them the connections this
+// are roster's commands (`authcmd`, D98), and beside them the connections this
 // terminal keeps -- a person's, or an operator's (design 9.16, D75) -- of which
 // each person's has a sign-in of its own.
 func NewCmdAuth() *xli.Command {

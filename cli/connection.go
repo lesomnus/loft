@@ -122,7 +122,7 @@ func loadConnections() (*connections, error) {
 	}
 	for name, c := range cs.Connections {
 		if c != nil && c.Kind == Person {
-			// The session a terminal kept here before D97: it is no
+			// The session a terminal kept here before D98: it is no
 			// credential now, and is out of the file when it is next written.
 			c.Key = ""
 		}
@@ -376,7 +376,7 @@ func (c chosen) forget() {
 	}
 }
 
-// auth is how a person is signed in on this connection (D97): the token in
+// auth is how a person is signed in on this connection (D98): the token in
 // LOFT_TOKEN, or one kept, or a sign-in. A connection for one command alone
 // keeps nothing, and is the token's.
 func (c chosen) auth() (*authcmd.Auth, error) {

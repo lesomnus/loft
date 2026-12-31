@@ -1,16 +1,15 @@
 package cli
 
 import (
-	"io"
 	"testing"
 
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/payday/pdtest"
-	"github.com/lesomnus/xli"
 	"github.com/stretchr/testify/require"
 
 	"github.com/lesomnus/loft/cmd"
 	"github.com/lesomnus/loft/internal/identity"
+	"github.com/lesomnus/loft/internal/setup"
 )
 
 // Elsewhere puts up a workspace beside the one the deployment `c` serves, as
@@ -36,9 +35,10 @@ func Elsewhere(t testing.TB, c cmd.Config, alias, login string, demo bool) pdid.
 
 	rt, p, _, err := s.Identity.MakeTenant(ctx, "", login, "")
 	x.NoError(err)
-	out := &xli.Command{}
-	out.Writer = io.Discard
-	ws, err := putUp(ctx, s, rt, "", p, "", "", demo, out)
+	ws, err := setup.PutUp(ctx, s, setup.Workspace{
+		Tenant: rt, Owner: p, Demo: demo, DemoPassword: setup.DemoPassword,
+		Say: func(string, ...any) {},
+	})
 	x.NoError(err)
 
 	id, err := pdid.From(ws.GetId())
