@@ -127,6 +127,12 @@ func NewCmdServe(c *cmd.Config) *xli.Command {
 				log.From(ctx).InfoContext(ctx, "identity: the workspace is at the tenant's address at roster", slog.String("was", was))
 			}
 
+			// And what `auth.sso_only` says of a terminal, held to what roster
+			// says of the tenant's passwords.
+			if err := s.CheckPasswords(ctx, c.Auth); err != nil {
+				return err
+			}
+
 			l, err := net.Listen("tcp", c.Server.ListenAddr())
 			if err != nil {
 				return err

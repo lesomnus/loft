@@ -721,6 +721,22 @@ func (s *Store) Tenant(ctx context.Context) (Tenant, error) {
 	return s.tenant, nil
 }
 
+// TakesPassword says whether the tenant takes a password, wherever its people
+// sign in at roster: its `config.password`, read now and not kept, since it is
+// roster's operator's to change.
+func (s *Store) TakesPassword(ctx context.Context) (bool, error) {
+	as, d, err := s.inTenant(ctx)
+	if err != nil {
+		return false, err
+	}
+	v, err := rstr.NewTenantServiceClient(s.conn).Get(as, rstr.TenantGetRequest_builder{Ref: rstr.TenantRef_builder{Id: d.Id.Bytes()}.Build()}.Build())
+	if err != nil {
+		return false, fmt.Errorf("roster: %w", err)
+	}
+
+	return v.OffersPassword(), nil
+}
+
 // inTenant is a context that calls roster as Loft's holder in the tenant,
 // and the tenant.
 func (s *Store) inTenant(ctx context.Context) (context.Context, Tenant, error) {

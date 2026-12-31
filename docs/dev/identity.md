@@ -161,7 +161,7 @@ Loft의 relying party는 payday의 `authoidc.Page` 이고(`server/sso`), Loft의
 - **로그아웃은 Loft의 화면이 보내는 POST뿐입니다.** 브라우저가 말하는 `Origin`(없으면 `Sec-Fetch-Site: same-origin`)이 이 배포의 주소가 아니면 403이고, 세션도 쿠키도 issuer의 세션도 건드리지 않습니다. 화면의 로그아웃 버튼은 이 주소의 폼입니다.
 - **`sub` 는 이 테넌트의 사람이고 Loft의 역할이 있어야 합니다.** roster에 없는 사람은 `?signin=failed`, Loft의 역할이 없는 사람은 `?signin=norole`, IdP에서 거절한 사람은 `?signin=refused`, issuer나 roster에 물을 수 없으면 `?signin=unavailable` 로 로그인 화면에 돌아옵니다. 왜 실패했는지는 서버 로그에만 남습니다(`authoidc: a sign-in did not complete`).
 - **issuer와 이 배포의 주소는 https입니다.** 체크아웃에서는 루프백 IP의 http(`http://127.0.0.1:…`)도 됩니다. `localhost` 라는 이름은 루프백으로 치지 않으므로, SSO를 켜고 체크아웃을 돌릴 때는 `app.public_url`(그리고 `npm run dev` 면 `app.app_url`)을 `127.0.0.1` 로 씁니다.
-- `auth.sso_only` 면 `POST /session` 은 403이고, `auth.terminal.account` 를 함께 적으면 서버가 시작하지 않습니다(아래의 *터미널*).
+- `auth.sso_only` 면 `POST /session` 은 403이고, `auth.terminal.account` 를 함께 적었으면 roster의 테넌트도 비밀번호를 받지 않아야 서버가 시작합니다(아래의 *터미널*).
 
 roster 쪽에 필요한 것:
 
@@ -189,7 +189,10 @@ auth:
 - 둘 중 하나만 적어도, 둘 다 적어도 됩니다. **아무것도 적지 않으면** 그 주소는 404이고 터미널에서 로그인하지 못합니다. 반만 적었거나 맞지 않으면(발급자 없는 `client_id`, 클라이언트의 이름과 같은 `audience`) 서버가 시작하지 않습니다.
 - 발급자 쪽에 필요한 것은 비밀이 없는(public) 클라이언트이고, 등록할 것은 roster `docs/login.md` 의 *A command line* 에 있습니다. `audience` 도 그 클라이언트에 허락해야 합니다. roster `deploy/clients/cli.json` 이 본입니다.
 - 계정 앱 쪽에 필요한 것은 `account.terminal` 이 켜져 있는 것입니다.
-- **`auth.sso_only` 와 `account` 는 함께 적지 못합니다.** 비밀번호로는 아무도 들이지 않겠다는 배포인데, 계정 앱에서 무엇으로 로그인하는지는 roster가 정하고 거기에는 비밀번호가 있습니다. `account` 를 빼면 터미널은 발급자에서만 로그인합니다. 그러면 `--allow` 로 좁힌 로그인은 되지 않으므로, 스크립트의 좁힌 키는 roster 운영자가 만듭니다(`roster --as <운영자> key add --tenant <테넌트> --holder <사람> --app loft --allow …`).
+- **`auth.sso_only` 와 `account` 를 함께 적으면 roster의 테넌트도 비밀번호를 받지 않아야 합니다.** 계정 앱에서 무엇으로 로그인하는지는 roster가 정하므로, `loft serve` 가 시작할 때 테넌트의 `config.password` 를 roster에 묻습니다(Loft의 키가 이미 부르는 `TenantService/Get`). 받으면(적지 않은 테넌트는 받는 것입니다) 시작하지 않고, roster에서 `config.password: false` 로 끄거나 `account` 를 빼라고 말합니다. 받지 않으면 시작하고, 터미널은 계정 앱에서 roster가 내놓는 다른 방법으로 로그인합니다.
+  - **시작할 때 한 번 보는 것이고 그 뒤의 보장은 아닙니다.** roster 운영자는 Loft가 도는 동안 비밀번호를 다시 켤 수 있고, Loft는 막지 않습니다.
+  - roster에 물을 수 없으면 경고하고 그대로 시작합니다. 워크스페이스의 주소를 roster에서 다시 읽을 때와 같습니다. 다음에 시작할 때 다시 묻습니다.
+  - `account` 를 빼면 터미널은 발급자에서만 로그인하고, `--allow` 로 좁힌 로그인은 되지 않습니다. 스크립트의 좁힌 키는 roster 운영자가 만들 수 있습니다(`roster --as <운영자> key add --tenant <테넌트> --holder <사람> --app loft --allow …`).
 - **내장 roster에는 계정 앱도 발급자도 없습니다.** `account` 를 적으면 시작하지 않고, 터미널의 로그인은 다른 발급자를 `auth.sso` 에 적은 때만 됩니다.
 - roster에서 Loft를 위해 만든 키(`rt_…`)는 `auth.terminal` 과 상관없이 받습니다. 키가 누구의 것인지 roster에 물으므로(`/payday.TokenService/Introspect`) 테넌트가 설치 문서의 둘째 판을 받았고 Loft의 키가 그 메서드를 허용해야 합니다. 아니면 키로 부른 것은 `Unavailable` 입니다.
 - 서버가 무엇을 받고 거절하는지는 [보안](security.md#터미널의-자격증명)에 있습니다.

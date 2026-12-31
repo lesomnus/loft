@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/url"
 
+	"github.com/lesomnus/otx/log"
 	"github.com/lesomnus/payday/auth"
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/roster/terminal"
@@ -47,9 +49,9 @@ type TerminalConfig struct {
 	// of roster's for Loft, and it is the one road for a sign-in narrowed to
 	// some methods (`--allow`). It is said here and not taken from
 	// `auth.roster.account_url`, which a deployment whose account app signs no
-	// terminal in has as well. It is an external roster's, and refused beside
-	// `auth.sso_only`: what it takes to sign in there is roster's to say, a
-	// password among it.
+	// terminal in has as well. It is an external roster's. Beside
+	// `auth.sso_only` the tenant takes no password there either, which `serve`
+	// asks roster as it starts ([Server.CheckPasswords]).
 	Account string `yaml:"account"`
 }
 
@@ -73,9 +75,6 @@ func (c AuthConfig) way() (terminal.Way, error) {
 		w.Issuer, w.ClientId, w.Audience, w.Scopes = c.Sso.Issuer, t.ClientId, t.Audience, t.Scopes
 	}
 	if t.Account != "" {
-		if c.SsoOnly {
-			return w, errors.New("auth.terminal.account: auth.sso_only lets nobody in by a password, and what it takes to sign in at the account app is roster's to say, not Loft's: leave auth.terminal.account out, so that a terminal signs in at the issuer alone; a key narrowed to some methods, for a script, is then roster's operator's to make")
-		}
 		if c.Roster.Embedded() {
 			return w, errors.New("auth.terminal.account: an account app is in front of a roster of its own, and auth.roster.addr names none")
 		}
@@ -87,6 +86,31 @@ func (c AuthConfig) way() (terminal.Way, error) {
 	}
 
 	return w, nil
+}
+
+// CheckPasswords refuses a deployment that takes no password
+// (`auth.sso_only`) and sends its terminals to roster's account app while the
+// tenant takes one there, which `serve` asks as it starts. What signs somebody
+// in at that page is roster's to say (`config.password` of the tenant), so this
+// is a check at the start and no more: roster's operator may turn passwords on
+// again while Loft runs, and Loft does not stop them.
+//
+// A roster that cannot be asked is said and served over, as in [Server.Follow]:
+// it signs nobody in either.
+func (s *Server) CheckPasswords(ctx context.Context, c AuthConfig) error {
+	if !c.SsoOnly || s.Terminal.Account == "" {
+		return nil
+	}
+	takes, err := s.Identity.TakesPassword(ctx)
+	if err != nil {
+		log.From(ctx).WarnContext(ctx, "auth.sso_only: roster could not be asked whether its account app (auth.terminal.account) takes a password, which is not known until the next start", slog.Any("err", err))
+		return nil
+	}
+	if takes {
+		return errors.New("auth.terminal.account: auth.sso_only takes no password, and roster's account app takes one from this tenant: " +
+			"turn passwords off for the tenant at roster (its config.password: false), or leave auth.terminal.account out, so that a terminal signs in at the issuer alone")
+	}
+	return nil
 }
 
 // errEnded is a membership ended here, told in what to do about it: signing

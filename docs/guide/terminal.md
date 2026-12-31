@@ -58,7 +58,7 @@ loft auth login --allow /loft.AssetService/Search --allow /loft.AssetService/Get
 ```
 
 - 메서드는 하나씩, 이름 전부로 적습니다. `*` 나 `read` 같은 묶음은 받지 않습니다. 자기 역할에 있는 메서드만 됩니다.
-- 발급자가 있는 배포에서도 roster의 계정 앱에서 만든 키로 끝나므로, 배포가 계정 앱(`auth.terminal.account`)을 말해야 합니다. 말하지 않으면 종료 코드 6입니다. 비밀번호를 받지 않는 배포(`auth.sso_only`)는 계정 앱을 말할 수 없으므로 좁힌 로그인이 없고, 좁힌 키는 roster 운영자가 만들어 줍니다(`roster key add --app loft --allow …`).
+- 발급자가 있는 배포에서도 roster의 계정 앱에서 만든 키로 끝나므로, 배포가 계정 앱(`auth.terminal.account`)을 말해야 합니다. 말하지 않으면 종료 코드 6입니다. 비밀번호를 받지 않는 배포(`auth.sso_only`)는 roster의 테넌트도 비밀번호를 받지 않을 때(`config.password: false`)만 계정 앱을 말하고, 그때는 계정 앱이 내놓는 다른 방법으로 로그인합니다. Loft는 그것을 시작할 때 한 번 확인합니다. 그 뒤에 roster 운영자가 비밀번호를 다시 켜는 것은 막지 않습니다. 계정 앱을 말하지 않는 배포의 좁힌 키는 roster 운영자가 만들어 줄 수 있습니다(`roster key add --app loft --allow …`).
 - 서버가 모든 호출에서 지키므로, 키를 가진 누구도 목록 밖은 하지 못합니다. 키는 90일이고(`--days`) 저절로 이어지지 않습니다.
 - `loft auth status` 가 그 목록을 보여 줍니다. 넓히려면 `--allow` 없이 다시 로그인합니다. `/loft.PartyService/Me` 가 없으면 누구인지는 보이지 않습니다.
 

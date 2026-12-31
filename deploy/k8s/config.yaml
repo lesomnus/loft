@@ -112,7 +112,8 @@ auth:
   # turns it on: through that issuer, as a public client of the command line's
   # own at roster's Hydra, for an audience no client is called; or at roster's
   # account app with `account.terminal` on; or both. None of it is a secret.
-  # `account` is refused beside `sso_only`: that page takes a password.
+  # `account` beside `sso_only` needs the tenant to take no password at roster
+  # either (its `config.password: false`): asked once, as Loft starts.
   # terminal:
   #   client_id: loft-cli
   #   audience: urn:example:loft:api

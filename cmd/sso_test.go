@@ -23,7 +23,6 @@ import (
 	app "github.com/lesomnus/loft"
 	"github.com/lesomnus/loft/cmd"
 	"github.com/lesomnus/loft/internal/ent/holder"
-	"github.com/lesomnus/loft/internal/identity"
 	"github.com/lesomnus/loft/server/sso"
 )
 
@@ -600,15 +599,6 @@ func TestAPasswordIsNoWayInWhereTheIssuerIsTheOnlyOne(t *testing.T) {
 	x.Equal(http.StatusSeeOther, w.through(b, "with=google").StatusCode)
 	code, _ := w.who(b)
 	x.Equal(http.StatusOK, code)
-
-	t.Run("and a terminal is told of no page that takes one", func(t *testing.T) {
-		x := require.New(t)
-		c := w.c
-		c.Auth.Roster = identity.Config{Addr: "roster.example:443", Key: "rt_x"}
-		c.Auth.Terminal = cmd.TerminalConfig{Account: "https://me.example"}
-		_, err := cmd.Build(ctx, c)
-		x.ErrorContains(err, "auth.terminal.account: auth.sso_only")
-	})
 
 	t.Run("and with no issuer it is nobody's", func(t *testing.T) {
 		x := require.New(t)
