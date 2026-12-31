@@ -118,7 +118,8 @@ type AuthConfig struct {
 	// 9.10). Empty is no single sign-on.
 	Sso sso.Config `yaml:"sso"`
 
-	// SsoOnly turns signing in with a password off, which is what a
+	// SsoOnly turns signing in with a password off, on the page and from a
+	// terminal (Terminal.Account is refused beside it), which is what a
 	// deployment whose people all arrive through Sso says (D28).
 	SsoOnly bool `yaml:"sso_only"`
 

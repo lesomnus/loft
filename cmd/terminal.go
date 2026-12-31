@@ -47,7 +47,9 @@ type TerminalConfig struct {
 	// of roster's for Loft, and it is the one road for a sign-in narrowed to
 	// some methods (`--allow`). It is said here and not taken from
 	// `auth.roster.account_url`, which a deployment whose account app signs no
-	// terminal in has as well. It is an external roster's.
+	// terminal in has as well. It is an external roster's, and refused beside
+	// `auth.sso_only`: what it takes to sign in there is roster's to say, a
+	// password among it.
 	Account string `yaml:"account"`
 }
 
@@ -71,6 +73,9 @@ func (c AuthConfig) way() (terminal.Way, error) {
 		w.Issuer, w.ClientId, w.Audience, w.Scopes = c.Sso.Issuer, t.ClientId, t.Audience, t.Scopes
 	}
 	if t.Account != "" {
+		if c.SsoOnly {
+			return w, errors.New("auth.terminal.account: auth.sso_only lets nobody in by a password, and what it takes to sign in at the account app is roster's to say, not Loft's: leave auth.terminal.account out, so that a terminal signs in at the issuer alone; a key narrowed to some methods, for a script, is then roster's operator's to make")
+		}
 		if c.Roster.Embedded() {
 			return w, errors.New("auth.terminal.account: an account app is in front of a roster of its own, and auth.roster.addr names none")
 		}
