@@ -39,9 +39,11 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	"github.com/lesomnus/payday/auth"
 	"github.com/lesomnus/payday/config"
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/roster/reach"
+	"github.com/lesomnus/roster/relying"
 	"github.com/lesomnus/roster/rstr"
 	"github.com/lesomnus/roster/standing"
 	"github.com/lesomnus/roster/tenancy"
@@ -129,6 +131,8 @@ const RosterAdministrator = rstr.HolderAdministers
 //   - what roster's `reach` asks for ([reach.Methods]: what somebody may call,
 //     and the stream that says when that may have changed), which every call
 //     here is decided by (D89);
+//   - what roster's `relying.Api` asks for ([relying.ApiMethods]: whose a key
+//     sent from a terminal is, and how its person stands; [Store.Bearer]);
 //   - what roster's `tenancy` asks for with a tenant's own key
 //     ([tenancy.MethodsOf]: whose the key is, and that tenant), and what Loft
 //     asks itself: checking a password, and the tenant again, for its name;
@@ -144,7 +148,7 @@ const RosterAdministrator = rstr.HolderAdministers
 // is never called as itself.
 var AgentMethods = func() []string {
 	out := []string{}
-	for _, m := range slices.Concat(standing.Methods, reach.Methods, tenancy.MethodsOf(tenancy.Config{Key: rstr.PrefixTenant}), []string{
+	for _, m := range slices.Concat(standing.Methods, reach.Methods, tenancy.MethodsOf(tenancy.Config{Key: rstr.PrefixTenant}), relying.ApiMethods, []string{
 		rstr.VouchService_Verify_FullMethodName,
 		rstr.TenantService_Get_FullMethodName,
 	}, ownVerbs) {
@@ -197,7 +201,8 @@ var ownVerbs = []string{
 //
 // While the role lacks one of them, nobody's person record is found by the
 // address they checked at roster, a session learns what roster says of its
-// member only when it next asks, or -- lacking `HolderService/Reaches` --
+// member only when it next asks, a key sent from a terminal is one nobody can
+// check (`TokenService/Introspect`), or -- lacking `HolderService/Reaches` --
 // nothing at all is served.
 //
 // People are made, given passwords and suspended at roster, by whoever
@@ -372,14 +377,10 @@ func (s *Store) keepAsking() error {
 		}
 		s.tenants = v
 	}
-	as := func(ctx context.Context) (context.Context, error) {
-		as, _, err := s.inTenant(ctx)
-		return as, err
-	}
 	v, err := standing.New(standing.Config{
 		Conn: s.conn,
 		Log:  s.log,
-		As:   as,
+		As:   s.asAgent,
 		Now:  func() time.Time { return s.now() },
 	})
 	if err != nil {
@@ -389,7 +390,7 @@ func (s *Store) keepAsking() error {
 	r, err := reach.New(reach.Config{
 		Conn: s.conn,
 		Log:  s.log,
-		As:   as,
+		As:   s.asAgent,
 		Now:  func() time.Time { return s.now() },
 	})
 	if err != nil {
@@ -398,6 +399,31 @@ func (s *Store) keepAsking() error {
 	s.reaches = r
 
 	return nil
+}
+
+// asAgent is a context that calls roster as Loft's holder in the tenant, as
+// roster's packages for an app take it.
+func (s *Store) asAgent(ctx context.Context) (context.Context, error) {
+	as, _, err := s.inTenant(ctx)
+	return as, err
+}
+
+// Bearer reads the `authorization: Bearer` a sign-in from a terminal leaves,
+// whichever way it was made, as whom roster says it is -- roster's
+// `relying.Api`, on this connection and with what is kept of the tenant's
+// people already ([Store.Accounts]): a key of roster's for Loft, held to the
+// methods it names, and an access token of `issuer`'s for `audience`. Both or
+// neither of those two: with neither, keys alone. Nothing is asked of the
+// issuer until a token comes.
+func (s *Store) Bearer(ctx context.Context, issuer, audience string) (auth.Handler, error) {
+	return relying.Api(ctx, relying.ApiConfig{
+		Conn:     s.conn,
+		As:       s.asAgent,
+		Accounts: s.accounts,
+		Issuer:   issuer,
+		Audience: audience,
+		Now:      func() time.Time { return s.now() },
+	})
 }
 
 // Reach is what the tenant's people may call, as roster says it -- roster's

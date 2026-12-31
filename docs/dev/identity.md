@@ -33,7 +33,7 @@ roster --as admin vouch reset @acme/admin                     # 그 관리자의
 roster --as admin host add '{"tenant": {"alias": "acme"}, "name": "id.example.com"}'   # 사람 화면의 호스트
 roster --as admin app install --tenant acme --file /dev/stdin --administer admin < deploy/roster/app.yaml   # Loft의 저장소의 파일
 k=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
-k=$k,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches
+k=$k,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches,/payday.TokenService/Introspect
 k=$k,/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
 roster --as admin key add --tenant acme --holder loft --name loft --allow "$k"   # rt_… 출력
 

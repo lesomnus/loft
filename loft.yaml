@@ -126,6 +126,22 @@ spin:
 #       - { connection: microsoft, label: Microsoft, mark: microsoft }
 #       - { connection: github, label: GitHub, mark: github }
 #   sso_only: true
+#
+# `terminal` is where somebody signs in from a terminal (`loft auth login`,
+# D97), which is answered at `/.well-known/roster-terminal` to anybody who
+# asks: through `sso.issuer`, as a public client of the command line's own with
+# the device grant and loopback redirects, and for an
+# audience no client is called; or at roster's account app, with
+# `account.terminal` on there, which is also what a sign-in narrowed with
+# `--allow` needs. Either, or both. With neither nobody signs in from a
+# terminal here, and a key of roster's for Loft (`LOFT_TOKEN`) is still taken.
+#
+# auth:
+#   terminal:
+#     client_id: loft-cli
+#     audience: urn:example:loft:api
+#     # scopes: [openid, offline_access]
+#     account: https://me.example.com
 
 # loft's own.
 #

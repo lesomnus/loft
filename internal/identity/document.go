@@ -44,5 +44,9 @@ var document = rosterembedded.Document{
 			},
 			Serves: []string{"/loft.*/*"},
 		},
+		{
+			// Whose a key sent from a terminal is (D97).
+			Allow: []string{"/payday.TokenService/Introspect"},
+		},
 	},
 }

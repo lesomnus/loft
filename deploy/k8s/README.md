@@ -138,7 +138,7 @@ resources:
       r --as admin host add '{"tenant": {"alias": "acme"}, "name": "id.example.com"}'
       r --as admin app install --tenant acme --file /dev/stdin --administer admin < deploy/roster/app.yaml
       k=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
-      k=$k,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches
+      k=$k,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches,/payday.TokenService/Introspect
       k=$k,/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
       r --as admin key add --tenant acme --holder loft --name loft --allow "$k"   # rt_… → Secret loft-roster-key의 key
       ```

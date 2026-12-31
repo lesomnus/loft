@@ -76,7 +76,7 @@ roster --as admin host add '{"tenant": {"alias": "acme"}, "name": "id.example.co
 # 2. Loft를 그 테넌트에 앱으로 설치하고, 테넌트의 키를 만듭니다
 roster --as admin app install --tenant acme --file /dev/stdin --administer admin < ../roster/app.yaml
 k=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
-k=$k,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches
+k=$k,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches,/payday.TokenService/Introspect
 k=$k,/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
 roster --as admin key add --tenant acme --holder loft --name loft --allow "$k"   # rt_… 를 한 번 보여 줍니다 → .env의 ROSTER_KEY
 

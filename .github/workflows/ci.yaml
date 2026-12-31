@@ -409,7 +409,7 @@ jobs:
           roster --as admin host add '{"tenant":{"alias":"acme"},"name":"id.localhost"}' > /dev/null
           roster --as admin app install --tenant acme --file /dev/stdin --administer admin < ../roster/app.yaml
           k=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
-          k=${k},/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches
+          k=${k},/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches,/payday.TokenService/Introspect
           k=${k},/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
           key="$(roster --as admin key add --tenant acme --holder loft --name loft --allow "${k}")"
           sed -i "s|^ROSTER_KEY=.*|ROSTER_KEY=${key}|" .env

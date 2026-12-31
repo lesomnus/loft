@@ -23,6 +23,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
 	"github.com/lesomnus/payday/auth"
@@ -32,6 +33,7 @@ import (
 	"github.com/lesomnus/payday/spin"
 	"github.com/lesomnus/roster/rostertest"
 	"github.com/lesomnus/roster/rstr"
+	"github.com/lesomnus/roster/server/keys"
 	"github.com/lesomnus/roster/tenancy"
 )
 
@@ -409,6 +411,8 @@ type rosterUnder struct {
 	makes bool
 	// invalidate signs them out everywhere, and suspend suspends them.
 	invalidate, suspend func(t *testing.T)
+	// own is roster's own door, for what a person does there and nobody here.
+	own func() rstr.Server
 }
 
 func bothRosters(t *testing.T) []rosterUnder {
@@ -425,6 +429,7 @@ func bothRosters(t *testing.T) []rosterUnder {
 	return []rosterUnder{
 		{
 			name: "in this process", s: em, person: kim.Id, login: "kim", pass: secret, makes: true,
+			own: func() rstr.Server { return em.em.own },
 			invalidate: func(t *testing.T) {
 				_, err := em.em.own.Holder().Invalidate(ctx, rstr.HolderInvalidateRequest_builder{Ref: inProcess}.Build())
 				require.NoError(t, err)
@@ -436,6 +441,7 @@ func bothRosters(t *testing.T) []rosterUnder {
 		},
 		{
 			name: "of its own", s: e.open(t, e.key, "acme"), person: e.Kim, login: "kim", pass: e.pass, makes: false,
+			own:        func() rstr.Server { return e.Server.Ungated },
 			invalidate: func(t *testing.T) { e.SignOutEverywhere(t, e.Kim) },
 			suspend:    func(t *testing.T) { e.Suspend(t, e.Kim) },
 		},
@@ -500,6 +506,63 @@ func TestTheSameIdentityOnEitherRoster(t *testing.T) {
 			} else {
 				x.ErrorIs(err, ErrExternal)
 			}
+		})
+	}
+}
+
+// TestAKeyFromATerminalIsItsPersonOnEitherRoster: a key of roster's for Loft is
+// read as whose it is, held to the methods it names, whichever roster it is of
+// (D97) -- and a sign-in that names none is all its person may do, where a key
+// made for a script that names none is nothing.
+func TestAKeyFromATerminalIsItsPersonOnEitherRoster(t *testing.T) {
+	const get, me = "/loft.AssetService/Get", "/loft.PartyService/Me"
+	for _, r := range bothRosters(t) {
+		t.Run(r.name, func(t *testing.T) {
+			x := require.New(t)
+			ctx := t.Context()
+			own := r.own()
+			_, d, err := r.s.inTenant(ctx)
+			x.NoError(err)
+			app := rstr.HolderRef_builder{Slug: rstr.HolderRefBySlug_builder{Alias: z.Ptr(Agent), Tenant: rstr.TenantRef_builder{Id: d.Id.Bytes()}.Build()}.Build()}.Build()
+			key := func(signIn bool, methods ...string) string {
+				token, sum, err := keys.Mint(keys.PrefixTenant)
+				x.NoError(err)
+				_, err = own.ApiKey().Add(ctx, rstr.ApiKeyAddRequest_builder{
+					Holder: rstr.HolderRef_builder{Id: r.person.Bytes()}.Build(), App: app,
+					Alias: "k-" + pdid.New(pdid.Domain(1)).String(), Secret: sum, Methods: methods, SignIn: z.Ptr(signIn),
+				}.Build())
+				x.NoError(err)
+				return token
+			}
+
+			h, err := r.s.Bearer(ctx, "", "")
+			x.NoError(err)
+			read := func(token string) (auth.Identity, error) {
+				return h.Handle(metadata.NewIncomingContext(ctx, metadata.Pairs(auth.Header, auth.BearerScheme+" "+token)))
+			}
+			id, err := read(key(true))
+			x.NoError(err)
+			x.Equal(r.person.String(), id.Id)
+			x.True(id.Grant.IsWhole(), "a sign-in is its person")
+			id, err = read(key(true, get))
+			x.NoError(err)
+			x.True(id.Grant.Allows(get))
+			x.False(id.Grant.Allows(me), "narrowed to what it names")
+			id, err = read(key(false))
+			x.NoError(err)
+			x.False(id.Grant.Allows(me), "a script's that names nothing allows nothing")
+
+			_, err = read(key(true)[:20])
+			x.ErrorIs(err, auth.ErrUnknownToken)
+			_, err = h.Handle(ctx)
+			x.ErrorIs(err, auth.ErrNoCredential, "no bearer is the next handler's")
+			good := key(true)
+			_, err = read(good)
+			x.NoError(err)
+			r.suspend(t)
+			r.s.Recheck(r.person)
+			_, err = read(good)
+			x.Equal(codes.Unauthenticated, status.Code(err), "%v", err)
 		})
 	}
 }
