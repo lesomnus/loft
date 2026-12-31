@@ -19,7 +19,7 @@ set -euo pipefail
 
 dir=${1:-.}
 
-# What doctor said on main at 93e0b6d (loft#184's follow-ups): kinds kept
+# First, what doctor said on main at 93e0b6d (loft#184's follow-ups): kinds kept
 # off the trail that hold a secret, so that `loft trail rows` finds no row of
 # them added in the database past the servers. Each says why it is off in its
 # schema (`proto/loft/org.proto`). Whether a way in should be recorded
@@ -29,6 +29,9 @@ known=(
 	"loft.Session is kept off the trail and holds a secret (secret, held), so nothing finds one of its rows added past the servers"
 	# The sign-ins an address got wrong, kept for hours to slow the next.
 	"loft.SignInFailure is kept off the trail and holds a secret (subject), so nothing finds one of its rows added past the servers"
+	# The sandbox is Studio's alone and built to `ts/studio/.sandbox`
+	# (scripts/sandbox.sh): `ts/public` is what the app ships.
+	"ts/public/wasm_exec.js is not there, and it is the JS half of the Go runtime the module needs"
 )
 
 # What it says goes to stdout and what stops it to stderr, which is left to

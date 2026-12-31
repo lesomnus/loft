@@ -482,8 +482,22 @@ func TestASignInIsHeldByTheBrowserAndNothingHere(t *testing.T) {
 	// the life of the process is kept before anything is counted.
 	_ = w.through(w.browser(), "with=google")
 
-	const n = 1000
-	long := "/" + strings.Repeat("a", 32<<10)
+	begin := func(next string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest(http.MethodGet, "/oidc/login?with=google&next="+url.QueryEscape(next), nil)
+		res := httptest.NewRecorder()
+		w.mux.ServeHTTP(res, r)
+		return res
+	}
+
+	// A path no cookie could bring back is not begun at all: the browser would
+	// drop the cookie, and come back from the issuer to nothing.
+	res := begin("/" + strings.Repeat("a", 32<<10))
+	x.Equal(http.StatusSeeOther, res.Code)
+	x.NotContains(res.Header().Get("Location"), w.is.URL, "a sign-in that could not end was sent to the issuer")
+
+	// As long as one that is may be, near enough.
+	const n = 16 << 10
+	long := "/" + strings.Repeat("a", 2<<10)
 	before := w.sessions()
 	held := func() uint64 {
 		runtime.GC()
@@ -493,14 +507,11 @@ func TestASignInIsHeldByTheBrowserAndNothingHere(t *testing.T) {
 	}
 	was := held()
 	for i := range n {
-		r := httptest.NewRequest(http.MethodGet, "/oidc/login?with=google&next="+url.QueryEscape(long), nil)
-		res := httptest.NewRecorder()
-		w.mux.ServeHTTP(res, r)
-		x.Equal(http.StatusFound, res.Code, "sign-in %d was not begun", i)
+		x.Equal(http.StatusFound, begin(long).Code, "sign-in %d was not begun", i)
 	}
 	now := held()
 
-	// What a thousand of them would hold at 32 KiB each is 32 MiB; a quarter
+	// What that many of them would hold at 2 KiB each is 32 MiB; a quarter
 	// of that is room for whatever else the process did meanwhile.
 	grew := int64(now) - int64(was)
 	x.Less(grew, int64(8<<20), "%d sign-ins begun by nobody left %d bytes held", n, grew)

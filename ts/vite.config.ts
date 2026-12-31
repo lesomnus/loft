@@ -41,9 +41,24 @@ function serviceWorker(): Plugin {
 	}
 }
 
+/**
+ * Studio on a loft in the page (`studio/start.mjs`). Its SQLite needs a
+ * `SharedArrayBuffer`, which a browser gives only a page cut off from other
+ * origins. The app itself is served as it always is.
+ */
+const sandbox = process.env['VITE_PAYDAY_SANDBOX'] !== undefined
+
 export default defineConfig({
 	plugins: [react(), serviceWorker()],
+	optimizeDeps: {
+		// Pre-bundled, it would look for its worker where there is none.
+		exclude: ['@lesomnus/grpc-dgram'],
+		// Only the sandbox's worker imports it, which Vite reads too late: it
+		// would reload the first page while its server starts.
+		include: sandbox ? ['sqlite3-wasm-go'] : [],
+	},
 	server: {
+		headers: sandbox ? { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' } : {},
 		proxy: {
 			'^/(loft|payday)\\.[A-Za-z]+Service/': { target: app, changeOrigin: false },
 			'/session': { target: app, changeOrigin: false },

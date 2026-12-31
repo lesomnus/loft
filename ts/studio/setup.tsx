@@ -1,8 +1,8 @@
 /**
  * What Nox Studio draws Loft's screens in: the providers of the app itself,
  * the example values every area keeps for its views (`examples.ts`), and for a
- * page, which reads and writes, the loft the dev server passes calls to
- * (`LOFT_ADDR`), signed in to once on the canvas.
+ * page, which reads and writes, a loft: one in the page itself (`sandbox.ts`),
+ * or the one `LOFT_ADDR` names, signed in to once on the canvas.
  *
  * @module
  */
@@ -20,7 +20,7 @@ const areas = import.meta.glob<Examples>('../src/**/examples.ts', { eager: true,
 export default defineSetup({
 	wrapper: ({ children, place }) => (
 		<Providers>
-			<ScreenRouter place={place}>{place.route ? <Live>{children}</Live> : children}</ScreenRouter>
+			<ScreenRouter place={place}>{place.route ? <Live address={place.path}>{children}</Live> : children}</ScreenRouter>
 		</Providers>
 	),
 	shell: ({ children, place }) => (place.route ? <Around>{children}</Around> : children),

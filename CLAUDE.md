@@ -333,6 +333,14 @@ go run ./cmd/loft config env    # every variable this can be told through
 cd ts && npm install && npm run build   # or `npm run dev` on :5173, proxied to :8080
 ```
 
+`cd ts && npm run studio` is Nox Studio on the Loft that runs in the page
+(`scripts/sandbox.sh` builds it and the demo's rows into `ts/studio/.sandbox`;
+`docs/dev/studio.md`). So what `cmd` reaches must also link for `js/wasm`,
+which the `go` job builds, and what only a process can do goes behind `!js`.
+The demo `init --demo` makes is in `internal/setup`, for both. After a change
+of the schema, `PDTEST_UPDATE=1 go test ./wasm/schema` writes `schema.sql`
+again, or `go test ./...` fails.
+
 `server.tls` is both listeners', gRPC's and the browser's: with a certificate
 the HTTP port answers TLS alone, health checks included, and with a client CA
 it asks a browser for a certificate too (`docs/dev/security.md`). Empty, which
@@ -522,7 +530,7 @@ identifier they have here), unless roster erased somebody by it, which link
 says and makes nobody. A link that ends between somebody's row and their
 password leaves them there with no way in, and the next one gives it to them
 (`identity.Store.Adopt`).
-`auth.Plain` is not wired; tests mint a session with `Server.Sessions.Mint`,
+`auth.Plain` is wired only in `wasm/main.go`, the Loft that runs in a page for Nox Studio (D97), and never in what `serve` runs; tests mint a session with `Server.Sessions.Mint`,
 naming the member, and send its cookie -- the member bound a role at roster
 (`Identity.Bind`, after `Identity.WriteRoles`), or every call is refused --
 and set `c.Auth.Roster.Db` to a

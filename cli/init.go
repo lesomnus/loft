@@ -12,21 +12,14 @@ import (
 
 	"github.com/lesomnus/xli"
 	"github.com/lesomnus/xli/flg"
-	"github.com/lesomnus/z"
 
-	"github.com/lesomnus/payday/frame"
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/payday/trail"
 
-	"github.com/protobuf-orm/ent/dialect"
-	"github.com/protobuf-orm/protoc-gen-orm-ent/runtime/enttx"
-
-	app "github.com/lesomnus/loft"
 	"github.com/lesomnus/loft/cmd"
 	"github.com/lesomnus/loft/internal/ent"
 	"github.com/lesomnus/loft/internal/identity"
-	"github.com/lesomnus/loft/server/policy"
-	"github.com/lesomnus/loft/server/tenancy"
+	"github.com/lesomnus/loft/internal/setup"
 )
 
 // NewCmdInit is `loft init`: the workspace -- the roster tenant this
@@ -140,7 +133,12 @@ func NewCmdInit(c *cmd.Config) *xli.Command {
 				made = ""
 			}
 
-			ws, err := putUp(ctx, s, t, cmp.Or(name, t.Name), p, cmp.Or(person, p.Name), email, demo, self)
+			ws, err := setup.PutUp(ctx, s, setup.Workspace{
+				Tenant: t, Name: cmp.Or(name, t.Name),
+				Owner: p, Person: cmp.Or(person, p.Name), Email: email,
+				Demo: demo, DemoPassword: setup.DemoPassword,
+				Say: func(format string, vs ...any) { self.Printf(format, vs...) },
+			})
 			if err != nil {
 				return err
 			}
@@ -155,97 +153,6 @@ func NewCmdInit(c *cmd.Config) *xli.Command {
 			return nil
 		}),
 	}
-}
-
-// putUp is what `init` does once it has the tenant at roster and its owner
-// there: the workspace and the owner's membership of it ([initWorkspace]),
-// then -- as the owner, through the domain layer, so that what it writes reads
-// as theirs -- what an asset register starts with, and with `demo` people and
-// things to try it on.
-func putUp(ctx context.Context, s *cmd.Server, t identity.Tenant, name string, p identity.Person, person, email string, demo bool, out *xli.Command) (*app.Tenant, error) {
-	ws, h, err := initWorkspace(ctx, s, t, name, p, person, email)
-	if err != nil {
-		return nil, err
-	}
-
-	// The roles Loft ships, into the tenant at roster, and its first owner
-	// bound to the owner's (#327's decisions 9, 31, D89): from then on they
-	// are the tenant's, to change in roster's screens. A role the tenant has
-	// under its alias already is the tenant's, and left as it is.
-	wrote, err := s.Identity.WriteRoles(ctx, policy.Roles)
-	if err != nil {
-		return nil, fmt.Errorf("roster: %w", err)
-	}
-	if len(wrote) > 0 {
-		out.Printf("roles     %s, written at roster\n", strings.Join(wrote, ", "))
-	}
-	owns, _ := policy.RoleOf("owner")
-	if err := s.Identity.Bind(ctx, owns.Alias, p.Id); err != nil {
-		return nil, fmt.Errorf("roster: %w", err)
-	}
-
-	tid, _ := pdid.From(ws.GetId())
-	hid, _ := pdid.From(h.GetId())
-	ctx = frame.Into(ctx, frame.New(hid, tid, frame.Whole()).WithScope(frame.Only(tid)).WithRow(h))
-	if err := tenancy.SetUp(ctx, s.Ungated); err != nil {
-		return nil, err
-	}
-	if demo {
-		if err := seedDemo(ctx, s, out); err != nil {
-			return nil, fmt.Errorf("demo: %w", err)
-		}
-	}
-
-	return ws, nil
-}
-
-// initWorkspace puts up the workspace `init` makes -- the tenant at roster, by
-// its identifier and alias -- and its owner's membership, by theirs at roster,
-// and person record: one transaction.
-func initWorkspace(ctx context.Context, s *cmd.Server, t identity.Tenant, name string, p identity.Person, person, email string) (*app.Tenant, *app.Holder, error) {
-	tdrv, tx, err := dialect.BeginTx(ctx, s.Drv)
-	if err != nil {
-		return nil, nil, err
-	}
-	defer tx.Rollback()
-	base, err := enttx.Rebind(s.Base, tdrv)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	// Its roles at roster are as this release has them once `putUp` has
-	// written them, and given what each release after it adds (D90).
-	ws, err := base.Tenant().Add(ctx, app.TenantAddRequest_builder{
-		Id: t.Id.Bytes(), Alias: t.Alias, Name: name,
-		RolesRelease: z.Ptr(policy.Releases.Latest()),
-	}.Build())
-	if err != nil {
-		return nil, nil, fmt.Errorf("workspace @%s: %w", t.Alias, err)
-	}
-	tenant := app.TenantRef_builder{Id: ws.GetId()}.Build()
-	h, err := base.Holder().Add(ctx, app.HolderAddRequest_builder{
-		Id:     p.Id.Bytes(),
-		Tenant: tenant,
-		Alias:  p.Alias,
-		Name:   cmp.Or(person, p.Alias),
-	}.Build())
-	if err != nil {
-		return nil, nil, fmt.Errorf("holder %q: %w", p.Alias, err)
-	}
-	if _, err := base.Party().Add(ctx, app.PartyAddRequest_builder{
-		Tenant: tenant,
-		Name:   cmp.Or(person, p.Alias),
-		Kind:   "person",
-		Email:  email,
-		Holder: app.HolderRef_builder{Id: h.GetId()}.Build(),
-	}.Build()); err != nil {
-		return nil, nil, err
-	}
-	if err := tx.Commit(); err != nil {
-		return nil, nil, err
-	}
-
-	return ws, h, nil
 }
 
 // madeOwner is what the owner the roster in this process is given is called,

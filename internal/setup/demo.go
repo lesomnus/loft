@@ -1,4 +1,4 @@
-package cli
+package setup
 
 import (
 	"context"
@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/lesomnus/payday/pdid"
-	"github.com/lesomnus/xli"
 	"github.com/lesomnus/z"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -15,17 +14,17 @@ import (
 	"github.com/lesomnus/loft/server/domain"
 )
 
-// DemoPassword is what every person `init --demo` makes signs in with.
+// DemoPassword is what every person `loft init --demo` makes signs in with.
 const DemoPassword = "demo1234"
 
-// seedDemo fills a tenant the way an office of five teams would be: people,
+// fill fills a tenant the way an office of five teams would be: people,
 // rooms, a hundred-odd assets with a past, hand-overs, bookings, stock and
 // work. It goes through the domain layer as the owner, so it is exactly what
 // doing it by hand would have written -- but for its people, who are made at
 // the roster in this process first and then made members, as an operator
 // makes them (`loft holder add`, D87): who is a member is roster's.
-func seedDemo(ctx context.Context, server *cmd.Server, out *xli.Command) error {
-	d := &demo{ctx: ctx, s: server.Ungated, server: server, types: map[string][]byte{}, models: map[string][]byte{}}
+func fill(ctx context.Context, server *cmd.Server, password string, say func(string, ...any)) error {
+	d := &demo{ctx: ctx, password: password, s: server.Ungated, server: server, types: map[string][]byte{}, models: map[string][]byte{}}
 	if err := d.loadTypes(); err != nil {
 		return err
 	}
@@ -49,13 +48,13 @@ func seedDemo(ctx context.Context, server *cmd.Server, out *xli.Command) error {
 		}
 	}
 
-	out.Printf("demo: %d people, %d assets; everybody signs in with %q, for example:\n", len(d.persons), d.count, DemoPassword)
+	say("demo: %d people, %d assets; everybody signs in with %q, for example:\n", len(d.persons), d.count, password)
 	for _, p := range d.persons {
 		if p.role != "member" {
-			out.Printf("  %-16s %-8s %s\n", p.alias, p.role, p.team)
+			say("  %-16s %-8s %s\n", p.alias, p.role, p.team)
 		}
 	}
-	out.Printf("  %-16s %-8s %s\n", d.persons[1].alias, d.persons[1].role, d.persons[1].team)
+	say("  %-16s %-8s %s\n", d.persons[1].alias, d.persons[1].role, d.persons[1].team)
 	return nil
 }
 
@@ -65,9 +64,10 @@ type person struct {
 }
 
 type demo struct {
-	ctx    context.Context
-	s      app.Server
-	server *cmd.Server
+	ctx      context.Context
+	s        app.Server
+	server   *cmd.Server
+	password string
 
 	types  map[string][]byte
 	models map[string][]byte
@@ -105,25 +105,14 @@ var (
 	teamNames = []string{"개발팀", "디자인팀", "운영팀", "영업팀", "경영지원팀"}
 )
 
-func (d *demo) people() error {
-	org, err := d.s.Party().Add(d.ctx, app.PartyAddRequest_builder{Name: "본사", Kind: "org"}.Build())
-	if err != nil {
-		return err
-	}
-	d.teams = map[string][]byte{}
-	for _, t := range teamNames {
-		v, err := d.s.Party().Add(d.ctx, app.PartyAddRequest_builder{Name: t, Kind: "team", ParentId: org.GetId()}.Build())
-		if err != nil {
-			return err
-		}
-		d.teams[t] = v.GetId()
-	}
-
+// demoPeople is who the demo makes: ten to a team, the first of each its
+// manager.
+func demoPeople() []*person {
+	vs := []*person{}
 	seen := map[string]int{}
 	for i := range 50 {
 		sn := surnames[i%len(surnames)]
 		gn := given[(i*7+i/10)%len(given)]
-		team := teamNames[i/10]
 		alias := gn.en + "-" + sn.en
 		if n := seen[alias]; n > 0 {
 			alias = fmt.Sprintf("%s%d", alias, n+1)
@@ -139,36 +128,57 @@ func (d *demo) people() error {
 		case i == 42:
 			role = "auditor"
 		}
-		p := &person{
+		vs = append(vs, &person{
 			name:  sn.ko + gn.ko,
 			alias: alias,
 			email: alias + "@example.com",
-			team:  team,
+			team:  teamNames[i/10],
 			role:  role,
+		})
+	}
+	return vs
+}
+
+func (d *demo) people() error {
+	org, err := d.s.Party().Add(d.ctx, app.PartyAddRequest_builder{Name: "본사", Kind: "org"}.Build())
+	if err != nil {
+		return err
+	}
+	d.teams = map[string][]byte{}
+	for _, t := range teamNames {
+		v, err := d.s.Party().Add(d.ctx, app.PartyAddRequest_builder{Name: t, Kind: "team", ParentId: org.GetId()}.Build())
+		if err != nil {
+			return err
 		}
+		d.teams[t] = v.GetId()
+	}
+
+	for i, p := range demoPeople() {
 		v, err := d.s.Party().Add(d.ctx, app.PartyAddRequest_builder{
 			Name:     p.name,
 			Kind:     "person",
 			Email:    p.email,
-			ParentId: d.teams[team],
+			ParentId: d.teams[p.team],
 			Code:     fmt.Sprintf("E%04d", 1001+i),
 		}.Build())
 		if err != nil {
 			return err
 		}
 		p.id = v.GetId()
-		at, err := d.server.Identity.AddPerson(d.ctx, alias, p.name, pdid.Nil)
+		at, err := d.server.Identity.AddPerson(d.ctx, p.alias, p.name, pdid.Nil)
 		if err != nil {
 			return fmt.Errorf("roster: %w", err)
 		}
-		if err := d.server.Identity.SetPassword(d.ctx, at.Id, DemoPassword); err != nil {
-			return fmt.Errorf("roster: %w", err)
+		if d.password != "" {
+			if err := d.server.Identity.SetPassword(d.ctx, at.Id, d.password); err != nil {
+				return fmt.Errorf("roster: %w", err)
+			}
 		}
 		record, err := pdid.From(p.id)
 		if err != nil {
 			return err
 		}
-		if _, err := d.server.Members.Admit(d.ctx, at, role, record, ""); err != nil {
+		if _, err := d.server.Members.Admit(d.ctx, at, p.role, record, ""); err != nil {
 			return err
 		}
 		d.persons = append(d.persons, p)

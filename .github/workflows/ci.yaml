@@ -84,6 +84,10 @@ jobs:
         run: go vet ./...
       - name: test on SQLite
         run: go test ./...
+      # Loft in a page, for Nox Studio (docs/dev/studio.md): refused where it
+      # links what a page has no use for.
+      - name: the sandbox builds
+        run: scripts/sandbox.sh "${RUNNER_TEMP}/sandbox"
       # Saved by this job alone, the one that compiles all of it, for every
       # job of the next run to restore.
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

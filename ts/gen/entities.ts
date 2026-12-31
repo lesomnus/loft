@@ -8,578 +8,289 @@
  * run time -- and implements reading, writing, normalizing and reconciling
  * once, for every entity there is.
  *
+ * What the ORM's schema says of an entity is in `entities.g.ts`; what is added
+ * here is payday's.
+ *
  * @module
  */
 
 import type { EntityDesc } from '@lesomnus/payday/store'
 
-import { AccessSchema } from './loft/payday/access_pb.js'
-import { AccessReviewSchema, LegalHoldSchema, NotificationSchema, TenantContractSchema } from './loft/ops_pb.js'
-import { AllocationSchema, BookableSchema, ReservationSchema, ReservationItemSchema } from './loft/booking_pb.js'
-import { ArchivedSchema } from './loft/payday/archived_pb.js'
-import { AssetSchema, AttachmentSchema, LabelSchema, TagCounterSchema, TreeLockSchema } from './loft/asset_pb.js'
-import { AssetTypeSchema, ItemModelSchema } from './loft/catalog_pb.js'
-import { AuditSchema } from './loft/payday/audit_pb.js'
-import { CliLoginSchema, PartySchema, SessionSchema, SignInFailureSchema } from './loft/org_pb.js'
-import { CountFindingSchema, InventoryCountSchema } from './loft/count_pb.js'
-import { CustodySchema, CustodyLineSchema } from './loft/custody_pb.js'
-import { EntitlementSchema } from './loft/payday/entitlement_pb.js'
-import { EventSchema } from './loft/payday/event_pb.js'
-import { FactSchema } from './loft/payday/fact_pb.js'
-import { HolderSchema } from './loft/payday/holder_pb.js'
-import { LevyanNoticeSchema } from './loft/billing_pb.js'
-import { LinkSchema, PlacementSchema, StewardshipSchema } from './loft/history_pb.js'
-import { OutboxSchema } from './loft/payday/outbox_pb.js'
-import { OwedSchema } from './loft/payday/owed_pb.js'
-import { PurchaseSchema, PurchaseLineSchema, WorkOrderSchema } from './loft/work_pb.js'
-import { RowSealSchema } from './loft/payday/rowseal_pb.js'
-import { SearchStaleSchema } from './loft/payday/searchstale_pb.js'
-import { StockSchema, StockMovementSchema } from './loft/stock_pb.js'
-import { StoreMarkSchema } from './loft/payday/storemark_pb.js'
-import { TenantSchema } from './loft/payday/tenant_pb.js'
-import { AccessService } from './loft/payday/access_svc_pb.js'
-import { AccessReviewService, LegalHoldService, NotificationService, TenantContractService } from './loft/ops_svc_pb.js'
-import { AllocationService, BookableService, ReservationService, ReservationItemService } from './loft/booking_svc_pb.js'
-import { ArchivedService } from './loft/payday/archived_svc_pb.js'
-import { AssetService, AttachmentService, LabelService, TagCounterService, TreeLockService } from './loft/asset_svc_pb.js'
-import { AssetTypeService, ItemModelService } from './loft/catalog_svc_pb.js'
-import { AuditService } from './loft/payday/audit_svc_pb.js'
-import { CliLoginService, PartyService, SessionService, SignInFailureService } from './loft/org_svc_pb.js'
-import { CountFindingService, InventoryCountService } from './loft/count_svc_pb.js'
-import { CustodyService, CustodyLineService } from './loft/custody_svc_pb.js'
-import { EntitlementService } from './loft/payday/entitlement_svc_pb.js'
-import { EventService } from './loft/payday/event_svc_pb.js'
-import { FactService } from './loft/payday/fact_svc_pb.js'
-import { HolderService } from './loft/payday/holder_svc_pb.js'
-import { LevyanNoticeService } from './loft/billing_svc_pb.js'
-import { LinkService, PlacementService, StewardshipService } from './loft/history_svc_pb.js'
-import { OutboxService } from './loft/payday/outbox_svc_pb.js'
-import { OwedService } from './loft/payday/owed_svc_pb.js'
-import { PurchaseService, PurchaseLineService, WorkOrderService } from './loft/work_svc_pb.js'
-import { RowSealService } from './loft/payday/rowseal_svc_pb.js'
-import { SearchStaleService } from './loft/payday/searchstale_svc_pb.js'
-import { StockService, StockMovementService } from './loft/stock_svc_pb.js'
-import { StoreMarkService } from './loft/payday/storemark_svc_pb.js'
-import { TenantService } from './loft/payday/tenant_svc_pb.js'
+import * as orm from './entities.g.js'
 
 /** loft.Access, as the store holds it. */
 export const Access = {
-	typeName: "loft.Access",
-	schema: AccessSchema,
+	...orm.Access,
 	domain: 6,
-	key: "id",
-	ids: ["id", "tenantId", "actorId", "actorTenantId", "subjects"],
-	service: AccessService,
 } as const satisfies EntityDesc
 
 /** loft.AccessReview, as the store holds it. */
 export const AccessReview = {
-	typeName: "loft.AccessReview",
-	schema: AccessReviewSchema,
+	...orm.AccessReview,
 	domain: 47,
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "reviewer", to: "loft.Holder" }],
-	key: "id",
-	ids: ["id"],
-	service: AccessReviewService,
 } as const satisfies EntityDesc
 
 /** loft.Allocation, as the store holds it. */
 export const Allocation = {
-	typeName: "loft.Allocation",
-	schema: AllocationSchema,
+	...orm.Allocation,
 	domain: 28,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "resource", to: "loft.Asset" }],
-	key: "id",
-	ids: ["id", "refId"],
-	service: AllocationService,
 } as const satisfies EntityDesc
 
 /** loft.Archived, as the store holds it. */
 export const Archived = {
-	typeName: "loft.Archived",
-	schema: ArchivedSchema,
+	...orm.Archived,
 	domain: 5,
-	version: "dateUpdated",
-	key: "id",
-	ids: ["id"],
-	service: ArchivedService,
 } as const satisfies EntityDesc
 
 /** loft.Asset, as the store holds it. */
 export const Asset = {
-	typeName: "loft.Asset",
-	schema: AssetSchema,
+	...orm.Asset,
 	domain: 7,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "type", to: "loft.AssetType" }, { field: "model", to: "loft.ItemModel" }, { field: "custodian", to: "loft.Party" }],
-	key: "id",
-	ids: ["id", "parentId"],
-	service: AssetService,
 } as const satisfies EntityDesc
 
 /** loft.AssetType, as the store holds it. */
 export const AssetType = {
-	typeName: "loft.AssetType",
-	schema: AssetTypeSchema,
+	...orm.AssetType,
 	domain: 8,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }],
-	key: "id",
-	ids: ["id", "parentId"],
-	service: AssetTypeService,
 } as const satisfies EntityDesc
 
 /** loft.Attachment, as the store holds it. */
 export const Attachment = {
-	typeName: "loft.Attachment",
-	schema: AttachmentSchema,
+	...orm.Attachment,
 	domain: 19,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }],
-	key: "id",
-	ids: ["id", "subjectId"],
-	service: AttachmentService,
 } as const satisfies EntityDesc
 
 /** loft.Audit, as the store holds it. */
 export const Audit = {
-	typeName: "loft.Audit",
-	schema: AuditSchema,
+	...orm.Audit,
 	domain: 3,
-	key: "id",
-	ids: ["id", "tenantId", "actorId", "callerId", "callerTenantId", "objectId", "actorTenantId", "counterpartTenantId"],
-	service: AuditService,
 } as const satisfies EntityDesc
 
 /** loft.Bookable, as the store holds it. */
 export const Bookable = {
-	typeName: "loft.Bookable",
-	schema: BookableSchema,
+	...orm.Bookable,
 	domain: 25,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "asset", to: "loft.Asset" }],
-	key: "id",
-	ids: ["id"],
-	service: BookableService,
 } as const satisfies EntityDesc
 
 /** loft.CliLogin, as the store holds it. */
 export const CliLogin = {
-	typeName: "loft.CliLogin",
-	schema: CliLoginSchema,
+	...orm.CliLogin,
 	domain: 42,
-	version: "dateUpdated",
-	key: "id",
-	ids: ["id", "holder"],
-	secrets: ["secret"],
-	service: CliLoginService,
+	secrets: ['secret'],
 } as const satisfies EntityDesc
 
 /** loft.CountFinding, as the store holds it. */
 export const CountFinding = {
-	typeName: "loft.CountFinding",
-	schema: CountFindingSchema,
+	...orm.CountFinding,
 	domain: 32,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "count", to: "loft.InventoryCount" }, { field: "asset", to: "loft.Asset" }],
-	key: "id",
-	ids: ["id", "labelId", "observedParentId", "expectedParentId", "recordedBy"],
-	service: CountFindingService,
 } as const satisfies EntityDesc
 
 /** loft.Custody, as the store holds it. */
 export const Custody = {
-	typeName: "loft.Custody",
-	schema: CustodySchema,
+	...orm.Custody,
 	domain: 21,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "party", to: "loft.Party" }],
-	key: "id",
-	ids: ["id", "reservationId", "issuedBy"],
-	service: CustodyService,
 } as const satisfies EntityDesc
 
 /** loft.CustodyLine, as the store holds it. */
 export const CustodyLine = {
-	typeName: "loft.CustodyLine",
-	schema: CustodyLineSchema,
+	...orm.CustodyLine,
 	domain: 22,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "custody", to: "loft.Custody" }, { field: "asset", to: "loft.Asset" }, { field: "stock", to: "loft.Stock" }],
-	key: "id",
-	ids: ["id"],
-	service: CustodyLineService,
 } as const satisfies EntityDesc
 
 /** loft.Entitlement, as the store holds it. */
 export const Entitlement = {
-	typeName: "loft.Entitlement",
-	schema: EntitlementSchema,
+	...orm.Entitlement,
 	domain: 50,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }],
-	key: "id",
-	ids: ["id"],
-	service: EntitlementService,
 } as const satisfies EntityDesc
 
 /** loft.Event, as the store holds it. */
 export const Event = {
-	typeName: "loft.Event",
-	schema: EventSchema,
+	...orm.Event,
 	domain: 17,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }],
-	key: "id",
-	ids: ["id", "actorId", "subjectId", "causeId"],
-	service: EventService,
 } as const satisfies EntityDesc
 
 /** loft.Fact, as the store holds it. */
 export const Fact = {
-	typeName: "loft.Fact",
-	schema: FactSchema,
+	...orm.Fact,
 	domain: 16,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }],
-	key: "id",
-	ids: ["id", "subjectId", "eventId", "supersededBy"],
-	service: FactService,
 } as const satisfies EntityDesc
 
 /** loft.Holder, as the store holds it. */
 export const Holder = {
-	typeName: "loft.Holder",
-	schema: HolderSchema,
+	...orm.Holder,
 	domain: 2,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }],
-	alias: "alias",
-	key: "id",
-	ids: ["id"],
-	service: HolderService,
+	alias: 'alias',
 } as const satisfies EntityDesc
 
 /** loft.InventoryCount, as the store holds it. */
 export const InventoryCount = {
-	typeName: "loft.InventoryCount",
-	schema: InventoryCountSchema,
+	...orm.InventoryCount,
 	domain: 31,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "scope", to: "loft.Asset" }],
-	key: "id",
-	ids: ["id", "startedBy"],
-	service: InventoryCountService,
 } as const satisfies EntityDesc
 
 /** loft.ItemModel, as the store holds it. */
 export const ItemModel = {
-	typeName: "loft.ItemModel",
-	schema: ItemModelSchema,
+	...orm.ItemModel,
 	domain: 9,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "type", to: "loft.AssetType" }],
-	key: "id",
-	ids: ["id"],
-	service: ItemModelService,
 } as const satisfies EntityDesc
 
 /** loft.Label, as the store holds it. */
 export const Label = {
-	typeName: "loft.Label",
-	schema: LabelSchema,
+	...orm.Label,
 	domain: 18,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }],
-	key: "id",
-	ids: ["id", "subjectId"],
-	service: LabelService,
 } as const satisfies EntityDesc
 
 /** loft.LegalHold, as the store holds it. */
 export const LegalHold = {
-	typeName: "loft.LegalHold",
-	schema: LegalHoldSchema,
+	...orm.LegalHold,
 	domain: 40,
-	refs: [{ field: "tenant", to: "loft.Tenant" }],
-	key: "id",
-	ids: ["id"],
-	service: LegalHoldService,
 } as const satisfies EntityDesc
 
 /** loft.LevyanNotice, as the store holds it. */
 export const LevyanNotice = {
-	typeName: "loft.LevyanNotice",
-	schema: LevyanNoticeSchema,
+	...orm.LevyanNotice,
 	domain: 51,
-	key: "id",
-	ids: ["id", "workspace"],
-	service: LevyanNoticeService,
 } as const satisfies EntityDesc
 
 /** loft.Link, as the store holds it. */
 export const Link = {
-	typeName: "loft.Link",
-	schema: LinkSchema,
+	...orm.Link,
 	domain: 14,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "source", to: "loft.Asset" }, { field: "target", to: "loft.Asset" }],
-	key: "id",
-	ids: ["id", "eventId", "supersededBy"],
-	service: LinkService,
 } as const satisfies EntityDesc
 
 /** loft.Notification, as the store holds it. */
 export const Notification = {
-	typeName: "loft.Notification",
-	schema: NotificationSchema,
+	...orm.Notification,
 	domain: 36,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "holder", to: "loft.Holder" }],
-	key: "id",
-	ids: ["id", "subjectId"],
-	service: NotificationService,
 } as const satisfies EntityDesc
 
 /** loft.Outbox, as the store holds it. */
 export const Outbox = {
-	typeName: "loft.Outbox",
-	schema: OutboxSchema,
+	...orm.Outbox,
 	domain: 4,
-	key: "id",
-	ids: ["id", "tenantId", "actorId", "objectId"],
-	service: OutboxService,
 } as const satisfies EntityDesc
 
 /** loft.Owed, as the store holds it. */
 export const Owed = {
-	typeName: "loft.Owed",
-	schema: OwedSchema,
+	...orm.Owed,
 	domain: 254,
-	key: "id",
-	ids: ["id", "object", "heldBy"],
-	service: OwedService,
 } as const satisfies EntityDesc
 
 /** loft.Party, as the store holds it. */
 export const Party = {
-	typeName: "loft.Party",
-	schema: PartySchema,
+	...orm.Party,
 	domain: 10,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "holder", to: "loft.Holder" }],
-	key: "id",
-	ids: ["id", "parentId"],
-	service: PartyService,
 } as const satisfies EntityDesc
 
 /** loft.Placement, as the store holds it. */
 export const Placement = {
-	typeName: "loft.Placement",
-	schema: PlacementSchema,
+	...orm.Placement,
 	domain: 13,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "child", to: "loft.Asset" }, { field: "parent", to: "loft.Asset" }],
-	key: "id",
-	ids: ["id", "eventId", "supersededBy"],
-	service: PlacementService,
 } as const satisfies EntityDesc
 
 /** loft.Purchase, as the store holds it. */
 export const Purchase = {
-	typeName: "loft.Purchase",
-	schema: PurchaseSchema,
+	...orm.Purchase,
 	domain: 34,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "vendor", to: "loft.Party" }],
-	key: "id",
-	ids: ["id"],
-	service: PurchaseService,
 } as const satisfies EntityDesc
 
 /** loft.PurchaseLine, as the store holds it. */
 export const PurchaseLine = {
-	typeName: "loft.PurchaseLine",
-	schema: PurchaseLineSchema,
+	...orm.PurchaseLine,
 	domain: 35,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "purchase", to: "loft.Purchase" }, { field: "model", to: "loft.ItemModel" }],
-	key: "id",
-	ids: ["id"],
-	service: PurchaseLineService,
 } as const satisfies EntityDesc
 
 /** loft.Reservation, as the store holds it. */
 export const Reservation = {
-	typeName: "loft.Reservation",
-	schema: ReservationSchema,
+	...orm.Reservation,
 	domain: 26,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "party", to: "loft.Party" }],
-	key: "id",
-	ids: ["id", "requestedBy", "seriesId", "decidedBy"],
-	service: ReservationService,
 } as const satisfies EntityDesc
 
 /** loft.ReservationItem, as the store holds it. */
 export const ReservationItem = {
-	typeName: "loft.ReservationItem",
-	schema: ReservationItemSchema,
+	...orm.ReservationItem,
 	domain: 27,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "reservation", to: "loft.Reservation" }, { field: "resource", to: "loft.Asset" }],
-	key: "id",
-	ids: ["id"],
-	service: ReservationItemService,
 } as const satisfies EntityDesc
 
 /** loft.RowSeal, as the store holds it. */
 export const RowSeal = {
-	typeName: "loft.RowSeal",
-	schema: RowSealSchema,
+	...orm.RowSeal,
 	domain: 255,
-	key: "id",
-	ids: ["id", "tenantId"],
-	service: RowSealService,
 } as const satisfies EntityDesc
 
 /** loft.SearchStale, as the store holds it. */
 export const SearchStale = {
-	typeName: "loft.SearchStale",
-	schema: SearchStaleSchema,
+	...orm.SearchStale,
 	domain: 52,
-	key: "id",
-	ids: ["id", "objectId"],
-	service: SearchStaleService,
 } as const satisfies EntityDesc
 
 /** loft.Session, as the store holds it. */
 export const Session = {
-	typeName: "loft.Session",
-	schema: SessionSchema,
+	...orm.Session,
 	domain: 38,
-	version: "dateUpdated",
-	key: "id",
-	ids: ["id", "holder"],
-	secrets: ["secret", "held"],
-	service: SessionService,
+	secrets: ['secret', 'held'],
 } as const satisfies EntityDesc
 
 /** loft.SignInFailure, as the store holds it. */
 export const SignInFailure = {
-	typeName: "loft.SignInFailure",
-	schema: SignInFailureSchema,
+	...orm.SignInFailure,
 	domain: 45,
-	key: "id",
-	ids: ["id"],
-	secrets: ["subject"],
-	service: SignInFailureService,
+	secrets: ['subject'],
 } as const satisfies EntityDesc
 
 /** loft.Stewardship, as the store holds it. */
 export const Stewardship = {
-	typeName: "loft.Stewardship",
-	schema: StewardshipSchema,
+	...orm.Stewardship,
 	domain: 15,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "asset", to: "loft.Asset" }, { field: "party", to: "loft.Party" }],
-	key: "id",
-	ids: ["id", "eventId", "supersededBy"],
-	service: StewardshipService,
 } as const satisfies EntityDesc
 
 /** loft.Stock, as the store holds it. */
 export const Stock = {
-	typeName: "loft.Stock",
-	schema: StockSchema,
+	...orm.Stock,
 	domain: 29,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "model", to: "loft.ItemModel" }, { field: "space", to: "loft.Asset" }],
-	key: "id",
-	ids: ["id"],
-	service: StockService,
 } as const satisfies EntityDesc
 
 /** loft.StockMovement, as the store holds it. */
 export const StockMovement = {
-	typeName: "loft.StockMovement",
-	schema: StockMovementSchema,
+	...orm.StockMovement,
 	domain: 30,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "stock", to: "loft.Stock" }],
-	key: "id",
-	ids: ["id", "refId", "eventId"],
-	service: StockMovementService,
 } as const satisfies EntityDesc
 
 /** loft.StoreMark, as the store holds it. */
 export const StoreMark = {
-	typeName: "loft.StoreMark",
-	schema: StoreMarkSchema,
+	...orm.StoreMark,
 	domain: 253,
-	key: "id",
-	ids: ["id"],
-	service: StoreMarkService,
 } as const satisfies EntityDesc
 
 /** loft.TagCounter, as the store holds it. */
 export const TagCounter = {
-	typeName: "loft.TagCounter",
-	schema: TagCounterSchema,
+	...orm.TagCounter,
 	domain: 49,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }],
-	key: "id",
-	ids: ["id"],
-	service: TagCounterService,
 } as const satisfies EntityDesc
 
 /** loft.Tenant, as the store holds it. */
 export const Tenant = {
-	typeName: "loft.Tenant",
-	schema: TenantSchema,
+	...orm.Tenant,
 	domain: 1,
-	version: "dateUpdated",
-	alias: "alias",
-	key: "id",
-	ids: ["id"],
-	service: TenantService,
+	alias: 'alias',
 } as const satisfies EntityDesc
 
 /** loft.TenantContract, as the store holds it. */
 export const TenantContract = {
-	typeName: "loft.TenantContract",
-	schema: TenantContractSchema,
+	...orm.TenantContract,
 	domain: 39,
-	refs: [{ field: "tenant", to: "loft.Tenant" }],
-	key: "id",
-	ids: ["id"],
-	service: TenantContractService,
 } as const satisfies EntityDesc
 
 /** loft.TreeLock, as the store holds it. */
 export const TreeLock = {
-	typeName: "loft.TreeLock",
-	schema: TreeLockSchema,
+	...orm.TreeLock,
 	domain: 12,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }],
-	key: "id",
-	ids: ["id"],
-	service: TreeLockService,
 } as const satisfies EntityDesc
 
 /** loft.WorkOrder, as the store holds it. */
 export const WorkOrder = {
-	typeName: "loft.WorkOrder",
-	schema: WorkOrderSchema,
+	...orm.WorkOrder,
 	domain: 33,
-	version: "dateUpdated",
-	refs: [{ field: "tenant", to: "loft.Tenant" }, { field: "asset", to: "loft.Asset" }, { field: "vendor", to: "loft.Party" }],
-	key: "id",
-	ids: ["id"],
-	service: WorkOrderService,
 } as const satisfies EntityDesc
 
 /** Every entity of this app, which is what a store is opened over. */

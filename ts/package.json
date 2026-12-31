@@ -9,7 +9,7 @@
 		"build": "tsc -p tsconfig.json && vite build",
 		"preview": "vite preview",
 		"check": "tsc -p tsconfig.json && tsc -p e2e/tsconfig.json && tsc -p studio/tsconfig.json && node studio/check.mjs",
-		"studio": "nox-studio",
+		"studio": "node studio/start.mjs",
 		"e2e": "playwright test"
 	},
 	"dependencies": {
@@ -17,7 +17,7 @@
 		"@connectrpc/connect": "^2.1.2",
 		"@connectrpc/connect-web": "^2.1.2",
 		"@lesomnus/nox": "https://github.com/lesomnus/nox/releases/download/studio-v0.1.6/nox.tgz",
-		"@lesomnus/payday": "^0.2.1",
+		"@lesomnus/payday": "^0.3.0",
 		"jsqr": "^1.4.0",
 		"qrcode": "^1.5.4",
 		"react": "^19.2.0",
@@ -26,6 +26,7 @@
 	},
 	"devDependencies": {
 		"@bufbuild/protoc-gen-es": "^2.12.1",
+		"@lesomnus/grpc-dgram": "^0.1.4",
 		"@lesomnus/nox-studio": "https://github.com/lesomnus/nox/releases/download/studio-v0.1.6/nox-studio.tgz",
 		"@playwright/test": "1.66.1",
 		"@types/node": "^26.0.0",
@@ -34,6 +35,7 @@
 		"@types/react-dom": "^19.2.2",
 		"@vitejs/plugin-react": "^6.0.0",
 		"pg": "8.23.1",
+		"sqlite3-wasm-go": "^0.0.1",
 		"typescript": "~7.1.0",
 		"vite": "^8.0.0"
 	}

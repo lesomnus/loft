@@ -6,6 +6,7 @@ data/
 **/*.db-*
 ts/node_modules
 ts/dist
+ts/studio/.sandbox
 ts/test-results
 ts/playwright-report
 deploy/compose/.env
