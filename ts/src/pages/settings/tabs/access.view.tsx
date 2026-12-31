@@ -52,26 +52,28 @@ export default function AccessView(props: AccessViewProps): ReactNode {
 	const rows = record.data?.rows ?? []
 	return (
 		<Stack as="section" gap="sm" aria-busy={props.busy}>
-			<SectionHeading title={`접속기록 — ${props.month}`} />
+			<SectionHeading title={`접속기록 — ${props.month}`} actions={<Button onClick={props.onReload}>새로고침</Button>} />
 			<Text variant="caption" as="p">
 				개인정보를 읽거나 쓰거나 내려받은 호출마다 한 줄씩 남습니다. 매달 점검하고, 내려받기는 그 사유를 확인하세요.
 			</Text>
-			<Stack direction="row" wrap gap="sm">
-				<Button variant="outline" onClick={() => props.onMonth(-1)}>‹ 이전 달</Button>
-				<Button variant="outline" onClick={() => props.onMonth(1)}>다음 달 ›</Button>
-				<Button variant="outline" onClick={props.onReload}>새로고침</Button>
+			{/* On a phone the filters are one button, which stands beside these. */}
+			<Stack direction={narrow ? 'row' : 'column'} gap="sm" align={narrow ? 'center' : 'stretch'}>
+				<Stack direction="row" gap="sm">
+					<Button variant="outline" onClick={() => props.onMonth(-1)}>‹ 이전 달</Button>
+					<Button variant="outline" onClick={() => props.onMonth(1)}>다음 달 ›</Button>
+				</Stack>
+				<FilterBar role="search" aria-label="접속기록 거르기" label="필터" active={Object.values(filters).filter((v) => v !== '').length}>
+					<FormField label="누가">
+						<ValueMenu label="누가" value={filters.actor} options={options.actor} choose={(v) => onFilter('actor', v)} searchable />
+					</FormField>
+					<FormField label="누구의 정보">
+						<ValueMenu label="누구의 정보" value={filters.subject} options={options.subject} choose={(v) => onFilter('subject', v)} searchable />
+					</FormField>
+					<FormField label="종류">
+						<ValueMenu label="종류" value={filters.kind} options={options.kind} choose={(v) => onFilter('kind', v)} alignItemWithTrigger />
+					</FormField>
+				</FilterBar>
 			</Stack>
-			<FilterBar role="search" aria-label="접속기록 거르기" label="필터" active={Object.values(filters).filter((v) => v !== '').length}>
-				<FormField label="누가">
-					<ValueMenu label="누가" value={filters.actor} options={options.actor} choose={(v) => onFilter('actor', v)} searchable />
-				</FormField>
-				<FormField label="누구의 정보">
-					<ValueMenu label="누구의 정보" value={filters.subject} options={options.subject} choose={(v) => onFilter('subject', v)} searchable />
-				</FormField>
-				<FormField label="종류">
-					<ValueMenu label="종류" value={filters.kind} options={options.kind} choose={(v) => onFilter('kind', v)} alignItemWithTrigger />
-				</FormField>
-			</FilterBar>
 			{record.data !== undefined && (
 				<Text as="p">
 					이 달 {record.data.calls}건 · 내려받기 {record.data.downloads}건 · 거부 {record.data.refused}건

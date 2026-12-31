@@ -41,6 +41,7 @@ export default function TypesView(props: TypesViewProps): ReactNode {
 					<ListItem
 						key={t.id}
 						onClick={onOpen === undefined ? undefined : () => onOpen(t.id)}
+						truncate={false}
 						title={t.name}
 						description={t.attributes || undefined}
 						metadata={t.version}

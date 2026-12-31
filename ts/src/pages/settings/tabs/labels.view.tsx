@@ -5,7 +5,7 @@
  * @module
  */
 
-import { ButtonAnchor, SettingSection, Stack, Text } from '@lesomnus/nox'
+import { ButtonAnchor, EmptyState, Icon, Section, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
 export type LabelsViewProps = {
@@ -15,13 +15,26 @@ export type LabelsViewProps = {
 
 export default function LabelsView(props: LabelsViewProps): ReactNode {
 	return (
-		<SettingSection title="라벨" description="코드는 서비스 전체에서 하나뿐입니다. 카메라가 읽지 못할 때는 라벨 아래의 코드(예: 7K3M-Q9TX)를 스캔 화면에 입력하세요.">
-			<Text as="p">
-				새 라벨은 이 서비스의 주소(<code>/l/코드</code>)로 인쇄됩니다.
+		<Section aria-label="라벨">
+			<EmptyState
+				icon={<Icon name="asset" />}
+				titleAs="h2"
+				title="라벨을 미리 인쇄해 두세요"
+				description="빈 라벨을 붙이고 스캔하면 그 자리에서 자산과 이어집니다. 카메라가 읽지 못하면 라벨에 적힌 코드(예: 7K3M-Q9TX)를 입력하세요."
+				actions={
+					<>
+						<ButtonAnchor variant="solid" href={props.print}>
+							빈 라벨 24장 인쇄
+						</ButtonAnchor>
+						<ButtonAnchor variant="outline" href="/scan">
+							스캔 화면 열기
+						</ButtonAnchor>
+					</>
+				}
+			/>
+			<Text as="p" variant="caption" align="center">
+				코드는 서비스 전체에서 하나뿐이고, 이 서비스의 주소(<code>/l/코드</code>)로 인쇄됩니다.
 			</Text>
-			<Stack direction="row">
-				<ButtonAnchor variant="outline" href={props.print}>빈 라벨 24장 인쇄</ButtonAnchor>
-			</Stack>
-		</SettingSection>
+		</Section>
 	)
 }

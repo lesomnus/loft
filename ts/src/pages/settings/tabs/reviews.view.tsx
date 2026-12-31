@@ -5,7 +5,7 @@
  * @module
  */
 
-import { Button, FormField, ResourceTable, SectionHeading, Stack, TableCell, TableRow, Text } from '@lesomnus/nox'
+import { Button, EmptyState, FormField, ResourceTable, SectionHeading, Stack, TableCell, TableRow, Text } from '@lesomnus/nox'
 import { useState, type ReactNode } from 'react'
 
 import { phoneRows, useNarrow } from '../../../app/hooks.js'
@@ -50,47 +50,51 @@ export default function ReviewsView(props: ReviewsViewProps): ReactNode {
 					{month} 점검 완료로 기록
 				</Button>
 			</Stack>
-			<ResourceTable
-				label="점검 기록"
-				query={reviews}
-				empty="아직 점검 기록이 없습니다."
-				collapseAt={760}
-				fillHeight={false}
-				style={narrow ? phoneRows : undefined}
-				columns={[
-					{ key: 'period', header: '점검한 기간', width: 170, grow: true, narrow: 'primary' },
-					{ key: 'who', header: '점검한 사람', width: 90 },
-					{ key: 'when', header: '기록한 때', width: 140 },
-					{ key: 'calls', header: end('호출'), width: 60 },
-					{ key: 'downloads', header: end('내려받기'), width: 70 },
-					{ key: 'refused', header: end('거부'), width: 60 },
-					{ key: 'found', header: '점검 결과', width: 180, grow: true },
-				]}
-			>
-				{rows.map((r) => (
-					<TableRow key={r.id}>
-						<TableCell>{r.period}</TableCell>
-						<TableCell>{r.who}</TableCell>
-						<TableCell>{r.when}</TableCell>
-						<TableCell>
-							<Text as="div" align="end" style={apart}>
-								{narrow ? `호출 ${r.calls}` : r.calls}
-							</Text>
-						</TableCell>
-						<TableCell>
-							<Text as="div" align="end" style={apart}>
-								{narrow ? `내려받기 ${r.downloads}` : r.downloads}
-							</Text>
-						</TableCell>
-						<TableCell>
-							<Text as="div" align="end" style={apart}>
-								{narrow ? `거부 ${r.refused}` : r.refused}
-							</Text>
-						</TableCell>
-						<TableCell>{r.found}</TableCell>
-					</TableRow>
-				))}
-			</ResourceTable>
+			{reviews.data?.length === 0 && (
+				<EmptyState size="compact" titleAs="p" title="아직 점검 기록이 없습니다." description="점검을 기록하면 여기에 남습니다." role="status" />
+			)}
+			{reviews.data?.length !== 0 && (
+				<ResourceTable
+					label="점검 기록"
+					query={reviews}
+					collapseAt={760}
+					fillHeight={false}
+					style={narrow ? phoneRows : undefined}
+					columns={[
+						{ key: 'period', header: '점검한 기간', width: 170, grow: true, narrow: 'primary' },
+						{ key: 'who', header: '점검한 사람', width: 90 },
+						{ key: 'when', header: '기록한 때', width: 140 },
+						{ key: 'calls', header: end('호출'), width: 60 },
+						{ key: 'downloads', header: end('내려받기'), width: 70 },
+						{ key: 'refused', header: end('거부'), width: 60 },
+						{ key: 'found', header: '점검 결과', width: 180, grow: true },
+					]}
+				>
+					{rows.map((r) => (
+						<TableRow key={r.id}>
+							<TableCell>{r.period}</TableCell>
+							<TableCell>{r.who}</TableCell>
+							<TableCell>{r.when}</TableCell>
+							<TableCell>
+								<Text as="div" align="end" style={apart}>
+									{narrow ? `호출 ${r.calls}` : r.calls}
+								</Text>
+							</TableCell>
+							<TableCell>
+								<Text as="div" align="end" style={apart}>
+									{narrow ? `내려받기 ${r.downloads}` : r.downloads}
+								</Text>
+							</TableCell>
+							<TableCell>
+								<Text as="div" align="end" style={apart}>
+									{narrow ? `거부 ${r.refused}` : r.refused}
+								</Text>
+							</TableCell>
+							<TableCell>{r.found}</TableCell>
+						</TableRow>
+					))}
+				</ResourceTable>
+			)}
 		</Stack>
 	)
 }
