@@ -48,22 +48,22 @@ export default function PurchasesView(props: PurchasesViewProps): ReactNode {
 				title="구매"
 				description="주문한 것을 적어 두고, 도착하면 입고 처리해 자산이나 재고로 등록합니다."
 				actions={
-					<Button variant="solid" onClick={props.onAdd}>
-						+ 구매 등록
-					</Button>
+					<>
+						<SegmentedControl
+							label="순서"
+							value={props.order}
+							options={[
+								{ value: 'newest', label: '최신순' },
+								{ value: 'oldest', label: '오래된순' },
+							]}
+							onChange={(v) => props.onOrder(v === 'oldest' ? 'oldest' : 'newest')}
+						/>
+						<Button variant="solid" onClick={props.onAdd}>
+							+ 구매 등록
+						</Button>
+					</>
 				}
 			/>
-			<Stack direction="row">
-				<SegmentedControl
-					label="순서"
-					value={props.order}
-					options={[
-						{ value: 'newest', label: '최신순' },
-						{ value: 'oldest', label: '오래된순' },
-					]}
-					onChange={(v) => props.onOrder(v === 'oldest' ? 'oldest' : 'newest')}
-				/>
-			</Stack>
 		</Stack>
 	)
 	const none = <EmptyState size="compact" titleAs="p" title="구매 기록이 없습니다." />

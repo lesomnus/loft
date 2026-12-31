@@ -121,18 +121,21 @@ export default function CustodiesView(props: CustodiesViewProps): ReactNode {
 						<ResourceLink plain href={`/custody/${x.id}`}>{x.who}</ResourceLink>
 					</TableCell>
 					<TableCell>{x.kind}</TableCell>
-					<TableCell>{x.issued}</TableCell>
-					<TableCell>
-						<Text color={x.late ? 'danger' : undefined}>{narrow ? x.due && `${x.due}까지` : (x.due ?? '-')}</Text>
+					<TableCell>{narrow ? `건넨 날 ${x.issued}` : x.issued}</TableCell>
+					{/* On a phone a line of its own, under when it was handed over. */}
+					<TableCell style={narrow && x.due !== undefined ? { flexBasis: 200 } : undefined}>
+						{(!narrow || x.due !== undefined) && <Text color={x.late ? 'danger' : undefined}>{narrow ? `반납 기한 ${x.due}` : (x.due ?? '-')}</Text>}
 					</TableCell>
 					<TableCell>{x.acknowledged === undefined ? <Text color="warning">{narrow ? '인수 확인 대기' : '대기'}</Text> : narrow ? undefined : x.acknowledged}</TableCell>
 					<TableCell>
 						<Badge tone={x.state.tone}>{x.state.word}</Badge>
 					</TableCell>
 					<TableCell>
-						<Text color="muted" lines={2}>
-							{x.desc}
-						</Text>
+						{x.desc !== '' && (
+							<Text color="muted" lines={2}>
+								{x.desc}
+							</Text>
+						)}
 					</TableCell>
 				</TableRow>
 			))}

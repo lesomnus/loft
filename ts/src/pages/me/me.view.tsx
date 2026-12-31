@@ -22,6 +22,7 @@ import {
 	SectionHeading,
 	SkeletonGroup,
 	Stack,
+	Text,
 } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
@@ -59,80 +60,85 @@ export default function MeView(props: MeViewProps): ReactNode {
 						actions={props.manage !== undefined && <ButtonAnchor href={props.manage}>로그인 방법 관리</ButtonAnchor>}
 					/>
 
-					<Grid columns={2} gap="md" below={{ width: 720, columns: 1 }}>
-						<Section>
-							<SectionHeading title="계정" />
-							<DescriptionList
-								columns={1}
-								rows={[
-									{ label: '이름', value: props.name },
-									{ label: '아이디', value: props.login },
-									{ label: '이메일', value: props.email },
-									{ label: '소속', value: props.team },
-									{ label: '조직', value: props.workspace },
-								]}
-							/>
-						</Section>
+					{/* What is asked of the person first, and who they are beside it. */}
+					<Grid columns={['1fr', 340]} gap="md" align="start" below={{ width: 720, columns: 1 }}>
+						<Stack gap="md">
+							<Section>
+								<SectionHeading title="인수 확인이 필요한 것" />
+								<List dividers query={waiting} empty="없습니다.">
+									{waiting.data?.map((x) => (
+										<ListItem
+											key={x.id}
+											href={`/custody/${x.id}`}
+											truncate={false}
+											title={x.what}
+											description={x.memo}
+											actions={
+												<Button variant="solid" onClick={() => props.onAcknowledge(x.id)}>
+													받았습니다
+												</Button>
+											}
+										/>
+									))}
+								</List>
+							</Section>
 
-						<Section>
-							<SectionHeading title="알림" />
-							<CheckboxField
-								label="알림을 메일로도 받기"
-								description="승인 요청과 그 결과, 반납 연체, 다가오는 정기 점검을 메일로도 보냅니다. 끄면 앱에서만 받습니다."
-								checked={props.mail}
-								// Not disabled while it is asked: that would take the focus from it.
-								aria-busy={props.mailBusy}
-								onChange={(e) => {
-									if (!props.mailBusy) props.onMail(e.target.checked)
-								}}
-							/>
-						</Section>
+							<Section>
+								<SectionHeading title="대여 중" />
+								<List dividers query={loans} empty="없습니다.">
+									{loans.data?.map((x) => (
+										<ListItem key={x.id} href={`/custody/${x.id}`} truncate={false} title={x.name} description={`반납 ${x.due}`} />
+									))}
+								</List>
+							</Section>
 
-						<Section>
-							<SectionHeading title="인수 확인이 필요한 것" />
-							<List dividers query={waiting} empty="없습니다.">
-								{waiting.data?.map((x) => (
-									<ListItem
-										key={x.id}
-										href={`/custody/${x.id}`}
-										truncate={false}
-										title={x.what}
-										description={x.memo}
-										actions={
-											<Button variant="solid" onClick={() => props.onAcknowledge(x.id)}>
-												받았습니다
-											</Button>
-										}
-									/>
-								))}
-							</List>
-						</Section>
-
-						<Section>
-							<SectionHeading title="대여 중" />
-							<List dividers query={loans} empty="없습니다.">
-								{loans.data?.map((x) => (
-									<ListItem key={x.id} href={`/custody/${x.id}`} truncate={false} title={x.name} description={`반납 ${x.due}`} />
-								))}
-							</List>
-						</Section>
-					</Grid>
-
-					<Section>
-						<SectionHeading title="가지고 있는 자산" />
-						<List dividers query={assets} empty="없습니다.">
-							{assets.data?.map((a) => (
-								<ListItem
-									key={a.id}
-									href={`/assets/${a.id}`}
-									truncate={false}
-									title={a.name}
-									description={a.tag}
-									trailing={<Badge tone={a.state.tone}>{a.state.word}</Badge>}
+							<Section>
+								<SectionHeading title="가지고 있는 자산" />
+								<List dividers query={assets} empty="없습니다.">
+									{assets.data?.map((a) => (
+										<ListItem
+											key={a.id}
+											href={`/assets/${a.id}`}
+											truncate={false}
+											title={a.name}
+											description={a.tag}
+											trailing={<Badge tone={a.state.tone}>{a.state.word}</Badge>}
+										/>
+									))}
+								</List>
+							</Section>
+						</Stack>
+						<Stack gap="md">
+							<Section>
+								<SectionHeading title="계정" />
+								<DescriptionList
+									columns={2}
+								collapseAt={400}
+									rows={[
+										{ label: '이름', value: <Text size="md">{props.name}</Text> },
+										{ label: '아이디', value: <Text size="md">{props.login}</Text> },
+										{ label: '이메일', value: <Text size="md">{props.email}</Text> },
+										{ label: '소속', value: <Text size="md">{props.team}</Text> },
+										{ label: '조직', value: <Text size="md">{props.workspace}</Text> },
+									]}
 								/>
-							))}
-						</List>
-					</Section>
+							</Section>
+
+							<Section>
+								<SectionHeading title="알림" />
+								<CheckboxField
+									label="알림을 메일로도 받기"
+									description="승인 요청과 그 결과, 반납 연체, 다가오는 정기 점검을 메일로도 보냅니다. 끄면 앱에서만 받습니다."
+									checked={props.mail}
+									// Not disabled while it is asked: that would take the focus from it.
+									aria-busy={props.mailBusy}
+									onChange={(e) => {
+										if (!props.mailBusy) props.onMail(e.target.checked)
+									}}
+								/>
+							</Section>
+						</Stack>
+					</Grid>
 
 					{props.leave !== undefined && (
 						<DangerZone title="계정 탈퇴">

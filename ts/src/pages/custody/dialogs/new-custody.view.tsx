@@ -1,7 +1,6 @@
 import {
 	Alert,
 	Button,
-	ButtonAnchor,
 	CheckboxField,
 	DateTimeField,
 	Dialog,
@@ -12,6 +11,7 @@ import {
 	FormField,
 	Grid,
 	GridItem,
+	LinkButton,
 	List,
 	ListItem,
 	NumberField,
@@ -213,9 +213,9 @@ export default function NewCustodyView(props: NewCustodyViewProps): ReactNode {
 							<input value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="예: 입사 지급, 출장용" />
 						</FormField>
 						<Text as="p" variant="caption">
-							<ButtonAnchor size="compact" href="/scan">
+							<LinkButton variant="text" href="/scan">
 								스캔
-							</ButtonAnchor>
+							</LinkButton>
 							으로도 자산을 찾을 수 있습니다.
 						</Text>
 					</Stack>

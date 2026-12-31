@@ -94,7 +94,7 @@ export default function WorkView(props: WorkViewProps): ReactNode {
 			fillHeight={!narrow}
 			style={narrow ? phoneRows : undefined}
 			columns={[
-				{ key: 'kind', header: '구분', width: narrow ? 44 : 80, narrow: 'primary' },
+				{ key: 'kind', header: '구분', width: 80, narrow: 'secondary' },
 				{ key: 'name', header: '작업', width: 220, grow: true, narrow: 'primary' },
 				{ key: 'asset', header: '자산', width: 190, grow: true },
 				{ key: 'when', header: '일정', width: 170 },
@@ -105,12 +105,15 @@ export default function WorkView(props: WorkViewProps): ReactNode {
 			{rows.map((w) => (
 				<TableRow key={w.id}>
 					<TableCell>
-						<Badge>{w.kind}</Badge>
+						{narrow ? [w.kind, ...w.notes].join(' · ') : <Badge>{w.kind}</Badge>}
 					</TableCell>
 					<TableCell>
-						<ResourceLink plain aria-haspopup="dialog" detail={w.notes.length > 0 ? w.notes.join(' · ') : undefined} onClick={() => props.onOpen(w.id)}>
-							{w.name}
-						</ResourceLink>
+						<Stack>
+							<ResourceLink plain aria-haspopup="dialog" onClick={() => props.onOpen(w.id)}>
+								{w.name}
+							</ResourceLink>
+							{!narrow && w.notes.length > 0 && <Text variant="caption">{w.notes.join(' · ')}</Text>}
+						</Stack>
 					</TableCell>
 					<TableCell>
 						{w.asset === undefined ? (

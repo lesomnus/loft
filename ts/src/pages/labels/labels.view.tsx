@@ -34,19 +34,15 @@ export default function LabelsView(props: LabelsViewProps): ReactNode {
 		<Box background="canvas" color="text" onClick={props.onClick}>
 			<LabelSheet labels={labels.data ?? []} size={props.size}>
 				<Stack gap="md">
+					<Stack direction="row">
+						<ButtonAnchor href="/assets">← 돌아가기</ButtonAnchor>
+					</Stack>
+					{labels.data !== undefined && (
+						<Text as="p">
+							라벨 {labels.data.length}장 · {props.host}
+						</Text>
+					)}
 					<Stack direction="row" wrap align="end" gap="md">
-						<Stack paddingY="xs">
-							<ButtonAnchor href="/assets">
-								← 돌아가기
-							</ButtonAnchor>
-						</Stack>
-						{labels.data !== undefined && (
-							<Stack paddingY="sm">
-								<Text>
-									라벨 {labels.data.length}장 · {props.host}
-								</Text>
-							</Stack>
-						)}
 						<FormField label="크기" width={180}>
 							<select value={props.size} onChange={(e) => props.onSize(e.target.value as LabelSize)}>
 								{sizes.map((o) => (

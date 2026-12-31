@@ -40,8 +40,7 @@ export default function DiffView(props: DiffViewProps): ReactNode {
 						{ key: 'asset', header: '자산', width: 220, grow: true, narrow: 'primary' },
 						{ key: 'what', header: '변화', width: 90, narrow: 'primary' },
 						{ key: 'field', header: '항목', width: 100 },
-						{ key: 'before', header: '전', width: 150, grow: true },
-						{ key: 'after', header: '후', width: 150, grow: true },
+						{ key: 'change', header: '전 → 후', width: 220, grow: true },
 					]}
 				>
 					{rows.map((x) => (
@@ -55,8 +54,7 @@ export default function DiffView(props: DiffViewProps): ReactNode {
 								<Badge tone={x.what.tone}>{x.what.word}</Badge>
 							</TableCell>
 							<TableCell>{x.field}</TableCell>
-							<TableCell>{narrow ? x.before || '-' : x.before}</TableCell>
-							<TableCell>{narrow ? `→ ${x.after || '-'}` : x.after}</TableCell>
+							<TableCell>{(x.before !== '' || x.after !== '') && `${x.before || '없음'} → ${x.after || '없음'}`}</TableCell>
 						</TableRow>
 					))}
 				</ResourceTable>

@@ -174,11 +174,13 @@ export default function CountView(props: CountViewProps): ReactNode {
 						)
 					}
 				/>
-				<Grid role="group" aria-label="결과 거르기" columns={5} gap="sm" below={{ width: 560, columns: 3 }}>
+				{/* On a phone three and two, each row filled. */}
+				<Stack direction="row" wrap role="group" aria-label="결과 거르기" gap="sm">
 					{props.figures.map((f) => (
 						<Stat
 							key={f.filter}
 							variant="tile"
+							style={{ flex: '1 1 96px' }}
 							pressed={props.filter === f.filter}
 							onClick={() => props.onFilter(props.filter === f.filter ? '' : f.filter)}
 							label={f.label}
@@ -189,7 +191,7 @@ export default function CountView(props: CountViewProps): ReactNode {
 							}
 						/>
 					))}
-				</Grid>
+				</Stack>
 				{!narrow && scan}
 				<Section aria-labelledby="count-findings">
 					<SectionHeading

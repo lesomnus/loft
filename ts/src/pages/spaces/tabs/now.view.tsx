@@ -1,5 +1,5 @@
 import { Badge, Button, ButtonAnchor, EmptyState, Grid, Icon, List, ListItem, Section, SectionHeading, Stack, Text, Tree } from '@lesomnus/nox'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { useNarrow } from '../../../app/hooks.js'
 import type { Loaded, Mark } from '../../../app/view.js'
@@ -38,6 +38,12 @@ export default function NowView(props: NowViewProps): ReactNode {
 	const { spaces, picked, contents } = props
 	// A phone has room for the tree or for what is in a space.
 	const narrow = useNarrow()
+	// The way back has the focus once somebody came by the tree, and not in a page that opens on a space.
+	const [came, setCame] = useState(false)
+	const pick = (id: string) => {
+		setCame(true)
+		props.onPick(id)
+	}
 
 	const tree = (
 		<Section>
@@ -49,7 +55,7 @@ export default function NowView(props: NowViewProps): ReactNode {
 					size="compact"
 					defaultExpanded="all"
 					value={picked === '' ? null : picked}
-					onValueChange={props.onPick}
+					onValueChange={pick}
 					items={spaces.map((s) => ({ id: s.id, parentId: s.parent, 'aria-label': s.path, leading: <Icon name="place" color="muted" />, title: s.name, description: s.type }))}
 				/>
 			)}
@@ -92,7 +98,7 @@ export default function NowView(props: NowViewProps): ReactNode {
 		) : (
 			<Stack gap="sm">
 				<Stack direction="row">
-					<Button autoFocus onClick={() => props.onPick('')}>
+					<Button autoFocus={came} onClick={() => pick('')}>
 						← 공간 구조
 					</Button>
 				</Stack>

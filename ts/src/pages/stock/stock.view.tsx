@@ -104,9 +104,9 @@ export default function StockView(props: StockViewProps): ReactNode {
 			style={narrow ? phoneRows : undefined}
 			columns={[
 				{ key: 'name', header: '품목', width: 110, grow: true, narrow: 'primary' },
-				{ key: 'where', header: '보관 장소', width: 84, grow: true },
-				{ key: 'quantity', header: end('수량'), width: narrow ? 96 : 110, narrow: 'primary' },
+				{ key: 'quantity', header: end('수량'), width: 110 },
 				{ key: 'threshold', header: end('기준'), width: 44 },
+				{ key: 'where', header: <Text style={{ paddingInlineStart: narrow ? 0 : 16 }}>보관 장소</Text>, width: 100, grow: true },
 				{ key: 'do', header: '', width: narrow ? 112 : 208, narrow: 'primary' },
 			]}
 		>
@@ -119,12 +119,9 @@ export default function StockView(props: StockViewProps): ReactNode {
 						</Stack>
 					</TableCell>
 					<TableCell>
-						<Text lines={2}>{s.where || (narrow ? undefined : '-')}</Text>
-					</TableCell>
-					<TableCell>
 						<Stack direction="row" align="center" justify="end" gap="xs">
 							{s.low && <Badge tone="danger">부족</Badge>}
-							<Text color={s.low ? 'danger' : undefined} wrap="nowrap">
+							<Text color={s.low ? 'danger' : 'value'} weight={narrow ? 'semibold' : undefined} wrap="nowrap">
 								{s.quantity}
 							</Text>
 						</Stack>
@@ -133,6 +130,9 @@ export default function StockView(props: StockViewProps): ReactNode {
 						<Text as="div" align="end" color="muted">
 							{narrow ? s.threshold && `기준 ${s.threshold}` : s.threshold || '-'}
 						</Text>
+					</TableCell>
+					<TableCell>
+						<Text lines={2} style={narrow ? undefined : { paddingInlineStart: 16 }}>{s.where || (narrow ? undefined : '-')}</Text>
 					</TableCell>
 					<TableCell>{actions(s, narrow ? ['consume'] : ['consume', 'receive', 'history'])}</TableCell>
 				</TableRow>

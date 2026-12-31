@@ -21,6 +21,7 @@ import {
 	Section,
 	SectionHeading,
 	Stack,
+	Text,
 } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
@@ -95,7 +96,7 @@ export default function CustodyView(props: CustodyViewProps): ReactNode {
 				<Grid columns={2} gap="md" align="start" below={{ width: 720, columns: 1 }}>
 					<Section>
 						<SectionHeading title="내용" />
-						<DescriptionList columns={1} rows={props.facts} />
+						<DescriptionList columns={2} collapseAt={300} rows={props.facts.map((f) => ({ ...f, value: <Text size="md">{f.value}</Text> }))} />
 					</Section>
 					<Section>
 						<SectionHeading title="품목" />

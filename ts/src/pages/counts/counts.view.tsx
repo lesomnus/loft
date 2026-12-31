@@ -42,24 +42,24 @@ export default function CountsView(props: CountsViewProps): ReactNode {
 					title="실사"
 					description="공간을 정해 실제로 있는 것을 스캔하고, 있어야 할 것과 맞춰 봅니다. 자가 실사는 누구나 스캔할 수 있습니다."
 					actions={
-						props.onAdd !== undefined && (
-							<Button variant="solid" onClick={props.onAdd}>
-								+ 실사 시작
-							</Button>
-						)
+						<>
+							<SegmentedControl
+								label="순서"
+								value={props.order}
+								options={[
+									{ value: 'newest', label: '최신순' },
+									{ value: 'oldest', label: '오래된순' },
+								]}
+								onChange={(v) => props.onOrder(v === 'oldest' ? 'oldest' : 'newest')}
+							/>
+							{props.onAdd !== undefined && (
+								<Button variant="solid" onClick={props.onAdd}>
+									+ 실사 시작
+								</Button>
+							)}
+						</>
 					}
 				/>
-				<Stack direction="row">
-					<SegmentedControl
-						label="순서"
-						value={props.order}
-						options={[
-							{ value: 'newest', label: '최신순' },
-							{ value: 'oldest', label: '오래된순' },
-						]}
-						onChange={(v) => props.onOrder(v === 'oldest' ? 'oldest' : 'newest')}
-					/>
-				</Stack>
 				<Section aria-label="실사 목록">
 					<List dividers aria-label="실사" query={counts} empty="진행한 실사가 없습니다.">
 						{counts.data?.map((x) => (

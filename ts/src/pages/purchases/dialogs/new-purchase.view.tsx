@@ -83,6 +83,7 @@ export default function NewPurchaseView(props: NewPurchaseViewProps): ReactNode 
 										</select>
 									</FormField>
 									<Button
+										variant="outline"
 										aria-label={`${i + 1}번째 줄 빼기`}
 										onClick={() => {
 											set({ lines: v.lines.filter((_, j) => j !== i) })
