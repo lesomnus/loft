@@ -102,7 +102,7 @@ curl https://$LOFT_DOMAIN/healthz     # ok
 사람은 roster의 계정 앱(`https://$ACCOUNT_DOMAIN`)에서 로그인합니다(D98). `loft` 에 Loft의 주소만 주면 됩니다. 어디서 로그인하는지는 Loft가 말해 줍니다.
 
 ```sh
-loft auth login --url https://$LOFT_DOMAIN                                       # 주소와 코드를 보여 주고, 브라우저에서 승인
+loft auth login --url https://$LOFT_DOMAIN                                       # 비밀번호로 할지 브라우저로 할지 터미널에서 묻습니다
 loft auth login --url https://$LOFT_DOMAIN --user kim --password-file -          # 비밀번호를 표준 입력으로, 아무것도 묻지 않음
 loft auth login --url https://$LOFT_DOMAIN --allow read                          # 읽기만 하는 로그인
 loft auth status                                                                 # 누구인지
