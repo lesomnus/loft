@@ -50,8 +50,13 @@ const sandbox = process.env['VITE_PAYDAY_SANDBOX'] !== undefined
 
 export default defineConfig({
 	plugins: [react(), serviceWorker()],
-	// Pre-bundled, it would look for its worker where there is none.
-	optimizeDeps: { exclude: ['@lesomnus/grpc-dgram'] },
+	optimizeDeps: {
+		// Pre-bundled, it would look for its worker where there is none.
+		exclude: ['@lesomnus/grpc-dgram'],
+		// Only the sandbox's worker imports it, which Vite reads too late: it
+		// would reload the first page while its server starts.
+		include: sandbox ? ['sqlite3-wasm-go'] : [],
+	},
 	server: {
 		headers: sandbox ? { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' } : {},
 		proxy: {
