@@ -30,7 +30,7 @@ import {
 } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { phoneRows, useNarrow } from '../../app/hooks.js'
+import { useNarrow } from '../../app/hooks.js'
 
 export type SheetRow = {
 	/** The line of the sheet it is on. */
@@ -123,7 +123,6 @@ export default function RegisterView(props: RegisterViewProps): ReactNode {
 								label="등록할 자산"
 								collapseAt={760}
 								fillHeight={false}
-								style={narrow ? phoneRows : undefined}
 								columns={[
 									{ key: 'line', header: '행', width: 90, narrow: 'primary' },
 									{ key: 'tag', header: '태그', width: 100 },

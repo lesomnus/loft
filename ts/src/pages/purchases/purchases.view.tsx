@@ -14,7 +14,6 @@ import {
 	Pagination,
 	ResourceLink,
 	ResourceTable,
-	SegmentedControl,
 	Stack,
 	TableCell,
 	TableRow,
@@ -22,7 +21,7 @@ import {
 } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { phoneRows, useNarrow, usePages } from '../../app/hooks.js'
+import { useNarrow, usePages } from '../../app/hooks.js'
 import type { Loaded, Mark } from '../../app/view.js'
 
 export type PurchaseRow = { id: string; name: string; /** The number the vendor knows it by. */ reference: string; vendor: string; ordered: string; total: string; state: Mark }
@@ -48,20 +47,9 @@ export default function PurchasesView(props: PurchasesViewProps): ReactNode {
 				title="구매"
 				description="주문한 것을 적어 두고, 도착하면 입고 처리해 자산이나 재고로 등록합니다."
 				actions={
-					<>
-						<SegmentedControl
-							label="순서"
-							value={props.order}
-							options={[
-								{ value: 'newest', label: '최신순' },
-								{ value: 'oldest', label: '오래된순' },
-							]}
-							onChange={(v) => props.onOrder(v === 'oldest' ? 'oldest' : 'newest')}
-						/>
-						<Button variant="solid" onClick={props.onAdd}>
-							+ 구매 등록
-						</Button>
-					</>
+					<Button variant="solid" onClick={props.onAdd}>
+						+ 구매 등록
+					</Button>
 				}
 			/>
 		</Stack>
@@ -76,22 +64,24 @@ export default function PurchasesView(props: PurchasesViewProps): ReactNode {
 			empty={none}
 			collapseAt={760}
 			fillHeight={!narrow}
-			style={narrow ? phoneRows : undefined}
+			// Either way is the server's reading, from its newest or from its oldest.
+			sort={{ key: 'ordered', direction: props.order === 'newest' ? 'descending' : 'ascending' }}
+			onSortChange={(v) => props.onOrder(v.direction === 'ascending' ? 'oldest' : 'newest')}
 			columns={[
 				{ key: 'name', header: '구매', width: 140, grow: true, narrow: 'primary' },
-				{ key: 'reference', header: '주문 번호', width: 90 },
+				{ key: 'reference', header: '주문 번호', width: 110 },
 				{ key: 'vendor', header: '업체', width: 70, grow: true },
-				{ key: 'ordered', header: '주문일', width: 90 },
+				{ key: 'ordered', header: '주문일', width: 100, sortable: true },
 				{
 					key: 'total',
 					header: (
-						<Text as="div" align="end" style={{ paddingInlineEnd: narrow ? 0 : 16 }}>
+						<Text as="div" align="end" style={{ paddingInlineEnd: 16 }}>
 							금액
 						</Text>
 					),
 					width: 106,
 				},
-				{ key: 'state', header: '상태', width: narrow ? 44 : 72, narrow: 'primary' },
+				{ key: 'state', header: '상태', width: 72, narrow: 'primary' },
 			]}
 		>
 			{rows.map((p) => (
@@ -107,7 +97,7 @@ export default function PurchasesView(props: PurchasesViewProps): ReactNode {
 					<TableCell>{p.vendor || (narrow ? undefined : '-')}</TableCell>
 					<TableCell>{p.ordered}</TableCell>
 					<TableCell>
-						<Text as="div" align="end" style={{ paddingInlineEnd: narrow ? 0 : 16 }} wrap="nowrap">
+						<Text as="div" align="end" style={{ paddingInlineEnd: 16 }} wrap="nowrap">
 							{p.total}
 						</Text>
 					</TableCell>

@@ -7,7 +7,7 @@
 import { Pagination, ResourceTable, SectionHeading, Stack, TableCell, TableRow, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { phoneRows, useNarrow } from '../../../app/hooks.js'
+import { useNarrow } from '../../../app/hooks.js'
 import type { Loaded } from '../../../app/view.js'
 
 export type AuditViewProps = {
@@ -36,11 +36,10 @@ export default function AuditView(props: AuditViewProps): ReactNode {
 				empty="아직 아무것도 없습니다."
 				collapseAt={760}
 				fillHeight={false}
-				style={narrow ? phoneRows : undefined}
 				columns={[
 					{ key: 'when', header: '언제', width: 170, narrow: 'secondary' },
 					{ key: 'who', header: '누가', width: 150 },
-					{ key: 'action', header: '동작', width: 200, grow: true, narrow: 'primary' },
+					{ key: 'action', header: '동작', width: 240, grow: true, narrow: 'primary' },
 				]}
 			>
 				{rows.map((a) => (

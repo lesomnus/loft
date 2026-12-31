@@ -24,7 +24,7 @@ import {
 } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { phoneRows, useNarrow } from '../../app/hooks.js'
+import { useNarrow } from '../../app/hooks.js'
 import type { Loaded, Mark, Option } from '../../app/view.js'
 
 export type WorkRow = {
@@ -92,14 +92,13 @@ export default function WorkView(props: WorkViewProps): ReactNode {
 			empty={empty}
 			collapseAt={760}
 			fillHeight={!narrow}
-			style={narrow ? phoneRows : undefined}
 			columns={[
 				{ key: 'kind', header: '구분', width: 80, narrow: 'secondary' },
 				{ key: 'name', header: '작업', width: 220, grow: true, narrow: 'primary' },
-				{ key: 'asset', header: '자산', width: 190, grow: true },
+				{ key: 'asset', header: '자산', width: 228, grow: true },
 				{ key: 'when', header: '일정', width: 170 },
 				{ key: 'cost', header: '비용', width: 110 },
-				{ key: 'state', header: '상태', width: narrow ? 44 : 90, narrow: 'primary' },
+				{ key: 'state', header: '상태', width: 90, narrow: 'primary' },
 			]}
 		>
 			{rows.map((w) => (

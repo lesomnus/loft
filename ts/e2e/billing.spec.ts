@@ -361,13 +361,13 @@ test.describe('on a phone', () => {
 		await page.goto('/settings?tab=billing')
 		await expect(page.getByRole('alert')).toContainText('이 워크스페이스에는 결제 담당이 없습니다.')
 		await expect(setting(page, '결제 담당')).toContainText('결제 담당이 없습니다.')
-		await expect(card(page, '이번 기간 사용량과 예상 금액').getByRole('listitem').filter({ hasText: '사용량 1,200개' })).toBeVisible()
+		await expect(card(page, '이번 기간 사용량과 예상 금액').getByRole('row').filter({ hasText: '사용량 1,200개' })).toBeVisible()
 		await expect(setting(page, '크레딧').getByRole('listitem')).toContainText('70,000원 남음')
 		await onTheScreen(page)
 
 		await card(page, '지난 명세서').getByRole('button', { name: '보기' }).click()
 		const statement = page.getByRole('dialog')
-		await expect(statement.getByRole('listitem').filter({ hasText: '사용량 1,200개' })).toBeVisible()
+		await expect(statement.getByRole('row').filter({ hasText: '사용량 1,200개' })).toBeVisible()
 		await onTheScreen(page)
 		await statement.getByRole('button', { name: '닫기' }).click()
 

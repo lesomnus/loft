@@ -159,7 +159,8 @@ test.describe('on a phone', () => {
 		await fits()
 		// Its row is a list's: its name, and what the columns of a wider screen
 		// say on a line under it.
-		await expect(page.getByRole('columnheader', { name: '위치', exact: true })).toBeHidden()
+		// Its columns' names are for a screen reader alone.
+		expect((await page.getByRole('columnheader', { name: '위치', exact: true }).boundingBox())?.width).toBeLessThanOrEqual(1)
 		await page.getByRole('link', { name: '빔프로젝터 1', exact: true }).click()
 		await expect(page.locator('h1 code')).toHaveText('PJ-001')
 		await fits()

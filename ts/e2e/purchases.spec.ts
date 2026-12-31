@@ -32,7 +32,7 @@ test('a purchase is ordered, and received as assets one by one and as stock by t
 	// each read by the server, and not a page turned over.
 	const purchases = page.getByRole('table').locator('tbody').getByRole('row')
 	await expect(purchases.first()).toContainText(name)
-	await page.getByRole('radio', { name: '오래된순' }).check()
+	await page.getByRole('button', { name: '주문일' }).click()
 	await expect(purchases.first()).toContainText('모니터 추가 구매')
 	await expect(purchases.last()).toContainText(name)
 
@@ -120,7 +120,7 @@ test('stock is used, falls to what it should keep, and is received again; its hi
 	await expect(await under(moves, rows.nth(0), '무엇')).toHaveText('입고')
 	await expect(await under(moves, rows.nth(0), '변화')).toHaveText('+5')
 	await expect(await under(moves, rows.nth(0), '남은 수량')).toHaveText('8')
-	await history.getByRole('radio', { name: '오래된순' }).check()
+	await history.getByRole('button', { name: '언제' }).click()
 	await expect(await under(moves, rows.nth(0), '변화')).toHaveText('+10')
 	for (const [i, [what, change, balance]] of [
 		['입고', '+10', '10'],

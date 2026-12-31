@@ -6,11 +6,9 @@
  */
 
 import {
-	ActionMenu,
+	Actions,
 	Alert,
 	Badge,
-	Button,
-	ButtonAnchor,
 	Checkbox,
 	DetailPage,
 	EmptyState,
@@ -29,7 +27,7 @@ import {
 } from '@lesomnus/nox'
 import { useId, type ReactNode } from 'react'
 
-import { phoneRows, useNarrow } from '../../app/hooks.js'
+import { useNarrow } from '../../app/hooks.js'
 import type { Loaded, Mark, Option } from '../../app/view.js'
 
 export type AssetRow = {
@@ -67,12 +65,9 @@ export type AssetsViewProps = {
 	/** Each not there for somebody who may not. */
 	onExport?: () => void
 	onAdd?: () => void
-	/** Goes to 대량 등록, from the menu that a phone has in the place of the link. */
-	onSheet?: () => void
+	/** Whether there is a way to 대량 등록. */
+	sheet?: boolean
 }
-
-// Four in a row at 1280: a field's own padding is not counted by the bar otherwise.
-const fits = { boxSizing: 'border-box' } as const
 
 export default function AssetsView(props: AssetsViewProps): ReactNode {
 	const narrow = useNarrow()
@@ -82,11 +77,6 @@ export default function AssetsView(props: AssetsViewProps): ReactNode {
 	const page = rows.map((a) => a.id)
 	const all = page.length > 0 && page.every((id) => picked.includes(id))
 	const some = page.some((id) => picked.includes(id))
-	// What a phone's header has no room for.
-	const more = [
-		...(props.onExport === undefined ? [] : [{ label: 'CSV로 내보내기', run: props.onExport }]),
-		...(props.onSheet === undefined ? [] : [{ label: '대량 등록', run: props.onSheet }]),
-	]
 	const toggle = (id: string) => onPick(picked.includes(id) ? picked.filter((v) => v !== id) : [...picked, id])
 
 	const head = (
@@ -95,17 +85,15 @@ export default function AssetsView(props: AssetsViewProps): ReactNode {
 				title="자산"
 				description={assets.data === undefined ? '…' : `${assets.data.total}개`}
 				actions={
-					<>
-						{picked.length > 0 && <ButtonAnchor href={`/labels/print?assets=${picked.join(',')}`}>라벨 인쇄 ({picked.length})</ButtonAnchor>}
-						{!narrow && props.onExport !== undefined && <Button onClick={props.onExport}>CSV로 내보내기</Button>}
-						{!narrow && props.onSheet !== undefined && <ButtonAnchor href="/assets/register">대량 등록</ButtonAnchor>}
-						{props.onAdd !== undefined && (
-							<Button variant="solid" onClick={props.onAdd}>
-								+ 자산 등록
-							</Button>
-						)}
-						{narrow && more.length > 0 && <ActionMenu label="자산 더 보기" items={more} />}
-					</>
+					<Actions
+						menuLabel="자산 더 보기"
+						items={[
+							...(picked.length === 0 ? [] : [{ id: 'print', label: `라벨 인쇄 (${picked.length})`, href: `/labels/print?assets=${picked.join(',')}` }]),
+							...(props.onExport === undefined ? [] : [{ label: 'CSV로 내보내기', onClick: props.onExport }]),
+							...(props.sheet === true ? [{ label: '대량 등록', href: '/assets/register' }] : []),
+							...(props.onAdd === undefined ? [] : [{ label: '+ 자산 등록', variant: 'solid' as const, onClick: props.onAdd }]),
+						]}
+					/>
 				}
 			/>
 			<FilterBar
@@ -126,16 +114,16 @@ export default function AssetsView(props: AssetsViewProps): ReactNode {
 					</FormField>
 				}
 			>
-				<FormField label="종류" style={fits}>
+				<FormField label="종류">
 					<ValueMenu label="종류" value={filters.kind} options={options.kind} choose={(v) => props.onFilter('kind', v)} alignItemWithTrigger />
 				</FormField>
-				<FormField label="상태" style={fits}>
+				<FormField label="상태">
 					<ValueMenu label="상태" value={filters.status} options={options.status} choose={(v) => props.onFilter('status', v)} alignItemWithTrigger />
 				</FormField>
-				<FormField label="유형" style={fits}>
+				<FormField label="유형">
 					<ValueMenu label="유형" value={filters.type} options={options.type} choose={(v) => props.onFilter('type', v)} searchable />
 				</FormField>
-				<FormField label="위치" style={fits}>
+				<FormField label="위치">
 					<ValueMenu label="위치" value={filters.within} options={options.within} choose={(v) => props.onFilter('within', v)} searchable />
 				</FormField>
 			</FilterBar>
@@ -153,7 +141,6 @@ export default function AssetsView(props: AssetsViewProps): ReactNode {
 			empty={<EmptyState size="compact" titleAs="p" title="조건에 맞는 자산이 없습니다." role="status" />}
 			collapseAt={760}
 			fillHeight={!narrow}
-			style={narrow ? phoneRows : undefined}
 			columns={[
 				{
 					key: 'pick',
@@ -168,10 +155,10 @@ export default function AssetsView(props: AssetsViewProps): ReactNode {
 					width: 40,
 					narrow: 'primary',
 				},
-				{ key: 'tag', header: '태그', width: 100 },
+				{ key: 'tag', header: '태그', width: 124 },
 				{ key: 'name', header: '이름', width: 220, grow: true, narrow: 'primary' },
 				{ key: 'what', header: '유형 / 모델', width: 170, grow: true, narrow: 'hidden' },
-				{ key: 'state', header: '상태', width: narrow ? 60 : 120, narrow: 'primary' },
+				{ key: 'state', header: '상태', width: 120, narrow: 'primary' },
 				{ key: 'where', header: '위치', width: 170, grow: true },
 				{ key: 'who', header: '사용자', width: 110 },
 			]}

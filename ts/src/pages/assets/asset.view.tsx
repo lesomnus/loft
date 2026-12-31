@@ -6,13 +6,11 @@
  */
 
 import {
-	ActionMenu,
+	Actions,
 	Alert,
 	Badge,
 	Breadcrumb,
 	Breadcrumbs,
-	Button,
-	ButtonAnchor,
 	DescriptionList,
 	DetailPage,
 	Grid,
@@ -26,7 +24,6 @@ import {
 } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { useNarrow } from '../../app/hooks.js'
 import type { Mark, Tone } from '../../app/view.js'
 
 /** What is known of it, a line each. `href` is where the value leads. */
@@ -68,20 +65,10 @@ export type AssetViewProps = {
 }
 
 export default function AssetView(props: AssetViewProps): ReactNode {
-	const narrow = useNarrow()
-	// What is done to it once in a while, behind one button.
-	const more: { label: string; danger?: boolean; run: () => void }[] = [
-		...(props.onAssign === undefined ? [] : [{ label: '소유·관리 담당', run: props.onAssign }]),
-		...(props.onRelate === undefined ? [] : [{ label: '키트·그룹 연결', run: props.onRelate }]),
-		...(props.onBookable === undefined ? [] : [{ label: '예약 가능하게', run: props.onBookable }]),
-		...(props.onBind === undefined ? [] : [{ label: '라벨 연결', run: props.onBind }]),
-		...(props.onErase === undefined ? [] : [{ label: '삭제', danger: true, run: props.onErase }]),
-	]
 	return (
 		<DetailPage scrollbarLabel="자산 스크롤">
 			<Stack gap="md" paddingTop="md">
 				<PageHeader
-					collapseAt={600}
 					breadcrumb={
 						<Breadcrumbs aria-label="위치">
 							<Breadcrumb href="/assets">자산</Breadcrumb>
@@ -104,28 +91,17 @@ export default function AssetView(props: AssetViewProps): ReactNode {
 						</>
 					}
 					actions={
-						<>
-							{props.onAcknowledge !== undefined && (
-								<Button variant="solid" onClick={props.onAcknowledge}>
-									인수 확인
-								</Button>
-							)}
-							{props.onMove !== undefined && <Button onClick={props.onMove}>이동</Button>}
-							{!narrow && props.onChange !== undefined && <Button onClick={props.onChange}>정보·상태 변경</Button>}
-							{props.onCustody !== undefined && <Button onClick={props.onCustody}>지급·대여</Button>}
-							{!narrow && <Button onClick={props.onWork}>{props.workLabel}</Button>}
-							{props.book !== undefined && (
-								<ButtonAnchor href={props.book} variant="solid">
-									예약
-								</ButtonAnchor>
-							)}
-							{narrow && (
-								<ActionMenu
-									label="자산 더 보기"
-									items={[...(props.onChange === undefined ? [] : [{ label: '정보·상태 변경', run: props.onChange }]), { label: props.workLabel, run: props.onWork }]}
-								/>
-							)}
-						</>
+						<Actions
+							menuLabel="자산 더 보기"
+							items={[
+								...(props.onAcknowledge === undefined ? [] : [{ label: '인수 확인', variant: 'solid' as const, onClick: props.onAcknowledge }]),
+								...(props.onMove === undefined ? [] : [{ label: '이동', onClick: props.onMove }]),
+								...(props.onCustody === undefined ? [] : [{ label: '지급·대여', onClick: props.onCustody }]),
+								...(props.onChange === undefined ? [] : [{ label: '정보·상태 변경', onClick: props.onChange }]),
+								{ label: props.workLabel, onClick: props.onWork },
+								...(props.book === undefined ? [] : [{ label: '예약', variant: 'solid' as const, href: props.book }]),
+							]}
+						/>
 					}
 				/>
 				<Grid columns={['2fr', '3fr']} gap="md" align="start" below={{ width: 860, columns: 1 }}>
@@ -133,12 +109,18 @@ export default function AssetView(props: AssetViewProps): ReactNode {
 						<SectionHeading
 							title="정보"
 							actions={
-								<>
-									<ButtonAnchor variant="outline" href={props.print}>
-										라벨 인쇄
-									</ButtonAnchor>
-									{more.length > 0 && <ActionMenu label="정보 더 보기" items={more} />}
-								</>
+								<Actions
+									menuLabel="정보 더 보기"
+									items={[
+										{ label: '라벨 인쇄', href: props.print },
+										// What is done to it once in a while.
+										...(props.onAssign === undefined ? [] : [{ label: '소유·관리 담당', menu: true, onClick: props.onAssign }]),
+										...(props.onRelate === undefined ? [] : [{ label: '키트·그룹 연결', menu: true, onClick: props.onRelate }]),
+										...(props.onBookable === undefined ? [] : [{ label: '예약 가능하게', menu: true, onClick: props.onBookable }]),
+										...(props.onBind === undefined ? [] : [{ label: '라벨 연결', menu: true, onClick: props.onBind }]),
+										...(props.onErase === undefined ? [] : [{ label: '삭제', menu: true, danger: true, onClick: props.onErase }]),
+									]}
+								/>
 							}
 						/>
 						<Stack gap="lg">
@@ -150,13 +132,11 @@ export default function AssetView(props: AssetViewProps): ReactNode {
 									mono: f.code,
 									value:
 										f.href === undefined ? (
-											<Text size="md">{f.value}</Text>
+											f.value
 										) : (
-											<Text size="md">
-												<LinkButton variant="text" href={f.href}>
-													{f.value}
-												</LinkButton>
-											</Text>
+											<LinkButton variant="text" href={f.href}>
+												{f.value}
+											</LinkButton>
 										),
 								}))}
 							/>

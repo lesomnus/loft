@@ -118,6 +118,8 @@
 	-webkit-box-orient: vertical;
 	overflow-wrap: anywhere;
 	white-space: normal;
+	/* Korean breaks anywhere here: a lane has room for two or three letters. */
+	word-break: normal;
 }
 .booking[data-beside] {
 	padding-inline: 4px 2px;

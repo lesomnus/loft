@@ -6,7 +6,7 @@
  */
 
 import {
-	ActionMenu,
+	Actions,
 	Alert,
 	Badge,
 	Button,
@@ -91,22 +91,14 @@ export default function PeopleView(props: PeopleViewProps): ReactNode {
 					description={props.count}
 					actions={
 						onAdd !== undefined && (
-							<>
-								{!narrow && <Button onClick={() => onAdd('team')}>+ 팀</Button>}
-								{!narrow && <Button onClick={() => onAdd('vendor')}>+ 거래처</Button>}
-								<Button variant="solid" onClick={() => onAdd('person')}>
-									+ 사람
-								</Button>
-								{narrow && (
-									<ActionMenu
-										label="사람 더 보기"
-										items={[
-											{ label: '팀 추가', run: () => onAdd('team') },
-											{ label: '거래처 추가', run: () => onAdd('vendor') },
-										]}
-									/>
-								)}
-							</>
+							<Actions
+								menuLabel="사람 더 보기"
+								items={[
+									{ label: '+ 팀', onClick: () => onAdd('team') },
+									{ label: '+ 거래처', onClick: () => onAdd('vendor') },
+									{ label: '+ 사람', variant: 'solid', onClick: () => onAdd('person') },
+								]}
+							/>
 						)
 					}
 				/>

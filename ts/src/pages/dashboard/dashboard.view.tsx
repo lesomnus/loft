@@ -21,6 +21,7 @@ import {
 	SkeletonGroup,
 	Stack,
 	Stat,
+	StatGroup,
 	Text,
 } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
@@ -74,13 +75,7 @@ export default function DashboardView(props: DashboardViewProps): ReactNode {
 				<Stack gap="md" paddingTop="md">
 					<PageHeader title={`안녕하세요, ${props.name}님`} description={props.workspace} />
 
-					<Grid
-						role="list"
-						aria-label="한눈에 보기"
-						columns={4}
-						gap="sm"
-						below={{ width: 560, columns: 2 }}
-					>
+					<StatGroup role="list" aria-label="한눈에 보기">
 						{props.figures.map((f) => (
 							<Stat
 								key={f.label}
@@ -96,7 +91,7 @@ export default function DashboardView(props: DashboardViewProps): ReactNode {
 								}
 							/>
 						))}
-					</Grid>
+					</StatGroup>
 
 					{/* A column each and not a row each: beside a long list a short one would be a hole. */}
 					<Grid columns={2} gap="md" align="start" below={{ width: 720, columns: 1 }}>

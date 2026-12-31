@@ -22,7 +22,6 @@ import {
 	SectionHeading,
 	SkeletonGroup,
 	Stack,
-	Text,
 } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
@@ -113,13 +112,13 @@ export default function MeView(props: MeViewProps): ReactNode {
 								<SectionHeading title="계정" />
 								<DescriptionList
 									columns={2}
-								collapseAt={400}
+									collapseAt={400}
 									rows={[
-										{ label: '이름', value: <Text size="md">{props.name}</Text> },
-										{ label: '아이디', value: <Text size="md">{props.login}</Text> },
-										{ label: '이메일', value: <Text size="md">{props.email}</Text> },
-										{ label: '소속', value: <Text size="md">{props.team}</Text> },
-										{ label: '조직', value: <Text size="md">{props.workspace}</Text> },
+										{ label: '이름', value: props.name },
+										{ label: '아이디', value: props.login },
+										{ label: '이메일', value: props.email },
+										{ label: '소속', value: props.team },
+										{ label: '조직', value: props.workspace },
 									]}
 								/>
 							</Section>

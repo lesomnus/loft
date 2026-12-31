@@ -22,7 +22,7 @@ import {
 } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { phoneRows, useNarrow, usePages } from '../../app/hooks.js'
+import { useNarrow, usePages } from '../../app/hooks.js'
 import type { Loaded } from '../../app/view.js'
 
 /** What is done to a stock, and reading what was. */
@@ -101,20 +101,19 @@ export default function StockView(props: StockViewProps): ReactNode {
 			empty={none}
 			collapseAt={760}
 			fillHeight={!narrow}
-			style={narrow ? phoneRows : undefined}
 			columns={[
 				{ key: 'name', header: '품목', width: 110, grow: true, narrow: 'primary' },
 				{ key: 'quantity', header: end('수량'), width: 110 },
 				{ key: 'threshold', header: end('기준'), width: 44 },
-				{ key: 'where', header: <Text style={{ paddingInlineStart: narrow ? 0 : 16 }}>보관 장소</Text>, width: 100, grow: true },
-				{ key: 'do', header: '', width: narrow ? 112 : 208, narrow: 'primary' },
+				{ key: 'where', header: <Text style={{ paddingInlineStart: 16 }}>보관 장소</Text>, width: 100, grow: true },
+				{ key: 'do', header: '', width: 224, narrow: 'primary' },
 			]}
 		>
 			{rows.map((s) => (
 				<TableRow key={s.id}>
 					<TableCell>
 						<Stack>
-							<Text weight="medium" size={narrow ? 'lg' : undefined}>{s.name}</Text>
+							<Text weight="medium">{s.name}</Text>
 							{s.model !== s.name && <Text variant="caption">{s.model}</Text>}
 						</Stack>
 					</TableCell>

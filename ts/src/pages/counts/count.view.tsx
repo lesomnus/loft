@@ -23,6 +23,7 @@ import {
 	SectionHeading,
 	Stack,
 	Stat,
+	StatGroup,
 	Text,
 } from '@lesomnus/nox'
 import { useRef, useState, type ReactNode } from 'react'
@@ -174,13 +175,11 @@ export default function CountView(props: CountViewProps): ReactNode {
 						)
 					}
 				/>
-				{/* On a phone three and two, each row filled. */}
-				<Stack direction="row" wrap role="group" aria-label="결과 거르기" gap="sm">
+				<StatGroup minWidth={96} role="group" aria-label="결과 거르기">
 					{props.figures.map((f) => (
 						<Stat
 							key={f.filter}
 							variant="tile"
-							style={{ flex: '1 1 96px' }}
 							pressed={props.filter === f.filter}
 							onClick={() => props.onFilter(props.filter === f.filter ? '' : f.filter)}
 							label={f.label}
@@ -191,7 +190,7 @@ export default function CountView(props: CountViewProps): ReactNode {
 							}
 						/>
 					))}
-				</Stack>
+				</StatGroup>
 				{!narrow && scan}
 				<Section aria-labelledby="count-findings">
 					<SectionHeading

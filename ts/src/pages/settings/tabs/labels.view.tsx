@@ -20,7 +20,7 @@ export default function LabelsView(props: LabelsViewProps): ReactNode {
 				icon={<Icon name="asset" />}
 				titleAs="h2"
 				title="라벨을 미리 인쇄해 두세요"
-				description="빈 라벨을 붙이고 스캔하면 그 자리에서 자산과 이어집니다. 카메라가 읽지 못하면 라벨에 적힌 코드(예: 7K3M-Q9TX)를 입력하세요."
+				description="빈 라벨을 붙이고 스캔하면 그 자리에서 자산과 이어집니다. 카메라가 읽지 못하면 라벨에 적힌 코드를 입력하세요. 예:&nbsp;7K3M-Q9TX"
 				actions={
 					<>
 						<ButtonAnchor variant="solid" href={props.print}>

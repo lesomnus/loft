@@ -4,7 +4,7 @@
  * @module
  */
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent, type MouseEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { knownId } from '../api.js'
@@ -39,9 +39,6 @@ export function useNarrow(): boolean {
 		() => false,
 	)
 }
-
-/** The text of a table whose rows are a list on a phone (`collapseAt`): Nox's is as small as in its columns. */
-export const phoneRows = { '--ui-table-font-size': '13px', '--ui-table-link-font-size': '16px' } as CSSProperties
 
 /** What a list is narrowed by, and which page of it is drawn, as the address has them. */
 export type Address = {

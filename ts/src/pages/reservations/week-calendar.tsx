@@ -12,7 +12,7 @@
  * @module
  */
 
-import { Badge, Button, List, ListItem, Section, SectionHeading, Text } from '@lesomnus/nox'
+import { Badge, Button, List, ListItem, Section, SectionHeading, Text, Tooltip } from '@lesomnus/nox'
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 import { useNarrow } from '../../app/hooks.js'
@@ -139,28 +139,28 @@ function Week(props: WeekCalendarProps): ReactNode {
 								const p = place(b)
 								const state = b.look === 'mine' || b.look === 'others' ? undefined : b.state.word
 								const [name, ...rest] = [b.name, b.wrong, b.time, state, b.what, b.who].filter((v) => v !== undefined && v !== '')
-								const all = [name, ...rest].join(' ')
+								const all = [name, ...rest].join(' · ')
 								// Whole lines or none: what there is no room for is said over it, and when it is opened.
 								const lines = p === undefined ? 0 : Math.max(1, Math.floor((Number(p.height) * 44 - 6) / 15.6))
 								return (
 									p !== undefined && (
-										<button
-											key={b.id}
-											type="button"
-											className={styles.booking}
-											data-nox-focus-ring="inset"
-											data-look={b.look}
-											data-beside={of > 1 || undefined}
-											data-wrong={b.wrong !== undefined || undefined}
-											aria-haspopup="dialog"
-											aria-label={all}
-											title={all}
-											style={{ ...hung(p), left: `calc(100% * ${lane / of} + 2px)`, width: `calc(100% / ${of} - 4px)` }}
-											onClick={() => props.onOpen(b.id)}
-										>
-											<span style={of > 1 ? { WebkitLineClamp: lines } : undefined}>{name}</span>
-											{of === 1 && rest.slice(0, lines - 1).map((v, k) => <span key={k}>{v}</span>)}
-										</button>
+										<Tooltip key={b.id} content={all}>
+											<button
+												type="button"
+												className={styles.booking}
+												data-nox-focus-ring="inset"
+												data-look={b.look}
+												data-beside={of > 1 || undefined}
+												data-wrong={b.wrong !== undefined || undefined}
+												aria-haspopup="dialog"
+												aria-label={all}
+												style={{ ...hung(p), left: `calc(100% * ${lane / of} + 2px)`, width: `calc(100% / ${of} - 4px)` }}
+												onClick={() => props.onOpen(b.id)}
+											>
+												<span style={of > 1 ? { WebkitLineClamp: lines } : undefined}>{name}</span>
+												{of === 1 && rest.slice(0, lines - 1).map((v, k) => <span key={k}>{v}</span>)}
+											</button>
+										</Tooltip>
 									)
 								)
 							})}

@@ -8,7 +8,7 @@
 import { Badge, ResourceLink, ResourceTable, SectionHeading, Stack, TableCell, TableRow, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { phoneRows, useNarrow } from '../../../app/hooks.js'
+import { useNarrow } from '../../../app/hooks.js'
 import type { Loaded, Mark } from '../../../app/view.js'
 
 export type BookingRow = {
@@ -40,13 +40,12 @@ export default function BookingsView(props: BookingsViewProps): ReactNode {
 				empty="예약이 없습니다."
 				collapseAt={760}
 				fillHeight={false}
-				style={narrow ? phoneRows : undefined}
 				columns={[
-					{ key: 'when', header: '언제', width: 210, narrow: 'secondary' },
+					{ key: 'when', header: '언제', width: 252, narrow: 'secondary' },
 					{ key: 'what', header: '무엇', width: 110 },
 					{ key: 'name', header: '제목', width: 200, grow: true, narrow: 'primary' },
 					{ key: 'who', header: '누구', width: 70 },
-					{ key: 'state', header: '상태', width: narrow ? 72 : 200, narrow: 'primary' },
+					{ key: 'state', header: '상태', width: 200, narrow: 'primary' },
 				]}
 			>
 				{bookings.data?.map((b) => (

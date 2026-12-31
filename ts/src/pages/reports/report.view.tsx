@@ -10,6 +10,7 @@ import {
 	Button,
 	DatePicker,
 	type DatePickerRange,
+	Disclosure,
 	EmptyState,
 	FormField,
 	Grid,
@@ -58,27 +59,15 @@ export default function ReportView(props: ReportViewProps): ReactNode {
 	const { filters, period } = props
 	// A first day pressed, until the last one is.
 	const [half, setHalf] = useState<DatePickerRange>()
-	// NOX-GAP(Disclosure): Nox has nothing that opens and closes in place.
-	const [explained, setExplained] = useState(false)
 	return (
 		<Section aria-busy={props.busy}>
 			<SectionHeading title={props.title} actions={<Button variant="outline" onClick={props.onDownload}>CSV 내려받기</Button>} />
 			<Stack gap="md">
-				<Stack gap="xs">
-					<Stack direction="row" align="center" gap="sm">
-						<Text variant="caption" as="p">
-							{props.about}
-						</Text>
-						<Button size="compact" style={{ flex: 'none' }} aria-expanded={explained} onClick={() => setExplained(!explained)}>
-							{explained ? '접기' : '자세히'}
-						</Button>
-					</Stack>
-					{explained && (
-						<Text variant="caption" as="p">
-							{props.detail}
-						</Text>
-					)}
-				</Stack>
+				<Disclosure summary={<Text variant="caption">{props.about}</Text>} label="자세히" openLabel="접기">
+					<Text variant="caption" as="p">
+						{props.detail}
+					</Text>
+				</Disclosure>
 				{filters !== undefined && (
 					<Grid role="search" aria-label={`${props.title} 거르기`} columns={4} gap="sm" below={{ width: 640, columns: 2 }}>
 						{filters.map((f) => (
@@ -89,19 +78,21 @@ export default function ReportView(props: ReportViewProps): ReactNode {
 					</Grid>
 				)}
 				{period !== undefined && (
-					<Stack direction="row" wrap gap="sm" align="center" role="group" aria-label={`${props.title} 기간`}>
+					<Stack direction="row" wrap gap="sm" align="end" role="group" aria-label={`${props.title} 기간`}>
 						{/* Nox's and not the browser's: the days of a report are written one way for everybody who reads it. */}
-						<DatePicker
-							label="기간"
-							mode="range"
-							clearable={false}
-							formatDate={written}
-							value={half ?? { start: period.days.from, end: period.days.to }}
-							onChange={(v) => {
-								setHalf(v?.end === null ? v : undefined)
-								if (v !== null && v.end !== null) period.onDays({ from: v.start, to: v.end })
-							}}
-						/>
+						<FormField label="기간" width={260}>
+							<DatePicker
+								label="기간"
+								mode="range"
+								clearable={false}
+								formatDate={written}
+								value={half ?? { start: period.days.from, end: period.days.to }}
+								onChange={(v) => {
+									setHalf(v?.end === null ? v : undefined)
+									if (v !== null && v.end !== null) period.onDays({ from: v.start, to: v.end })
+								}}
+							/>
+						</FormField>
 						{period.quick.map((q) => (
 							<Button
 								key={q.label}

@@ -7,7 +7,8 @@
 import { Badge, ResourceLink, ResourceTable, TableCell, TableRow, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { phoneRows, useNarrow } from '../../../app/hooks.js'
+import { useNarrow } from '../../../app/hooks.js'
+import { figures } from '../figures.js'
 
 export type LoanRow = {
 	id: string
@@ -28,12 +29,6 @@ export type LoanRow = {
 
 export type LoansViewProps = { rows: LoanRow[] }
 
-const end = (word: string) => (
-	<Text as="div" align="end" style={{ paddingInlineEnd: 16 }}>
-		{word}
-	</Text>
-)
-
 export default function LoansView(props: LoansViewProps): ReactNode {
 	const narrow = useNarrow()
 	return (
@@ -41,14 +36,13 @@ export default function LoansView(props: LoansViewProps): ReactNode {
 			label="나가 있는 것"
 			collapseAt={760}
 			fillHeight={false}
-			style={narrow ? phoneRows : undefined}
 			columns={[
-				{ key: 'who', header: '받은 사람', width: 100, narrow: 'primary' },
+				{ key: 'who', header: '받은 사람', width: 100, narrow: 'secondary' },
 				{ key: 'kind', header: '구분', width: 60 },
 				{ key: 'what', header: '무엇', width: 220, grow: true, narrow: 'primary' },
-				{ key: 'quantity', header: end('수량'), width: 84 },
-				{ key: 'issued', header: '건넨 날', width: 110 },
-				{ key: 'due', header: '반납 기한', width: 150 },
+				figures('quantity', '수량', 64),
+				{ key: 'issued', header: <Text style={{ paddingInlineStart: 16 }}>건넨 날</Text>, label: '건넨 날', width: 124 },
+				{ key: 'due', header: '반납 기한', width: 172 },
 				{ key: 'late', header: '연체', width: 70 },
 				{ key: 'acknowledged', header: '인수 확인', width: 90 },
 			]}
@@ -64,8 +58,8 @@ export default function LoansView(props: LoansViewProps): ReactNode {
 					<TableCell>
 						{r.tag !== '' && <Text variant="mono">{r.tag}</Text>} {r.what}
 					</TableCell>
-					<TableCell>{narrow ? r.quantity : end(r.quantity)}</TableCell>
-					<TableCell>{narrow ? `${r.issued} 건넴` : r.issued}</TableCell>
+					<TableCell align="right">{narrow && r.quantity === '1' ? undefined : r.quantity}</TableCell>
+					<TableCell>{narrow ? `${r.issued} 건넴` : <Text style={{ paddingInlineStart: 16 }}>{r.issued}</Text>}</TableCell>
 					<TableCell>
 						<Text color={r.late === undefined ? undefined : 'danger'}>{narrow ? r.due !== '-' && `${r.due}까지` : r.due}</Text>
 					</TableCell>

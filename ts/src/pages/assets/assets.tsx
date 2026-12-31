@@ -102,7 +102,7 @@ export function Assets(): ReactNode {
 				onPage={at.goTo}
 				onExport={c.may(AssetService.method.export) ? () => setDialog('export') : undefined}
 				onAdd={c.may(AssetService.method.add) ? () => setDialog('add') : undefined}
-				onSheet={c.may(AssetService.method.add) ? () => go('/assets/register') : undefined}
+				sheet={c.may(AssetService.method.add)}
 			/>
 			{dialog === 'add' && (
 				<NewAssetView

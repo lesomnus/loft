@@ -8,7 +8,7 @@
 import { Button, EmptyState, FormField, ResourceTable, SectionHeading, Stack, TableCell, TableRow, Text } from '@lesomnus/nox'
 import { useState, type ReactNode } from 'react'
 
-import { phoneRows, useNarrow } from '../../../app/hooks.js'
+import { useNarrow } from '../../../app/hooks.js'
 import type { Loaded } from '../../../app/view.js'
 
 export type ReviewRow = { id: string; period: string; who: string; when: string; calls: number; downloads: number; refused: number; found: string }
@@ -59,7 +59,6 @@ export default function ReviewsView(props: ReviewsViewProps): ReactNode {
 					query={reviews}
 					collapseAt={760}
 					fillHeight={false}
-					style={narrow ? phoneRows : undefined}
 					columns={[
 						{ key: 'period', header: '점검한 기간', width: 170, grow: true, narrow: 'primary' },
 						{ key: 'who', header: '점검한 사람', width: 90 },

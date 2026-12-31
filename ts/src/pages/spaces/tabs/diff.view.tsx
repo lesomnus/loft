@@ -1,7 +1,7 @@
 import { Badge, DateTimeField, Pagination, ResourceLink, ResourceTable, SectionHeading, Stack, TableCell, TableRow } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { phoneRows, useNarrow, usePages } from '../../../app/hooks.js'
+import { useNarrow, usePages } from '../../../app/hooks.js'
 import type { Loaded, Mark } from '../../../app/view.js'
 
 export type Change = { key: string; id: string; tag: string; name: string; what: Mark; field: string; before: string; after: string }
@@ -35,7 +35,6 @@ export default function DiffView(props: DiffViewProps): ReactNode {
 					empty="바뀐 것이 없습니다."
 					collapseAt={760}
 					fillHeight={false}
-					style={narrow ? phoneRows : undefined}
 					columns={[
 						{ key: 'asset', header: '자산', width: 220, grow: true, narrow: 'primary' },
 						{ key: 'what', header: '변화', width: 90, narrow: 'primary' },

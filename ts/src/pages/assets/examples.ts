@@ -75,7 +75,7 @@ export const examples: Examples = {
 		onPage: nothing,
 		onExport: nothing,
 		onAdd: nothing,
-		onSheet: nothing,
+		sheet: true,
 	}),
 	'./asset.view.tsx': example(AssetView, {
 		tag: 'NB-001',
