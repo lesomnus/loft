@@ -6,7 +6,6 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"net/http"
 	"slices"
 	"sort"
 	"strings"
@@ -124,29 +123,16 @@ type mcpPlanned struct {
 	Expires string `json:"expires" jsonschema:"when the plan stops being one"`
 }
 
-// allows says whether this terminal's sign-in may call method: what `loft
-// login --allow` narrowed it to, as GET /session says. The server holds every
+// allows says whether this terminal's sign-in may call method: what `loft auth
+// login --allow` narrowed it to, as it is kept here. The server holds every
 // call to it whatever this says; asked here, a plan the sign-in could not
 // carry out is not put before the person.
 func (c *mcpCall) allows(method string) (bool, error) {
-	if c.allow == nil {
-		var v struct {
-			Allow []string `json:"allow"`
-		}
-		if _, err := c.client.do(c.ctx, http.MethodGet, "/session", nil, &v); err != nil {
-			return false, err
-		}
-		c.allow = append([]string{}, v.Allow...)
+	vs, err := c.from.allow()
+	if err != nil || len(vs) == 0 {
+		return err == nil, err
 	}
-	if len(c.allow) == 0 {
-		return true, nil
-	}
-	for _, p := range c.allow {
-		if frame.Covers(p, method) {
-			return true, nil
-		}
-	}
-	return false, nil
+	return slices.ContainsFunc(vs, func(p string) bool { return frame.Covers(p, method) }), nil
 }
 
 // planned puts a plan made in a call before the person.
@@ -157,7 +143,7 @@ func (t mcpTools) planned(c *mcpCall, p *plan) (*mcp.CallToolResult, mcpPlanned,
 		return nil, out, err
 	}
 	if !ok {
-		return nil, out, fmt.Errorf("this terminal's sign-in may not call %s (loft auth whoami says what it may); signing in again without that --allow is the person's to do", p.method)
+		return nil, out, fmt.Errorf("this terminal's sign-in may not call %s (loft auth status says what it may); signing in again without that --allow is the person's to do", p.method)
 	}
 	token, err := t.plans.put(p)
 	if err != nil {

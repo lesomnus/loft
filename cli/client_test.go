@@ -4,25 +4,27 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"io"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/lesomnus/payday/auth/authoidc/oidctest"
 	"github.com/lesomnus/payday/config"
+	"github.com/lesomnus/payday/pdcmd"
+	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/payday/pdtest"
 	"github.com/lesomnus/payday/web"
+	"github.com/lesomnus/xli"
 	"github.com/stretchr/testify/require"
 
 	"github.com/lesomnus/loft/cli"
 	"github.com/lesomnus/loft/cmd"
-	"github.com/lesomnus/loft/internal/ent/clilogin"
 	"github.com/lesomnus/loft/internal/loftest"
+	"github.com/lesomnus/loft/server/sso"
 )
 
 // served is a deployment a terminal reaches the way a browser does: over the
@@ -34,6 +36,8 @@ type served struct {
 	s   *cmd.Server
 	h   http.Handler
 	url string
+	// is is the issuer its terminals sign in at, for [served.signIn].
+	is *oidctest.Issuer
 }
 
 func serve(t *testing.T) *served { return serveWith(t, nil) }
@@ -49,6 +53,7 @@ func serveWith(t *testing.T, with func(*cmd.Config)) *served {
 	c.Watch.Broker = "memory"
 	c.App.Files = t.TempDir()
 	c.Auth.Roster.Db.Driver, c.Auth.Roster.Db.Dsn = pdtest.DB(t)
+	is := issuer(t, &c)
 	if with != nil {
 		with(&c)
 	}
@@ -68,132 +73,65 @@ func serveWith(t *testing.T, with func(*cmd.Config)) *served {
 	t.Cleanup(srv.Close)
 
 	t.Setenv("LOFT_CLIENT_CONFIG", filepath.Join(t.TempDir(), "client.json"))
-	return &served{t: t, x: x, c: c, s: s, h: h, url: srv.URL}
+	t.Setenv("LOFT_TOKEN", "")
+	return &served{t: t, x: x, c: c, s: s, h: h, url: srv.URL, is: is}
 }
 
-// http is one plain call, as the page makes it.
-func (s *served) http(method, path, cookie string, body any) (int, string) {
+// issuer is where a deployment's people sign in, a terminal's among them
+// (`auth.terminal`): its tokens typed as Hydra types them.
+func issuer(t *testing.T, c *cmd.Config) *oidctest.Issuer {
+	t.Helper()
+	is := oidctest.New(t)
+	is.Register(oidctest.Client{Id: "loft", Secret: "the-client-secret"})
+	is.Register(oidctest.Client{Id: "loft-cli", Redirects: []string{"http://127.0.0.1/callback"}, Audiences: []string{"urn:example:loft:api"}})
+	is.UntypedAccessToken(true)
+	is.Lifetime(time.Hour)
+	is.Interval(1)
+	c.App.PublicUrl, c.App.AppUrl = "http://127.0.0.1:1", "http://127.0.0.1:1"
+	c.Auth.Sso = sso.Config{Issuer: is.URL, ClientId: "loft", ClientSecret: "the-client-secret"}
+	c.Auth.Terminal = cmd.TerminalConfig{ClientId: "loft-cli", Audience: "urn:example:loft:api"}
+	return is
+}
+
+// who is somebody's identifier at roster, which is the issuer's `sub`.
+func (s *served) who(login string) pdid.Id {
 	s.t.Helper()
-	var rd io.Reader
-	if body != nil {
-		b, err := json.Marshal(body)
-		s.x.NoError(err)
-		rd = bytes.NewReader(b)
-	}
-	req, err := http.NewRequest(method, s.url+path, rd)
+	p, err := s.s.Identity.Lookup(s.t.Context(), login)
 	s.x.NoError(err)
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	if cookie != "" {
-		req.Header.Set("Cookie", cookie)
-	}
-	res, err := http.DefaultClient.Do(req)
-	s.x.NoError(err)
-	defer res.Body.Close()
-	b, _ := io.ReadAll(res.Body)
-	return res.StatusCode, string(b)
+	return p.Id
 }
 
-// browser is a browser signed in as somebody: the cookie it holds.
-func (s *served) browser(login, password string) string {
+// signIn is a terminal signed in as somebody through the issuer, by a code
+// they approve there (`loft auth login --device`), and what it said.
+func (s *served) signIn(login string, args ...string) string {
 	s.t.Helper()
-	req, err := http.NewRequest(http.MethodPost, s.url+"/session", strings.NewReader(`{"login":"`+login+`","password":"`+password+`"}`))
-	s.x.NoError(err)
-	req.Header.Set("Content-Type", "application/json")
-	res, err := http.DefaultClient.Do(req)
-	s.x.NoError(err)
-	defer res.Body.Close()
-	s.x.Equal(http.StatusNoContent, res.StatusCode)
-	cs := res.Cookies()
-	s.x.NotEmpty(cs)
-	return cs[0].Name + "=" + cs[0].Value
+	s.is.SignInAs(s.who(login).String())
+	s.is.ApproveAfter(1)
+	defer s.is.ApproveAfter(0)
+	out, errs, err := ranAs(s.t, cli.NewCmdAuth(), append([]string{"login", "--url", s.url, "--device"}, args...)...)
+	s.x.NoError(err, errs)
+	return out
 }
 
-// waiting is the code of the one terminal waiting to be approved.
-func (s *served) waiting() string {
-	s.t.Helper()
-	var code string
-	s.x.Eventually(func() bool {
-		v, err := s.s.Ent.CliLogin.Query().Where(clilogin.State("pending")).First(context.Background())
-		if err != nil {
-			return false
-		}
-		code = v.Code
-		return true
-	}, 10*time.Second, 20*time.Millisecond)
-	return code
+// ranAs is one command, run as a shell runs it: what it said on stdout and on
+// stderr, and what it ended with.
+func ranAs(t *testing.T, k *xli.Command, args ...string) (stdout, stderr string, err error) {
+	t.Helper()
+	out, errs := &syncBuffer{}, &syncBuffer{}
+	k.Writer, k.ErrWriter = out, errs
+	err = k.Run(t.Context(), args)
+	return out.String(), errs.String(), err
 }
 
-// login runs `loft auth login` and answers it in a browser as somebody: what
-// `answer` does with the code it was shown.
-func (s *served) login(answer func(code string), args ...string) error {
-	s.t.Helper()
-	k := cli.NewCmdAuth()
-	k.Writer = io.Discard
-	done := make(chan error, 1)
-	go func() {
-		done <- k.Run(context.Background(), append([]string{"login", "--url", s.url, "--no-browser"}, args...))
-	}()
-	answer(s.waiting())
-	select {
-	case err := <-done:
-		return err
-	case <-time.After(20 * time.Second):
-		s.t.Fatal("the terminal never heard")
-		return nil
-	}
-}
-
-// signIn is a terminal signed in as somebody, approved in their browser --
-// narrowed to what `allow` names, for `loft auth login --allow`.
-func (s *served) signIn(login, password string, allow ...string) {
-	s.t.Helper()
-	cookie := s.browser(login, password)
-	args := []string{}
-	for _, v := range allow {
-		args = append(args, "--allow", v)
-	}
-	s.x.NoError(s.login(func(code string) {
-		status, body := s.http(http.MethodGet, "/cli/logins?code="+code, cookie, nil)
-		s.x.Equal(http.StatusOK, status, body)
-		s.x.Contains(body, "loft CLI on", "what the page shows of the terminal asking")
-		status, body = s.http(http.MethodPost, "/cli/logins/approve", cookie, map[string]string{"code": code})
-		s.x.Equal(http.StatusNoContent, status, body)
-	}, args...))
-}
-
-// terminal is the cookie the connection in use holds, as the terminal's
-// commands send it.
-func (s *served) terminal() string {
-	s.t.Helper()
-	b, err := os.ReadFile(os.Getenv("LOFT_CLIENT_CONFIG"))
-	s.x.NoError(err)
-	var v struct {
-		Current     string
-		Connections map[string]struct{ Cookie, Key string }
-	}
-	s.x.NoError(json.Unmarshal(b, &v))
-	c := v.Connections[v.Current]
-	return c.Cookie + "=" + c.Key
-}
-
-// TestATerminalSignsInByBeingApproved.
-//
-// `loft auth login` shows a code; a person signed in at the app approves it; the
-// terminal is then that person, through every operation the API has -- the
-// entities' verbs, the domain's operations, any method by name -- and signing
-// out ends it where it lives.
-func TestATerminalSignsInByBeingApproved(t *testing.T) {
+// TestATerminalDoesWhatItsMemberDoes: signed in, it is that person through
+// every operation the API has -- the entities' verbs, the domain's operations,
+// any method by name -- and signed out, nobody.
+func TestATerminalDoesWhatItsMemberDoes(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	x.Equal("signed in as owner, in @acme\n", s.signIn("owner"))
 
-	out := run(t, cli.NewCmdAuth(), "whoami")
-	x.Contains(out, "owner")
-	x.Contains(out, "in @acme", "the workspace the deployment serves")
-
-	out = run(t, root(), "asset", "add", "-o", "json", `{"name": "노트북", "tag": "NB-1"}`)
+	out := run(t, root(), "asset", "add", "-o", "json", `{"name": "노트북", "tag": "NB-1"}`)
 	x.Contains(out, "노트북")
 	out = run(t, root(), "asset", "search", "-o", "json", `{"q": "노트"}`)
 	x.Contains(out, "NB-1", "a domain operation, beside the verbs")
@@ -205,8 +143,9 @@ func TestATerminalSignsInByBeingApproved(t *testing.T) {
 	x.Contains(out, `"alias": "acme"`, "a tenant is what a person calls a workspace")
 
 	run(t, cli.NewCmdAuth(), "logout")
-	err := cli.NewCmdAuth().Run(context.Background(), []string{"whoami"})
-	x.ErrorContains(err, "no connection", "signed out, and forgotten")
+	err := fails(t, root(), "asset", "ls")
+	x.ErrorContains(err, "not signed in: `loft auth login`")
+	x.Equal(4, pdcmd.ExitCode(err), "as the server would have said it")
 }
 
 // TestATerminalNamesTheWorkspaceItsOwnerOwns (D58): what a workspace is
@@ -217,7 +156,7 @@ func TestATerminalNamesTheWorkspaceItsOwnerOwns(t *testing.T) {
 	s := serve(t)
 	x := s.x
 	ctx := context.Background()
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	called := func() string {
 		var me struct{ WorkspaceName string }
 		out := run(t, root(), "party", "me", "-o", "json")
@@ -230,7 +169,7 @@ func TestATerminalNamesTheWorkspaceItsOwnerOwns(t *testing.T) {
 	run(t, root(), "ws", "conf", "@acme", `{"name": ""}`)
 	x.Equal("acme", called(), "called by its address")
 
-	s.signIn("kim", "kim-password")
+	s.signIn("kim")
 	x.ErrorContains(root().Run(ctx, []string{"tenant", "configure", "@acme", `{"name": "김의 장비"}`}), "PermissionDenied")
 }
 
@@ -239,7 +178,7 @@ func TestATerminalNamesTheWorkspaceItsOwnerOwns(t *testing.T) {
 func TestATerminalIsHeldToWhatItsAccountMay(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("kim", "kim-password")
+	s.signIn("kim")
 
 	out := run(t, root(), "asset", "ls", "-o", "json")
 	x.NotContains(out, "error")
@@ -247,63 +186,12 @@ func TestATerminalIsHeldToWhatItsAccountMay(t *testing.T) {
 	x.ErrorContains(err, "PermissionDenied")
 }
 
-// TestATerminalMayBeNarrowed to some methods (D33): what it asked for is on
-// the page that approves it, and on every call after it the server holds it
-// to them -- whatever its member may do, and whoever holds its key. Beside
-// the RPCs it reads who it is (`GET /session`), and does nothing else: it
-// approves no terminal, and takes no data out.
-func TestATerminalMayBeNarrowed(t *testing.T) {
-	s := serve(t)
-	x := s.x
-	browser := s.browser("owner", "owner1234")
-	x.NoError(s.login(func(code string) {
-		status, body := s.http(http.MethodGet, "/cli/logins?code="+code, browser, nil)
-		x.Equal(http.StatusOK, status, body)
-		x.Contains(body, `"allow":["/loft.*/Get","/loft.*/List"`, "the page shows what it asks for: %s", body)
-		status, body = s.http(http.MethodPost, "/cli/logins/approve", browser, map[string]string{"code": code})
-		x.Equal(http.StatusNoContent, status, body)
-	}, "--allow", "read"))
-
-	out := run(t, cli.NewCmdAuth(), "whoami")
-	x.Contains(out, "allowed only: /loft.*/Get, /loft.*/List")
-	out = run(t, root(), "asset", "ls", "-o", "json")
-	x.NotContains(out, "error", "a read")
-	err := root().Run(context.Background(), []string{"asset", "add", `{"name": "x"}`})
-	x.ErrorContains(err, "PermissionDenied")
-	x.ErrorContains(err, "this credential is not for that", "though the owner may")
-
-	narrowed := s.terminal()
-	status, body := s.http(http.MethodGet, "/session", narrowed, nil)
-	x.Equal(http.StatusOK, status, body)
-	x.Contains(body, `"allow":[`)
-	err = root().Run(context.Background(), []string{"--reason", "몰래", "asset", "export"})
-	x.ErrorContains(err, "this credential is not for that", "no data out")
-
-	// Nor another terminal approved, which would be one that may do all of it.
-	other := s.login(func(code string) {
-		status, _ := s.http(http.MethodPost, "/cli/logins/approve", narrowed, map[string]string{"code": code})
-		x.Equal(http.StatusForbidden, status)
-		status, _ = s.http(http.MethodPost, "/cli/logins/deny", browser, map[string]string{"code": code})
-		x.Equal(http.StatusNoContent, status)
-	})
-	x.ErrorContains(other, "turned away")
-
-	// A pattern of one service is that service.
-	s.signIn("owner", "owner1234", "/loft.AssetService/*")
-	run(t, root(), "asset", "add", "-o", "json", `{"name": "노트북", "tag": "NB-1"}`)
-	err = root().Run(context.Background(), []string{"party", "add", `{"name": "김민수"}`})
-	x.ErrorContains(err, "this credential is not for that")
-
-	status, body = s.http(http.MethodPost, "/cli/logins", "", map[string]any{"secret": strings.Repeat("D", 43), "allow": []string{"loft.AssetService"}})
-	x.Equal(http.StatusBadRequest, status, "a pattern that is not one: %s", body)
-}
-
 // TestAWatchComesThroughTheBrowsersAddress: a server stream, which is what
 // `watch` holds open, over the same listener as everything else.
 func TestAWatchComesThroughTheBrowsersAddress(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 
 	id := func(out string) string {
 		var v struct{ Id string }
@@ -335,85 +223,6 @@ func TestAWatchComesThroughTheBrowsersAddress(t *testing.T) {
 	}
 	cancel()
 	<-done
-}
-
-// TestASignInNobodyApprovedIsNotOne.
-func TestASignInNobodyApprovedIsNotOne(t *testing.T) {
-	s := serve(t)
-	x := s.x
-	cookie := s.browser("owner", "owner1234")
-
-	t.Run("turned away", func(t *testing.T) {
-		err := s.login(func(code string) {
-			status, _ := s.http(http.MethodPost, "/cli/logins/deny", cookie, map[string]string{"code": code})
-			x.Equal(http.StatusNoContent, status)
-		})
-		x.ErrorContains(err, "turned away")
-		x.ErrorContains(cli.NewCmdAuth().Run(context.Background(), []string{"whoami"}), "no connection")
-	})
-
-	t.Run("approved by nobody signed in", func(t *testing.T) {
-		err := s.login(func(code string) {
-			status, _ := s.http(http.MethodPost, "/cli/logins/approve", "", map[string]string{"code": code})
-			x.Equal(http.StatusUnauthorized, status)
-			status, _ = s.http(http.MethodGet, "/cli/logins?code="+code, "", nil)
-			x.Equal(http.StatusUnauthorized, status, "what the page shows is for somebody signed in")
-			status, _ = s.http(http.MethodPost, "/cli/logins/deny", cookie, map[string]string{"code": code})
-			x.Equal(http.StatusNoContent, status)
-		})
-		x.Error(err)
-	})
-
-	t.Run("a form on another site", func(t *testing.T) {
-		req, err := http.NewRequest(http.MethodPost, s.url+"/cli/logins/approve", strings.NewReader("code=ABCD-EFGH"))
-		x.NoError(err)
-		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-		req.Header.Set("Cookie", cookie)
-		res, err := http.DefaultClient.Do(req)
-		x.NoError(err)
-		res.Body.Close()
-		x.Equal(http.StatusUnsupportedMediaType, res.StatusCode)
-	})
-
-	t.Run("too late", func(t *testing.T) {
-		err := s.login(func(code string) {
-			// Asked the length of its wait ago.
-			x.NoError(s.s.Ent.CliLogin.Update().Where(clilogin.Code(code)).
-				SetDateExpired(time.Now().Add(-time.Second)).Exec(context.Background()))
-			status, _ := s.http(http.MethodPost, "/cli/logins/approve", cookie, map[string]string{"code": code})
-			x.Equal(http.StatusNotFound, status, "an approval after it ran out")
-		})
-		x.ErrorContains(err, "nobody approved it in time")
-	})
-
-	t.Run("a secret made up twice", func(t *testing.T) {
-		secret := strings.Repeat("A", 43)
-		status, _ := s.http(http.MethodPost, "/cli/logins", "", map[string]string{"secret": secret})
-		x.Equal(http.StatusCreated, status)
-		status, _ = s.http(http.MethodPost, "/cli/logins", "", map[string]string{"secret": secret})
-		x.Equal(http.StatusConflict, status)
-	})
-
-	t.Run("asking about somebody else's", func(t *testing.T) {
-		status, body := s.http(http.MethodPost, "/cli/logins", "", map[string]string{"secret": strings.Repeat("B", 43)})
-		x.Equal(http.StatusCreated, status)
-		var v struct{ Id string }
-		x.NoError(json.Unmarshal([]byte(body), &v))
-		status, _ = s.http(http.MethodPost, "/cli/logins/"+v.Id+"/poll", "", map[string]string{"secret": strings.Repeat("C", 43)})
-		x.Equal(http.StatusNotFound, status)
-	})
-
-	t.Run("too many from one place", func(t *testing.T) {
-		seen := 0
-		for i := range 30 {
-			secret := strings.Repeat(string(rune('a'+i%26)), 42) + string(rune('A'+i/26))
-			status, _ := s.http(http.MethodPost, "/cli/logins", "", map[string]string{"secret": secret})
-			if status == http.StatusTooManyRequests {
-				seen++
-			}
-		}
-		x.Positive(seen)
-	})
 }
 
 // syncBuffer is a buffer a command writes to while a test reads it.

@@ -13,6 +13,7 @@ import (
 	"github.com/lesomnus/payday/auth/authsession"
 	"github.com/lesomnus/payday/frame"
 	"github.com/lesomnus/payday/pdid"
+	"github.com/lesomnus/roster/embedded"
 	"github.com/lesomnus/roster/rostertest"
 	"github.com/lesomnus/roster/rstr"
 	"github.com/lesomnus/z"
@@ -213,15 +214,16 @@ func TestMembersToTryThingsOnAreGivenOnePassword(t *testing.T) {
 }
 
 // external is a roster of its own on a TCP listener with the tenant acme, Loft
-// installed into it as docs/dev/identity.md installs it -- with the lists its
-// document comes to, since `rostertest` takes no document -- and the tenant's
+// installed into it as docs/dev/identity.md installs it, and the tenant's
 // own key for it (roster's docs/apps.md, shape C): what a roster operator stands
 // up.
 func external(t *testing.T) (e *rostertest.External, key string) {
 	t.Helper()
 	x := require.New(t)
 	ctx := t.Context()
-	e = rostertest.NewExternal(t, rostertest.App(identity.Agent), rostertest.Allow(identity.AllowMethods...), rostertest.Serves(identity.LoftMethods))
+	doc, err := embedded.ReadDocument("../deploy/roster/app.yaml")
+	x.NoError(err)
+	e = rostertest.NewExternal(t, rostertest.Document(doc))
 	k, err := e.Server.Ungated.ApiKey().Issue(ctx, rstr.ApiKeyIssueRequest_builder{
 		Holder: rstr.HolderRef_builder{Id: e.App.Bytes()}.Build(), Name: "loft", Methods: identity.AgentMethods,
 	}.Build())

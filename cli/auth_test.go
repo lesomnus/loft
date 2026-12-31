@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"log"
-	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -56,12 +55,12 @@ func fails(t *testing.T, k *xli.Command, args ...string) error {
 	return err
 }
 
-// TestAnOperatorKeepsWhereTheirKeyIs (D75): `loft auth login --operator` asks
-// the entry point who the key is before it keeps anything, and keeps where the
-// key is and never the key -- refused written out, and refused when the entry
-// point does not know it. Kept beside a person's, either is the one in use as
-// `loft auth switch` says, and says who it is; what is a person's is refused
-// on the operator's.
+// TestAnOperatorKeepsWhereTheirKeyIs (D75): `loft auth add --key` asks the entry
+// point who the key is before it keeps anything, and keeps where the key is and
+// never the key -- refused written out, and refused when the entry point does
+// not know it. Kept beside a person's, either is the one in use as
+// `loft auth switch` says; what is a person's is refused on the operator's, and
+// signing in and out are among it.
 func TestAnOperatorKeepsWhereTheirKeyIs(t *testing.T) {
 	s := serve(t)
 	x := s.x
@@ -70,61 +69,61 @@ func TestAnOperatorKeepsWhereTheirKeyIs(t *testing.T) {
 	conf := os.Getenv("LOFT_CLIENT_CONFIG")
 	t.Setenv("LOFT_TEST_NOBODYS_KEY", "nobody-holds-this-key-of-a-good-length")
 
-	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--operator", "--url", ep, "--key", operatorKey), "by reference")
-	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--operator", "--url", ep), "--key")
-	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--operator", "--url", ep, "--key", "file:"+file, "--allow", "read"), "--allow")
-	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--url", s.url, "--key", "file:"+file), "--operator")
-	err := fails(t, cli.NewCmdAuth(), "login", "--operator", "--url", ep, "--key", "env:LOFT_TEST_NOBODYS_KEY")
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "add", "--url", ep, "--key", operatorKey, "ops"), "by reference")
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "add", "app"), "which deployment")
+	err := fails(t, cli.NewCmdAuth(), "add", "--url", ep, "--key", "env:LOFT_TEST_NOBODYS_KEY", "ops")
 	x.Equal(codes.Unauthenticated, status.Code(err), "a key the entry point does not know")
 	_, err = os.Stat(conf)
 	x.ErrorIs(err, os.ErrNotExist, "nothing was kept")
 
-	out := run(t, cli.NewCmdAuth(), "login", "--operator", "--url", ep, "--key", "file:"+file, "--name", "ops")
-	x.Equal("signed in as alice, an operator, at "+ep+"\n", out)
-	b, err := os.ReadFile(conf)
-	x.NoError(err)
-	x.NotContains(string(b), operatorKey, "where the key is, and never the key")
+	out := run(t, cli.NewCmdAuth(), "add", "--url", ep, "--key", "file:"+file, "ops")
+	x.Equal("alice, an operator, at "+ep+"\nusing ops, operator at "+ep+"\n", out)
+	x.NotContains(clientFile(t), operatorKey, "where the key is, and never the key")
 	x.Equal(fmt.Sprintf("alice, an operator (%s), at %s\n", operator.Id("alice"), ep), run(t, cli.NewCmdAuth(), "whoami"))
 	x.Contains(run(t, root(), "call", "loft.OperatorTrailService.Owed"), "{", "the operator's own methods, as the operator")
 
 	// A person's beside it, the one in use once it is signed in.
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	person := strings.TrimPrefix(s.url, "http://")
 	x.Equal(fmt.Sprintf("* %s\tperson\t%s\n  ops\toperator\t%s\n", person, s.url, ep), run(t, cli.NewCmdAuth(), "list"))
-	x.Contains(run(t, cli.NewCmdAuth(), "whoami"), "owner")
-	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--operator", "--url", ep, "--key", "file:"+file, "--name", person), "another kind")
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "whoami"), "`loft auth status`")
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "add", "--url", ep, "--key", "file:"+file, person), "is a connection already")
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "add", "--url", s.url, "ops"), "is a connection already")
 
 	x.Equal("using ops, operator at "+ep+"\n", run(t, cli.NewCmdAuth(), "switch", "ops"))
 	x.Contains(run(t, cli.NewCmdAuth(), "whoami"), "alice, an operator")
 	x.ErrorContains(fails(t, cli.NewCmdAuth(), "switch", "nowhere"), `no connection "nowhere"`)
 
 	// What is a person's has no operator's to be: an assistant speaking as
-	// them.
+	// them, and signing in and out.
 	x.Contains(s.assistant().refused("whoami", nil), "this is an operator's connection")
+	for _, v := range []string{"status", "logout"} {
+		x.ErrorContains(fails(t, cli.NewCmdAuth(), v), "this is an operator's connection", v)
+	}
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--device"), "an operator's")
 
 	// The key is read where it is, each call: one moved is none.
 	x.NoError(os.Rename(file, file+".moved"))
 	x.ErrorContains(fails(t, cli.NewCmdAuth(), "whoami"), "the operator's key")
 	x.NoError(os.Rename(file+".moved", file))
 
-	// Signed in again, with no address: the connection in use's, by its name.
-	x.Equal("signed in as alice, an operator, at "+ep+"\n", run(t, cli.NewCmdAuth(), "login", "--operator", "--key", "file:"+file))
-	x.Equal(fmt.Sprintf("  %s\tperson\t%s\n* ops\toperator\t%s\n", person, s.url, ep), run(t, cli.NewCmdAuth(), "list"))
-
 	// Forgotten: the key is the deployment's (`admin.keys`), and only the
-	// connection goes.
-	x.Equal("signed out of ops\n", run(t, cli.NewCmdAuth(), "logout"))
+	// connection goes. A person's is signed out before it is, or its sign-in
+	// would be left good with nothing that names it.
+	x.Equal("forgot ops\n", run(t, cli.NewCmdAuth(), "remove", "ops"))
 	x.Equal(fmt.Sprintf("  %s\tperson\t%s\n", person, s.url), run(t, cli.NewCmdAuth(), "list"))
 	x.ErrorContains(fails(t, cli.NewCmdAuth(), "whoami"), "no connection")
-	x.Contains(run(t, cli.NewCmdAuth(), "logout", person), "signed out of "+person)
-	x.Equal("none: `loft auth login`\n", run(t, cli.NewCmdAuth(), "list"))
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "remove", person), "is signed in")
+	x.Equal("signed out\n", run(t, root(), "--connection", person, "auth", "logout"))
+	x.Equal("forgot "+person+"\n", run(t, cli.NewCmdAuth(), "remove", person))
+	x.Equal("none: `loft auth login --url https://loft.example`\n", run(t, cli.NewCmdAuth(), "list"))
 }
 
 // TestATerminalIsToldTheDeploymentsCa: an address whose certificate a CA of
 // the deployment's own signed (`server.tls`) is one the system does not know,
 // and is refused until the terminal is told the CA (`loft auth login --ca`).
-// The connection keeps where it is, so the sign-in, a plain call and an RPC
-// after it all believe it, and signing in again with no address does too.
+// The connection keeps where it is, so the sign-in and an RPC after it believe
+// it, and signing in again with no address does too.
 func TestATerminalIsToldTheDeploymentsCa(t *testing.T) {
 	s := serve(t)
 	x := s.x
@@ -139,25 +138,23 @@ func TestATerminalIsToldTheDeploymentsCa(t *testing.T) {
 	empty := filepath.Join(dir, "empty.pem")
 	x.NoError(os.WriteFile(empty, []byte("no certificate\n"), 0o600))
 
-	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--url", srv.URL, "--no-browser"), "certificate")
-	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--url", srv.URL, "--no-browser", "--ca", filepath.Join(dir, "none.pem")), "the connection's CA")
-	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--url", srv.URL, "--no-browser", "--ca", empty), "holds no certificate")
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--url", srv.URL, "--device"), "certificate")
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--url", srv.URL, "--device", "--ca", filepath.Join(dir, "none.pem")), "the connection's CA")
+	x.ErrorContains(fails(t, cli.NewCmdAuth(), "login", "--url", srv.URL, "--device", "--ca", empty), "holds no certificate")
+	_, err := os.Stat(os.Getenv("LOFT_CLIENT_CONFIG"))
+	x.ErrorIs(err, os.ErrNotExist, "a sign-in that failed keeps no connection")
 
-	cookie := s.browser("owner", "owner1234")
+	s.is.SignInAs(s.who("owner").String())
 	login := func(args ...string) {
-		k := cli.NewCmdAuth()
-		k.Writer = io.Discard
-		done := make(chan error, 1)
-		go func() { done <- k.Run(t.Context(), append([]string{"login", "--no-browser"}, args...)) }()
-		code, body := s.http(http.MethodPost, "/cli/logins/approve", cookie, map[string]string{"code": s.waiting()})
-		x.Equal(http.StatusNoContent, code, body)
-		x.NoError(<-done)
+		s.is.ApproveAfter(1)
+		_, errs, err := ranAs(t, cli.NewCmdAuth(), append([]string{"login", "--device"}, args...)...)
+		x.NoError(err, errs)
 	}
 	// Named from where the terminal is, and read from anywhere after.
 	t.Chdir(dir)
 	login("--url", srv.URL, "--ca", "ca.pem")
 	t.Chdir(t.TempDir())
-	x.Contains(run(t, cli.NewCmdAuth(), "whoami"), "owner")
+	x.Contains(run(t, cli.NewCmdAuth(), "status"), "owner")
 	x.Contains(run(t, root(), "call", "loft.PartyService.Me"), "owner")
 	var me struct{ Login string }
 	s.assistant().call("whoami", nil, &me)
@@ -180,9 +177,9 @@ func TestACommandIsToldItsConnection(t *testing.T) {
 	x.Contains(run(t, root(), "--url", ep, "--key", "file:"+file, "auth", "whoami"), "alice, an operator")
 	_, err := os.Stat(conf)
 	x.ErrorIs(err, os.ErrNotExist, "a connection for the command alone is kept nowhere")
-	x.ErrorContains(fails(t, root(), "--url", ep, "--key", "file:"+file, "auth", "logout"), "nothing to forget")
+	x.ErrorContains(fails(t, root(), "--url", ep, "--key", "file:"+file, "auth", "logout"), "this is an operator's connection")
 	x.ErrorContains(fails(t, root(), "--url", ep, "--key", operatorKey, "auth", "whoami"), "by reference")
-	x.ErrorContains(fails(t, root(), "--url", ep, "auth", "whoami"), "give --key too")
+	x.ErrorContains(fails(t, root(), "--url", ep, "auth", "whoami"), "names nobody")
 	x.ErrorContains(fails(t, root(), "auth", "whoami"), "no connection")
 
 	x.NoError(os.WriteFile(conf, []byte(`not a file this reads`), 0o600))
@@ -194,11 +191,11 @@ func TestACommandIsToldItsConnection(t *testing.T) {
 	t.Setenv("LOFT_ADMIN_KEY", "file:"+file)
 	x.Contains(run(t, root(), "auth", "whoami"), "alice, an operator", "the environment's")
 
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	person := strings.TrimPrefix(s.url, "http://")
 	x.Contains(run(t, root(), "auth", "whoami"), "alice, an operator", "the environment's over the one in use")
 	t.Setenv("LOFT_ADMIN_KEY", "")
-	x.Contains(run(t, root(), "auth", "whoami"), "owner", "the one in use")
+	x.Contains(run(t, root(), "auth", "status"), "owner", "the one in use")
 
 	t.Setenv("LOFT_CONNECTION", person)
 	x.Contains(run(t, root(), "--key", "file:"+file, "auth", "whoami"), "alice, an operator", "the command line's over the environment's")
@@ -208,7 +205,7 @@ func TestACommandIsToldItsConnection(t *testing.T) {
 	t.Setenv("LOFT_ADMIN_KEY", "")
 	t.Setenv("LOFT_CONNECTION", "nowhere")
 	x.ErrorContains(fails(t, root(), "auth", "whoami"), `LOFT_CONNECTION: no connection "nowhere"`)
-	x.Contains(run(t, root(), "--connection", person, "auth", "whoami"), "owner")
+	x.Contains(run(t, root(), "--connection", person, "auth", "status"), "owner")
 }
 
 // TestACallOfTheOtherKindSaysWhichConnectionItWants (design 9.16): the
@@ -224,7 +221,7 @@ func TestACallOfTheOtherKindSaysWhichConnectionItWants(t *testing.T) {
 	ep := s.entryPoint()
 	file := keyFile(t)
 
-	s.signIn("kim", "kim-password")
+	s.signIn("kim")
 	err := fails(t, root(), "call", "loft.OperatorTrailService.Owed")
 	x.Equal(codes.Unimplemented, status.Code(err))
 	x.ErrorContains(err, "/loft.OperatorTrailService/Owed is the operator's, and this is a person's connection: use an operator's (--key")
@@ -258,7 +255,7 @@ func TestACallOfTheOtherKindSaysWhichConnectionItWants(t *testing.T) {
 func TestAReasonIsKeptOnWhatACommandWrites(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	lines := func() int {
 		n, err := s.s.Ent.Audit.Query().Count(t.Context())
 		x.NoError(err)

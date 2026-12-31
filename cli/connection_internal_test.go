@@ -40,7 +40,7 @@ func TestAConnectionIsChosenByTheCommandLineThenTheEnvironmentThenTheFile(t *tes
 	cs := &connections{
 		Current: "app",
 		Connections: map[string]*Connection{
-			"app": {Kind: Person, Url: "https://loft.example", Cookie: "c", Key: "session"},
+			"app": {Kind: Person, Url: "https://loft.example"},
 			"ops": {Kind: Operator, Url: "http://loft-admin:8081", Key: "file:/run/secrets/k"},
 		},
 	}
@@ -74,6 +74,12 @@ func TestAConnectionIsChosenByTheCommandLineThenTheEnvironmentThenTheFile(t *tes
 	c, err = cs.choose(Choice{}, envOf(map[string]string{"LOFT_CONNECTION": "ops"}))
 	x.NoError(err)
 	x.Equal("ops", c.Name)
+	c, err = cs.choose(Choice{Url: "https://other.example/"}, envOf(map[string]string{"LOFT_TOKEN": "t"}))
+	x.NoError(err)
+	x.Equal(chosen{Connection: &Connection{Kind: Person, Url: "https://other.example"}}, c, "a script's, as whoever its token is")
+	c, err = cs.choose(Choice{Url: "http://e:8081"}, envOf(map[string]string{"LOFT_TOKEN": "t", "LOFT_ADMIN_KEY": "env:K"}))
+	x.NoError(err)
+	x.Equal(Operator, c.Kind, "an operator's key says whose --url is")
 
 	for _, v := range []struct {
 		flags Choice
@@ -82,7 +88,8 @@ func TestAConnectionIsChosenByTheCommandLineThenTheEnvironmentThenTheFile(t *tes
 	}{
 		{Choice{Name: "ops", Key: "env:K"}, nil, "not both"},
 		{Choice{}, map[string]string{"LOFT_CONNECTION": "ops", "LOFT_ADMIN_KEY": "env:K"}, "not both"},
-		{Choice{Url: "http://e:8081"}, nil, "give --key too"},
+		{Choice{Url: "http://e:8081"}, nil, "names nobody"},
+		{Choice{Url: "http://e:8081", Name: "ops"}, nil, "not both"},
 		{Choice{Name: "nowhere"}, nil, `no connection "nowhere"`},
 		{Choice{}, map[string]string{"LOFT_CONNECTION": "nowhere"}, `no connection "nowhere"`},
 		{Choice{Key: "the-key-itself-of-a-good-length"}, nil, "by reference"},
@@ -149,34 +156,66 @@ func TestAKeyIsNamedAndNeverKept(t *testing.T) {
 	x.Equal(cs, got)
 }
 
-// TestAConnectionSaysWhoItIs: a person's carries their session, and an
-// operator's their key. Neither names a workspace: a deployment serves one
+// TestASessionKeptBeforeIsNoCredential: a terminal signed in before D97 held a
+// session in the file. The connection is still one, with nobody signed in on
+// it, and the session is out of the file when it is next written.
+func TestASessionKeptBeforeIsNoCredential(t *testing.T) {
+	x := require.New(t)
+	path := filepath.Join(t.TempDir(), "client.json")
+	t.Setenv("LOFT_CLIENT_CONFIG", path)
+	t.Setenv("LOFT_TOKEN", "")
+	x.NoError(os.WriteFile(path, []byte(`{"current":"app","connections":{"app":{"kind":"person","url":"https://loft.example","cookie":"loft_session","key":"the-old-session"}}}`), 0o600))
+
+	cs, err := loadConnections()
+	x.NoError(err)
+	c, err := cs.choose(Choice{}, envOf(nil))
+	x.NoError(err)
+	conn, err := c.dial()
+	x.NoError(err)
+	err = conn.Invoke(t.Context(), app.PartyService_Me_FullMethodName, &app.PartyMeRequest{}, &app.PartyMeResponse{})
+	x.Equal(errNoLogin, err, "nothing was sent")
+	x.NoError(cs.save())
+	b, err := os.ReadFile(path)
+	x.NoError(err)
+	x.NotContains(string(b), "the-old-session")
+}
+
+// TestAConnectionSaysWhoItIs: a person's carries their credential, and an
+// operator's their key, and a person's is sent nowhere in the clear. Neither names a workspace: a deployment serves one
 // (D85).
 func TestAConnectionSaysWhoItIs(t *testing.T) {
 	x := require.New(t)
 	t.Setenv("LOFT_TEST_OPERATOR_KEY", "a-key-of-a-good-length")
 
-	p := &Connection{Kind: Person, Url: "https://loft.example/", Cookie: "loft_session", Key: "session-key"}
+	t.Setenv("LOFT_CLIENT_CONFIG", filepath.Join(t.TempDir(), "client.json"))
+	t.Setenv("LOFT_TOKEN", "a-persons-token")
+
+	p := chosen{Name: "app", Connection: &Connection{Kind: Person, Url: "https://loft.example/"}}
 	c, err := p.dial()
 	x.NoError(err)
 	x.Equal("https://loft.example", c.base)
-	x.Equal("loft_session=session-key", c.header.Get("Cookie"))
-	x.Empty(c.header.Get("Authorization"))
+	req, err := c.request(t.Context(), app.PartyService_Me_FullMethodName, "application/proto", nil)
+	x.NoError(err)
+	x.Equal("Bearer a-persons-token", req.Header.Get("Authorization"))
+	p = chosen{Connection: &Connection{Kind: Person, Url: "http://loft.example"}}
+	_, err = p.dial()
+	x.ErrorContains(err, "a person's address is https")
 
-	o := &Connection{Kind: Operator, Url: "http://127.0.0.1:8081", Key: "env:LOFT_TEST_OPERATOR_KEY"}
+	o := chosen{Connection: &Connection{Kind: Operator, Url: "http://127.0.0.1:8081", Key: "env:LOFT_TEST_OPERATOR_KEY"}}
 	c, err = o.dial()
 	x.NoError(err)
 	x.Equal("Bearer a-key-of-a-good-length", c.header.Get("Authorization"))
-	x.Empty(c.header.Get("Cookie"))
 }
 
-// TestCallsThatBelieveOneCaShareAConnection: a sign-in that polls and an
+// TestCallsThatBelieveOneCaShareAConnection: a sign-in that waits and an
 // assistant that calls for as long as it is open ask over the TCP connection
 // they have, as those of an address the system knows do, and not over one
 // more each time. What is shared is what the CA's file holds and not where it
 // is: once another CA is written there, the one before is believed no longer.
 func TestCallsThatBelieveOneCaShareAConnection(t *testing.T) {
 	x := require.New(t)
+	t.Setenv("LOFT_CLIENT_CONFIG", filepath.Join(t.TempDir(), "client.json"))
+	t.Setenv("LOFT_TOKEN", "a-persons-token")
 	var accepted atomic.Int32
 	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	srv.Config.ErrorLog = log.New(io.Discard, "", 0)
@@ -202,10 +241,16 @@ func TestCallsThatBelieveOneCaShareAConnection(t *testing.T) {
 	write := func(der []byte) {
 		x.NoError(os.WriteFile(ca, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der}), 0o600))
 	}
-	c := &Connection{Kind: Person, Url: srv.URL, Ca: ca, Cookie: "c", Key: "session"}
+	c := chosen{Name: "app", Connection: &Connection{Kind: Person, Url: srv.URL, Ca: ca}}
 	poll := func() error {
-		_, err := c.do(t.Context(), http.MethodGet, "/", nil, nil)
-		return err
+		// As roster's sign-in asks: with the connection's client.
+		client, err := c.client()
+		x.NoError(err)
+		res, err := client.Get(srv.URL)
+		if err != nil {
+			return err
+		}
+		return res.Body.Close()
 	}
 	call := func() error {
 		conn, err := c.dial()

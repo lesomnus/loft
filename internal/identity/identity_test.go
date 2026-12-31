@@ -31,6 +31,7 @@ import (
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/payday/pdtest"
 	"github.com/lesomnus/payday/spin"
+	"github.com/lesomnus/roster/relying"
 	"github.com/lesomnus/roster/rostertest"
 	"github.com/lesomnus/roster/rstr"
 	"github.com/lesomnus/roster/server/keys"
@@ -556,7 +557,22 @@ func TestAKeyFromATerminalIsItsPersonOnEitherRoster(t *testing.T) {
 			x.ErrorIs(err, auth.ErrUnknownToken)
 			_, err = h.Handle(ctx)
 			x.ErrorIs(err, auth.ErrNoCredential, "no bearer is the next handler's")
-			good := key(true)
+
+			// Signed out everywhere, a terminal is too, once what roster said of
+			// the key is no longer kept; a script's key is not signed in.
+			good, scripts := key(true), key(false, get)
+			now := time.Now()
+			r.s.now = func() time.Time { return now }
+			_, err = read(good)
+			x.NoError(err)
+			r.invalidate(t)
+			now = now.Add(relying.KeyTtl)
+			_, err = read(good)
+			x.ErrorIs(err, auth.ErrUnknownToken)
+			_, err = read(scripts)
+			x.NoError(err)
+
+			good = key(true)
 			_, err = read(good)
 			x.NoError(err)
 			r.suspend(t)

@@ -31,7 +31,6 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	app "github.com/lesomnus/loft"
-	"github.com/lesomnus/loft/cli"
 	"github.com/lesomnus/loft/cmd"
 	"github.com/lesomnus/loft/internal/ent/migrate"
 	"github.com/lesomnus/loft/server/clilogin"
@@ -293,11 +292,6 @@ func TestNoOtherDoorTakesAPassword(t *testing.T) {
 	as := metadata.AppendToOutgoingContext(ctx, "cookie", started.Cookie+"="+key)
 	_, err = app.NewPartyServiceClient(w.conn).Me(as, &app.PartyMeRequest{})
 	x.Equal(codes.Unauthenticated, status.Code(err), "a terminal nobody approved")
-	login := cli.NewCmdAuth().Commands.Get("login")
-	x.NotNil(login)
-	for _, f := range login.Flags {
-		x.NotContains(strings.ToLower(f.Info().Name), "pass", "`loft auth login` takes a password")
-	}
 
 	// What carries a password, of every call this app serves: none -- who
 	// signs in and how is roster's (D87). The operator's, at the entry point

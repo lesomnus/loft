@@ -29,6 +29,7 @@ func Elsewhere(t testing.TB, c cmd.Config, alias, login string, demo bool) pdid.
 	c.Auth.Roster.Db.Driver, c.Auth.Roster.Db.Dsn = pdtest.DB(t)
 	c.Auth.Sso.Issuer = ""
 	c.Auth.SsoOnly = false
+	c.Auth.Terminal = cmd.TerminalConfig{}
 	s, err := cmd.Build(ctx, c)
 	x.NoError(err)
 	defer s.Close()
