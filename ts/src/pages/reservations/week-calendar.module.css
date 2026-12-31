@@ -97,6 +97,7 @@
 }
 .booking.booking {
 	position: absolute;
+	min-height: 22px;
 }
 .booking:hover {
 	background: color-mix(in srgb, var(--tone) 32%, var(--ui-section-background));
@@ -111,8 +112,10 @@
 .booking > span:first-child {
 	font-weight: 600;
 }
-/* A lane is too narrow for a name on one line. */
+/* A lane is too narrow for a name on one line: it has all of them, and the rest is said over it. */
 .booking[data-beside] > span:first-child {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
 	overflow-wrap: anywhere;
 	white-space: normal;
 }

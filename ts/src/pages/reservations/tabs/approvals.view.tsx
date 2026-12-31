@@ -54,26 +54,22 @@ export default function ApprovalsView(props: ApprovalsViewProps): ReactNode {
 						truncate={false}
 						title={r.name}
 						description={
-							<Stack gap="sm">
-								<Text>{[r.when, r.what, r.who].filter(Boolean).join(' · ')}</Text>
-								{(r.notes.length > 0 || r.unusable !== undefined || narrow) && (
-									<Stack gap="sm">
-										<NotesView notes={r.notes} />
-										{r.unusable !== undefined && (
-											<Alert tone="danger" role="note">
-												{r.unusable}
-											</Alert>
-										)}
-										{narrow && (
-											<Stack direction="row" gap="sm">
-												{decide(r)}
-											</Stack>
-										)}
-									</Stack>
-								)}
+							// The buttons are in here and no `actions`, which stand in the middle of however much is said.
+							<Stack direction={narrow ? 'column' : 'row'} gap={narrow ? 'sm' : 'lg'} align={narrow ? 'stretch' : 'start'}>
+								<Stack gap="sm" grow={1} minWidth={0}>
+									<Text>{[r.when, r.what, r.who].filter(Boolean).join(' · ')}</Text>
+									<NotesView notes={r.notes} />
+									{r.unusable !== undefined && (
+										<Alert tone="danger" role="note">
+											{r.unusable}
+										</Alert>
+									)}
+								</Stack>
+								<Stack direction="row" gap="sm" shrink={0}>
+									{decide(r)}
+								</Stack>
 							</Stack>
 						}
-						actions={!narrow && decide(r)}
 					/>
 				))}
 			</List>

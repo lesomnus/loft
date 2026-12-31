@@ -75,7 +75,8 @@ function Week(props: WeekCalendarProps): ReactNode {
 			first = Math.min(first, Math.floor(b.from / 60))
 			last = Math.max(last, Math.ceil(b.to / 60))
 		}
-	const widths = days.map((d) => Math.max(104, 80 * across(d.bookings)))
+	// The same for every day, as wide as the busiest needs: a week is read by its columns.
+	const width = Math.max(104, 44 * Math.max(...days.map((d) => across(d.bookings))))
 	const hours = Array.from({ length: last - first }, (_, i) => first + i)
 	const stop = { day: at.day, hour: Math.min(Math.max(at.hour, first), last - 1) }
 
@@ -94,7 +95,7 @@ function Week(props: WeekCalendarProps): ReactNode {
 
 	return (
 		<div className={styles.frame} ref={box}>
-			<div className={styles.week} style={{ gridTemplateColumns: `48px ${widths.map((w) => `minmax(${w}px, 1fr)`).join(' ')}`, minWidth: 48 + widths.reduce((a, w) => a + w, 0) }}>
+			<div className={styles.week} style={{ gridTemplateColumns: `48px repeat(${days.length}, minmax(${width}px, 1fr))`, minWidth: 48 + days.length * width }}>
 				<div className={styles.hours} aria-hidden="true">
 					{hours.map((h) => (
 						<div key={h}>{h}:00</div>
@@ -137,6 +138,10 @@ function Week(props: WeekCalendarProps): ReactNode {
 							{lanes(d.bookings).map(({ booking: b, lane, of }) => {
 								const p = place(b)
 								const state = b.look === 'mine' || b.look === 'others' ? undefined : b.state.word
+								const [name, ...rest] = [b.name, b.wrong, b.time, state, b.what, b.who].filter((v) => v !== undefined && v !== '')
+								const all = [name, ...rest].join(' ')
+								// Whole lines or none: what there is no room for is said over it, and when it is opened.
+								const lines = p === undefined ? 0 : Math.max(1, Math.floor((Number(p.height) * 44 - 6) / 15.6))
 								return (
 									p !== undefined && (
 										<button
@@ -148,10 +153,13 @@ function Week(props: WeekCalendarProps): ReactNode {
 											data-beside={of > 1 || undefined}
 											data-wrong={b.wrong !== undefined || undefined}
 											aria-haspopup="dialog"
+											aria-label={all}
+											title={all}
 											style={{ ...hung(p), left: `calc(100% * ${lane / of} + 2px)`, width: `calc(100% / ${of} - 4px)` }}
 											onClick={() => props.onOpen(b.id)}
 										>
-											{[b.name, b.wrong, b.time, state, b.what, b.who].map((v, k) => v !== undefined && v !== '' && <span key={k}>{v} </span>)}
+											<span style={of > 1 ? { WebkitLineClamp: lines } : undefined}>{name}</span>
+											{of === 1 && rest.slice(0, lines - 1).map((v, k) => <span key={k}>{v}</span>)}
 										</button>
 									)
 								)
@@ -191,60 +199,93 @@ function across(bookings: CalendarBooking[]): number {
 	return Math.max(1, ...lanes(bookings).map((v) => v.of))
 }
 
+/** What is in a day, in order: what is booked, and what else takes it but for the hours nobody books in. */
+function rowsOf(d: CalendarDay): (CalendarBooking | CalendarBusy)[] {
+	return [...d.bookings, ...d.busy.filter((b) => b.kind !== 'closed')].sort((a, b) => a.from - b.from)
+}
+
 function Days(props: WeekCalendarProps): ReactNode {
+	const { days } = props
+	const [before, setBefore] = useState(false)
+	// From today on, in the week that has it: what is over is asked for.
+	const today = days.findIndex((d) => d.today)
+	const past = today < 0 ? 0 : days.slice(0, today).filter((d) => rowsOf(d).length > 0).length
+	const drawn = before || today < 0 ? days : days.slice(today)
+	// Days with nothing in them, a line each and together, between those with something.
+	const runs: CalendarDay[][] = []
+	for (const d of drawn) {
+		const last = runs.at(-1)
+		if (last !== undefined && rowsOf(d).length === 0 && rowsOf(last[0]).length === 0) last.push(d)
+		else runs.push([d])
+	}
+	const closedOf = (d: CalendarDay) => {
+		const closed = d.busy.filter((b) => b.kind === 'closed')
+		return closed.length === 0 ? undefined : `${closed[0].text} ${closed.map((b) => b.time).join(', ')}`
+	}
+	const title = (d: CalendarDay) => (
+		<>
+			{d.name} {d.today && <Badge tone="info">오늘</Badge>}
+		</>
+	)
+	const book = (d: CalendarDay) => (
+		<Button aria-label={`${d.name}에 예약`} onClick={() => props.onSlot(d.key)}>
+			예약
+		</Button>
+	)
+
 	return (
 		<div className={styles.days}>
-			{props.days.map((d) => {
-				const closed = d.busy.filter((b) => b.kind === 'closed')
-				const rows = [...d.bookings, ...d.busy.filter((b) => b.kind !== 'closed')].sort((a, b) => a.from - b.from)
-				return (
-					<Section key={d.key} aria-label={d.name}>
-						<SectionHeading
-							title={
-								<>
-									{d.name} {d.today && <Badge tone="info">오늘</Badge>}
-								</>
-							}
-							actions={
-								<Button aria-label={`${d.name}에 예약`} onClick={() => props.onSlot(d.key)}>
-									예약
-								</Button>
-							}
-						/>
-						{closed.length > 0 && (
-							<Text as="p" variant="caption">
-								{closed[0].text} {closed.map((b) => b.time).join(', ')}
-							</Text>
-						)}
-						{rows.length === 0 && (
-							<Text as="p" color="muted">
-								예약이 없습니다.
-							</Text>
-						)}
-						<List dividers>
-							{rows.map((b, i) =>
-								'id' in b ? (
-									<ListItem
-										key={b.id}
-										onClick={() => props.onOpen(b.id)}
-										truncate={false}
-										title={b.name}
-										description={[b.time, b.what, b.who].filter(Boolean).join(' · ')}
-										trailing={
-											<>
-												<Badge tone={b.state.tone}>{b.state.word}</Badge>
-												{b.wrong !== undefined && <Badge tone="warning">{b.wrong}</Badge>}
-											</>
-										}
-									/>
-								) : (
-									<ListItem key={`busy-${i}`} truncate={false} title={<Text color="muted">{b.text}</Text>} description={b.time} />
-								),
-							)}
+			{past > 0 && !before && (
+				<Button variant="outline" onClick={() => setBefore(true)}>
+					지난 예약이 있는 {past}일 보기
+				</Button>
+			)}
+			{runs.map((run) =>
+				rowsOf(run[0]).length === 0 ? (
+					<Section key={run[0].key} aria-label="예약이 없는 날">
+						<List dividers size="compact">
+							{run.map((d) => (
+								<ListItem key={d.key} title={title(d)} description={closedOf(d)} trailing={<Text variant="caption">예약 없음</Text>} actions={book(d)} />
+							))}
 						</List>
 					</Section>
-				)
-			})}
+				) : (
+					run.map((d) => {
+						const closed = closedOf(d)
+						return (
+							<Section key={d.key} aria-label={d.name}>
+								<SectionHeading title={title(d)} actions={book(d)} />
+								{closed !== undefined && (
+									<Text as="p" variant="caption">
+										{closed}
+									</Text>
+								)}
+								<List dividers>
+									{rowsOf(d).map((b, i) =>
+										'id' in b ? (
+											<ListItem
+												key={b.id}
+												onClick={() => props.onOpen(b.id)}
+												truncate={false}
+												title={b.name}
+												description={[b.time, b.what, b.who].filter(Boolean).join(' · ')}
+												trailing={
+													<>
+														<Badge tone={b.state.tone}>{b.state.word}</Badge>
+														{b.wrong !== undefined && <Badge tone="warning">{b.wrong}</Badge>}
+													</>
+												}
+											/>
+										) : (
+											<ListItem key={`busy-${i}`} truncate={false} title={<Text color="muted">{b.text}</Text>} description={b.time} />
+										),
+									)}
+								</List>
+							</Section>
+						)
+					})
+				),
+			)}
 		</div>
 	)
 }

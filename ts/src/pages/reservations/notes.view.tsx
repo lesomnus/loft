@@ -6,7 +6,7 @@
  * @module
  */
 
-import { Alert, ButtonAnchor, List, ListItem, Stack, Text } from '@lesomnus/nox'
+import { Alert, LinkButton, List, ListItem, Stack, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
 export type Note = {
@@ -34,9 +34,9 @@ export default function NotesView(props: NotesViewProps): ReactNode {
 									title={v.text}
 									actions={
 										v.href !== undefined && (
-											<ButtonAnchor size="compact" href={v.href}>
+											<LinkButton variant="text" href={v.href}>
 												건넨 기록
-											</ButtonAnchor>
+											</LinkButton>
 										)
 									}
 								/>
