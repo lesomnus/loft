@@ -118,13 +118,6 @@ function span(d: Days): { dateFrom?: Timestamp; dateTo?: Timestamp } {
 	return { dateFrom: ts(first), dateTo: ts(shift(last, 1)) }
 }
 
-/** What a period was read as, for a person; nothing where there is nothing in it. */
-function said(d: { dateFrom?: Timestamp; dateTo?: Timestamp; rows: unknown[] } | undefined): string | undefined {
-	if (d?.dateFrom === undefined || d.dateTo === undefined || d.rows.length === 0) return undefined
-	const last = new Date(Number(d.dateTo.seconds) * 1000 - 1)
-	return `${fmt(d.dateFrom, 'date')} ~ ${fmt(last, 'date')}`
-}
-
 function n(v: bigint | number): string {
 	return Number(v).toLocaleString('ko-KR')
 }
@@ -151,7 +144,8 @@ function Census(): ReactNode {
 	return (
 		<ReportView
 			title="자산 현황"
-			about="지금 등록된 자산을 상태별로 셉니다. 위치별은 무엇 안에 있든 그것이 있는 가장 가까운 공간에 셉니다(컴퓨터에 장착한 부품은 그 컴퓨터가 있는 방)."
+			about="지금 등록된 자산을 상태별로 셉니다."
+			detail="위치별은 무엇 안에 있든 그것이 있는 가장 가까운 공간에 셉니다(컴퓨터에 장착한 부품은 그 컴퓨터가 있는 방)."
 			onDownload={() => void save(() => raw.asset.exportCensus({ by, kind }))}
 			filters={[
 				{
@@ -201,7 +195,8 @@ function Loans(): ReactNode {
 		<>
 			<ReportView
 				title="대여 현황"
-				about="지금 나가 있는 것 하나하나와 가진 사람, 반납 기한이 지났는지입니다. 연체는 워크스페이스의 날짜로 셉니다."
+				about="지금 나가 있는 것 하나하나와 가진 사람, 반납 기한이 지났는지입니다."
+				detail="연체는 워크스페이스의 날짜로 셉니다."
 				onDownload={() => setAsking(true)}
 				filters={[
 					{ label: '구분', value: kind, options: [{ value: '', label: '지급·대여 모두' }, ...optionsOf(custodyKindWord)], onChoose: narrow(setKind) },
@@ -292,10 +287,10 @@ function Bookings(): ReactNode {
 	return (
 		<ReportView
 			title="예약 이용률"
-			about="기간 안에 시작한 예약 가운데 시간을 약속받은 것(확정·이용 중·완료·노쇼)을 셉니다. 이용 시간은 체크인이나 수령부터 반납이나 끝낸 때까지입니다. 풀은 수량만큼 곱합니다. 예약 없이 나감은 같은 기간에 예약 없이 지급·대여한 것과 건넨 때부터 반납까지(나가 있으면 지금까지)의 시간이고, 예약의 숫자에는 넣지 않습니다."
+			about="기간 안에 시작한 예약이 얼마나 쓰였는지입니다."
+			detail="시간을 약속받은 예약(확정·이용 중·완료·노쇼)만 셉니다. 이용 시간은 체크인이나 수령부터 반납이나 끝낸 때까지입니다. 풀은 수량만큼 곱합니다. 예약 없이 나감은 같은 기간에 예약 없이 지급·대여한 것과 건넨 때부터 반납까지(나가 있으면 지금까지)의 시간이고, 예약의 숫자에는 넣지 않습니다."
 			onDownload={() => void save(() => raw.bookable.exportUsage(span(days)))}
 			period={{ days, onDays: setDays, quick: quick() }}
-			summary={said(d.data)}
 			{...stateOf(q, d, '예약할 수 있는 자원이 없습니다.')}
 		>
 			{d.data !== undefined && d.data.rows.length > 0 && (
@@ -324,10 +319,10 @@ function Counts(): ReactNode {
 	return (
 		<ReportView
 			title="실사 결과"
-			about="기간 안에 시작한 실사마다 무엇을 찾았는지와, 차이(위치 다름·미발견·미등록)를 어떻게 처리했는지입니다. 분실 처리가 손실입니다."
+			about="기간 안에 시작한 실사마다 무엇을 찾았고 어떻게 처리했는지입니다."
+			detail="위치 다름·미발견·미등록이 차이이고, 그 뒤의 숫자는 차이를 어떻게 처리했는지입니다. 분실 처리가 손실입니다."
 			onDownload={() => void save(() => raw.count.exportResults(span(days)))}
 			period={{ days, onDays: setDays, quick: [...quick(), { label: '지난 1년', days: lastYear() }] }}
-			summary={said(d.data)}
 			{...stateOf(q, d, '이 기간에 시작한 실사가 없습니다.')}
 		>
 			{d.data !== undefined && d.data.rows.length > 0 && (
@@ -365,10 +360,10 @@ function Flow(): ReactNode {
 	return (
 		<ReportView
 			title="재고 소모"
-			about="재고마다 기간 처음과 끝의 수량, 그 사이에 들어오고 나간 것입니다. 단위가 재고마다 다르므로 재고끼리 더하지 않습니다."
+			about="재고마다 기간 처음과 끝의 수량, 그 사이에 들어오고 나간 것입니다."
+			detail="단위가 재고마다 다르므로 재고끼리 더하지 않습니다."
 			onDownload={() => void save(() => raw.stock.exportFlow(span(days)))}
 			period={{ days, onDays: setDays, quick: quick() }}
-			summary={said(d.data)}
 			{...stateOf(q, d, '재고 품목이 없습니다.')}
 		>
 			{d.data !== undefined && d.data.rows.length > 0 && (

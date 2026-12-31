@@ -4,10 +4,11 @@
  * @module
  */
 
-import { List, ListItem, ResourceLink, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableScrollArea, Text } from '@lesomnus/nox'
+import { List, ResourceLink, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableScrollArea, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
 import { useNarrow } from '../../../app/hooks.js'
+import { FiguresRow } from '../figures-row.js'
 
 export type CountRow = {
 	id: string
@@ -29,17 +30,20 @@ export type CountsViewProps = {
 export default function CountsView(props: CountsViewProps): ReactNode {
 	const narrow = useNarrow()
 	const { columns } = props
+	// What was there, what was not, and what nobody settled yet.
+	const shown = [0, 2, 7].filter((i) => i < columns.length)
 	if (narrow) {
 		return (
 			<List dividers aria-label="실사별 결과">
 				{props.rows.map((r) => (
-					<ListItem
+					<FiguresRow
 						key={r.id}
 						href={r.href}
-						truncate={false}
+						name={r.name}
 						title={r.name}
-						description={[r.scope, r.started, ...columns.flatMap((c, i) => (r.numbers[i]?.value === '0' ? [] : [`${c} ${r.numbers[i]?.value}`]))].filter(Boolean).join(' · ')}
-						trailing={<Text color="value">{r.status}</Text>}
+						about={[r.scope, r.started, r.status].filter(Boolean).join(' · ')}
+						said={shown.map((i) => `${columns[i]} ${r.numbers[i]?.value}`)}
+						all={columns.map((label, i) => ({ label, value: r.numbers[i]?.value ?? '0' }))}
 					/>
 				))}
 			</List>

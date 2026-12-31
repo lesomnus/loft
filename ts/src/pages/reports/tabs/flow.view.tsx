@@ -4,10 +4,11 @@
  * @module
  */
 
-import { List, ListItem, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableScrollArea, Text } from '@lesomnus/nox'
+import { List, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableScrollArea, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
 import { useNarrow } from '../../../app/hooks.js'
+import { FiguresRow } from '../figures-row.js'
 
 export type FlowRow = {
 	id: string
@@ -29,20 +30,18 @@ export type FlowRow = {
 
 export type FlowViewProps = { rows: FlowRow[] }
 
-/** What moved, on a phone: only what did. */
-function said(r: FlowRow): string {
-	const moves: [string, string][] = [
-		['입고', r.received],
-		['반납', r.returned],
-		['이동 입고', r.transferredIn],
-		['사용', r.consumed],
-		['지급', r.issued],
-		['이동 출고', r.transferredOut],
-		['자산 전환', r.converted],
-		['조정', r.adjusted],
-	]
-	return moves.flatMap(([word, v]) => (v === '0' ? [] : [`${word} ${v}`])).join(' · ')
-}
+const all = (r: FlowRow) => [
+	{ label: '기초', value: r.opening },
+	{ label: '기말', value: r.closing },
+	{ label: '입고', value: r.received },
+	{ label: '반납', value: r.returned },
+	{ label: '이동 입고', value: r.transferredIn },
+	{ label: '사용', value: r.consumed },
+	{ label: '지급', value: r.issued },
+	{ label: '이동 출고', value: r.transferredOut },
+	{ label: '자산 전환', value: r.converted },
+	{ label: '조정', value: r.adjusted },
+]
 
 export default function FlowView(props: FlowViewProps): ReactNode {
 	const narrow = useNarrow()
@@ -50,12 +49,13 @@ export default function FlowView(props: FlowViewProps): ReactNode {
 		return (
 			<List dividers aria-label="재고별 입출고">
 				{props.rows.map((r) => (
-					<ListItem
+					<FiguresRow
 						key={r.id}
-						truncate={false}
+						name={r.name}
 						title={`${r.name} (${r.unit})`}
-						description={[r.where, `기초 ${r.opening}`, said(r)].filter(Boolean).join(' · ')}
-						trailing={<Text color="value">기말 {r.closing}</Text>}
+						about={r.where}
+						said={[`기말 ${r.closing}`, `입고 ${r.received}`, `사용 ${r.consumed}`]}
+						all={all(r)}
 					/>
 				))}
 			</List>

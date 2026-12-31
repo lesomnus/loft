@@ -21,7 +21,8 @@ export const examples: Examples = {
 	}),
 	'./report.view.tsx': example(ReportView, {
 		title: '실사 결과',
-		about: '기간 안에 시작한 실사마다 무엇을 찾았는지와, 차이(위치 다름·미발견·미등록)를 어떻게 처리했는지입니다. 분실 처리가 손실입니다.',
+		about: '기간 안에 시작한 실사마다 무엇을 찾았고 어떻게 처리했는지입니다.',
+		detail: '위치 다름·미발견·미등록이 차이이고, 그 뒤의 숫자는 차이를 어떻게 처리했는지입니다. 분실 처리가 손실입니다.',
 		onDownload: nothing,
 		filters: [{ label: '기준', value: 'type', options: [{ value: 'type', label: '유형별' }], onChoose: nothing }],
 		period: {
