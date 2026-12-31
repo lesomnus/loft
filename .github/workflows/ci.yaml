@@ -447,6 +447,22 @@ jobs:
             -H 'content-type: application/json' -H 'connect-protocol-version: 1' -d '{}' \
             http://127.0.0.1:8081/loft.TenantService/List | grep -q '"alias":"acme"'
           docker run --rm loft:ci version
+      - name: a person's key, as a script calls with one
+        run: |
+          # As README.md's "터미널에서" makes one: read by asking the roster
+          # beside Loft whose it is (D97), which the tenant's `loft-app` and
+          # Loft's own key both have to allow. It may call what it names, and
+          # nothing else of what its person may.
+          roster() { docker compose exec -T roster /usr/local/bin/roster "$@"; }
+          key="$(roster --as admin key add --tenant acme --holder admin --app loft --name script --allow /loft.PartyService/Me)"
+          echo "::add-mask::${key}"
+          asks() {
+            curl -sk -o "$2" -w '%{http_code}' -H "authorization: Bearer ${key}" \
+              -H 'content-type: application/json' -H 'connect-protocol-version: 1' -d '{}' "https://localhost/loft.$1"
+          }
+          [ "$(asks PartyService/Me me)" = 200 ] || { cat me; exit 1; }
+          grep -q '"alias":"admin"' me
+          [ "$(asks AssetService/List refused)" = 403 ] || { cat refused; exit 1; }
       - name: the trail's newest checkpoint, as its witness heard it
         run: |
           # Every start runs a pass, which ends in a checkpoint the witnesses

@@ -88,7 +88,7 @@ services:
   # outside but the page, through Caddy; its operators work at the box
   # (`docker compose exec roster roster ...`, README.md).
   roster:
-    image: ${ROSTER_IMAGE:-ghcr.io/lesomnus/roster:261225-r51832158258@sha256:46eef767551def17fb4749488bbfa1443307a04e6ebc708f13d3805250e06325}
+    image: ${ROSTER_IMAGE:-ghcr.io/lesomnus/roster:261231-r52992619296@sha256:829174bd5b57a090fdd7aa3da68a54696eb19e8276f48f709eccb784a137b836}
     environment:
       ROSTER_DB_DRIVER: pgx
       ROSTER_DB_DSN: postgres://roster:${ROSTER_DB_PASSWORD:?}@postgres:5432/roster?sslmode=disable
@@ -111,7 +111,7 @@ services:
       # Its own host and not a path under Loft's: its session cookie is
       # host-only (`__Host-`).
       ROSTER_SIGN_IN_ENABLED: "true"
-      ROSTER_SERVER_CONSOLE_DIR: /usr/share/roster/user
+      ROSTER_SERVER_CONSOLE_DIR: /usr/share/roster/console
       # What a second factor's seed is sealed under: the same, in the same
       # order, for as long as anybody keeps a factor (roster's
       # docs/operating.md, "Passwords, and what closes an account").

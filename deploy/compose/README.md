@@ -95,6 +95,20 @@ curl https://$LOFT_DOMAIN/healthz     # ok
 - **구성원**은 테넌트의 관리자가 `https://$ROSTER_DOMAIN` 에 로그인해 roster의 화면에서 넣고 Loft의 역할(보통 `loft-member`)을 묶습니다. 그 사람이 처음 Loft에 로그인하면 구성원이 됩니다. 역할이 하나도 없으면 로그인이 거절됩니다([관리자 안내서](../../docs/guide/admin.md#사람-들이기)).
 - roster 운영자의 명령은 상자에서, 그 운영자의 이름으로(`--as`) 합니다. roster의 접속기록이 그 사람을 남기고, `app install`, `key add`, `vouch reset`·`set` 은 그 이름 없이는 거부됩니다(roster `docs/operating.md` 의 *The CLI on the box is the deployment*).
 
+## 터미널에서
+
+**이 구성에서는 사람이 터미널로 로그인하지 못합니다.** `loft auth login` 은 roster의 계정 앱이나 발급자에서 하는데(D97), 여기의 roster가 `ROSTER_DOMAIN` 에 내놓는 것은 user console뿐이고 둘 다 없습니다. 그래서 `auth.terminal` 을 적지 않았고, 명령은 종료 코드 6으로 끝납니다. 켜려면 계정 앱을 제 호스트로 띄우고(roster `docs/operating.md` 의 *One process, or six*, `account.terminal: true`) 그 주소를 `auth.terminal.account` 에 적습니다([터미널](../../docs/dev/identity.md#터미널)).
+
+**스크립트는 됩니다.** roster 운영자가 상자에서 그 사람의 키를 Loft를 위해 만들어 줍니다. 부를 수 있는 메서드를 적고, 그 사람의 역할에 있는 것만 불립니다.
+
+```sh
+roster --as admin key add --tenant acme --holder kim --app loft --name report --expires 2160h \
+  --allow /loft.PartyService/Me,/loft.AssetService/Search          # rt_… 를 한 번 보여 줍니다
+LOFT_TOKEN=rt_… loft --url https://$LOFT_DOMAIN asset search -o wide '{"q": "노트북"}'
+```
+
+운영자의 일은 아래의 진입점으로 합니다.
+
 ## 검색을 켜려면 (OpenSearch)
 
 검색은 기본으로 데이터베이스가 답합니다. `compose.search.yaml`을 함께 읽게 하면 OpenSearch와 한국어 분석기 nori가 답합니다(D31). 붙여 쓴 낱말(웹서버), 조사(의자를), 오타도 찾습니다. 서버에 메모리가 약 1 GB 더 듭니다(힙 512 MB, `.env`의 `LOFT_SEARCH_HEAP`로 바꿉니다).
@@ -173,7 +187,7 @@ LOFT_VERSION=$(git describe --tags --always) docker compose up -d --build
 
 ## 이 구성에 없는 것
 
-- roster의 발급자(Hydra와 Login App)를 거치는 SSO(`auth.sso`, 클라이언트의 redirect는 `https://<LOFT_DOMAIN>/oidc/callback`, [SSO](../../docs/dev/identity.md#sso)), 터미널의 로그인(`auth.terminal`, [터미널](../../docs/dev/identity.md#터미널)), roster의 front door(계정 페이지, `auth.roster.account_url`): roster의 `deploy/`와 `docs/operating.md`
+- roster의 발급자(Hydra와 Login App)를 거치는 SSO(`auth.sso`, 클라이언트의 redirect는 `https://<LOFT_DOMAIN>/oidc/callback`, [SSO](../../docs/dev/identity.md#sso)), 사람의 터미널 로그인(위의 "터미널에서"), roster의 front door(계정 페이지, `auth.roster.account_url`): roster의 `deploy/`와 `docs/operating.md`
 
 - 백업과 복구 리허설: loft#37
 - 관측(수집기, 대시보드, 경보): loft#38
