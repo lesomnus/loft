@@ -69,11 +69,19 @@ export type AssetViewProps = {
 
 export default function AssetView(props: AssetViewProps): ReactNode {
 	const narrow = useNarrow()
+	// What is done to it once in a while, behind one button.
+	const more: { label: string; danger?: boolean; run: () => void }[] = [
+		...(props.onAssign === undefined ? [] : [{ label: '소유·관리 담당', run: props.onAssign }]),
+		...(props.onRelate === undefined ? [] : [{ label: '키트·그룹 연결', run: props.onRelate }]),
+		...(props.onBookable === undefined ? [] : [{ label: '예약 가능하게', run: props.onBookable }]),
+		...(props.onBind === undefined ? [] : [{ label: '라벨 연결', run: props.onBind }]),
+		...(props.onErase === undefined ? [] : [{ label: '삭제', danger: true, run: props.onErase }]),
+	]
 	return (
 		<DetailPage scrollbarLabel="자산 스크롤">
 			<Stack gap="md" paddingTop="md">
 				<PageHeader
-					collapseAt={760}
+					collapseAt={600}
 					breadcrumb={
 						<Breadcrumbs aria-label="위치">
 							<Breadcrumb href="/assets">자산</Breadcrumb>
@@ -120,22 +128,35 @@ export default function AssetView(props: AssetViewProps): ReactNode {
 						</>
 					}
 				/>
-				<Grid columns={[340, '1fr']} gap="md" align="start" below={{ width: 860, columns: 1 }}>
+				<Grid columns={['2fr', '3fr']} gap="md" align="start" below={{ width: 860, columns: 1 }}>
 					<Section>
-						<SectionHeading title="정보" />
+						<SectionHeading
+							title="정보"
+							actions={
+								<>
+									<ButtonAnchor variant="outline" href={props.print}>
+										라벨 인쇄
+									</ButtonAnchor>
+									{more.length > 0 && <ActionMenu label="정보 더 보기" items={more} />}
+								</>
+							}
+						/>
 						<Stack gap="lg">
 							<DescriptionList
-								columns={1}
+								columns={2}
+								collapseAt={300}
 								rows={props.facts.map((f) => ({
 									label: f.label,
 									mono: f.code,
 									value:
 										f.href === undefined ? (
-											f.value
+											<Text size="md">{f.value}</Text>
 										) : (
-											<LinkButton variant="text" href={f.href}>
-												{f.value}
-											</LinkButton>
+											<Text size="md">
+												<LinkButton variant="text" href={f.href}>
+													{f.value}
+												</LinkButton>
+											</Text>
 										),
 								}))}
 							/>
@@ -149,18 +170,6 @@ export default function AssetView(props: AssetViewProps): ReactNode {
 									{n.text}
 								</Alert>
 							))}
-							<Stack direction="row" wrap gap="sm">
-								{props.onAssign !== undefined && <Button variant="outline" onClick={props.onAssign}>소유·관리 담당</Button>}
-								{props.onRelate !== undefined && <Button variant="outline" onClick={props.onRelate}>키트·그룹 연결</Button>}
-								{props.onBookable !== undefined && <Button variant="outline" onClick={props.onBookable}>예약 가능하게</Button>}
-								<ButtonAnchor variant="outline" href={props.print}>라벨 인쇄</ButtonAnchor>
-								{props.onBind !== undefined && <Button variant="outline" onClick={props.onBind}>라벨 연결</Button>}
-								{props.onErase !== undefined && (
-									<Button variant="outline" danger onClick={props.onErase}>
-										삭제
-									</Button>
-								)}
-							</Stack>
 						</Stack>
 					</Section>
 

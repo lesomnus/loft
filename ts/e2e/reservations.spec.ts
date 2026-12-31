@@ -189,7 +189,8 @@ test('a kit booking waits for a member the kit is given that is booked elsewhere
 	await page.goto(`/assets`)
 	await search(page, 'PJ-001')
 	await page.getByRole('link', { name: '빔프로젝터 1', exact: true }).click()
-	await page.getByRole('button', { name: '키트·그룹 연결' }).click()
+	await page.getByRole('button', { name: '정보 더 보기' }).click()
+	await page.getByRole('menuitem', { name: '키트·그룹 연결' }).click()
 	const relate = page.getByRole('dialog')
 	await find(relate, '대상', 'KT-001')
 	await relate.getByRole('button', { name: '저장', exact: true }).click()
@@ -279,7 +280,8 @@ test('a pool books as many as its members in use, the booking made last waits on
 	await page.goto(`/assets`)
 	await search(page, tag.pool)
 	await page.getByRole('link', { name, exact: true }).click()
-	await page.getByRole('button', { name: '예약 가능하게' }).click()
+	await page.getByRole('button', { name: '정보 더 보기' }).click()
+	await page.getByRole('menuitem', { name: '예약 가능하게' }).click()
 	const make = page.getByRole('dialog')
 	await expect(make).toContainText('그룹은 풀입니다')
 	await make.getByRole('button', { name: '저장', exact: true }).click()
@@ -543,7 +545,8 @@ test('a group deleted as registered by mistake: its booking says so and its book
 
 	// The owner deletes the group from its page, at a desk of their own.
 	await admin.goto(`/assets/${idOf(pool.id)}`)
-	await admin.getByRole('button', { name: '삭제', exact: true }).click()
+	await admin.getByRole('button', { name: '정보 더 보기' }).click()
+	await admin.getByRole('menuitem', { name: '삭제', exact: true }).click()
 	await admin.getByRole('dialog').getByRole('button', { name: '삭제', exact: true }).click()
 	await said(admin, '삭제했습니다.')
 
