@@ -136,7 +136,7 @@ MVP(Phase 0 + 1)는 M0~M5이고, 합쳐서 대략 13~16주로 본다.
   3. **SSO**(D28): 앱 호스트의 로그인 화면(Google·Microsoft·GitHub), roster issuer의 relying party(`/sso/login`, `/sso/callback`, `/sso/logout`), SaaS에서 비밀번호 로그인 끄기(`auth.sso_only`). roster에 GitHub 연결과 Microsoft의 모든 계정(`common`) 로그인이 필요하다 — roster#101·#102(머지), 버튼이 고른 연결로 바로 가기는 roster#103, Loft는 loft#12(서버)·#13(화면).
   4. **초대**(D30): 초대 권한이 있는 역할(소유자·관리자)이 이메일과 자기 역할까지의 역할로 초대하고, 받은 사람이 로그인해 초대함에서 수락·거절한다. 초대장은 roster가 확인한 주소의 계정 것이고, 확인되지 않은 계정은 메일의 1회용 링크로 받는다. 받는 쪽 호출은 계정으로 처리한다. 초대는 roster가 아니라 Loft에 둔다. 메일은 SMTP 설정 — loft#14(서버)·#15(화면). **D85가 받는 쪽을 걷어냈다**(2026-11-12): 보내고 보고 취소하는 쪽만 #332까지 남는다. **D87이 나머지를 걷어냈다**(2026-11-12, loft#332): 구성원은 roster의 화면에서 넣고 빼며, Loft에 초대는 없다.
   5. **생명주기**: `SyncService/Watch`를 따라가 roster의 중지·모든 곳에서 로그아웃은 세션 종료로, 계정의 탈퇴는 그 계정이 속한 모든 워크스페이스에서의 가명화(Party·trail)로 이어 간다. 탈퇴는 roster의 유예만큼 '떠나는 중'으로 기다렸다가 roster에 다시 묻고 한다. 마지막 소유자가 떠나면 남은 사람에게 넘긴다 — loft#16(스트림·세션·떠나는 중), loft#17(유예 뒤 탈퇴, `loft identity depart`·`reconcile`), roster#104(스트림이 처음 듣는 사람의 삭제도 보낸다, 머지). roster가 디렉터리를 닫으면 그 계정들의 세션이 끝나고(roster#105), 계정 삭제는 roster의 계정 페이지에서 한다(roster#106, `auth.roster.account_url`로 링크). `reconcile`은 서버가 하루에 한 번 스스로도 한다(2026-10-12 결정, `app.accounts.reconcile`) — loft#25. **D86에서**(2026-11-12): 배포가 테넌트 하나를 섬기므로 탈퇴는 그 워크스페이스 하나에서이고, 구성원은 roster의 holder와 같은 ID로만 안다(`Holder.account`를 걷어냄). 설정은 `app.members`다.
-- **API와 터미널**(2026-10-12 결정): 모든 기능을 API로 열고 터미널에서도 쓴다. `loft auth login`(브라우저에서 승인하는 터미널 로그인)과 `loft <스키마 이름> <동사>`(모든 RPC를 명령으로, 브라우저와 같은 주소로. 이름은 D75에서 지금의 것이 됐다).
+- **API와 터미널**(2026-10-12 결정): 모든 기능을 API로 열고 터미널에서도 쓴다. `loft auth login`(터미널 로그인. D97부터 roster에서 한다)과 `loft <스키마 이름> <동사>`(모든 RPC를 명령으로, 브라우저와 같은 주소로. 이름은 D75에서 지금의 것이 됐다).
 - 워크스페이스 닫기(닫기·복구·파기 sweep, D29)와 alias(무작위 7자, 사용자는 못 바꾸고 운영자가 바꿈, 예약어, 보류) — 완료(2026-10-12). **D86에서**(2026-11-12): alias는 roster 테넌트의 것이 되어 무작위 주소, 운영자의 바꾸기, 예약어, 보류를 걷어냈다.
 - 약관·개인정보 처리방침 동의(2026-10-12 결정 9) — 계정마다 문서·버전·시각을 기록하고, 동의 전에는 모든 호출을 거부하며, 개인 워크스페이스는 동의 뒤에 만든다(`app.consent`, `loft consent`). 기록은 roster의 동의 원장에 두고 Loft는 묻기만 한다(D37, 2026-10-22). 보존 기간은 roster의 `consent.keep`이다. **D84가 걷어냈다**(2026-11-12): 서비스 약관은 포털이 받는다(loft#327의 결정 14, design 9.11절).
 - 라벨의 전역 코드(D28) — 완료(2026-10-12): Crockford base32 8자를 서비스 주소(`/l/<코드>`)로 인쇄하고, 다른 워크스페이스의 라벨은 계정 조회(`GET /account/labels/{code}`, `loft scan`)로 그 워크스페이스에서 연다. 테넌트 도메인(D23)은 `app.labels.tenant_domains`를 켤 때만 쓴다. **D84가 다른 워크스페이스의 라벨 찾기를 걷어냈다**(2026-11-12): 스캔은 연 워크스페이스에서만 푼다(loft#327의 결정 15).
@@ -153,7 +153,7 @@ MVP(Phase 0 + 1)는 M0~M5이고, 합쳐서 대략 13~16주로 본다.
   - roster에서 중지된 사람의 세션은 캐시 시간 안에 거부되고, roster에 물을 수 없으면 세션을 쓰는 호출은 `UNAVAILABLE`이다 — 알리지 않은 중지도 `HeldTtl`이 지나면 거부(TestTheSameIdentityOnEitherRoster), `cmd` TestARosterThatCannotBeAskedServesNoSession.
   - Loft DB에 비밀번호도 그 검증값도 없다 — `cmd` TestNoPasswordIsKeptHere(비밀번호처럼 보이는 열은 무엇인지 하나씩 적는다).
   - 한 계정이 두 워크스페이스에 속해도, 한 워크스페이스로 온 요청은 다른 워크스페이스의 행을 돌려주지 않는다 — `cmd` TestOneAccountInTwoWorkspaces, `cli` TestNoCallReachesAnotherWorkspace.
-  - SaaS 배포에는 비밀번호로 로그인하는 길이 없다 — `cmd` TestAPasswordIsNoWayInWhereTheIssuerIsTheOnlyOne, TestNoOtherDoorTakesAPassword(호출 헤더, 터미널 로그인, 비밀번호를 싣는 RPC).
+  - SaaS 배포에는 비밀번호로 로그인하는 길이 없다 — `cmd` TestAPasswordIsNoWayInWhereTheIssuerIsTheOnlyOne, TestNoOtherDoorTakesAPassword(호출 헤더, 비밀번호를 싣는 RPC).
 
 ### M3 — 웹 UI·QR·가져오기 (약 3~4주)
 

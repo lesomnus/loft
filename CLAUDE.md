@@ -398,6 +398,18 @@ own and which tenant its key is of, `standing` and `reach` what is asked over
 either, and `rostertest` an external one for a test. What is missing there is
 roster's to add, never a reason to import what is behind it.
 
+**A terminal's bearer (D97)** is read beside the cookie by roster's
+`relying.Api` (`identity.Store.Bearer`, `bearers` in `cmd/terminal.go`): a key
+of roster's for Loft, on any deployment, and an access token of
+`auth.sso.issuer`'s where `auth.terminal` names a client and an audience. Where
+a terminal signs in is `auth.terminal`'s to say and is answered at
+`/.well-known/roster-terminal`, 404 with none, never the page. It makes a
+first-time member as a browser's sign-in does and never takes up a membership
+ended here (`tenancy.Members.Enter`): a terminal renews its token with nobody
+there. The embedded roster has neither an account app nor an issuer, so no
+terminal signs in to a checkout. A new method Loft asks roster is a new release
+in `deploy/roster/app.yaml`, and a key made before does not have it.
+
 **One tenant (D85).** A deployment serves one roster tenant,
 `auth.roster.tenant` -- `loft` on the embedded roster; on an external one the
 tenant of its key, which is that tenant's own (`rt_`, roster's `docs/apps.md`
@@ -600,27 +612,29 @@ Who a command is, is its **connection's**, kept by name in the client's file
 (`LOFT_CLIENT_CONFIG`, `cli/connection.go`). A person's is asked of a running
 deployment over the address a browser reaches it at (`cli/connect.go` speaks
 Connect to the same transcoder the page does), signed in with `loft auth
-login`, which a person signed in at the app approves (`server/clilogin`): the
-terminal makes up its session key and sends only its hash, so the session is a
-browser's session in every respect. An operator's is the entry point's address
+login`, which with `logout` and `status` is roster's (`authcmd`, D97): what it
+asks, says and exits with is written there and never again here, and what is
+missing in it is roster's to add. Loft's is which deployment (`cli/auth.go`),
+where that is kept, a file a connection beside the client's, and who the server
+says it is (`PartyService.Me`). A call asks for its credential as it begins --
+`LOFT_TOKEN`, a kept token, the sign-in renewed -- and it is sent over HTTPS or
+to this machine alone. An operator's is the entry point's address
 and where their key is (`env:`/`file:`, never the key), asked who it is
-(`OperatorAuthService.Whoami`) before it is kept. A command uses the
-connection `--connection` (or `--key` with `--url`, for the command alone)
+(`OperatorAuthService.Whoami`) before it is kept (`loft auth add --key`). A
+command uses the connection `--connection` (or `--key` with `--url`, or `--url`
+with `LOFT_TOKEN`, for the command alone)
 names, else `LOFT_CONNECTION` (or `LOFT_ADMIN_KEY`), else the one `loft auth
 switch` chose; a call of the other kind is told which connection it wants
 (`operator.Own`, `operator.Table`). No command names a workspace: the
 deployment serves one (D85). These commands read no server configuration. A
 new feature is an RPC, so it is a command too -- and what is HTTP beside the
-RPCs (`GET /session`) is only what a session is told of itself (`loft auth
-whoami`).
+RPCs (`GET /session`) is the browser's, and reads no bearer.
 
-A terminal may sign in narrowed (`loft auth login --allow PATTERN`, D33): the page
-that approves it shows the methods, and the session is narrowed to them --
-`Session.grant`, a payday `frame.Grant` that the gRPC chain holds every call
-to, so whoever holds the key can do that much and no more. Beside the RPCs a
-narrowed session only reads who it is (`session.Reading`); everything else
-asks `session.SignedIn`, which refuses it -- a narrowed terminal that could
-approve another would have been narrowed to nothing.
+A terminal may sign in narrowed (`loft auth login --allow METHOD`, D33): it
+ends with a key of roster's that names those methods in full, which the gRPC
+chain holds every call to, so whoever holds the key can do that much and no
+more. A pattern is refused by roster: a key is given what one grant of its
+person's covers, and Loft's roles name methods.
 
 `loft mcp` is that terminal as an MCP server on stdin and stdout (`cli/mcp.go`,
 D32): Claude Code or Claude Desktop starts it, and every tool is RPCs as the
