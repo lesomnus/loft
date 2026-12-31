@@ -17,10 +17,9 @@ test('a purchase is ordered, and received as assets one by one and as stock by t
 	const order = page.getByRole('dialog')
 	await field(order, '이름').fill(name)
 	await field(order, '주문 번호').fill(unique('PO-E2E'))
-	const lines = order.getByRole('table')
-	await line(lines, 0, { model: 'LG 27UP850', quantity: '2', cost: '450000', as: '자산 (하나씩)' })
+	await line(order, 1, { model: 'LG 27UP850', quantity: '2', cost: '450000', as: '자산 (하나씩)' })
 	await order.getByRole('button', { name: '+ 줄 추가' }).click()
-	await line(lines, 1, { model: 'AA 건전지', quantity: '30', cost: '500', as: '재고 (수량)' })
+	await line(order, 2, { model: 'AA 건전지', quantity: '30', cost: '500', as: '재고 (수량)' })
 	await expect(order.getByText('합계 915,000원')).toBeVisible()
 	await order.getByRole('button', { name: '저장', exact: true }).click()
 	await said(page, '등록했습니다.')
@@ -33,11 +32,11 @@ test('a purchase is ordered, and received as assets one by one and as stock by t
 	// each read by the server, and not a page turned over.
 	const purchases = page.getByRole('table').locator('tbody').getByRole('row')
 	await expect(purchases.first()).toContainText(name)
-	await page.getByLabel('순서').selectOption({ label: '오래된순' })
+	await page.getByRole('button', { name: '주문일' }).click()
 	await expect(purchases.first()).toContainText('모니터 추가 구매')
 	await expect(purchases.last()).toContainText(name)
 
-	await ordered.click()
+	await ordered.getByRole('link', { name }).click()
 	const opened = page.getByRole('dialog')
 	await expect(opened.getByRole('row').filter({ hasText: 'LG 27UP850' })).toContainText('자산')
 	await expect(opened.getByRole('row').filter({ hasText: 'AA 건전지' })).toContainText('재고')
@@ -97,8 +96,8 @@ test('stock is used, falls to what it should keep, and is received again; its hi
 	await said(theirs, '사용 처리했습니다.')
 	// Three left, below the four it should keep, and drawn as short.
 	const left = await under(theirs.getByRole('table'), there, '수량')
-	await expect(left).toHaveText('3 박스')
-	await expect(left).toHaveClass(/\bbad\b/)
+	await expect(left.getByText('3 박스', { exact: true })).toBeVisible()
+	await expect(left).toContainText('부족')
 
 	await page.reload()
 	await row.getByRole('button', { name: '입고', exact: true }).click()
@@ -109,7 +108,6 @@ test('stock is used, falls to what it should keep, and is received again; its hi
 	await said(page, '입고했습니다.')
 	const now = await under(page.getByRole('table'), row, '수량')
 	await expect(now).toHaveText('8 박스')
-	await expect(now).not.toHaveClass(/\bbad\b/)
 
 	await row.getByRole('button', { name: '내역' }).click()
 	const history = page.getByRole('dialog')
@@ -122,7 +120,7 @@ test('stock is used, falls to what it should keep, and is received again; its hi
 	await expect(await under(moves, rows.nth(0), '무엇')).toHaveText('입고')
 	await expect(await under(moves, rows.nth(0), '변화')).toHaveText('+5')
 	await expect(await under(moves, rows.nth(0), '남은 수량')).toHaveText('8')
-	await history.getByLabel('순서').selectOption({ label: '오래된순' })
+	await history.getByRole('button', { name: '언제' }).click()
 	await expect(await under(moves, rows.nth(0), '변화')).toHaveText('+10')
 	for (const [i, [what, change, balance]] of [
 		['입고', '+10', '10'],
@@ -135,13 +133,13 @@ test('stock is used, falls to what it should keep, and is received again; its hi
 	}
 })
 
-/** Fills in the `i`th line of a purchase, column by column. */
-async function line(lines: Locator, i: number, v: { model: string; quantity: string; cost: string; as: string }): Promise<void> {
-	const row = lines.locator('tbody').getByRole('row').nth(i)
-	await choose((await under(lines, row, '모델')).getByRole('combobox'), v.model)
-	await (await under(lines, row, '수량')).getByRole('spinbutton').fill(v.quantity)
-	await (await under(lines, row, '단가 (원)')).getByRole('spinbutton').fill(v.cost)
-	await choose((await under(lines, row, '입고 형태')).getByRole('combobox'), v.as)
+/** Fills in the `i`th line of a purchase, from 1. */
+async function line(order: Locator, i: number, v: { model: string; quantity: string; cost: string; as: string }): Promise<void> {
+	const row = order.getByRole('group', { name: `${i}번째 줄`, exact: true })
+	await choose(field(row, '모델'), v.model)
+	await field(row, '수량').fill(v.quantity)
+	await field(row, '단가 (원)').fill(v.cost)
+	await choose(field(row, '입고 형태'), v.as)
 }
 
 /** The cell of `row` under the column headed `header`, as a person reads a table. */

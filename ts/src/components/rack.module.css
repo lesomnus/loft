@@ -1,0 +1,29 @@
+/* A rack drawn unit by unit, the top one first: each as high as it is, and what is in it as many of them. */
+.rack {
+	--unit: 36px;
+	display: grid;
+	grid-template-columns: 4.5em minmax(0, 1fr) auto;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	max-width: 520px;
+	border: 2px solid var(--ui-shade-72);
+	border-radius: 6px;
+}
+.unit {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	align-items: center;
+	box-sizing: border-box;
+	min-height: calc(var(--unit) * var(--height));
+	padding-inline: 8px;
+	border-top: 1px solid var(--ui-shade-48);
+}
+.unit:first-child {
+	border-top: 0;
+}
+.taken {
+	background: var(--ui-shade-40);
+	box-shadow: inset 3px 0 var(--ui-info-color);
+}

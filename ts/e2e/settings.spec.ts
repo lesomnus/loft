@@ -1,4 +1,4 @@
-import { card, expect, field, owner, said, signIn, test, unique } from './loft.js'
+import { expect, field, find, owner, said, setting, signIn, test, unique } from './loft.js'
 
 // Run against a server of their own (playwright.config.ts): what these say
 // of the workspace is the deployment's one workspace's (D85), which every
@@ -11,9 +11,9 @@ import { card, expect, field, owner, said, signIn, test, unique } from './loft.j
 test("a workspace's owner says how long it keeps its history, and is told first what that takes", async ({ page }) => {
 	await signIn(page, owner.login, owner.password)
 
-	await page.getByRole('navigation').getByRole('link', { name: /설정/ }).click()
+	await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '설정', exact: true }).click()
 	await page.getByRole('tab', { name: '워크스페이스' }).click()
-	const keep = card(page, '기록 보관')
+	const keep = setting(page, '기록 보관')
 	await expect(field(keep, '이력 보관 (일)')).toHaveValue('')
 	await expect(keep.getByRole('status')).toHaveCount(0)
 
@@ -46,9 +46,9 @@ test("a workspace's owner says where it is, and its amounts are in its currency"
 	const bought = unique('e2e 케이블 구매')
 	await signIn(page, owner.login, owner.password)
 
-	await page.getByRole('navigation').getByRole('link', { name: /설정/ }).click()
+	await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '설정', exact: true }).click()
 	await page.getByRole('tab', { name: '워크스페이스' }).click()
-	const place = card(page, '지역과 예약')
+	const place = setting(page, '지역과 예약')
 	// Saved, the page is drawn again: its dates follow the workspace from the
 	// first thing drawn.
 	const save = async (): Promise<void> => {
@@ -69,22 +69,20 @@ test("a workspace's owner says where it is, and its amounts are in its currency"
 	await expect(field(place, '노쇼 해제 (분)')).toHaveValue('5')
 
 	// A room nobody has to check in to.
-	await place.getByRole('checkbox', { name: '체크인을 받지 않음' }).check()
+	await place.getByRole('switch', { name: '체크인을 받지 않음' }).click()
 	await expect(field(place, '노쇼 해제 (분)')).toBeDisabled()
 	await save()
-	await expect(place.getByRole('checkbox', { name: '체크인을 받지 않음' })).toBeChecked()
+	await expect(place.getByRole('switch', { name: '체크인을 받지 않음' })).toBeChecked()
 
 	// Bought in dollars and cents.
-	await page.getByRole('navigation').getByRole('link', { name: /구매/ }).click()
+	await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '구매', exact: true }).click()
 	await page.getByRole('button', { name: '+ 구매 등록' }).click()
 	const order = page.getByRole('dialog')
 	await field(order, '이름').fill(bought)
-	const line = order.getByRole('table').locator('tbody').getByRole('row').first()
-	const headers = (await order.getByRole('table').locator('thead th').allInnerTexts()).map((h) => h.trim())
-	expect(headers).toContain('단가 (USD)')
-	await line.getByRole('cell').nth(headers.indexOf('설명')).getByRole('textbox').fill('HDMI 케이블')
-	await line.getByRole('cell').nth(headers.indexOf('수량')).getByRole('spinbutton').fill('2')
-	await line.getByRole('cell').nth(headers.indexOf('단가 (USD)')).getByRole('spinbutton').fill('12.5')
+	const line = order.getByRole('group', { name: '1번째 줄', exact: true })
+	await field(line, '설명').fill('HDMI 케이블')
+	await field(line, '수량').fill('2')
+	await field(line, '단가 (USD)').fill('12.5')
 	await expect(order.getByText('합계 US$25.00')).toBeVisible()
 	await order.getByRole('button', { name: '저장', exact: true }).click()
 	await said(page, '등록했습니다.')
@@ -94,7 +92,7 @@ test("a workspace's owner says where it is, and its amounts are in its currency"
 	// says: ten in the morning typed is ten in the morning in New York.
 	const desk = unique('e2e 책상')
 	const work = unique('e2e 다리 수리')
-	await page.getByRole('navigation').getByRole('link', { name: /자산/ }).click()
+	await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '자산', exact: true }).click()
 	await page.getByRole('button', { name: '+ 자산 등록' }).click()
 	const add = page.getByRole('dialog')
 	await field(add, '이름').fill(desk)
@@ -104,12 +102,10 @@ test("a workspace's owner says where it is, and its amounts are in its currency"
 	const tomorrow = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(
 		new Date(Date.now() + 86400_000),
 	)
-	await page.getByRole('navigation').getByRole('link', { name: /작업/ }).click()
+	await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '작업', exact: true }).click()
 	await page.getByRole('button', { name: '+ 작업 등록' }).click()
 	const open = page.getByRole('dialog')
-	const asset = field(open, '자산')
-	await asset.getByRole('searchbox').fill(desk)
-	await asset.getByRole('button', { name: new RegExp(desk) }).click()
+	await find(open, '자산', desk)
 	await field(open, '작업').fill(work)
 	await field(open, '시작').fill(`${tomorrow}T10:00`)
 	await field(open, '예상 비용 (USD)').fill('40.25')

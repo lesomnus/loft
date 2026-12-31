@@ -36,6 +36,11 @@ const server = (at: number, ...args: string[]) => ({
 	reuseExistingServer: false,
 })
 
+// Which of the four to run, `E2E_ONLY=app` or `app,sso`: only their servers are
+// started, for whoever runs the tests of what they are changing. All, unsaid.
+const only = process.env.E2E_ONLY?.split(',')
+const wanted = (name: string): boolean => only === undefined || only.includes(name)
+
 export default defineConfig({
 	testDir: 'e2e',
 	forbidOnly: !!process.env.CI,
@@ -49,6 +54,8 @@ export default defineConfig({
 		...devices['Desktop Chrome'],
 		// The app is written for, and its days are counted in, Korea.
 		locale: 'ko-KR',
+		// A date field is written in the browser's own language.
+		launchOptions: { env: { ...process.env, LANGUAGE: 'ko' } },
 		timezoneId: 'Asia/Seoul',
 		// The page registers a service worker that keeps the app for offline
 		// use; a test asks the server every time.
@@ -61,25 +68,29 @@ export default defineConfig({
 		{ name: 'sso', testMatch: /sso\.spec\.ts/, use: { baseURL: sso }, metadata: { issuer } },
 		{ name: 'billing', testMatch: /billing\.spec\.ts/, use: { baseURL: billing }, metadata: { levyan: levyanControl } },
 		{ name: 'workspace', testMatch: /settings\.spec\.ts/, use: { baseURL: workspace } },
-	],
+	].filter((p) => wanted(p.name)),
 	webServer: [
-		server(port),
-		server(port + 20, 'sso', issuer),
+		{ of: 'app', ...server(port) },
+		{ of: 'sso', ...server(port + 20, 'sso', issuer) },
 		// Before the server that bills to it, which measures every workspace
 		// as it starts.
 		{
+			of: 'billing',
 			command: `sh e2e/levyan.sh ${levyan}`,
 			url: `${levyanControl}/healthz`,
 			timeout: 180_000,
 			reuseExistingServer: false,
 		},
-		server(port + 40, 'billing', String(levyan)),
-		server(port + 60),
+		{ of: 'billing', ...server(port + 40, 'billing', String(levyan)) },
+		{ of: 'workspace', ...server(port + 60) },
 		{
+			of: 'sso',
 			command: `sh e2e/issuer.sh ${port + 30} ${sso}`,
 			url: `${issuer}/.well-known/openid-configuration`,
 			timeout: 180_000,
 			reuseExistingServer: false,
 		},
-	],
+	]
+		.filter((s) => wanted(s.of))
+		.map(({ of: _, ...s }) => s),
 })

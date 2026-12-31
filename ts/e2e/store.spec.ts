@@ -137,7 +137,7 @@ test("somebody else's sign-in keeps nothing of the person before, and a page lef
 	// The page left behind asks for something. It says whose it is, so it is
 	// refused rather than answered as the other person; it asks who is signed
 	// in now, and starts again as them.
-	await page.getByRole('navigation').getByRole('link', { name: /자산/ }).click()
+	await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '자산', exact: true }).click()
 	await expect(who(page, people.signsInNext.name)).toBeVisible()
 	await expect.poll(() => kept(page, first)).toEqual(nothing)
 })

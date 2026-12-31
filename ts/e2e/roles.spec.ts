@@ -29,8 +29,7 @@ const roles: { role: string; login: string; password?: string; shown: { menus: s
 for (const r of roles) {
 	test(`the ${r.role} Loft writes at roster is shown what it may call, and nothing else`, async ({ page }) => {
 		await signIn(page, r.login, r.password)
-		// A menu is called by its icon and its name.
-		const menu = (name: string) => page.getByRole('navigation').getByRole('link', { name: new RegExp(`\\s${name}$`) })
+		const menu = (name: string) => page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name, exact: true })
 		for (const name of menus) {
 			await expect(menu(name), name).toHaveCount(r.shown.menus.includes(name) ? 1 : 0)
 		}

@@ -2,9 +2,9 @@
  * The services, and the small conversions every page needs.
  *
  * A page reads through `useRpc` and writes through `useAct` (`rpc.tsx`), over
- * the one transport here: every call says whose the page is (`callAs`). What
- * is not an RPC -- signing in, who the session is, a download, an upload -- is
- * a `fetch` of its own.
+ * the one transport here: every call says whose the page is (`callAs`). Signing
+ * in and out, and who the session is, are `session.tsx`'s; what else is not an
+ * RPC -- a download, an upload -- is a `fetch` of its own.
  *
  * @module
  */
@@ -12,7 +12,7 @@
 import { create, type DescMessage, type MessageInitShape } from '@bufbuild/protobuf'
 import { timestampDate, timestampFromDate, type Timestamp, TimestampSchema } from '@bufbuild/protobuf/wkt'
 import { BinaryReader, WireType } from '@bufbuild/protobuf/wire'
-import { Code, ConnectError, createClient, type Interceptor } from '@connectrpc/connect'
+import { Code, ConnectError, createClient, type Interceptor, type Transport } from '@connectrpc/connect'
 import { createConnectTransport } from '@connectrpc/connect-web'
 import { from, newId, parse } from '@lesomnus/payday/pdid'
 import { IDENTITY_HEADER } from '@lesomnus/payday/query'
@@ -87,7 +87,8 @@ export function callAs(identity: string): void {
 	caller = identity
 }
 
-const asCaller: Interceptor = (next) => async (req) => {
+/** Says whose the page's calls are on each of them; a transport put in place of the page's own takes it too. */
+export const asCaller: Interceptor = (next) => async (req) => {
 	if (caller !== '') req.header.set(IDENTITY_HEADER, caller)
 	return next(req)
 }
@@ -101,110 +102,26 @@ const asCaller: Interceptor = (next) => async (req) => {
  * reads only with that type registered, so without them a list of events with
  * a value in one fails whole. Empty while Loft declares no past of payday's.
  */
-export const transport = createConnectTransport({
+let over: Transport = createConnectTransport({
 	baseUrl: location.origin,
 	interceptors: [asCaller],
 	jsonOptions: { registry: events },
 })
 
-/**
- * The workspace the deployment serves (D85), as `GET /session` tells the page
- * of it before it calls anything: enough to draw what a closed one shows,
- * since every call into it is refused (D83).
- */
-export interface Workspace {
-	id: string
-	alias: string
-	/** What it is called as it keeps it, or its address for one that keeps none. */
-	name: string
-	/** Where its dates are drawn: its own zone, or the deployment's. */
-	timezone?: string
-	/** When it was closed, and when it goes unless an operator restores it (D29). */
-	closed?: string
-	destroy?: string
+/** What every call goes over, whatever that is by then. */
+export const transport: Transport = {
+	unary: (...a) => over.unary(...a),
+	stream: (...a) => over.stream(...a),
 }
 
-/** Who this browser is signed in as, as `GET /session` answers it. */
-export interface Session {
-	/** The member, which is their holder at roster too (D85). */
-	id: string
-	login: string
-	name: string
-	/** The methods the session is narrowed to (`loft auth login --allow`, D33); absent is all. */
-	allow?: string[]
-	/**
-	 * Whether this deployment's workspace is billed, by levyan: what the page
-	 * offers its billing for (design 7.9).
-	 */
-	billing?: boolean
-	/**
-	 * What the session asking lets its caller see, as a name: what the page
-	 * keeps its answers and its unsent writes for, and says on every call
-	 * (`callAs`). Another sign-in of the same person is the same name.
-	 */
-	identity: string
-	workspace: Workspace
+/** Has the calls go over something else, before the page is drawn: to a server in the page itself. */
+export function setTransport(v: Transport): void {
+	over = v
 }
 
 /** Where somebody deletes their account on roster's account page: its `#leave` section. */
 export function leavePage(manage: string): string {
 	return manage.split('#')[0] + '#leave'
-}
-
-/** Who this browser is signed in as, or `out` for none: what `GET /session` says. */
-export async function signedIn(): Promise<Session | 'out'> {
-	const res = await fetch('/session')
-	if (res.status === 401) return 'out'
-	if (!res.ok) throw new Error(`로그인을 읽을 수 없습니다 (${res.status})`)
-	return (await res.json()) as Session
-}
-
-/** One way in the sign-in page offers: a connection of the tenant at roster. */
-export interface Provider {
-	connection: string
-	label: string
-	mark?: string
-}
-
-/** How somebody signs in here, as `GET /sso` answers it. */
-export interface Ways {
-	/** Whether there is an issuer at all, and which of its connections to draw. */
-	sso: boolean
-	providers: Provider[]
-	/** Whether the password form is offered beside them. */
-	password: boolean
-}
-
-/** The ways in this deployment offers. A server with no `/sso` offers a password. */
-export async function waysIn(): Promise<Ways> {
-	const res = await fetch('/sso')
-	if (res.status === 404) return { sso: false, providers: [], password: true }
-	if (!res.ok) throw new Error(`로그인 방법을 읽을 수 없습니다 (${res.status})`)
-	return (await res.json()) as Ways
-}
-
-/**
- * Sends the browser to sign in through the issuer: with the button's
- * connection, or none for roster's page to ask, and back to where it is now.
- */
-export function signInThrough(connection?: string): void {
-	const q = new URLSearchParams({ next: location.pathname + location.search })
-	if (connection !== undefined) q.set('with', connection)
-	location.assign('/oidc/login?' + q.toString())
-}
-
-/**
- * Signs out here and at the issuer. A form, because the browser has to go
- * there -- a session ended here alone is one the issuer signs straight back in
- * -- and a POST from this page, which the browser says is this origin's: the
- * server refuses one from anywhere else.
- */
-export function signOutThroughIssuer(): void {
-	const f = document.createElement('form')
-	f.method = 'post'
-	f.action = '/oidc/logout'
-	document.body.append(f)
-	f.submit()
 }
 
 /** A label's code as it is printed under its QR: in two fours, to be read out. */
@@ -219,7 +136,7 @@ export const raw = {
 	attachment: createClient(AttachmentService, transport),
 	label: createClient(LabelService, transport),
 	tenant: createClient(TenantService, transport),
-	// What the reports' files are asked of (pages/reports.tsx).
+	// What the reports' files are asked of (pages/reports).
 	custody: createClient(CustodyService, transport),
 	bookable: createClient(BookableService, transport),
 	count: createClient(InventoryCountService, transport),
@@ -239,6 +156,20 @@ export function idStr(b: Uint8Array | undefined): string {
 /** The bytes of an identifier a URL carried. */
 export function idBytes(s: string): Uint8Array {
 	return parse(s).bytes
+}
+
+/**
+ * An identifier out of an address, as it is, and empty for what is none: an
+ * address is anybody's to write, and `idBytes` throws. For a filter
+ * (`?type=`), which is then not one; a page of one thing is under `KnownId`.
+ */
+export function knownId(s: string | null | undefined): string {
+	if (s === null || s === undefined || s === '') return ''
+	try {
+		return idStr(idBytes(s))
+	} catch {
+		return ''
+	}
 }
 
 export function sameId(a: Uint8Array | undefined, b: Uint8Array | undefined): boolean {
@@ -635,8 +566,7 @@ export function unitOf(currency?: string): string {
 	return c === 'KRW' ? '원' : c
 }
 
-/** The `step` of an input an amount in `currency` is typed into: "0.01" for USD. */
-export function amountStep(currency?: string): string {
-	const d = digitsOf(currency)
-	return d === 0 ? '1' : `0.${'0'.repeat(d - 1)}1`
+/** The `step` of an input an amount in `currency` is typed into: 0.01 for USD. */
+export function amountStep(currency?: string): number {
+	return Number(`1e-${digitsOf(currency)}`)
 }

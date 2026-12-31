@@ -12,7 +12,7 @@ import { expect } from './loft.js'
  * reads it.
  */
 export async function printed(page: Page): Promise<{ code: string; url: string }[]> {
-	const labels = page.locator('.qr-label')
+	const labels = page.getByRole('list', { name: '라벨', exact: true }).getByRole('listitem')
 	await expect(labels.first()).toBeVisible()
 	const out: { code: string; url: string }[] = []
 	for (const label of await labels.all()) {

@@ -22,7 +22,7 @@ test('a person signs in through the issuer as the member it names, and signs out
 	expect(new URL((await asked).url()).searchParams.get('connection')).toBe('google')
 	await expect(page.getByRole('button', { name: '로그아웃', exact: true })).toBeVisible()
 	await expect(page).toHaveURL(/\/$/)
-	await expect(page.getByRole('link', { name: new RegExp(`^${people.sso.name}`) })).toBeVisible()
+	await expect(page.getByRole('link', { name: people.sso.name, exact: true })).toBeVisible()
 
 	// Signing out ends the session here and at the issuer, which sends the
 	// browser back to where it came from, signed out -- since it is handed the

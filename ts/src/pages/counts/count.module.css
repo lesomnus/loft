@@ -1,0 +1,4 @@
+/* The camera on a phone: a strip, over which what was found is still seen. */
+.camera {
+	--camera-height: 26dvh;
+}

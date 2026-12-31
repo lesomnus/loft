@@ -1,0 +1,92 @@
+/*
+ * A sheet of labels, in the millimetres they are printed in: black on white
+ * whatever the theme, since it is paper. On the screen each has a dashed edge
+ * to see it by, and in print nothing is there but the labels.
+ */
+.sheet {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3mm;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.label {
+	display: flex;
+	box-sizing: border-box;
+	align-items: center;
+	gap: 2mm;
+	padding: 2mm;
+	overflow: hidden;
+	border: 1px dashed #c7cbd3;
+	background: #fff;
+	color: #000;
+	line-height: 1.15;
+	break-inside: avoid;
+}
+.label img {
+	flex: none;
+	height: 100%;
+	aspect-ratio: 1;
+}
+.text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.text strong {
+	font-family: var(--ui-font-mono);
+}
+.text span,
+.text small {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.text small {
+	color: #555;
+}
+.s {
+	width: 40mm;
+	height: 20mm;
+	font-size: 7pt;
+}
+.m {
+	width: 50mm;
+	height: 30mm;
+	font-size: 8pt;
+}
+.l {
+	width: 70mm;
+	height: 40mm;
+	font-size: 10pt;
+}
+
+.page {
+	box-sizing: border-box;
+	min-height: 100dvh;
+	padding: 16px;
+}
+.bar {
+	margin-bottom: 16px;
+}
+
+@media print {
+	.page {
+		min-height: 0;
+		padding: 0;
+	}
+	/* Paper all the way down, for a browser told to print backgrounds: the theme's is on everything around the sheet. */
+	:has(.page) {
+		background: #fff !important;
+	}
+	.bar {
+		display: none;
+	}
+	.label {
+		border-color: transparent;
+	}
+	@page {
+		margin: 8mm;
+	}
+}

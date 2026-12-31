@@ -33,9 +33,10 @@ import {
 import { Code, ConnectError, createClient } from '@connectrpc/connect'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 
+import { whenReleased } from './app/press.js'
 import { errorText, isClosed, isReadOnly, isRestricted, isUnauthenticated, transport } from './api.js'
 import { recall, remember, setOffline, unreachable, useOffline } from './offline.js'
-import { useToast } from './ui.js'
+import { useToast } from './app/toasts.js'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const clients = new Map<DescService, any>()
@@ -148,12 +149,25 @@ export function Rpc(props: { children: ReactNode; onRefused: () => void }): Reac
 	const bump = useCallback(() => setEpoch((v) => v + 1), [])
 	const v = useMemo(() => ({ epoch, bump, onRefused: props.onRefused }), [epoch, bump, props.onRefused])
 
-	// Back online, whatever is on screen is what was last seen; it is read again.
+	// Back online, whatever is on screen is what was last seen; it is read
+	// again. At once, but not again and again: where one call does not get
+	// through and the others do, every answer is "back online", and reading
+	// everything for each would never end.
 	const offline = useOffline()
 	const was = useRef(offline)
+	const last = useRef(-Infinity)
 	useEffect(() => {
-		if (was.current && !offline) bump()
+		const back = was.current && !offline
 		was.current = offline
+		if (!back) return
+		const again = () => {
+			last.current = performance.now()
+			bump()
+		}
+		const wait = last.current + 5000 - performance.now()
+		if (wait <= 0) return again()
+		const t = setTimeout(again, wait)
+		return () => clearTimeout(t)
 	}, [offline, bump])
 
 	return <EpochCtx.Provider value={v}>{props.children}</EpochCtx.Provider>
@@ -196,7 +210,8 @@ export interface Read<T> {
  * written. `null` for a request is not asking yet.
  *
  * What it answered last stays drawn while it is asked again, so a page does
- * not blink to a spinner every time somebody saves something.
+ * not blink to a spinner every time somebody saves something. And while
+ * something is pressed the answer waits (`app/press.ts`).
  */
 export function useRpc<I extends DescMessage, O extends DescMessage>(
 	method: DescMethodUnary<I, O>,
@@ -221,7 +236,9 @@ export function useRpc<I extends DescMessage, O extends DescMessage>(
 		const ctl = new AbortController()
 		read(method, inputRef.current, ctl.signal).then(
 			(data) => {
-				if (!ctl.signal.aborted) setAt({ key, state: 'ok', data, error: undefined })
+				whenReleased(() => {
+					if (!ctl.signal.aborted) setAt({ key, state: 'ok', data, error: undefined })
+				})
 			},
 			(error) => {
 				if (ctl.signal.aborted) return
@@ -229,7 +246,9 @@ export function useRpc<I extends DescMessage, O extends DescMessage>(
 				// A workspace its operator closed meanwhile (D83): the page
 				// loaded again draws what a closed one shows.
 				if (isClosed(error)) location.reload()
-				setAt((v) => ({ key, state: 'error', data: v.key === key ? v.data : undefined, error }))
+				whenReleased(() => {
+					if (!ctl.signal.aborted) setAt((v) => ({ key, state: 'error', data: v.key === key ? v.data : undefined, error }))
+				})
 			},
 		)
 		return () => ctl.abort()
@@ -306,17 +325,6 @@ export function useAct(): Act {
 		},
 		[toast, bump, onRefused],
 	) as Act
-}
-
-/** Offline is what a page says while what it draws is what was last seen. */
-export function Offline(): ReactNode {
-	if (!useOffline()) return null
-	return (
-		<div className="offline-banner" role="status">
-			<strong>오프라인 — 마지막으로 본 내용</strong>
-			<span>연결되면 다시 불러옵니다. 그동안 저장은 할 수 없고, 실사 스캔은 모아 두었다가 보냅니다.</span>
-		</div>
-	)
 }
 
 const LiveCtx = createContext(0)

@@ -1,0 +1,146 @@
+.frame {
+	/* Wider than its place, it is scrolled here and the page is not. */
+	overflow-x: auto;
+	border-radius: var(--ui-section-radius);
+	background: var(--ui-section-background);
+}
+.week {
+	--hour: 44px;
+	--head: 36px;
+	display: grid;
+	font-size: 12px;
+}
+.hours {
+	padding-top: var(--head);
+	color: var(--ui-muted);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+.hours > div {
+	box-sizing: border-box;
+	height: var(--hour);
+	padding: 2px 6px;
+}
+.day {
+	min-width: 0;
+	border-left: 1px solid var(--ui-shade-40);
+}
+.head {
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	height: var(--head);
+	border-bottom: 1px solid var(--ui-shade-48);
+	font-weight: 600;
+}
+.head[data-today] {
+	box-shadow: inset 0 -2px var(--ui-info-color);
+	color: var(--ui-info-color);
+}
+.slots {
+	position: relative;
+}
+.slot {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	height: var(--hour);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-bottom: 1px solid var(--ui-shade-40);
+	background: none;
+	cursor: pointer;
+}
+.slot:hover {
+	background: var(--ui-hover);
+}
+.busy,
+.booking {
+	--tone: var(--ui-muted);
+	position: absolute;
+	box-sizing: border-box;
+	overflow: hidden;
+	padding: 3px 6px;
+	border: 0;
+	border-radius: 6px;
+	font: inherit;
+	line-height: 1.3;
+	text-align: left;
+}
+/* Pressed through: the hour under it is what is booked. */
+.busy {
+	inset-inline: 2px;
+	background: repeating-linear-gradient(45deg, transparent 0 6px, var(--ui-shade-40) 6px 12px);
+	color: var(--ui-muted);
+	pointer-events: none;
+}
+.busy[data-kind='out'],
+.busy[data-kind='waiting'] {
+	--tone: var(--ui-info-color);
+	border-left: 3px solid var(--tone);
+	background: color-mix(in srgb, var(--tone) 14%, transparent);
+	color: var(--ui-shade-237);
+}
+.busy[data-kind='waiting'] {
+	--tone: var(--ui-warning-color);
+	border: 1px dashed var(--tone);
+}
+.booking {
+	display: flex;
+	flex-direction: column;
+	border-left: 3px solid var(--tone);
+	/* Over the hours and what else takes them, none of which shows through. */
+	background: color-mix(in srgb, var(--tone) 20%, var(--ui-section-background));
+	color: var(--ui-shade-237);
+	cursor: pointer;
+}
+.booking.booking {
+	position: absolute;
+	min-height: 22px;
+}
+.booking:hover {
+	background: color-mix(in srgb, var(--tone) 32%, var(--ui-section-background));
+}
+.booking > span {
+	flex: none;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.booking > span:first-child {
+	font-weight: 600;
+}
+/* A lane is too narrow for a name on one line: it has all of them, and the rest is said over it. */
+.booking[data-beside] > span:first-child {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	overflow-wrap: anywhere;
+	white-space: normal;
+	/* Korean breaks anywhere here: a lane has room for two or three letters. */
+	word-break: normal;
+}
+.booking[data-beside] {
+	padding-inline: 4px 2px;
+}
+.booking[data-look='mine'] {
+	--tone: var(--ui-pin-input-success-color);
+}
+.booking[data-look='others'] {
+	--tone: var(--ui-brand-color);
+}
+.booking[data-look='waiting'] {
+	--tone: var(--ui-warning-color);
+}
+.booking[data-look='now'] {
+	--tone: var(--ui-info-color);
+}
+.booking[data-wrong] {
+	outline: 2px solid var(--ui-warning-color);
+	outline-offset: -2px;
+}
+.days {
+	display: grid;
+	gap: 8px;
+}

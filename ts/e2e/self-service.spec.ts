@@ -1,5 +1,5 @@
 import { printed } from './qr.js'
-import { card, choose, expect, field, people, said, signIn, test, unique } from './loft.js'
+import { card, choose, expect, field, people, said, search, signIn, test, unique } from './loft.js'
 
 // M4's self-service (plan.md 5장): what is handed over is confirmed by the
 // person it went to, who scans its label -- 스캔 → 인수 확인 -- with nobody
@@ -12,7 +12,7 @@ test('a member scans the label on what was handed over, and confirms they have i
 
 	// Handed over, and labelled, by a manager.
 	await page.goto(`/assets`)
-	await page.getByPlaceholder('이름, 태그, 시리얼, 모델, 사용자', { exact: true }).fill('PH-004')
+	await search(page, 'PH-004')
 	await page.getByRole('link', { name: '업무폰 4', exact: true }).click()
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('PH-004')
 	const asset = page.url()
@@ -47,4 +47,17 @@ test('a member scans the label on what was handed over, and confirms they have i
 	await page.goto(custody)
 	await expect(card(page, '내용')).not.toContainText(/인수 확인\s*대기/)
 	await expect(page.getByRole('button', { name: '인수 확인', exact: true })).toHaveCount(0)
+})
+
+test('a notice opens what it is about, and is read by it', async ({ page }) => {
+	await signIn(page, people.selfService.login)
+	await page.goto(`/notifications`)
+	// What the demo handed them, or the test above did: the latest.
+	const notice = page.getByRole('listitem').filter({ hasText: '인수 확인 요청' }).first()
+	await expect(notice).toContainText('새 알림')
+	await notice.getByRole('link', { name: '인수 확인 요청' }).click()
+	await expect(page).toHaveURL(/\/custody$/)
+	await page.goto(`/notifications`)
+	await expect(notice).toBeVisible()
+	await expect(notice).not.toContainText('새 알림')
 })

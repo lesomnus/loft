@@ -1,0 +1,20 @@
+/*
+ * What Loft sets of Nox's theme, and nothing else: tokens, by the names Nox
+ * gives them. No rule here selects anything a component draws.
+ *
+ * The fonts are Loft's own list, since Nox's Geist has no Hangul: so the
+ * stylesheet is the one without it (`styles-core.css`, providers.tsx).
+ *
+ * The body's margin is the app's to take away, and here rather than in
+ * index.html, whose policy allows no style of an element's own.
+ */
+:root {
+	--ui-font-sans: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--ui-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	--ui-brand-color: #2563eb;
+	--ui-accent-background: var(--ui-brand-color);
+	--ui-accent-color: #fff;
+}
+body {
+	margin: 0;
+}
