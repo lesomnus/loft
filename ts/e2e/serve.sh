@@ -6,7 +6,8 @@
 #   sh e2e/serve.sh PORT [sso ISSUER | billing LEVYAN]
 #
 # Its database, files and log are in test-results/loft-PORT, which Playwright
-# empties before every run and leaves after one, for a failure to be read.
+# empties before every run and leaves after one, for a failure to be read. One
+# stood up by hand, to look at beside such runs, is in E2E_DIR/loft-PORT.
 # `sso` signs people in through the issuer at ISSUER as well (`auth.sso`):
 # the test's own, which e2e/issuer.sh stands up, and `billing` bills its
 # workspaces to the levyan whose gRPC is on 127.0.0.1:LEVYAN -- the test's
@@ -44,7 +45,7 @@ esac
 here=$(cd "$(dirname "$0")" && pwd)
 ts=$(dirname "$here")
 root=$(dirname "$ts")
-dir=$ts/test-results/loft-$port
+dir=${E2E_DIR:-$ts/test-results}/loft-$port
 log=$dir/loft.log
 
 if [ ! -f "$ts/dist/index.html" ]; then

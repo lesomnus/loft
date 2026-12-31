@@ -1,4 +1,4 @@
-import { card, expect, field, people, said, signIn, test, unique } from './loft.js'
+import { card, expect, field, people, pick, said, signIn, test, unique } from './loft.js'
 
 // The access record reviewed (loft#136): who read whose data, a month at a
 // time, and that somebody looked it over -- what PIPA's safety measures ask
@@ -18,8 +18,8 @@ test("a workspace's access record is read a month at a time, and its review reco
 	await record.getByRole('button', { name: '다음 달 ›' }).click()
 	const now = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long' }).format(new Date())
 	await expect(record.getByRole('heading', { name: `접속기록 — ${now}` })).toBeVisible()
-	await record.getByLabel('누가').selectOption({ label: people.reviewer.name })
-	await record.getByLabel('누구의 정보').selectOption({ label: people.member.name })
+	await pick(record, '누가', people.reviewer.name)
+	await pick(record, '누구의 정보', people.member.name)
 
 	// A read is written a second or so after the call.
 	const mine = record.getByRole('row').filter({ hasText: 'PartyService/List' })

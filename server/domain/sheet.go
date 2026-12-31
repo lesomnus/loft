@@ -22,7 +22,7 @@ import (
 // The form bulk registration reads (design 9.13): its columns, in the order
 // the template writes them, and what else a header may say for each -- the
 // export's words, and a few a register kept elsewhere uses. What each takes
-// is said on the page that hands the form out (`ts/src/pages/register.tsx`).
+// is said on the page that hands the form out (`ts/src/pages/register`).
 //
 // A key is the field of `AssetAddRequest` its column fills, as an issue names
 // it.

@@ -64,32 +64,24 @@ export async function submitSignIn(page: Page, login: string, password = demoPas
 export async function signIn(page: Page, login: string, password = demoPassword): Promise<void> {
 	await page.goto('/')
 	await submitSignIn(page, login, password)
-	await expect(page.getByRole('button', { name: '로그아웃', exact: true })).toBeVisible()
+	await signedIn(page)
+}
+
+/** Waits for the workspace's frame: signing out is beside every page, or behind the menu's button on a phone. */
+export async function signedIn(page: Page): Promise<void> {
+	await expect(page.getByRole('button', { name: /^(로그아웃|메뉴)$/ })).toBeVisible()
 }
 
 /**
  * The tests, with `as`: a browser of its own for somebody else, signed in --
  * a second person at a second desk -- and closed when the test is over.
  *
- * And held to every form field they open naming its control: one that names
- * none says so in the console (ui.tsx, `Field`), and the test it was seen in
- * fails, whichever page it was on.
- *
- * And to the Content Security Policy the pages are shown with: whatever a page
+ * And held to the Content Security Policy the pages are shown with: whatever a page
  * does that it does not allow, the browser says in the console, reported only
  * or stopped (`app.csp`, `server/csp`), and the test fails. That is how the
  * policy is known to fit the app before anything is stopped by it.
  */
-export const test = base.extend<{ as: (login: string, password?: string) => Promise<Page>; unnamed: string[]; breaches: string[] }>({
-	unnamed: [
-		async ({ page }, use) => {
-			const said: string[] = []
-			hear(page, said)
-			await use(said)
-			expect(said, 'a form field whose label names no control').toEqual([])
-		},
-		{ auto: true },
-	],
+export const test = base.extend<{ as: (login: string, password?: string) => Promise<Page>; breaches: string[] }>({
 	breaches: [
 		async ({ page }, use) => {
 			const said: string[] = []
@@ -99,13 +91,12 @@ export const test = base.extend<{ as: (login: string, password?: string) => Prom
 		},
 		{ auto: true },
 	],
-	as: async ({ browser, unnamed, breaches }, use) => {
+	as: async ({ browser, breaches }, use) => {
 		const opened: BrowserContext[] = []
 		await use(async (login, password = demoPassword) => {
 			const context = await browser.newContext()
 			opened.push(context)
 			const page = await context.newPage()
-			hear(page, unnamed)
 			heed(page, breaches)
 			await signIn(page, login, password)
 			return page
@@ -113,13 +104,6 @@ export const test = base.extend<{ as: (login: string, password?: string) => Prom
 		for (const c of opened) await c.close()
 	},
 })
-
-/** What `page` says in its console about a field that names nothing. */
-function hear(page: Page, into: string[]): void {
-	page.on('console', (m) => {
-		if (m.type() === 'error' && m.text().startsWith('Field:')) into.push(m.text())
-	})
-}
 
 /**
  * What `page` says in its console about breaking its Content Security Policy:
@@ -147,19 +131,45 @@ export async function choose(select: Locator, text: string): Promise<void> {
 }
 
 /**
- * The control of the form field named `name`, or the field itself when it is
- * a group of controls -- an asset picker, a row of boxes -- whose own controls
- * are then found in it by theirs. A field's label says its name and nothing
- * else (ui.tsx, `Field`); a required one has a `*` after it, which `name` may
- * leave off.
+ * The control of the form field named `name`. A field's label says its name and
+ * nothing else; a required one has a `*` after it, which `name` may leave off.
  */
 export function field(scope: Page | Locator, name: string): Locator {
 	return scope.getByLabel(new RegExp(`^${escape(name)}( \\*)?$`))
 }
 
+/** Chooses `what` from the menu named `name` (Nox's ValueMenu), whose choices are over the page and not in it. */
+export async function pick(scope: Page | Locator, name: string, what: string): Promise<void> {
+	const menu = scope.getByRole('combobox', { name, exact: true })
+	await menu.click()
+	await ('page' in scope ? scope.page() : scope).getByRole('option', { name: what, exact: true }).click()
+	await expect(menu).toContainText(what)
+}
+
+/** Searches for `text` in the field named `label` that finds one thing (Nox's SearchChoice), and takes what has it whole in its words: its tag or its name. */
+export async function find(scope: Page | Locator, label: string, text: string): Promise<void> {
+	await field(scope, label).click()
+	await scope.getByRole('combobox', { name: `${label} 검색`, exact: true }).fill(text)
+	await scope.getByRole('option', { name: new RegExp(`(^| )${escape(text)}( |$)`) }).click()
+}
+
+/** The section of the settings with this heading: its title beside a card (Nox's SettingSection), which is a group named by it. */
+export function setting(page: Page, title: string): Locator {
+	return page.getByRole('group', { name: title, exact: true })
+}
+
 /** `text` as a pattern that matches it and nothing else. */
 export function escape(text: string): string {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
+ * Searches the register, and waits for what was found to be what is drawn: a
+ * row pressed while it moves up to its place is pressed where it no longer is.
+ */
+export async function search(page: Page, text: string): Promise<void> {
+	await page.getByPlaceholder('이름, 태그, 시리얼, 모델, 사용자', { exact: true }).fill(text)
+	await expect(page.getByRole('main')).not.toHaveAttribute('aria-busy', 'true')
 }
 
 /** The card with this heading. */
@@ -175,9 +185,9 @@ export function card(page: Page, title: string): Locator {
  * second of two returns waits for its own 반납 처리했습니다, not the first's.
  */
 export async function said(page: Page, text: string): Promise<void> {
-	const fresh = page.locator('.toasts > .toast:not([data-said])')
+	const fresh = page.locator('[data-toast]:not([data-said])')
 	const ok = fresh.filter({ hasText: new RegExp(`^${escape(text)}$`) }).first()
-	const bad = fresh.and(page.locator('.bad')).first()
+	const bad = fresh.and(page.locator('[data-toast="danger"]')).first()
 	await expect(ok.or(bad).first()).toBeVisible()
 	if (!(await ok.isVisible())) throw new Error(`the page said "${await bad.innerText()}" where "${text}" was expected`)
 	// One that went by itself before it was marked cannot be seen again.
@@ -190,8 +200,8 @@ export async function said(page: Page, text: string): Promise<void> {
  * said instead.
  */
 export async function refused(page: Page, text: string): Promise<void> {
-	const fresh = page.locator('.toasts > .toast:not([data-said])')
-	const bad = fresh.and(page.locator('.bad')).filter({ hasText: text }).first()
+	const fresh = page.locator('[data-toast]:not([data-said])')
+	const bad = fresh.and(page.locator('[data-toast="danger"]')).filter({ hasText: text }).first()
 	await expect(bad.or(fresh).first()).toBeVisible()
 	if (!(await bad.isVisible())) throw new Error(`the page said "${await fresh.first().innerText()}" where a refusal of "${text}" was expected`)
 	await bad.evaluate((el) => el.setAttribute('data-said', ''), undefined, { timeout: 1000 }).catch(() => {})

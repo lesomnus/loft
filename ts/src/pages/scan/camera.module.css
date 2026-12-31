@@ -1,0 +1,13 @@
+/* What the camera sees, as wide as it is given and never so high that what is under it leaves a phone's screen. */
+.video {
+	display: block;
+	box-sizing: border-box;
+	/* No wider than its height allows, so that nothing it reads is cut off. */
+	width: min(100%, calc(var(--camera-height, 44dvh) * 4 / 3));
+	height: auto;
+	margin-inline: auto;
+	aspect-ratio: 4 / 3;
+	border-radius: 10px;
+	background: black;
+	object-fit: cover;
+}

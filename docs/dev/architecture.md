@@ -12,7 +12,7 @@ server/tenancy/             워크스페이스가 처음 갖는 것, 처음 로�
 internal/identity/          roster: 따로 운영하는 것(`tenancy`, gRPC) 또는 프로세스 안의 것(`embedded`, bufconn)
 server/storage/             첨부 파일과 서명된 다운로드 주소
 cmd/, cli/                  서버 조립, init, serve
-ts/src/                     React UI
+ts/src/                     React UI. 짜임은 [화면](ui.md)
 ```
 
 ## 생성

@@ -372,10 +372,18 @@ The rig runs every k3d call with a kubeconfig of its own, `cluster delete`
 included: never run k3d against the default kubeconfig, which on a desk is
 somebody's real clusters.
 
-A form's `Field` (`ts/src/ui.tsx`) is a <label> beside the **one** control it
-names, which takes the id the field hands it (`Labelled`). A field of more
-than one control -- an asset picker, a row of boxes -- is `group`; never put
-controls inside a <label> of your own.
+The page is built of Nox (`@lesomnus/nox`), and how it is laid out is in
+`docs/dev/ui.md`: a route (`pages/<area>/<page>.tsx`) reads and writes, and a
+view beside it (`*.view.tsx`) draws plain values, in the app and in Nox Studio
+alike. Nox's layout primitives arrange a page and everything on it is a
+component of Nox's; `ts/src/components/` is what the app alone has. What Nox
+lacks is Nox's to add, never a reason to draw it here by hand.
+
+An agent makes a component of the app's own only when a person asks for
+one. What a page needs and Nox has not uses the nearest thing of Nox's,
+marked `NOX-GAP(<name>)`, and is reported to Nox. Every view has examples,
+which `npm run check` holds it to, and `docs/dev/studio.md` is how a page or
+a view is opened in Nox Studio with the app's own data.
 
 ## Signing in
 
@@ -786,7 +794,7 @@ do and sends whoever runs the workspace to settings › 결제. The messages are
 levyan's API's copied number for number (`Billing*`), moved by marshalling,
 and `server/payment`'s test holds every field to levyan's: bump
 `github.com/lesomnus/levyan/api`, run it, and mirror what moved. The page's
-side is settings › 결제 (`ts/src/billing.tsx`), and the banner reads
+side is settings › 결제 (`ts/src/pages/settings/billing.tsx`), and the banner reads
 `PartyService.Me`'s `restricted` and `readonly` -- the copy -- for every
 member, and `GetPayer` (payerless, `dunning`, `collection`) for whoever runs
 it. The browser tests bill to `internal/levyantest` served by its command

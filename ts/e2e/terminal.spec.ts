@@ -61,3 +61,24 @@ test('a terminal that asks for less is shown so, and its session does no more', 
 	})
 	expect(add.status()).toBe(403)
 })
+
+test('a terminal somebody says no to is not signed in, and its address says nothing after', async ({ page, request }) => {
+	const secret = createHash('sha256').update(randomBytes(32).toString('base64url')).digest('base64url')
+	const asked = await request.post('/cli/logins', { data: { secret, client: 'e2e refused terminal' } })
+	expect(asked.status()).toBe(201)
+	const started = (await asked.json()) as { id: string; approve: string }
+
+	await page.goto(started.approve)
+	await submitSignIn(page, owner.login, owner.password)
+	await expect(page.getByText('e2e refused terminal')).toBeVisible()
+	await page.getByRole('button', { name: '거절', exact: true }).click()
+	await expect(page.getByText('거절했습니다. 터미널은 로그인되지 않습니다.')).toBeVisible()
+
+	const polled = await request.post(`/cli/logins/${started.id}/poll`, { data: { secret } })
+	expect(await polled.text()).not.toContain('approved')
+	await page.reload()
+	await expect(page.getByText('이 요청은 없거나 시간이 지났습니다.')).toBeVisible()
+	await expect(page.getByRole('button', { name: '승인', exact: true })).toHaveCount(0)
+	await page.getByRole('link', { name: 'Loft로 돌아가기' }).click()
+	await expect(page.getByRole('navigation', { name: '메뉴' })).toBeVisible()
+})

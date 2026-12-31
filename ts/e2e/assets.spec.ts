@@ -1,12 +1,12 @@
 import { readFile } from 'node:fs/promises'
 
-import { card, choose, expect, field, people, said, signIn, test, unique } from './loft.js'
+import { card, choose, expect, field, people, said, search, signIn, test, unique } from './loft.js'
 
 test('an asset is registered, found, opened and moved, and its timeline says so', async ({ page }) => {
 	const name = unique('e2e 의자')
 	await signIn(page, people.assets.login)
 
-	await page.getByRole('navigation').getByRole('link', { name: /자산/ }).click()
+	await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '자산', exact: true }).click()
 	await page.getByRole('button', { name: '+ 자산 등록' }).click()
 	const add = page.getByRole('dialog')
 	await field(add, '이름').fill(name)
@@ -19,8 +19,8 @@ test('an asset is registered, found, opened and moved, and its timeline says so'
 	const tag = (await head.locator('code').innerText()).trim()
 	expect(tag).not.toBe('')
 
-	await page.getByRole('navigation').getByRole('link', { name: /자산/ }).click()
-	await page.getByPlaceholder('이름, 태그, 시리얼, 모델, 사용자', { exact: true }).fill(name)
+	await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '자산', exact: true }).click()
+	await search(page, name)
 	await page.getByRole('link', { name, exact: true }).click()
 	await expect(head).toContainText(name)
 
@@ -92,12 +92,76 @@ test('a search too short to mean anything is not sent, and the page says why', a
 	const desk = await as(people.custody.login)
 	await desk.goto(`/custody`)
 	await desk.getByRole('button', { name: '+ 지급·대여' }).click()
-	const add = field(desk.getByRole('dialog'), '자산 추가')
-	await add.getByRole('searchbox').fill('N')
-	await expect(add.getByRole('note')).toContainText('세 글자부터 찾습니다')
-	await expect(add.getByRole('searchbox')).toHaveAccessibleDescription(/세 글자부터/)
-	await expect(add.getByRole('button', { name: /^NB-/ })).toHaveCount(0)
-	await add.getByRole('searchbox').fill('NB-052')
-	await expect(add.getByRole('note')).toHaveCount(0)
-	await expect(add.getByRole('button', { name: /^NB-052 / })).toBeVisible()
+	const give = desk.getByRole('dialog')
+	await field(give, '자산 추가').click()
+	const picker = give.getByRole('combobox', { name: '자산 추가 검색', exact: true })
+	await picker.fill('N')
+	await expect(give.getByRole('listbox')).toContainText('세 글자부터 찾습니다')
+	await expect(give.getByRole('option', { name: /^NB-/ })).toHaveCount(0)
+	await picker.fill('NB-052')
+	await expect(give.getByRole('option', { name: /^NB-052 / })).toBeVisible()
+	await expect(give.getByRole('listbox')).not.toContainText('세 글자부터 찾습니다')
+})
+
+test('a row being pressed stays where it is until it is let go, whatever arrives', async ({ page }) => {
+	await signIn(page, people.assets.login)
+	// The search is answered when the test says so.
+	let answer = (): void => {}
+	const held = new Promise<void>((done) => (answer = done))
+	await page.goto('/assets')
+	const row = page.getByRole('link', { name: '이하은 모니터', exact: true })
+	await expect(row).toBeVisible()
+	await page.route('**/loft.AssetService/Search', async (r) => {
+		if (!(r.request().postData() ?? '').includes('MN-002')) return r.continue()
+		await held
+		await r.continue()
+	})
+	const asked = page.waitForRequest((r) => (r.postData() ?? '').includes('MN-002'))
+	await page.getByPlaceholder('이름, 태그, 시리얼, 모델, 사용자', { exact: true }).fill('MN-002')
+	await asked
+
+	await row.hover()
+	const before = await row.boundingBox()
+	await page.mouse.down()
+	const answered = page.waitForResponse((r) => (r.request().postData() ?? '').includes('MN-002'))
+	answer()
+	await (await answered).finished()
+	await page.waitForTimeout(200)
+	expect(await row.boundingBox()).toEqual(before)
+	await page.mouse.up()
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('이하은 모니터')
+})
+
+test('an address whose identifier is none is said to be wrong, on every page of one thing', async ({ page }) => {
+	await signIn(page, people.assets.login)
+	for (const at of ['/assets/1', '/custody/1', '/counts/1']) {
+		await page.goto(at)
+		await expect(page.getByRole('heading', { level: 1 }), at).toHaveText('잘못된 주소입니다.')
+	}
+	// And a filter that names nothing is none, where it is one of a list.
+	await page.goto('/assets?type=1&within=x&page=y')
+	await expect(page.getByRole('row').nth(1)).toBeVisible()
+	await page.goto('/reservations?resource=1')
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('예약')
+})
+
+test.describe('on a phone', () => {
+	test.use({ viewport: { width: 360, height: 760 } })
+
+	test('an asset is reached from the menu, and nothing on the way scrolls sideways', async ({ page }) => {
+		await signIn(page, people.assets.login)
+		const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+		await fits()
+		await page.getByRole('button', { name: '메뉴', exact: true }).click()
+		await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '자산', exact: true }).click()
+		await expect(page.getByRole('dialog')).toHaveCount(0)
+		await search(page, 'PJ-001')
+		await fits()
+		// Its row is a list's: its name, and what the columns of a wider screen
+		// say on a line under it.
+		await expect(page.getByRole('columnheader', { name: '위치', exact: true })).toBeHidden()
+		await page.getByRole('link', { name: '빔프로젝터 1', exact: true }).click()
+		await expect(page.locator('h1 code')).toHaveText('PJ-001')
+		await fits()
+	})
 })

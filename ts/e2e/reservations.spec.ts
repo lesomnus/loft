@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test'
 
-import { card, choose, expect, field, idOf, momentAt, owner, people, refusal, refused, rpc, said, signIn, test, unique, weekdayAt } from './loft.js'
+import { card, choose, expect, field, find, idOf, momentAt, owner, people, refusal, refused, rpc, said, search, signIn, test, unique, weekdayAt } from './loft.js'
 
 test('a booking of a room that needs approval waits for a manager, who approves it', async ({ page, as }) => {
 	const title = unique('e2e 분기 회의')
@@ -187,13 +187,11 @@ test('a kit booking waits for a member the kit is given that is booked elsewhere
 	// And then the kit needs the projector: the change is made, and the
 	// projector is not taken from the booking that has it.
 	await page.goto(`/assets`)
-	await page.getByPlaceholder('이름, 태그, 시리얼, 모델, 사용자', { exact: true }).fill('PJ-001')
+	await search(page, 'PJ-001')
 	await page.getByRole('link', { name: '빔프로젝터 1', exact: true }).click()
 	await page.getByRole('button', { name: '키트·그룹 연결' }).click()
 	const relate = page.getByRole('dialog')
-	const target = field(relate, '대상')
-	await target.getByRole('searchbox').fill('KT-001')
-	await target.getByRole('button', { name: /^KT-001 / }).click()
+	await find(relate, '대상', 'KT-001')
 	await relate.getByRole('button', { name: '저장', exact: true }).click()
 	await said(page, '연결했습니다.')
 
@@ -279,7 +277,7 @@ test('a pool books as many as its members in use, the booking made last waits on
 
 	// Made reservable from its page, as a pool of what is in it.
 	await page.goto(`/assets`)
-	await page.getByPlaceholder('이름, 태그, 시리얼, 모델, 사용자', { exact: true }).fill(tag.pool)
+	await search(page, tag.pool)
 	await page.getByRole('link', { name, exact: true }).click()
 	await page.getByRole('button', { name: '예약 가능하게' }).click()
 	const make = page.getByRole('dialog')
@@ -296,7 +294,7 @@ test('a pool books as many as its members in use, the booking made last waits on
 	// One of the cameras disposed of: the pool has one, and the booking made
 	// last waits -- in the list, and opened.
 	await page.goto(`/assets`)
-	await page.getByPlaceholder('이름, 태그, 시리얼, 모델, 사용자', { exact: true }).fill(tag.two)
+	await search(page, tag.two)
 	await page.getByRole('link', { name: `e2e 풀 카메라 ${tag.two}`, exact: true }).click()
 	await page.getByRole('button', { name: '정보·상태 변경' }).click()
 	const set = page.getByRole('dialog')
@@ -569,4 +567,63 @@ test('a group deleted as registered by mistake: its booking says so and its book
 	expect(
 		await refusal(admin, 'CustodyService/Add', { party: { id: (person.party as { id: string }).id }, kind: 'loan', dateDue: to, reservationId: r.id, lines: [{ asset: { id: camera.id } }] }),
 	).toContain(`수령할 수 없습니다: ${tag.pool} ${name}(삭제)`)
+})
+
+test('an hour of the calendar is booked from, by pressing it and by keyboard, and what is booked opens from it; and on a phone the week is a list of its days', async ({ page, as }) => {
+	const n = Math.random().toString(36).slice(2, 7).toUpperCase()
+	const [morning, night] = [unique('e2e 캘린더 회의'), unique('e2e 캘린더 야간')]
+
+	// A room of its own, with one booking wholly outside the hours the
+	// calendar usually draws.
+	const admin = await as(owner.login, owner.password)
+	const room = await rpc(admin, 'AssetService/Add', { name: unique('e2e 캘린더 회의실'), kind: 'space', tag: `EY-${n}` })
+	await rpc(admin, 'BookableService/Add', { asset: { id: room.id } })
+	await signIn(page, people.booker.login)
+	const at = (hour: number) => weekdayAt(7, hour)
+	await rpc(page, 'ReservationService/Add', { name: night, items: [{ resource: { id: room.id } }], dateStart: `${at(22)}:00+09:00`, dateEnd: `${at(23)}:00+09:00` })
+	const named = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date(`${at(12)}:00+09:00`))
+
+	// To the week it is in: the next one, or the one after where the first
+	// weekday from then is.
+	await page.goto(`/reservations?resource=${idOf(room.id)}`)
+	const day = page.getByRole('group', { name: named, exact: true })
+	await expect(page.getByRole('group', { name: /요일$/ })).toHaveCount(7)
+	for (let i = 0; i < 2 && (await day.count()) === 0; i++) await page.getByRole('button', { name: '다음 주 ›' }).click()
+	await expect(day.getByRole('button', { name: night })).toBeVisible()
+
+	// The lower half of nine is half past, in the room the calendar is of.
+	const nine = day.getByRole('button', { name: `${named} 9시부터 예약`, exact: true })
+	await nine.click({ position: { x: 20, y: 34 } })
+	const book = page.getByRole('dialog')
+	await expect(field(book, '무엇을')).toHaveValue(idOf(room.id))
+	await expect(field(book, '시작')).toHaveValue(at(9).replace(':00', ':30'))
+	await expect(field(book, '끝')).toHaveValue(at(10).replace(':00', ':30'))
+	await book.getByRole('button', { name: '취소', exact: true }).click()
+	await expect(book).toHaveCount(0)
+
+	// By keyboard the arrows go to an hour, and Enter books from it.
+	await expect(nine).toBeFocused()
+	await page.keyboard.press('ArrowDown')
+	await page.keyboard.press('Enter')
+	await expect(field(book, '시작')).toHaveValue(at(10))
+	await field(book, '제목').fill(morning)
+	await book.getByRole('button', { name: '예약', exact: true }).click()
+	await expect(book).toHaveCount(0)
+	await day.getByRole('button', { name: morning }).press('Enter')
+	await expect(book.getByRole('heading', { name: morning })).toBeVisible()
+	await expect(book).toContainText('확정')
+	await book.getByRole('button', { name: '닫기' }).click()
+	await expect(book).toHaveCount(0)
+
+	// On a phone each day is a list of what is booked, and books from itself.
+	await page.setViewportSize({ width: 360, height: 760 })
+	const list = page.getByRole('region', { name: named, exact: true })
+	await expect(list.getByRole('listitem').filter({ hasText: morning })).toContainText('확정')
+	await expect(list.getByRole('listitem').filter({ hasText: night })).toBeVisible()
+	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+	await list.getByRole('button', { name: `${named}에 예약`, exact: true }).click()
+	await expect(field(book, '시작')).toHaveValue(at(9))
+	await book.getByRole('button', { name: '취소', exact: true }).click()
+	await list.getByRole('button', { name: morning }).click()
+	await expect(book.getByRole('heading', { name: morning })).toBeVisible()
 })

@@ -1,0 +1,5 @@
+{
+	// Nox Studio's setup, for `npm run check` (docs/dev/ui.md).
+	"extends": "../tsconfig.json",
+	"include": [".", "../nox-studio.config.ts"]
+}

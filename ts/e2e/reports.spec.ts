@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { card, expect, field, momentAt, owner, people, rpc, signIn, test, unique, type Reply } from './loft.js'
+import { card, expect, field, momentAt, owner, people, pick, type Reply, rpc, signIn, test, unique } from './loft.js'
 import type { Locator, Page } from '@playwright/test'
 
 // The reports (design 9.14): one screen, a table each and its CSV. What each
@@ -12,7 +12,7 @@ import type { Locator, Page } from '@playwright/test'
 /** The reports screen, at the report named `tab`, as the navigation opens it. */
 async function report(page: Page, tab: string): Promise<void> {
 	await page.goto(`/`)
-	await page.getByRole('navigation').getByRole('link', { name: /리포트/ }).click()
+	await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '리포트', exact: true }).click()
 	await page.getByRole('tab', { name: tab }).click()
 }
 
@@ -44,8 +44,8 @@ test('what there is: a type of its own counted, by status', async ({ page, as })
 	await report(auditor, '자산 현황')
 	await expect(await cell(auditor.getByRole('table', { name: '유형별 자산' }), kind, '합계')).toHaveText('2')
 	const member = await as(people.member.login)
-	await expect(member.getByRole('navigation').getByRole('link', { name: /자산/ }).first()).toBeVisible()
-	await expect(member.getByRole('navigation').getByRole('link', { name: /리포트/ })).toHaveCount(0)
+	await expect(member.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '자산', exact: true })).toBeVisible()
+	await expect(member.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '리포트', exact: true })).toHaveCount(0)
 })
 
 test("what is out: a loan of its own, who has it, and its CSV, which says what it is for", async ({ page }, info) => {
@@ -57,7 +57,7 @@ test("what is out: a loan of its own, who has it, and its CSV, which says what i
 	await rpc(page, 'CustodyService/Add', { party: { id: person.id }, kind: 'loan', dateDue: momentAt(7, 18), lines: [{ asset: { id: thing.id } }] })
 
 	await report(page, '대여 현황')
-	await page.getByLabel('구분').selectOption({ label: '대여' })
+	await pick(page, '구분', '대여')
 	const table = page.getByRole('table', { name: '나가 있는 것' })
 	await expect(await cell(table, who, '무엇')).toContainText(what)
 	await expect(await cell(table, who, '수량')).toHaveText('1')
@@ -98,7 +98,7 @@ test('what is late: two of a name, told apart by their teams wherever it is list
 	const today = day(due) === day(new Date())
 
 	await report(page, '대여 현황')
-	await page.getByLabel('기한').selectOption({ label: '반납 기한 지난 것만' })
+	await pick(page, '기한', '반납 기한 지난 것만')
 	const table = page.getByRole('table', { name: '나가 있는 것' })
 	for (const who of told) {
 		await expect(await cell(table, who, '연체')).toHaveText(today ? '오늘' : '1일')

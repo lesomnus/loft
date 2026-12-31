@@ -1,12 +1,7 @@
 /**
- * Where the page starts: whether anybody is signed in, and then the app.
- *
- * The session is an HttpOnly cookie the server set -- at the end of a sign-in
- * through roster's issuer (`/oidc/callback`), or at `POST /session` for a
- * password -- so the page never holds a credential; it only asks who it is,
- * and the workspace, at `GET /session`. Which ways in to draw is the server's
- * to say (`GET /sso`). The page is about the one workspace the deployment
- * serves (D85).
+ * Where the page starts: whether anybody is signed in (`session.tsx`), and
+ * then the app, or the page of `pages/entry` for who is not in it. It is about
+ * the one workspace the deployment serves (D85).
  *
  * With no network the page opens as who it was last signed in as, from what
  * it last saw (`offline.ts`); signing out, or being found signed out, drops
@@ -19,151 +14,17 @@ import { StrictMode, useCallback, useEffect, useRef, useState, type ReactNode } 
 import { createRoot } from 'react-dom/client'
 
 import '../gen/domains.js'
-import { callAs, localize, signedIn, signInThrough, signOutThroughIssuer, waysIn, type Session, type Ways } from './api.js'
-import { App } from './app.js'
-import { Mark } from './marks.js'
+import { callAs, localize } from './api.js'
+import { Providers } from './app/providers.js'
+import { App } from './app/router.js'
+import { useToast } from './app/toasts.js'
 import { forget, keepAs, keepOnly, keepTheApp, lastSeen, letGo, seen, setOffline, unreachable } from './offline.js'
+import { Closed } from './pages/entry/closed.js'
+import { Login } from './pages/entry/login.js'
+import { Terminal } from './pages/entry/terminal.js'
+import { Checking, Unknown } from './pages/entry/waiting.js'
 import { Rpc } from './rpc.js'
-import { Spinner, Toasts, useToast } from './ui.js'
-import { Terminal } from './terminal.js'
-import { Closed } from './closed.js'
-import './style.css'
-
-/** What a sign-in through the issuer came back as (`/?signin=`), in words. */
-const cameBack: Record<string, string> = {
-	refused: '로그인을 취소했습니다.',
-	failed: '로그인하지 못했습니다. 다시 해 보세요.',
-	unavailable: '지금은 로그인을 확인할 수 없습니다. 잠시 뒤에 다시 해 보세요.',
-	// Somebody roster binds no role of Loft's (D89): what they may do is the
-	// roles the tenant's administrators bind them at roster.
-	norole: 'Loft에서 받은 역할이 없습니다. roster에서 이 워크스페이스의 관리자에게 역할을 받으세요.',
-}
-
-/** What `POST /session` answers beside 403 for somebody roster binds no role of Loft's (`session.NoRole`). */
-const noRole = "no role of loft's at roster"
-
-/** And for somebody whose right password is half a sign-in at roster (`session.SecondFactor`). */
-const secondFactor = 'more than a password at roster'
-
-/** What the last round trip came to, read once and taken out of the address. */
-function signinOutcome(): string {
-	const q = new URLSearchParams(location.search)
-	const v = q.get('signin')
-	if (v === null) return ''
-	q.delete('signin')
-	const rest = q.toString()
-	history.replaceState(null, '', location.pathname + (rest === '' ? '' : '?' + rest) + location.hash)
-	return cameBack[v] ?? cameBack['failed'] ?? ''
-}
-
-function Brand(): ReactNode {
-	return (
-		<div className="brand">
-			<img src="/icon.svg" alt="" />
-			<div>
-				<h1>Loft</h1>
-				<p>자산 · 공간 관리</p>
-			</div>
-		</div>
-	)
-}
-
-function Login(props: { ways: Ways; onIn: () => void }): ReactNode {
-	const [busy, setBusy] = useState(false)
-	const [bad, setBad] = useState(signinOutcome)
-	const { sso, providers, password } = props.ways
-	return (
-		<div className="login">
-			<div className="card">
-				<Brand />
-				{sso && (
-					<div className="providers">
-						{providers.length === 0 ? (
-							<button className="primary" onClick={() => signInThrough()}>
-								로그인
-							</button>
-						) : (
-							providers.map((p) => (
-								<button key={p.connection} className="provider" onClick={() => signInThrough(p.connection)}>
-									<Mark of={p.mark} />
-									<span>{p.label} 계정으로 로그인</span>
-								</button>
-							))
-						)}
-					</div>
-				)}
-				{sso && password && <p className="or">또는 아이디로</p>}
-				{password && <PasswordForm sso={sso} busy={busy} setBusy={setBusy} setBad={setBad} onIn={props.onIn} />}
-				{bad !== '' && <p className="bad">{bad}</p>}
-			</div>
-		</div>
-	)
-}
-
-function PasswordForm(props: {
-	/** Whether there is a button through the issuer above it, where roster's own pages ask for more than a password. */
-	sso: boolean
-	busy: boolean
-	setBusy: (v: boolean) => void
-	setBad: (v: string) => void
-	onIn: () => void
-}): ReactNode {
-	const { busy, setBusy, setBad } = props
-	return (
-		<form
-			onSubmit={async (e) => {
-				e.preventDefault()
-				const f = new FormData(e.currentTarget)
-				setBusy(true)
-				setBad('')
-				try {
-					const res = await fetch('/session', {
-						method: 'POST',
-						headers: { 'content-type': 'application/json' },
-						body: JSON.stringify({
-							login: String(f.get('login') ?? ''),
-							password: String(f.get('password') ?? ''),
-						}),
-					})
-					if (res.status === 204) {
-						props.onIn()
-						return
-					}
-					const why = res.status === 403 ? (await res.text()).trim() : ''
-					setBad(
-						res.status === 401
-							? '아이디 또는 비밀번호가 맞지 않습니다.'
-							: res.status === 403 && why === noRole
-								? cameBack.norole
-								: res.status === 403 && why === secondFactor
-									? props.sso
-										? '2단계 인증이 필요한 계정이라 비밀번호만으로는 로그인할 수 없습니다. 위의 버튼으로 로그인하세요.'
-										: '2단계 인증이 필요한 계정인데, 이곳에서는 비밀번호로만 로그인할 수 있습니다. 관리자에게 문의하세요.'
-									: res.status === 503
-										? '지금은 로그인을 확인할 수 없습니다. 잠시 뒤에 다시 해 보세요.'
-										: `로그인할 수 없습니다 (${res.status}).`,
-					)
-				} catch {
-					setBad('서버에 연결할 수 없습니다.')
-				} finally {
-					setBusy(false)
-				}
-			}}
-		>
-			<label>
-				아이디 또는 이메일
-				<input name="login" autoComplete="username" autoFocus required />
-			</label>
-			<label>
-				비밀번호
-				<input name="password" type="password" autoComplete="current-password" required />
-			</label>
-			<button className="primary" disabled={busy}>
-				{busy ? '확인 중…' : '로그인'}
-			</button>
-		</form>
-	)
-}
+import { sessions, type Session, type Ways } from './session.js'
 
 /**
  * Where a sign-out in one tab is said to every other tab of this address: each
@@ -196,7 +57,7 @@ function Boot(): ReactNode {
 			let w: Ways
 			let fresh = true
 			try {
-				;[a, w] = await Promise.all([signedIn(), waysIn()])
+				;[a, w] = await Promise.all([sessions.who(), sessions.ways()])
 			} catch (err) {
 				// No network: who this browser was signed in as when the server
 				// last said, and the pages as they were last seen.
@@ -272,7 +133,8 @@ function Boot(): ReactNode {
 		if (asking.current || drawn.current === '') return
 		asking.current = true
 		const was = drawn.current
-		signedIn()
+		sessions
+			.who()
 			.then((a) => {
 				if (a === 'out' || a.identity !== was) again()
 			})
@@ -306,11 +168,11 @@ function Boot(): ReactNode {
 		if (ways.sso) {
 			// To the issuer and back, which ends the page with it.
 			signedOut?.postMessage(was)
-			signOutThroughIssuer()
+			sessions.signOutThrough()
 			return
 		}
 		try {
-			await fetch('/session', { method: 'DELETE' })
+			await sessions.signOut()
 		} catch {
 			drawn.current = was
 			callAs(was)
@@ -323,24 +185,11 @@ function Boot(): ReactNode {
 
 	switch (state.at) {
 		case 'checking':
-			return (
-				<div className="boot">
-					<Spinner />
-				</div>
-			)
+			return <Checking />
 		case 'out':
 			return <Login ways={state.ways} onIn={() => setN((v) => v + 1)} />
 		case 'unknown':
-			return (
-				<div className="login">
-					<div className="elsewhere">
-						<p className="bad">{state.why}</p>
-						<button className="primary" onClick={() => setN((v) => v + 1)}>
-							다시 시도
-						</button>
-					</div>
-				</div>
-			)
+			return <Unknown why={state.why} onRetry={() => setN((v) => v + 1)} />
 		case 'terminal':
 			return <Terminal session={state.session} onSignOut={signOut} />
 		case 'closed':
@@ -358,8 +207,8 @@ keepTheApp()
 
 createRoot(document.getElementById('root') as HTMLElement).render(
 	<StrictMode>
-		<Toasts>
+		<Providers>
 			<Boot />
-		</Toasts>
+		</Providers>
 	</StrictMode>,
 )

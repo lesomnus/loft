@@ -53,12 +53,14 @@ test('new assets are registered from a sheet, shown first, as one intake', async
 
 	// In the register, of the type it made, in the store; and its history
 	// says it was registered, and by what intake.
+	// Pressed as soon as it is there, while what the search finds is still to
+	// take the place of what is drawn.
 	await page.getByPlaceholder('이름, 태그, 시리얼, 모델, 사용자', { exact: true }).fill(tag)
 	await page.getByRole('link', { name, exact: true }).click()
 	await expect(page.getByRole('heading', { level: 1 })).toContainText(name)
 	// The type beside its name: the catalog was read again after the intake
 	// made it, rather than when the page was opened.
-	await expect(page.getByRole('main')).toContainText(`· ${type}`)
+	await expect(page.getByRole('main')).toContainText(type)
 	await expect(card(page, '정보')).toContainText('창고')
 	await expect(page.getByRole('listitem').filter({ hasText: `${tag} 등록` })).toContainText('대량 등록: 2개')
 })

@@ -1,4 +1,4 @@
-import { choose, expect, field, momentAt, owner, people, refused, rpc, said, signIn, test, unique, weekdayAt } from './loft.js'
+import { choose, expect, field, find, momentAt, owner, people, refused, rpc, said, signIn, test, unique, weekdayAt } from './loft.js'
 
 // What is out takes its time (design 4, D53): a thing lent at the desk is not
 // booked by anybody for the hours it is out, and a booking made before it was
@@ -27,9 +27,7 @@ test('a camera lent at the desk is not booked for the hours it is out, and a boo
 	await choose(field(give, '받는 사람'), people.borrows.name)
 	await choose(field(give, '구분'), '대여')
 	await field(give, '반납 기한').fill(weekdayAt(9, 11))
-	const add = field(give, '자산 추가')
-	await add.getByRole('searchbox').fill(tag)
-	await add.getByRole('button', { name: new RegExp(tag) }).click()
+	await find(give, '자산 추가', tag)
 	await expect(give.getByRole('list', { name: '건넬 자산' }).getByRole('listitem')).toContainText(name)
 	await expect(give.getByRole('note', { name: '겹치는 예약' })).toContainText(title)
 	await give.getByRole('button', { name: '건네기', exact: true }).click()

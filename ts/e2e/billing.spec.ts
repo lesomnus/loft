@@ -1,6 +1,6 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
-import { card, choose, expect, field, owner, people, refused, rpc, said, session, signIn, test, unique, type Session } from './loft.js'
+import { card, choose, expect, field, owner, people, refused, rpc, said, session, type Session, setting, signedIn, signIn, test, unique } from './loft.js'
 
 // Run against the server that bills (playwright.config.ts): to a levyan of
 // the test's own (e2e/levyan.sh, internal/levyantest). Nothing reaches
@@ -57,7 +57,7 @@ test('the owner sees who pays and what was used, and the member they ask pays fr
 	// Who pays for it is what the portal tells levyan (D84).
 	const s = await fresh(page, request)
 	await page.goto('/settings?tab=billing')
-	const payer = card(page, '결제 담당')
+	const payer = setting(page, '결제 담당')
 	await expect(payer).toContainText('지금 내는 사람')
 	await expect(payer).toContainText('나 ·')
 	const usage = card(page, '이번 기간 사용량과 예상 금액')
@@ -66,7 +66,7 @@ test('the owner sees who pays and what was used, and the member they ask pays fr
 	await expect(usage).toContainText('예상 합계')
 	await expect(card(page, '지난 명세서')).toContainText('닫힌 기간이 아직 없습니다')
 
-	const offer = card(page, '결제 담당 제안')
+	const offer = setting(page, '결제 담당 제안')
 	await expect(offer).toContainText('제안받은 사람이 받아들이면 이번 기간이 끝난 뒤부터 그 사람이 냅니다.')
 	await choose(field(offer, '제안할 구성원'), people.member.name)
 	await offer.getByRole('button', { name: '제안', exact: true }).click()
@@ -79,7 +79,7 @@ test('the owner sees who pays and what was used, and the member they ask pays fr
 	// They accept it there.
 	await levyan(request, 'accept', { workspace: s.workspace.id })
 	await page.reload()
-	await expect(card(page, '결제 담당')).toContainText(`다음 기간부터${people.member.name}`)
+	await expect(setting(page, '결제 담당')).toContainText(`다음 기간부터${people.member.name}`)
 })
 
 test('a workspace nobody pays for says so above every page, and that it is restricted once its day passed', async ({ page, request }) => {
@@ -91,16 +91,16 @@ test('a workspace nobody pays for says so above every page, and that it is restr
 	await expect(banner).toContainText('이 워크스페이스에는 결제 담당이 없습니다.')
 	await expect(banner).toContainText('제한되어 자산 등록, 첨부 올리기처럼')
 	await banner.getByRole('link', { name: '결제 담당 정하기 →' }).click()
-	await expect(card(page, '결제 담당')).toContainText('결제 담당이 없습니다.')
-	await expect(card(page, '결제 담당')).toContainText('제한됩니다.')
+	await expect(setting(page, '결제 담당')).toContainText('결제 담당이 없습니다.')
+	await expect(setting(page, '결제 담당')).toContainText('제한됩니다.')
 
 	await levyan(request, 'payerless', { workspace: ws.id, from: new Date(Date.now() - 3600_000).toISOString() })
 	await page.reload()
 	await expect(page.getByRole('alert')).toContainText('제한되었습니다.')
-	await expect(card(page, '결제 담당')).toContainText('제한되었습니다.')
+	await expect(setting(page, '결제 담당')).toContainText('제한되었습니다.')
 	// And from when it is read-only for it, sixty days after its payer left.
 	await expect(page.getByRole('alert')).toContainText('부터는 읽기 전용이 되어')
-	await expect(card(page, '결제 담당')).toContainText('부터는 읽기 전용이 됩니다.')
+	await expect(setting(page, '결제 담당')).toContainText('부터는 읽기 전용이 됩니다.')
 })
 
 test('a write a restricted workspace refused is said above every page, to whoever runs it', async ({ page, request }) => {
@@ -193,8 +193,8 @@ test('an invoice billing a workspace whose charge failed is said above its pages
 	await expect(banner.getByRole('link')).toHaveCount(1)
 	await banner.getByRole('link', { name: '결제 설정 보기 →' }).click()
 	await expect(page).toHaveURL(/\/settings\?tab=billing$/)
-	await expect(card(page, '결제 담당')).toContainText('다시 시도합니다.')
-	await expect(card(page, '결제 담당')).toContainText('결제 담당이 정리할 수 있습니다.')
+	await expect(setting(page, '결제 담당')).toContainText('다시 시도합니다.')
+	await expect(setting(page, '결제 담당')).toContainText('결제 담당이 정리할 수 있습니다.')
 
 	await levyan(request, 'dunning', { workspace: ws.id, kind: 'temporary', restricted: new Date(Date.now() - 3600_000).toISOString() })
 	await page.reload()
@@ -202,7 +202,7 @@ test('an invoice billing a workspace whose charge failed is said above its pages
 	// And from when it is read-only, the second stage: sixty days after its
 	// charge failed, as levyan says it (`date_readonly`).
 	await expect(page.getByRole('alert')).toContainText('부터는 읽기 전용이 되어 워크스페이스의 데이터를 바꿀 수 없게 됩니다.')
-	await expect(card(page, '결제 담당')).toContainText('부터는 읽기 전용이 됩니다.')
+	await expect(setting(page, '결제 담당')).toContainText('부터는 읽기 전용이 됩니다.')
 
 	// Once that day passed it is said read-only, and since when and why,
 	// before levyan's grant reaches the copy.
@@ -215,7 +215,7 @@ test('an invoice billing a workspace whose charge failed is said above its pages
 	await page.reload()
 	await expect(page.getByRole('alert')).toContainText('부터 읽기 전용입니다.')
 	await expect(page.getByRole('alert')).toContainText('결제가 실패한 청구서가 아직 결제되지 않아')
-	await expect(card(page, '결제 담당')).toContainText('부터 읽기 전용입니다.')
+	await expect(setting(page, '결제 담당')).toContainText('부터 읽기 전용입니다.')
 })
 
 test('a billing account that cannot be collected from yet is said above the workspace it pays for, to whoever runs it, before anything fails', async ({ page, request }) => {
@@ -238,7 +238,7 @@ test('a billing account that cannot be collected from yet is said above the work
 	await expect(banner.getByRole('link')).toHaveCount(1)
 	await banner.getByRole('link', { name: '결제 설정 보기 →' }).click()
 	await expect(page).toHaveURL(/\/settings\?tab=billing$/)
-	const payer = card(page, '결제 담당')
+	const payer = setting(page, '결제 담당')
 	await expect(payer).toContainText('결제수단 없음')
 	await expect(payer).toContainText('결제 담당의 결제 계정: 결제수단을 등록하세요.')
 
@@ -251,7 +251,7 @@ test('a billing account that cannot be collected from yet is said above the work
 	// And once it can be collected, nothing is said above the workspace.
 	await levyan(request, 'collection', { workspace: ws.id, state: 'collectable' })
 	await page.goto('/settings?tab=billing')
-	await expect(card(page, '결제 담당')).toContainText('결제 가능')
+	await expect(setting(page, '결제 담당')).toContainText('결제 가능')
 	await expect(banner).toHaveCount(0)
 })
 
@@ -304,7 +304,7 @@ test("what levyan's operator gave a workspace is said to whoever runs it, and ea
 	await expect(usage).toContainText('수량은 소수점 아래 첫째 자리까지 반올림했고')
 	// The credit is spent as an invoice is finalized, and not in the estimate.
 	await expect(usage).toContainText('크레딧에서 먼저 냅니다. 청구서를 확정할 때 이 워크스페이스에 남은 크레딧 70,000원에서 먼저 빼고, 예상 합계는 그 전의 금액입니다.')
-	await expect(card(page, '크레딧').getByRole('listitem')).toHaveText(`70,000원 남음 (70,000원 중, ${expiresDay}까지)`)
+	await expect(setting(page, '크레딧').getByRole('listitem')).toHaveText(`70,000원 남음 (70,000원 중, ${expiresDay}까지)`)
 
 	// The period before, as it closed: what the allowance gave and the pool
 	// took then.
@@ -360,23 +360,23 @@ test.describe('on a phone', () => {
 
 		await page.goto('/settings?tab=billing')
 		await expect(page.getByRole('alert')).toContainText('이 워크스페이스에는 결제 담당이 없습니다.')
-		await expect(card(page, '결제 담당')).toContainText('결제 담당이 없습니다.')
-		await expect(card(page, '이번 기간 사용량과 예상 금액').getByRole('row').filter({ hasText: '활성 자산' })).toBeVisible()
-		await expect(card(page, '크레딧').getByRole('listitem')).toContainText('70,000원 남음')
+		await expect(setting(page, '결제 담당')).toContainText('결제 담당이 없습니다.')
+		await expect(card(page, '이번 기간 사용량과 예상 금액').getByRole('listitem').filter({ hasText: '사용량 1,200개' })).toBeVisible()
+		await expect(setting(page, '크레딧').getByRole('listitem')).toContainText('70,000원 남음')
 		await onTheScreen(page)
 
 		await card(page, '지난 명세서').getByRole('button', { name: '보기' }).click()
 		const statement = page.getByRole('dialog')
-		await expect(statement.getByRole('row').filter({ hasText: '활성 자산' })).toBeVisible()
+		await expect(statement.getByRole('listitem').filter({ hasText: '사용량 1,200개' })).toBeVisible()
 		await onTheScreen(page)
 		await statement.getByRole('button', { name: '닫기' }).click()
 
 		// Its owner asks themself to pay for it.
-		const offer = card(page, '결제 담당 제안')
+		const offer = setting(page, '결제 담당 제안')
 		await choose(field(offer, '제안할 구성원'), '(나)')
 		await offer.getByRole('button', { name: '제안', exact: true }).click()
 		await said(page, `${owner.name}님에게 결제 담당을 제안했습니다.`)
-		await expect(card(page, '결제 담당')).toContainText('나 ·')
+		await expect(setting(page, '결제 담당')).toContainText('나 ·')
 		await onTheScreen(page)
 	})
 })

@@ -1,0 +1,21 @@
+/*
+ * The one thing Nox leaves to an app's stylesheet: what is there on a wide
+ * screen and gone on a phone's (its docs/primitives.md, "When to use CSS
+ * instead"). `narrow` in hooks.ts is the same width.
+ */
+.wide {
+	display: grid;
+	width: 220px;
+	height: 100%;
+}
+.phone {
+	display: none;
+}
+@media (width < 800px) {
+	.wide {
+		display: none;
+	}
+	.phone {
+		display: contents;
+	}
+}

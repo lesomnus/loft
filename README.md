@@ -81,6 +81,7 @@ loft asset search -o wide '{"q": "노트북"}'
 | --- | --- |
 | [로컬에서 실행하기](docs/dev/running.md) | `init`, `serve`, 설정과 `config env`, UI 개발, 휴대폰에서 써 보기 |
 | [구조](docs/dev/architecture.md) | 디렉터리, 생성, 역할과 정책, 실시간과 오프라인, 백그라운드 작업 |
+| [화면](docs/dev/ui.md) | Nox의 컴포넌트로 만드는 화면의 짜임, 뷰, Nox Studio로 고치기 |
 | [PostgreSQL](docs/dev/postgres.md) | PostgreSQL로 띄우기, 마이그레이션, 여러 대로 띄우기 |
 | [검색 엔진](docs/dev/search.md) | OpenSearch와 nori, 색인, 명령, 개발용 클러스터 |
 | [사람과 로그인](docs/dev/identity.md) | roster(내장과 외부), 테넌트 하나, SSO, 구성원 들이기, 사람이 떠날 때 |

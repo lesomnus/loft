@@ -9,6 +9,7 @@
  */
 
 import type { DescMethod } from '@bufbuild/protobuf'
+import { ActivityDots, Stack, Text } from '@lesomnus/nox'
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 
 import type { Asset } from '../gen/loft/asset_pb.js'
@@ -18,7 +19,6 @@ import type { Party } from '../gen/loft/org_pb.js'
 import type { PartyMeResponse } from '../gen/loft/org_svc_pb.js'
 import { AssetService, AssetTypeService, BookableService, ItemModelService, PartyService, idStr, localize } from './api.js'
 import { useRpc } from './rpc.js'
-import { Spinner } from './ui.js'
 
 /** A method as gRPC names it: `/loft.AssetService/Add`. */
 export function methodName(m: DescMethod): string {
@@ -153,7 +153,11 @@ export function CatalogProvider(props: { children: ReactNode }): ReactNode {
 	// default out of them on its first render does not read an empty one.
 	const ready = [types, models, parties, spaces, bookables].every((q) => q.data !== undefined || q.state === 'error')
 	if (v === undefined || !ready) {
-		return <div className="boot">{me.state === 'error' ? '불러오지 못했습니다.' : <Spinner />}</div>
+		return (
+			<Stack align="center" justify="center" height="100dvh" background="canvas" color="muted" role="status">
+				{me.state === 'error' ? <Text>불러오지 못했습니다.</Text> : <ActivityDots aria-label="불러오는 중" />}
+			</Stack>
+		)
 	}
 	return <Ctx.Provider value={v}>{props.children}</Ctx.Provider>
 }
