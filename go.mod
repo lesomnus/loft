@@ -22,6 +22,7 @@ tool (
 	github.com/protobuf-orm/protoc-gen-orm-ent
 	github.com/protobuf-orm/protoc-gen-orm-go
 	github.com/protobuf-orm/protoc-gen-orm-service
+	github.com/protobuf-orm/protoc-gen-orm-ts
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc
 	google.golang.org/protobuf/cmd/protoc-gen-go
 )
@@ -36,10 +37,10 @@ require (
 	github.com/lesomnus/levyan/api v0.0.0-20261130071547-bb102d756faa
 	github.com/lesomnus/mkot/otlp v0.0.0-20261216151957-49154bad5785
 	github.com/lesomnus/otx v0.0.0-20261017184159-4cba7a26b155
-	github.com/lesomnus/payday v0.2.1
+	github.com/lesomnus/payday v0.2.2-0.20261231132437-e9a8ad19a59b
 	github.com/lesomnus/payday/search/searchopensearch v0.0.0-20261227185449-ff2d03a6d827
 	github.com/lesomnus/protobuf-patch v0.1.0
-	github.com/lesomnus/roster v0.1.2-0.20261228050924-afa43773db9a
+	github.com/lesomnus/roster v0.1.2-0.20261231191917-8904ab94c5c9
 	github.com/lesomnus/xli v0.0.0-20261009121920-4ce270c7448c
 	github.com/lesomnus/xli/cfg v0.1.4-0.20261123042429-3e6291b33598
 	github.com/lesomnus/z v0.0.0-20260907061127-c3858eb05878
@@ -96,6 +97,7 @@ require (
 	github.com/lesomnus/mkot/mkotx v0.0.0-20261013182918-46d8b05a79b3 // indirect
 	github.com/lesomnus/mkot/pretty v0.0.0-20261013182918-46d8b05a79b3 // indirect
 	github.com/lesomnus/otx/otxgrpc v0.0.0-20261017184159-4cba7a26b155 // indirect
+	github.com/lesomnus/sqlite3-wasm v0.0.0-20260726134538-bebcaebf933e // indirect
 	github.com/mattn/go-colorable v0.1.15 // indirect
 	github.com/mattn/go-isatty v0.0.23 // indirect
 	github.com/mitchellh/go-wordwrap v1.0.1 // indirect
@@ -109,6 +111,7 @@ require (
 	github.com/protobuf-orm/protoc-gen-orm-ent v0.0.0-20261214031950-348288ed9ecf // indirect
 	github.com/protobuf-orm/protoc-gen-orm-go v0.0.0-20261202191629-165acd237828 // indirect
 	github.com/protobuf-orm/protoc-gen-orm-service v0.0.0-20261203111537-fbd22dfecfd7 // indirect
+	github.com/protobuf-orm/protoc-gen-orm-ts v0.0.0-20261229113158-21993790f175 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/segmentio/asm v1.1.3 // indirect
 	github.com/segmentio/encoding v0.5.4 // indirect
@@ -138,8 +141,8 @@ require (
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.opentelemetry.io/proto/slim/otlp v1.11.1 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
-	golang.org/x/crypto v0.61.0 // indirect
-	golang.org/x/exp v0.0.0-20261128033645-f63ec7c7eed0 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
+	golang.org/x/exp v0.0.0-20261221221335-b60be12c2001 // indirect
 	golang.org/x/image v0.48.0 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
