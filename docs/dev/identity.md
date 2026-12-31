@@ -187,7 +187,7 @@ auth:
 ```
 
 - 둘 중 하나만 적어도, 둘 다 적어도 됩니다. **아무것도 적지 않으면** 그 주소는 404이고 터미널에서 로그인하지 못합니다. 반만 적었거나 맞지 않으면(발급자 없는 `client_id`, 클라이언트의 이름과 같은 `audience`) 서버가 시작하지 않습니다.
-- 발급자 쪽에 필요한 것은 비밀이 없는(public) 클라이언트이고, 등록할 것은 roster `docs/login.md` 의 *A command line* 에 있습니다. `audience` 도 그 클라이언트에 허락해야 합니다. roster `deploy/clients/cli.json` 이 본입니다.
+- 발급자 쪽에 필요한 것은 터미널의 클라이언트입니다(아래의 *발급자에 등록할 클라이언트*).
 - 계정 앱 쪽에 필요한 것은 `account.terminal` 이 켜져 있는 것입니다.
 - **`auth.sso_only` 와 `account` 를 함께 적으면 roster의 테넌트도 비밀번호를 받지 않아야 합니다.** 계정 앱에서 무엇으로 로그인하는지는 roster가 정하므로, `loft serve` 가 시작할 때 테넌트의 `config.password` 를 roster에 묻습니다(Loft의 키가 이미 부르는 `TenantService/Get`). 받으면(적지 않은 테넌트는 받는 것입니다) 시작하지 않고, roster에서 `config.password: false` 로 끄거나 `account` 를 빼라고 말합니다. 받지 않으면 시작하고, 터미널은 계정 앱에서 roster가 내놓는 다른 방법으로 로그인합니다.
   - **시작할 때 한 번 보는 것이고 그 뒤의 보장은 아닙니다.** roster 운영자는 Loft가 도는 동안 비밀번호를 다시 켤 수 있고, Loft는 막지 않습니다.
@@ -196,6 +196,28 @@ auth:
 - **내장 roster에는 계정 앱도 발급자도 없습니다.** `account` 를 적으면 시작하지 않고, 터미널의 로그인은 다른 발급자를 `auth.sso` 에 적은 때만 됩니다.
 - roster에서 Loft를 위해 만든 키(`rt_…`)는 `auth.terminal` 과 상관없이 받습니다. 키가 누구의 것인지 roster에 물으므로(`/payday.TokenService/Introspect`) 테넌트가 설치 문서의 둘째 판을 받았고 Loft의 키가 그 메서드를 허용해야 합니다. 아니면 키로 부른 것은 `Unavailable` 입니다.
 - 서버가 무엇을 받고 거절하는지는 [보안](security.md#터미널의-자격증명)에 있습니다.
+
+### 발급자에 등록할 클라이언트
+
+터미널이 **발급자로** 로그인하는 배포(`auth.terminal.client_id` 와 `audience` 를 적은 배포)만 필요합니다. 계정 앱만 쓰는 배포(`deploy/compose`)와 내장 roster는 등록할 것이 없습니다. 브라우저의 클라이언트(위의 [SSO](#sso))와는 따로입니다. 본은 [`deploy/roster/cli.json`](../../deploy/roster/cli.json)이고, 이름과 호스트를 배포의 것으로 바꿔 발급자에 넣습니다.
+
+```sh
+hydra import client --endpoint <Hydra의 관리 주소> cli.json    # 또는 관리 API에 POST /admin/clients
+```
+
+| 필드 | 무엇 |
+| --- | --- |
+| `client_id` | `auth.terminal.client_id` 에 적는 이름. Loft는 이 클라이언트에 발급한 토큰만 받습니다 |
+| `token_endpoint_auth_method: none` | 비밀이 없는(public) 클라이언트. 사람들의 컴퓨터에 놓이는 프로그램은 비밀을 지키지 못합니다. 코드를 바꾸는 것이 같은 `loft` 인지는 PKCE가 지킵니다 |
+| `grant_types` | `authorization_code` 는 이 컴퓨터의 브라우저로, `…:device_code` 는 다른 기기의 브라우저로 로그인할 때(`--device`), `refresh_token` 은 로그인이 액세스 토큰보다 오래가게 합니다. 로그아웃은 refresh token을 거둡니다 |
+| `scope` | `openid` 와, refresh token을 청하는 말 둘. `offline_access` 는 표준의 말이고 `loft` 가 기본으로 청하는 것이며, `offline` 은 Hydra의 말입니다. 하나만 있으면 다른 말로 청하는 터미널이 `invalid_scope` 를 받습니다 |
+| `audience` | `auth.terminal.audience` 에 적는 이 API의 이름. 이 클라이언트가 청할 수 있어야 토큰이 이 API의 것이 됩니다 |
+| `redirect_uris` 의 루프백 둘 | `loft` 가 로그인하는 동안 여는 주소. 포트는 견주지 않습니다. `127.0.0.1` 과 `[::1]` 은 따로 등록하고, `localhost` 는 루프백으로 치지 않습니다 |
+| `redirect_uris` 의 배포의 호스트 | 아무것도 이리로 돌아오지 않습니다. 루프백은 어느 테넌트인지 말하지 않으므로, Login App이 이 호스트로 테넌트를 찾습니다. 테넌트의 `Host` 행에 있는 이름이어야 합니다(SSO를 켠 배포에는 이미 있습니다) |
+
+- **`audience` 는 어느 클라이언트의 `client_id` 와도 달라야 합니다.** ID 토큰의 `aud` 는 클라이언트의 이름입니다. API를 클라이언트의 이름으로 부르면 그 클라이언트의 ID 토큰이 이 API의 액세스 토큰으로 읽힙니다. Loft는 자기가 아는 두 클라이언트(`auth.sso.client_id`, `auth.terminal.client_id`)와 같으면 시작하지 않지만, 발급자의 다른 클라이언트는 모르므로 `urn:` 으로 이름 짓습니다.
+- 이 audience는 터미널의 클라이언트에만 허락합니다.
+- 등록한 것은 `roster login doctor` 가 봅니다. 까닭은 roster `docs/login.md` 의 *A command line* 에 있습니다.
 
 ## 구성원 들이기
 

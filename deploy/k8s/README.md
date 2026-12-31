@@ -156,6 +156,9 @@ resources:
           console_url: https://id.example.com/
       ```
 
+    - **터미널의 로그인(선택).** `loft auth login` 을 켜려면 `config.yaml` 의 `terminal` 주석을 풀고, 적은 길을 roster에 준비합니다. 둘 중 하나나 둘 다입니다.
+      - **발급자로**(`client_id`, `audience`): roster의 Hydra에 터미널의 클라이언트를 등록합니다. 본은 [`deploy/roster/cli.json`](../roster/cli.json)이고, `client_id` 와 `audience`, 그리고 `redirect_uris` 의 호스트를 이 배포의 것으로 바꿉니다. 브라우저의 클라이언트(`auth.sso`)에 더해 하나 더이고, 비밀이 없습니다. **`audience` 는 어느 클라이언트의 이름과도 달라야 합니다**(ID 토큰이 액세스 토큰으로 읽힙니다). 필드마다 무엇인지는 [발급자에 등록할 클라이언트](../../docs/dev/identity.md#발급자에-등록할-클라이언트)에 있습니다.
+      - **계정 앱으로**(`account`): roster의 계정 앱에 `account.terminal: true` 를 켜고, 그 호스트를 테넌트의 `Host` 행에 적습니다. `--allow` 로 좁힌 로그인은 이 길에만 있습니다.
     - **내장 roster로 써 볼 때**는 `auth.roster`에 `db:`만 두고(Secret `loft`의 `roster-db-dsn`), `loft init`이 테넌트와 소유자까지 만듭니다. 사람을 넣고 빼는 화면이 없으므로 시험과 써 보기용입니다. `scripts/cluster/`가 그 예입니다.
     - **내장 roster에서 옮길 때**는 이 순서로 합니다. 사람과 비밀번호가 내장 roster의 DB에 있으므로, 그 DB가 그대로 외부 roster의 것이 됩니다.
       1. **같은 데이터베이스.** `roster-db-dsn`이 가리키던 DB를 그대로 씁니다. 옮기거나 복사하지 않습니다. 사람과 비밀번호, 테넌트(따로 적지 않았다면 `loft`), 내장 roster가 Loft를 앱으로 설치하며 만든 홀더 `loft`와 역할 `loft-app`·`loft-everything`, 그 바인딩이 모두 그대로 있습니다.
