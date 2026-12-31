@@ -1,6 +1,5 @@
 // Package clientaddr is where a request came from, for what is counted or
-// shown by it: the sign-in limits (`server/session`, `server/clilogin`), the
-// address a terminal's sign-in is shown as asking from, and where each row of
+// shown by it: the sign-in limit (`server/session`), and where each row of
 // the access record says a call came from (payday#111).
 //
 // # Whose word is taken

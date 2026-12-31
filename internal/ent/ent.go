@@ -31,8 +31,6 @@ import (
 
 	entbookable "github.com/lesomnus/loft/internal/ent/bookable"
 
-	entclilogin "github.com/lesomnus/loft/internal/ent/clilogin"
-
 	entcountfinding "github.com/lesomnus/loft/internal/ent/countfinding"
 
 	entcustody "github.com/lesomnus/loft/internal/ent/custody"
@@ -171,7 +169,6 @@ func checkColumn(t, c string) error {
 			entattachment.Table:      entattachment.ValidColumn,
 			entaudit.Table:           entaudit.ValidColumn,
 			entbookable.Table:        entbookable.ValidColumn,
-			entclilogin.Table:        entclilogin.ValidColumn,
 			entcountfinding.Table:    entcountfinding.ValidColumn,
 			entcustody.Table:         entcustody.ValidColumn,
 			entcustodyline.Table:     entcustodyline.ValidColumn,

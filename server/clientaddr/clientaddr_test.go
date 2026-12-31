@@ -57,7 +57,7 @@ func TestTheProxiesWordIsTakenAsFarAsTheProxiesGo(t *testing.T) {
 // TestWithoutTheHandlerTheHeaderIsNotRead: a request nothing resolved is the
 // connection's, whatever it says about itself.
 func TestWithoutTheHandlerTheHeaderIsNotRead(t *testing.T) {
-	r := httptest.NewRequest(http.MethodPost, "/cli/logins", nil)
+	r := httptest.NewRequest(http.MethodPost, "/session", nil)
 	r.RemoteAddr = "203.0.113.5:4100"
 	r.Header.Set("X-Forwarded-For", "198.51.100.1")
 

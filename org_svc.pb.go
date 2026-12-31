@@ -3420,8 +3420,7 @@ const file_loft_org_svc_g_proto_rawDesc = "" +
 	"LinkMember\x12\x1c.loft.PartyLinkMemberRequest\x1a\v.loft.Party\x12;\n" +
 	"\fUnlinkMember\x12\x1e.loft.PartyUnlinkMemberRequest\x1a\v.loft.Party\x12=\n" +
 	"\x06Search\x12\x18.loft.PartySearchRequest\x1a\x19.loft.PartySearchResponse2\x10\n" +
-	"\x0eSessionService2\x11\n" +
-	"\x0fCliLoginService2\x16\n" +
+	"\x0eSessionService2\x16\n" +
 	"\x14SignInFailureServiceB\x1aZ\x18github.com/lesomnus/loftb\beditionsp\xe8\a"
 
 var file_loft_org_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
@@ -3547,7 +3546,7 @@ func file_loft_org_svc_g_proto_init() {
 			NumEnums:      0,
 			NumMessages:   25,
 			NumExtensions: 0,
-			NumServices:   4,
+			NumServices:   3,
 		},
 		GoTypes:           file_loft_org_svc_g_proto_goTypes,
 		DependencyIndexes: file_loft_org_svc_g_proto_depIdxs,

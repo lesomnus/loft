@@ -46,7 +46,6 @@ import (
 	"github.com/lesomnus/loft/internal/identity"
 	"github.com/lesomnus/loft/server/bare"
 	"github.com/lesomnus/loft/server/clientaddr"
-	"github.com/lesomnus/loft/server/clilogin"
 	"github.com/lesomnus/loft/server/closing"
 	"github.com/lesomnus/loft/server/csp"
 	"github.com/lesomnus/loft/server/domain"
@@ -131,10 +130,6 @@ type Server struct {
 	// Lifecycle is what roster's word about somebody does here: their
 	// sessions ended, their membership leaving (`server/lifecycle`).
 	Lifecycle lifecycle.Lifecycle
-
-	// Logins is a terminal signed in by somebody approving it in a browser
-	// (`loft auth login`, `server/clilogin`).
-	Logins *clilogin.Logins
 
 	// Terminal is where somebody signs in to this deployment from a terminal,
 	// answered at [terminal.WayPath] (`auth.terminal`, D97).
@@ -473,15 +468,6 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	}
 	s.Auth = auth.Seq(s.Sessions.Handler(), bearers{of: bearer, db: client, people: people, members: s.Members})
 	s.Policy = policy.Policy{Reach: people.Reach()}
-	cookie := authsession.DefaultCookie
-	if c.App.Public().Scheme != "https" {
-		cookie = authsession.InsecureCookie
-	}
-	s.Logins = &clilogin.Logins{
-		Db: client, Sessions: s.Sessions, Store: store, Cookie: cookie,
-		Idle: or(c.App.Session.Idle, 24*time.Hour), Lifetime: or(c.App.Session.Lifetime, 7*24*time.Hour),
-		App: c.App.App(), Audit: content,
-	}
 	s.Lifecycle = lifecycle.Lifecycle{
 		Db: client, Sessions: store, Base: base,
 		People: people, Deps: deps, Drv: drv, Grace: c.App.Members.Grace(),
@@ -514,7 +500,6 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 		domain.Mailer{Drv: drv, Deps: deps},
 		spinEvery("loft.sessions", time.Hour, store.Sweep),
 		spinEvery("loft.sign-in-failures", session.Window, session.Failures{Db: client}.Sweep),
-		spinEvery("loft.cli-logins", time.Hour, s.Logins.Sweep),
 		// Closed workspaces whose window is over, destroyed unless held.
 		// Read when it runs: s.Closing is put together after the trail.
 		spinEvery("loft.closing", or(c.App.Workspaces.Every, time.Hour), func(ctx context.Context) error { return s.Closing.Sweep(ctx) }),
@@ -1137,10 +1122,6 @@ func (s *Server) Routes(mux *http.ServeMux, c Config) {
 		// Whether the page offers the workspace's billing (design 7.9).
 		Billing: c.App.Billing.Levyan.On(),
 	})
-
-	// A terminal signed in by somebody approving it here; see
-	// `server/clilogin`.
-	s.Logins.Mount(mux)
 
 	// Where a terminal signs in, which `loft auth login` asks: 404 where that
 	// is nowhere, and never the page. HEAD comes with GET.

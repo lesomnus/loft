@@ -35,8 +35,6 @@ export interface Session {
 	id: string
 	login: string
 	name: string
-	/** The methods the session is narrowed to (`loft auth login --allow`, D33); absent is all. */
-	allow?: string[]
 	/**
 	 * Whether this deployment's workspace is billed, by levyan: what the page
 	 * offers its billing for (design 7.9).
@@ -74,17 +72,6 @@ export interface Ways {
  */
 export type SignedIn = 'in' | 'wrong' | 'norole' | 'second-factor' | 'unavailable' | { status: number }
 
-/** What the server shows of a terminal waiting to be signed in (`loft auth login`, `server/clilogin`). */
-export interface TerminalRequest {
-	code: string
-	client: string
-	origin: string
-	created: string
-	expires: string
-	/** The methods it asked to be narrowed to (`loft auth login --allow`); absent is all of the member's. */
-	allow?: string[]
-}
-
 /** What answers the page about sessions. Each fails, by throwing, only where it could not be answered. */
 export interface SessionSource {
 	who(): Promise<Session | 'out'>
@@ -95,8 +82,6 @@ export interface SessionSource {
 	signInThrough(connection?: string): void
 	/** Leave the page for the issuer, and come back signed out. */
 	signOutThrough(): void
-	terminal(code: string): Promise<TerminalRequest | 'gone'>
-	answerTerminal(code: string, to: 'approve' | 'deny'): Promise<'done' | 'gone'>
 }
 
 const json = (v: unknown): RequestInit => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(v) })
@@ -107,7 +92,7 @@ const noRole = "no role of loft's at roster"
 /** And for somebody whose right password is half a sign-in at roster (`session.SecondFactor`). */
 const secondFactor = 'more than a password at roster'
 
-/** The server's own: `server/session`, `server/sso` and `server/clilogin`. */
+/** The server's own: `server/session` and `server/sso`. */
 const http: SessionSource = {
 	async who() {
 		const res = await fetch('/session')
@@ -156,20 +141,6 @@ const http: SessionSource = {
 		document.body.append(f)
 		f.submit()
 	},
-
-	async terminal(code) {
-		const res = await fetch('/cli/logins?code=' + encodeURIComponent(code))
-		if (res.status === 404) return 'gone'
-		if (!res.ok) throw new Error((await res.text()) || res.statusText)
-		return (await res.json()) as TerminalRequest
-	},
-
-	async answerTerminal(code, to) {
-		const res = await fetch('/cli/logins/' + to, json({ code }))
-		if (res.status === 404 || res.status === 409) return 'gone'
-		if (!res.ok) throw new Error((await res.text()) || res.statusText)
-		return 'done'
-	},
 }
 
 let source = http
@@ -187,8 +158,6 @@ export const sessions: SessionSource = {
 	signOut: () => source.signOut(),
 	signInThrough: (connection) => source.signInThrough(connection),
 	signOutThrough: () => source.signOutThrough(),
-	terminal: (code) => source.terminal(code),
-	answerTerminal: (code, to) => source.answerTerminal(code, to),
 }
 
 type Signed = { session: Session; signOut: () => void }

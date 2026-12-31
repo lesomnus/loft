@@ -72,8 +72,6 @@ service PartyService {
 
 service SessionService {}
 
-service CliLoginService {}
-
 service SignInFailureService {}
 
 message PartyAddRequest {

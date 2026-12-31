@@ -690,66 +690,6 @@ var SessionService_ServiceDesc = grpc.ServiceDesc{
 	Metadata:    "loft/org_svc.g.proto",
 }
 
-// CliLoginServiceClient is the client API for CliLoginService service.
-//
-// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-type CliLoginServiceClient interface {
-}
-
-type cliLoginServiceClient struct {
-	cc grpc.ClientConnInterface
-}
-
-func NewCliLoginServiceClient(cc grpc.ClientConnInterface) CliLoginServiceClient {
-	return &cliLoginServiceClient{cc}
-}
-
-// CliLoginServiceServer is the server API for CliLoginService service.
-// All implementations must embed UnimplementedCliLoginServiceServer
-// for forward compatibility.
-type CliLoginServiceServer interface {
-	mustEmbedUnimplementedCliLoginServiceServer()
-}
-
-// UnimplementedCliLoginServiceServer must be embedded to have
-// forward compatible implementations.
-//
-// NOTE: this should be embedded by value instead of pointer to avoid a nil
-// pointer dereference when methods are called.
-type UnimplementedCliLoginServiceServer struct{}
-
-func (UnimplementedCliLoginServiceServer) mustEmbedUnimplementedCliLoginServiceServer() {}
-func (UnimplementedCliLoginServiceServer) testEmbeddedByValue()                         {}
-
-// UnsafeCliLoginServiceServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to CliLoginServiceServer will
-// result in compilation errors.
-type UnsafeCliLoginServiceServer interface {
-	mustEmbedUnimplementedCliLoginServiceServer()
-}
-
-func RegisterCliLoginServiceServer(s grpc.ServiceRegistrar, srv CliLoginServiceServer) {
-	// If the following call panics, it indicates UnimplementedCliLoginServiceServer was
-	// embedded by pointer and is nil.  This will cause panics if an
-	// unimplemented method is ever invoked, so we test this at initialization
-	// time to prevent it from happening at runtime later due to I/O.
-	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
-		t.testEmbeddedByValue()
-	}
-	s.RegisterService(&CliLoginService_ServiceDesc, srv)
-}
-
-// CliLoginService_ServiceDesc is the grpc.ServiceDesc for CliLoginService service.
-// It's only intended for direct use with grpc.RegisterService,
-// and not to be introspected or modified (even as a copy)
-var CliLoginService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "loft.CliLoginService",
-	HandlerType: (*CliLoginServiceServer)(nil),
-	Methods:     []grpc.MethodDesc{},
-	Streams:     []grpc.StreamDesc{},
-	Metadata:    "loft/org_svc.g.proto",
-}
-
 // SignInFailureServiceClient is the client API for SignInFailureService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.

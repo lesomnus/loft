@@ -66,7 +66,7 @@ func (w *hosted) at(ctx context.Context, method, path, body string, header ...st
 
 // rowOf is the session row a cookie's key is.
 func (w *hosted) rowOf(c *http.Cookie) *ent.Session {
-	return w.s.Ent.Session.Query().Where(entsession.Secret(w.s.Logins.Store.Kept(c.Value))).OnlyX(context.Background())
+	return w.s.Ent.Session.Query().Where(entsession.Secret(w.s.Lifecycle.Sessions.Kept(c.Value))).OnlyX(context.Background())
 }
 
 // webNew is the HTTP listener's handler, as `serve` makes it: the page's

@@ -19,7 +19,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file loft/org.proto.
  */
 export const file_loft_org: GenFile = /*@__PURE__*/
-  fileDesc("Cg5sb2Z0L29yZy5wcm90bxIEbG9mdCLjBQoFUGFydHkSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAEiQKBnRlbmFudBgCIAEoCzIMLmxvZnQuVGVuYW50QgbyghYCQAESFAoEbmFtZRgFIAEoCUIGqsEWAhgBEhQKBGRlc2MYBiABKAlCBqrBFgIYARIvCgZsYWJlbHMYByADKAsyFy5sb2Z0LlBhcnR5LkxhYmVsc0VudHJ5QgaqwRYCGAESFAoEa2luZBgIIAEoCUIGqsEWAhgAEhsKCXBhcmVudF9pZBgJIAEoDEII6oIWBBBAOAESJAoGaG9sZGVyGAogASgLMgwubG9mdC5Ib2xkZXJCBvKCFgI4ARIVCgVlbWFpbBgLIAEoCUIGqsEWAhgBEhUKBXBob25lGAwgASgJQgaqwRYCGAESOQoMZGF0ZV91cGRhdGVkGA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIH6oIWA4oBABI4CgtkYXRlX2VyYXNlZBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCB+qCFgOSAQASOwoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIJ6oIWBUABggEAEhQKBGNvZGUYECABKAlCBqrBFgIYARotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBOr8ByvwVVBIMggEAigEAkgEAmgEAGiwSBHBhZ2UaCgoGdGVuYW50EAIaEAoMZGF0ZV9jcmVhdGVkEA8aBgoCaWQQARoWEgZob2xkZXIaCgoGaG9sZGVyEAowAYq7FmMICjJPChAKDgoMZGF0ZV9jcmVhdGVkCgYKBAoCaWQaBQoDcmVmGgYKBGtpbmQaCwoJcGFyZW50X2lkGggKBmhvbGRlchoICgZsYWJlbHMgMij0AzoAagwKBG5hbWUKBGNvZGUi1QQKB1Nlc3Npb24SFwoCaWQYASABKAxCC+qCFgcQQCgBggEAEhYKBmhvbGRlchgIIAEoDEIG6oIWAhBAEhYKBnNlY3JldBgJIAEoDEIGqsEWAggBEg0KBWdyYW50GAogASgMEjgKDGRhdGVfZXhwaXJlZBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBuqCFgI4ARI1CglkYXRlX2lkbGUYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgbqghYCOAESGgoEaGVsZBgQIAEoDEIM6oIWAjgBqsEWAggBEjkKDGRhdGVfdXBkYXRlZBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCB+qCFgOKAQASOAoLZGF0ZV9lcmFzZWQYDiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgfqghYDkgEAEjsKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCCeqCFgVAAYIBADqyAcr8FSwaFBIGc2VjcmV0GgoKBnNlY3JldBAJGhQSBmhvbGRlchoKCgZob2xkZXIQCIq7Fn4IJlJ4EnYKdGEgc2lnbi1pbiwgd2hvc2UgaWRsZSBjbG9jayBtb3ZlcyBvbiBldmVyeSByZXF1ZXN0OyB3aG8gc2lnbmVkIGluLCBhbmQgZnJvbSB3aGVyZSwgaXMgdGhlIGFjY2VzcyByZWNvcmQncyAobG9mdCMxMzYpKgAiiwQKCENsaUxvZ2luEhcKAmlkGAEgASgMQgvqghYHEEAoAYIBABIWCgZzZWNyZXQYCCABKAxCBqrBFgIIARIMCgRjb2RlGAkgASgJEg4KBmNsaWVudBgKIAEoCRIOCgZvcmlnaW4YCyABKAkSFwoHYWRkcmVzcxgSIAEoCUIGqsEWAhgAEhgKBmhvbGRlchgMIAEoDEII6oIWBBBAOAESDQoFZ3JhbnQYEyABKAwSDQoFc3RhdGUYECABKAkSOQoMZGF0ZV9leHBpcmVkGBEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIH6oIWA4IBABI5CgxkYXRlX3VwZGF0ZWQYDSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgfqghYDigEAEjgKC2RhdGVfZXJhc2VkGA4gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIH6oIWA5IBABI7CgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgnqghYFQAGCAQA6Ysr8FVIaEBIEY29kZRoICgRjb2RlEAkaFBIGc2VjcmV0GgoKBnNlY3JldBAIGigSB2FkZHJlc3MaCwoHYWRkcmVzcxASGhAKDGRhdGVfY3JlYXRlZBAPirsWCAgqUgIKACoAIr4CCg1TaWduSW5GYWlsdXJlEhcKAmlkGAEgASgMQgvqghYHEEAoAYIBABIXCgdzdWJqZWN0GAggASgMQgaqwRYCCAESOwoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIJ6oIWBUABggEAOr0ByvwVTBooEgdzdWJqZWN0GgsKB3N1YmplY3QQCBoQCgxkYXRlX2NyZWF0ZWQQDxogEgxkYXRlX2NyZWF0ZWQaEAoMZGF0ZV9jcmVhdGVkEA+KuxZpCC1CAgoAUl8SXQpbYSBjb3VudCBvZiB0aGUgc2lnbi1pbnMgYW4gYWRkcmVzcyBnb3Qgd3JvbmcsIGtlcHQgZm9yIGhvdXJzIHRvIHNsb3cgdGhlIG5leHQ7IG5vYm9keSdzIGFjdCoAQh9aGGdpdGh1Yi5jb20vbGVzb21udXMvbG9mdJIDAggCYghlZGl0aW9uc3DoBw", [file_google_protobuf_timestamp, file_orm, file_payday, file_loft_payday_holder, file_loft_payday_tenant]);
+  fileDesc("Cg5sb2Z0L29yZy5wcm90bxIEbG9mdCLjBQoFUGFydHkSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAEiQKBnRlbmFudBgCIAEoCzIMLmxvZnQuVGVuYW50QgbyghYCQAESFAoEbmFtZRgFIAEoCUIGqsEWAhgBEhQKBGRlc2MYBiABKAlCBqrBFgIYARIvCgZsYWJlbHMYByADKAsyFy5sb2Z0LlBhcnR5LkxhYmVsc0VudHJ5QgaqwRYCGAESFAoEa2luZBgIIAEoCUIGqsEWAhgAEhsKCXBhcmVudF9pZBgJIAEoDEII6oIWBBBAOAESJAoGaG9sZGVyGAogASgLMgwubG9mdC5Ib2xkZXJCBvKCFgI4ARIVCgVlbWFpbBgLIAEoCUIGqsEWAhgBEhUKBXBob25lGAwgASgJQgaqwRYCGAESOQoMZGF0ZV91cGRhdGVkGA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIH6oIWA4oBABI4CgtkYXRlX2VyYXNlZBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCB+qCFgOSAQASOwoMZGF0ZV9jcmVhdGVkGA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIJ6oIWBUABggEAEhQKBGNvZGUYECABKAlCBqrBFgIYARotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBOr8ByvwVVBIMggEAigEAkgEAmgEAGiwSBHBhZ2UaCgoGdGVuYW50EAIaEAoMZGF0ZV9jcmVhdGVkEA8aBgoCaWQQARoWEgZob2xkZXIaCgoGaG9sZGVyEAowAYq7FmMICjJPChAKDgoMZGF0ZV9jcmVhdGVkCgYKBAoCaWQaBQoDcmVmGgYKBGtpbmQaCwoJcGFyZW50X2lkGggKBmhvbGRlchoICgZsYWJlbHMgMij0AzoAagwKBG5hbWUKBGNvZGUi1QQKB1Nlc3Npb24SFwoCaWQYASABKAxCC+qCFgcQQCgBggEAEhYKBmhvbGRlchgIIAEoDEIG6oIWAhBAEhYKBnNlY3JldBgJIAEoDEIGqsEWAggBEg0KBWdyYW50GAogASgMEjgKDGRhdGVfZXhwaXJlZBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBuqCFgI4ARI1CglkYXRlX2lkbGUYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgbqghYCOAESGgoEaGVsZBgQIAEoDEIM6oIWAjgBqsEWAggBEjkKDGRhdGVfdXBkYXRlZBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCB+qCFgOKAQASOAoLZGF0ZV9lcmFzZWQYDiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgfqghYDkgEAEjsKDGRhdGVfY3JlYXRlZBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCCeqCFgVAAYIBADqyAcr8FSwaFBIGc2VjcmV0GgoKBnNlY3JldBAJGhQSBmhvbGRlchoKCgZob2xkZXIQCIq7Fn4IJlJ4EnYKdGEgc2lnbi1pbiwgd2hvc2UgaWRsZSBjbG9jayBtb3ZlcyBvbiBldmVyeSByZXF1ZXN0OyB3aG8gc2lnbmVkIGluLCBhbmQgZnJvbSB3aGVyZSwgaXMgdGhlIGFjY2VzcyByZWNvcmQncyAobG9mdCMxMzYpKgAivgIKDVNpZ25JbkZhaWx1cmUSFwoCaWQYASABKAxCC+qCFgcQQCgBggEAEhcKB3N1YmplY3QYCCABKAxCBqrBFgIIARI7CgxkYXRlX2NyZWF0ZWQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgnqghYFQAGCAQA6vQHK/BVMGigSB3N1YmplY3QaCwoHc3ViamVjdBAIGhAKDGRhdGVfY3JlYXRlZBAPGiASDGRhdGVfY3JlYXRlZBoQCgxkYXRlX2NyZWF0ZWQQD4q7FmkILUICCgBSXxJdClthIGNvdW50IG9mIHRoZSBzaWduLWlucyBhbiBhZGRyZXNzIGdvdCB3cm9uZywga2VwdCBmb3IgaG91cnMgdG8gc2xvdyB0aGUgbmV4dDsgbm9ib2R5J3MgYWN0KgBCH1oYZ2l0aHViLmNvbS9sZXNvbW51cy9sb2Z0kgMCCAJiCGVkaXRpb25zcOgH", [file_google_protobuf_timestamp, file_orm, file_payday, file_loft_payday_holder, file_loft_payday_tenant]);
 
 /**
  * Party is a person, a team, an organization or a vendor: whoever an asset is
@@ -202,118 +202,6 @@ export const SessionSchema: GenMessage<Session> = /*@__PURE__*/
   messageDesc(file_loft_org, 1);
 
 /**
- * CliLogin is a terminal asking to be signed in as whoever approves it in a
- * browser (`loft auth login`).
- *
- * The terminal makes up the session key it will use, keeps it, and sends only
- * its SHA-256, which is kept as a browser's key is (`Session.secret`): `secret`
- * is what the session will be looked up by. A person signed in at the app approves the
- * `code` the terminal shows them, and the approval makes that session for
- * them. So no key is written here or sent back, and the row holds
- * nothing a reader of the database could sign in with. It is the
- * deployment's (`global`), written only through ent by `server/clilogin`,
- * and the policy opens no RPC of it. Each write is on the trail as its act,
- * so who let which terminal in outlives the row (payday#108).
- *
- * @generated from message loft.CliLogin
- */
-export type CliLogin = Message<"loft.CliLogin"> & {
-  /**
-   * @generated from field: bytes id = 1;
-   */
-  id: Uint8Array;
-
-  /**
-   * What the session's key is kept as: `Session.secret`.
-   *
-   * @generated from field: bytes secret = 8;
-   */
-  secret: Uint8Array;
-
-  /**
-   * What the terminal shows and the person approves: eight letters and
-   * digits that read aloud, good for one approval.
-   *
-   * @generated from field: string code = 9;
-   */
-  code: string;
-
-  /**
-   * What the terminal says it is, and where it asked from: what the page
-   * shows, so that a person approves their own terminal and nobody else's.
-   *
-   * @generated from field: string client = 10;
-   */
-  client: string;
-
-  /**
-   * @generated from field: string origin = 11;
-   */
-  origin: string;
-
-  /**
-   * Where it asked from, without what the terminal says it is: what the limit
-   * on how many sign-ins one address may start in a while is counted by
-   * (`server/clilogin`). Not personal, on purpose (#119): an access record
-   * keeps where a sign-in came from, and so does the trail.
-   *
-   * @generated from field: string address = 18;
-   */
-  address: string;
-
-  /**
-   * Who approved it, once somebody has: the member signed in at the page.
-   *
-   * @generated from field: bytes holder = 12;
-   */
-  holder: Uint8Array;
-
-  /**
-   * What the terminal asked to be allowed, which the page shows and the
-   * session it gets is narrowed to: `Session.grant`'s bytes, `whole` for all
-   * that the member may do (`loft auth login --allow`, D33).
-   *
-   * @generated from field: bytes grant = 19;
-   */
-  grant: Uint8Array;
-
-  /**
-   * `pending`, `approved` or `denied`. One still pending after
-   * `date_expired` is expired, which is said where it is read.
-   *
-   * @generated from field: string state = 16;
-   */
-  state: string;
-
-  /**
-   * @generated from field: google.protobuf.Timestamp date_expired = 17;
-   */
-  dateExpired?: Timestamp | undefined;
-
-  /**
-   * @generated from field: google.protobuf.Timestamp date_updated = 13;
-   */
-  dateUpdated?: Timestamp | undefined;
-
-  /**
-   * @generated from field: google.protobuf.Timestamp date_erased = 14;
-   */
-  dateErased?: Timestamp | undefined;
-
-  /**
-   * @generated from field: google.protobuf.Timestamp date_created = 15;
-   */
-  dateCreated?: Timestamp | undefined;
-};
-
-/**
- * Describes the message loft.CliLogin.
- * Use `create(CliLoginSchema)` to create a new message.
- */
-export const CliLoginSchema: GenMessage<CliLogin> = /*@__PURE__*/
-  messageDesc(file_loft_org, 2);
-
-/**
  * SignInFailure is one wrong answer at the sign-in form, counted against the
  * address it came from and the name it was for (`server/session`): ten in
  * fifteen minutes and the form refuses that pair for a while.
@@ -355,5 +243,5 @@ export type SignInFailure = Message<"loft.SignInFailure"> & {
  * Use `create(SignInFailureSchema)` to create a new message.
  */
 export const SignInFailureSchema: GenMessage<SignInFailure> = /*@__PURE__*/
-  messageDesc(file_loft_org, 3);
+  messageDesc(file_loft_org, 2);
 

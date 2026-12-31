@@ -21,7 +21,6 @@ import { useToast } from './app/toasts.js'
 import { forget, keepAs, keepOnly, keepTheApp, lastSeen, letGo, seen, setOffline, unreachable } from './offline.js'
 import { Closed } from './pages/entry/closed.js'
 import { Login } from './pages/entry/login.js'
-import { Terminal } from './pages/entry/terminal.js'
 import { Checking, Unknown } from './pages/entry/waiting.js'
 import { Rpc } from './rpc.js'
 import { sessions, type Session, type Ways } from './session.js'
@@ -37,7 +36,6 @@ type State =
 	| { at: 'checking' }
 	| { at: 'out'; ways: Ways }
 	| { at: 'unknown'; why: string }
-	| { at: 'terminal'; session: Session }
 	| { at: 'closed'; session: Session }
 	| { at: 'in'; session: Session }
 
@@ -91,11 +89,6 @@ function Boot(): ReactNode {
 				// nowhere else.
 				void seen(a, w)
 				void keepOnly(a.id, [a.workspace.id])
-			}
-			// A terminal asking to be signed in as the member (`loft auth login`).
-			if (location.pathname === '/cli') {
-				setState({ at: 'terminal', session: a })
-				return
 			}
 			if (a.workspace.closed !== undefined) {
 				setState({ at: 'closed', session: a })
@@ -190,8 +183,6 @@ function Boot(): ReactNode {
 			return <Login ways={state.ways} onIn={() => setN((v) => v + 1)} />
 		case 'unknown':
 			return <Unknown why={state.why} onRetry={() => setN((v) => v + 1)} />
-		case 'terminal':
-			return <Terminal session={state.session} onSignOut={signOut} />
 		case 'closed':
 			return <Closed session={state.session} onSignOut={signOut} />
 		case 'in':

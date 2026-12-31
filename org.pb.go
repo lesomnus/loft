@@ -603,314 +603,6 @@ func (b0 Session_builder) Build() *Session {
 	return m0
 }
 
-// CliLogin is a terminal asking to be signed in as whoever approves it in a
-// browser (`loft auth login`).
-//
-// The terminal makes up the session key it will use, keeps it, and sends only
-// its SHA-256, which is kept as a browser's key is (`Session.secret`): `secret`
-// is what the session will be looked up by. A person signed in at the app approves the
-// `code` the terminal shows them, and the approval makes that session for
-// them. So no key is written here or sent back, and the row holds
-// nothing a reader of the database could sign in with. It is the
-// deployment's (`global`), written only through ent by `server/clilogin`,
-// and the policy opens no RPC of it. Each write is on the trail as its act,
-// so who let which terminal in outlives the row (payday#108).
-type CliLogin struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Id          []byte                 `protobuf:"bytes,1,opt,name=id"`
-	xxx_hidden_Secret      []byte                 `protobuf:"bytes,8,opt,name=secret"`
-	xxx_hidden_Code        string                 `protobuf:"bytes,9,opt,name=code"`
-	xxx_hidden_Client      string                 `protobuf:"bytes,10,opt,name=client"`
-	xxx_hidden_Origin      string                 `protobuf:"bytes,11,opt,name=origin"`
-	xxx_hidden_Address     string                 `protobuf:"bytes,18,opt,name=address"`
-	xxx_hidden_Holder      []byte                 `protobuf:"bytes,12,opt,name=holder"`
-	xxx_hidden_Grant       []byte                 `protobuf:"bytes,19,opt,name=grant"`
-	xxx_hidden_State       string                 `protobuf:"bytes,16,opt,name=state"`
-	xxx_hidden_DateExpired *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=date_expired,json=dateExpired"`
-	xxx_hidden_DateUpdated *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=date_updated,json=dateUpdated"`
-	xxx_hidden_DateErased  *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=date_erased,json=dateErased"`
-	xxx_hidden_DateCreated *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=date_created,json=dateCreated"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
-}
-
-func (x *CliLogin) Reset() {
-	*x = CliLogin{}
-	mi := &file_loft_org_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CliLogin) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CliLogin) ProtoMessage() {}
-
-func (x *CliLogin) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *CliLogin) GetId() []byte {
-	if x != nil {
-		return x.xxx_hidden_Id
-	}
-	return nil
-}
-
-func (x *CliLogin) GetSecret() []byte {
-	if x != nil {
-		return x.xxx_hidden_Secret
-	}
-	return nil
-}
-
-func (x *CliLogin) GetCode() string {
-	if x != nil {
-		return x.xxx_hidden_Code
-	}
-	return ""
-}
-
-func (x *CliLogin) GetClient() string {
-	if x != nil {
-		return x.xxx_hidden_Client
-	}
-	return ""
-}
-
-func (x *CliLogin) GetOrigin() string {
-	if x != nil {
-		return x.xxx_hidden_Origin
-	}
-	return ""
-}
-
-func (x *CliLogin) GetAddress() string {
-	if x != nil {
-		return x.xxx_hidden_Address
-	}
-	return ""
-}
-
-func (x *CliLogin) GetHolder() []byte {
-	if x != nil {
-		return x.xxx_hidden_Holder
-	}
-	return nil
-}
-
-func (x *CliLogin) GetGrant() []byte {
-	if x != nil {
-		return x.xxx_hidden_Grant
-	}
-	return nil
-}
-
-func (x *CliLogin) GetState() string {
-	if x != nil {
-		return x.xxx_hidden_State
-	}
-	return ""
-}
-
-func (x *CliLogin) GetDateExpired() *timestamppb.Timestamp {
-	if x != nil {
-		return x.xxx_hidden_DateExpired
-	}
-	return nil
-}
-
-func (x *CliLogin) GetDateUpdated() *timestamppb.Timestamp {
-	if x != nil {
-		return x.xxx_hidden_DateUpdated
-	}
-	return nil
-}
-
-func (x *CliLogin) GetDateErased() *timestamppb.Timestamp {
-	if x != nil {
-		return x.xxx_hidden_DateErased
-	}
-	return nil
-}
-
-func (x *CliLogin) GetDateCreated() *timestamppb.Timestamp {
-	if x != nil {
-		return x.xxx_hidden_DateCreated
-	}
-	return nil
-}
-
-func (x *CliLogin) SetId(v []byte) {
-	if v == nil {
-		v = []byte{}
-	}
-	x.xxx_hidden_Id = v
-}
-
-func (x *CliLogin) SetSecret(v []byte) {
-	if v == nil {
-		v = []byte{}
-	}
-	x.xxx_hidden_Secret = v
-}
-
-func (x *CliLogin) SetCode(v string) {
-	x.xxx_hidden_Code = v
-}
-
-func (x *CliLogin) SetClient(v string) {
-	x.xxx_hidden_Client = v
-}
-
-func (x *CliLogin) SetOrigin(v string) {
-	x.xxx_hidden_Origin = v
-}
-
-func (x *CliLogin) SetAddress(v string) {
-	x.xxx_hidden_Address = v
-}
-
-func (x *CliLogin) SetHolder(v []byte) {
-	if v == nil {
-		v = []byte{}
-	}
-	x.xxx_hidden_Holder = v
-}
-
-func (x *CliLogin) SetGrant(v []byte) {
-	if v == nil {
-		v = []byte{}
-	}
-	x.xxx_hidden_Grant = v
-}
-
-func (x *CliLogin) SetState(v string) {
-	x.xxx_hidden_State = v
-}
-
-func (x *CliLogin) SetDateExpired(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateExpired = v
-}
-
-func (x *CliLogin) SetDateUpdated(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateUpdated = v
-}
-
-func (x *CliLogin) SetDateErased(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateErased = v
-}
-
-func (x *CliLogin) SetDateCreated(v *timestamppb.Timestamp) {
-	x.xxx_hidden_DateCreated = v
-}
-
-func (x *CliLogin) HasDateExpired() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_DateExpired != nil
-}
-
-func (x *CliLogin) HasDateUpdated() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_DateUpdated != nil
-}
-
-func (x *CliLogin) HasDateErased() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_DateErased != nil
-}
-
-func (x *CliLogin) HasDateCreated() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_DateCreated != nil
-}
-
-func (x *CliLogin) ClearDateExpired() {
-	x.xxx_hidden_DateExpired = nil
-}
-
-func (x *CliLogin) ClearDateUpdated() {
-	x.xxx_hidden_DateUpdated = nil
-}
-
-func (x *CliLogin) ClearDateErased() {
-	x.xxx_hidden_DateErased = nil
-}
-
-func (x *CliLogin) ClearDateCreated() {
-	x.xxx_hidden_DateCreated = nil
-}
-
-type CliLogin_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Id []byte
-	// What the session's key is kept as: `Session.secret`.
-	Secret []byte
-	// What the terminal shows and the person approves: eight letters and
-	// digits that read aloud, good for one approval.
-	Code string
-	// What the terminal says it is, and where it asked from: what the page
-	// shows, so that a person approves their own terminal and nobody else's.
-	Client string
-	Origin string
-	// Where it asked from, without what the terminal says it is: what the limit
-	// on how many sign-ins one address may start in a while is counted by
-	// (`server/clilogin`). Not personal, on purpose (#119): an access record
-	// keeps where a sign-in came from, and so does the trail.
-	Address string
-	// Who approved it, once somebody has: the member signed in at the page.
-	Holder []byte
-	// What the terminal asked to be allowed, which the page shows and the
-	// session it gets is narrowed to: `Session.grant`'s bytes, `whole` for all
-	// that the member may do (`loft auth login --allow`, D33).
-	Grant []byte
-	// `pending`, `approved` or `denied`. One still pending after
-	// `date_expired` is expired, which is said where it is read.
-	State       string
-	DateExpired *timestamppb.Timestamp
-	DateUpdated *timestamppb.Timestamp
-	DateErased  *timestamppb.Timestamp
-	DateCreated *timestamppb.Timestamp
-}
-
-func (b0 CliLogin_builder) Build() *CliLogin {
-	m0 := &CliLogin{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Id = b.Id
-	x.xxx_hidden_Secret = b.Secret
-	x.xxx_hidden_Code = b.Code
-	x.xxx_hidden_Client = b.Client
-	x.xxx_hidden_Origin = b.Origin
-	x.xxx_hidden_Address = b.Address
-	x.xxx_hidden_Holder = b.Holder
-	x.xxx_hidden_Grant = b.Grant
-	x.xxx_hidden_State = b.State
-	x.xxx_hidden_DateExpired = b.DateExpired
-	x.xxx_hidden_DateUpdated = b.DateUpdated
-	x.xxx_hidden_DateErased = b.DateErased
-	x.xxx_hidden_DateCreated = b.DateCreated
-	return m0
-}
-
 // SignInFailure is one wrong answer at the sign-in form, counted against the
 // address it came from and the name it was for (`server/session`): ten in
 // fifteen minutes and the form refuses that pair for a while.
@@ -932,7 +624,7 @@ type SignInFailure struct {
 
 func (x *SignInFailure) Reset() {
 	*x = SignInFailure{}
-	mi := &file_loft_org_proto_msgTypes[3]
+	mi := &file_loft_org_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -944,7 +636,7 @@ func (x *SignInFailure) String() string {
 func (*SignInFailure) ProtoMessage() {}
 
 func (x *SignInFailure) ProtoReflect() protoreflect.Message {
-	mi := &file_loft_org_proto_msgTypes[3]
+	mi := &file_loft_org_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1091,29 +783,7 @@ const file_loft_org_proto_rawDesc = "" +
 	"\x06secret\x10\t\x1a\x14\x12\x06holder\x1a\n" +
 	"\n" +
 	"\x06holder\x10\b\x8a\xbb\x16~\b&Rx\x12v\n" +
-	"ta sign-in, whose idle clock moves on every request; who signed in, and from where, is the access record's (loft#136)*\x00\"\xff\x04\n" +
-	"\bCliLogin\x12\x1b\n" +
-	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12\x1e\n" +
-	"\x06secret\x18\b \x01(\fB\x06\xaa\xc1\x16\x02\b\x01R\x06secret\x12\x12\n" +
-	"\x04code\x18\t \x01(\tR\x04code\x12\x16\n" +
-	"\x06client\x18\n" +
-	" \x01(\tR\x06client\x12\x16\n" +
-	"\x06origin\x18\v \x01(\tR\x06origin\x12 \n" +
-	"\aaddress\x18\x12 \x01(\tB\x06\xaa\xc1\x16\x02\x18\x00R\aaddress\x12 \n" +
-	"\x06holder\x18\f \x01(\fB\b\xea\x82\x16\x04\x10@8\x01R\x06holder\x12\x14\n" +
-	"\x05grant\x18\x13 \x01(\fR\x05grant\x12\x14\n" +
-	"\x05state\x18\x10 \x01(\tR\x05state\x12F\n" +
-	"\fdate_expired\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x82\x01\x00R\vdateExpired\x12F\n" +
-	"\fdate_updated\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x8a\x01\x00R\vdateUpdated\x12D\n" +
-	"\vdate_erased\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x92\x01\x00R\n" +
-	"dateErased\x12H\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated:b\xca\xfc\x15R\x1a\x10\x12\x04code\x1a\b\n" +
-	"\x04code\x10\t\x1a\x14\x12\x06secret\x1a\n" +
-	"\n" +
-	"\x06secret\x10\b\x1a(\x12\aaddress\x1a\v\n" +
-	"\aaddress\x10\x12\x1a\x10\n" +
-	"\fdate_created\x10\x0f\x8a\xbb\x16\b\b*R\x02\n" +
-	"\x00*\x00\"\xd8\x02\n" +
+	"ta sign-in, whose idle clock moves on every request; who signed in, and from where, is the access record's (loft#136)*\x00\"\xd8\x02\n" +
 	"\rSignInFailure\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12 \n" +
 	"\asubject\x18\b \x01(\fB\x06\xaa\xc1\x16\x02\b\x01R\asubject\x12H\n" +
@@ -1124,39 +794,34 @@ const file_loft_org_proto_rawDesc = "" +
 	"\x00R_\x12]\n" +
 	"[a count of the sign-ins an address got wrong, kept for hours to slow the next; nobody's act*\x00B\x1fZ\x18github.com/lesomnus/loft\x92\x03\x02\b\x02b\beditionsp\xe8\a"
 
-var file_loft_org_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_loft_org_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_loft_org_proto_goTypes = []any{
 	(*Party)(nil),                 // 0: loft.Party
 	(*Session)(nil),               // 1: loft.Session
-	(*CliLogin)(nil),              // 2: loft.CliLogin
-	(*SignInFailure)(nil),         // 3: loft.SignInFailure
-	nil,                           // 4: loft.Party.LabelsEntry
-	(*Tenant)(nil),                // 5: loft.Tenant
-	(*Holder)(nil),                // 6: loft.Holder
-	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
+	(*SignInFailure)(nil),         // 2: loft.SignInFailure
+	nil,                           // 3: loft.Party.LabelsEntry
+	(*Tenant)(nil),                // 4: loft.Tenant
+	(*Holder)(nil),                // 5: loft.Holder
+	(*timestamppb.Timestamp)(nil), // 6: google.protobuf.Timestamp
 }
 var file_loft_org_proto_depIdxs = []int32{
-	5,  // 0: loft.Party.tenant:type_name -> loft.Tenant
-	4,  // 1: loft.Party.labels:type_name -> loft.Party.LabelsEntry
-	6,  // 2: loft.Party.holder:type_name -> loft.Holder
-	7,  // 3: loft.Party.date_updated:type_name -> google.protobuf.Timestamp
-	7,  // 4: loft.Party.date_erased:type_name -> google.protobuf.Timestamp
-	7,  // 5: loft.Party.date_created:type_name -> google.protobuf.Timestamp
-	7,  // 6: loft.Session.date_expired:type_name -> google.protobuf.Timestamp
-	7,  // 7: loft.Session.date_idle:type_name -> google.protobuf.Timestamp
-	7,  // 8: loft.Session.date_updated:type_name -> google.protobuf.Timestamp
-	7,  // 9: loft.Session.date_erased:type_name -> google.protobuf.Timestamp
-	7,  // 10: loft.Session.date_created:type_name -> google.protobuf.Timestamp
-	7,  // 11: loft.CliLogin.date_expired:type_name -> google.protobuf.Timestamp
-	7,  // 12: loft.CliLogin.date_updated:type_name -> google.protobuf.Timestamp
-	7,  // 13: loft.CliLogin.date_erased:type_name -> google.protobuf.Timestamp
-	7,  // 14: loft.CliLogin.date_created:type_name -> google.protobuf.Timestamp
-	7,  // 15: loft.SignInFailure.date_created:type_name -> google.protobuf.Timestamp
-	16, // [16:16] is the sub-list for method output_type
-	16, // [16:16] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	4,  // 0: loft.Party.tenant:type_name -> loft.Tenant
+	3,  // 1: loft.Party.labels:type_name -> loft.Party.LabelsEntry
+	5,  // 2: loft.Party.holder:type_name -> loft.Holder
+	6,  // 3: loft.Party.date_updated:type_name -> google.protobuf.Timestamp
+	6,  // 4: loft.Party.date_erased:type_name -> google.protobuf.Timestamp
+	6,  // 5: loft.Party.date_created:type_name -> google.protobuf.Timestamp
+	6,  // 6: loft.Session.date_expired:type_name -> google.protobuf.Timestamp
+	6,  // 7: loft.Session.date_idle:type_name -> google.protobuf.Timestamp
+	6,  // 8: loft.Session.date_updated:type_name -> google.protobuf.Timestamp
+	6,  // 9: loft.Session.date_erased:type_name -> google.protobuf.Timestamp
+	6,  // 10: loft.Session.date_created:type_name -> google.protobuf.Timestamp
+	6,  // 11: loft.SignInFailure.date_created:type_name -> google.protobuf.Timestamp
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_loft_org_proto_init() }
@@ -1172,7 +837,7 @@ func file_loft_org_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_loft_org_proto_rawDesc), len(file_loft_org_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -39,9 +39,6 @@ export const AuditDomain = 3
 /** The domain identifiers of loft.Bookable carry. */
 export const BookableDomain = 25
 
-/** The domain identifiers of loft.CliLogin carry. */
-export const CliLoginDomain = 42
-
 /** The domain identifiers of loft.CountFinding carry. */
 export const CountFindingDomain = 32
 
@@ -158,7 +155,6 @@ pdid.register("loft.AssetType", AssetTypeDomain, "asset-type")
 pdid.register("loft.Attachment", AttachmentDomain, "attachment")
 pdid.register("loft.Audit", AuditDomain, "audit")
 pdid.register("loft.Bookable", BookableDomain, "bookable")
-pdid.register("loft.CliLogin", CliLoginDomain, "cli-login")
 pdid.register("loft.CountFinding", CountFindingDomain, "count-finding")
 pdid.register("loft.Custody", CustodyDomain, "custody")
 pdid.register("loft.CustodyLine", CustodyLineDomain, "custody-line")

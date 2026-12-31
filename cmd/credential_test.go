@@ -30,7 +30,7 @@ func TestASessionSaysWhichSessionItIs(t *testing.T) {
 	x.NoError(err)
 	row := w.rowOf(c)
 
-	v, err := w.s.Logins.Store.Get(ctx, c.Value)
+	v, err := w.s.Lifecycle.Sessions.Get(ctx, c.Value)
 	x.NoError(err)
 	x.Equal(row.Id[:], v.CredentialId, "the store does not say which session it answered")
 	x.NotEqual(minted.CredentialId, v.CredentialId, "what Mint made up is of no kind")

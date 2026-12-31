@@ -79,8 +79,7 @@ type Held interface {
 
 var _ authsession.Store = Store{}
 
-// KeyFrom is the key sessions and terminals' sign-ins are kept under, made
-// from `app.signing_key` (HKDF, with a label of its own): a key
+// KeyFrom is the key sessions are kept under, made from `app.signing_key` (HKDF, with a label of its own): a key
 // every process of a deployment holds, and no database does -- the one place
 // the trail's adversary is not. The signing key signs download links as well,
 // and the label is what keeps what one is used for from saying anything of the
@@ -97,50 +96,19 @@ func KeyFrom(signing []byte) []byte {
 // [Store.Key], of its SHA-256.
 func (s Store) Kept(key string) []byte {
 	sum := sha256.Sum256([]byte(key))
-	return s.KeptSum(sum[:])
-}
-
-// KeptSum is [Store.Kept] of a key whose SHA-256 is all that was sent: a
-// terminal's, which keeps the key and sends only that (`server/clilogin`).
-func (s Store) KeptSum(sum []byte) []byte {
 	m := hmac.New(sha256.New, s.Key)
-	m.Write(sum)
+	m.Write(sum[:])
 	return m.Sum(nil)
 }
 
 // whole is the one grant a password gives: whatever the person may do.
 var whole = []byte("whole")
 
-// Grant is what a session's row keeps of what it is narrowed to: [whole] for
-// none, which is what a password and a terminal that asked for nothing get,
-// or payday's Grant listing the methods it may call (`loft auth login --allow`,
-// D33). Every tenant and every set: a terminal is narrowed by what it may do,
-// and where is its member's.
-func Grant(actions []string) ([]byte, error) {
-	if len(actions) == 0 {
-		return whole, nil
-	}
-	v, err := auth.Introspection(auth.Identity{Grant: frame.Whole().To(actions...)})
-	if err != nil {
-		return nil, err
-	}
-	return proto.Marshal(v.GetGrant())
-}
-
-// Actions is the methods a row's grant is narrowed to, as somebody reads
-// them: nil for one that is narrowed to none.
-func Actions(b []byte) ([]string, error) {
-	g, err := grantOf(b)
-	if err != nil || g.AnyAction() {
-		return nil, err
-	}
-	return g.Actions(), nil
-}
-
 // grantOf is what a row's grant allows, read back as payday reads one off a
 // token: an attenuation of whatever the member may do, which the gRPC chain
-// holds every call to. A row says [whole] for none: every sign-in writes
-// one or the other.
+// holds every call to. A row says [whole] for none, which is what a sign-in
+// writes: a terminal narrowed to some methods (`loft auth login --allow`) comes
+// with a key of roster's and has no row (D97).
 func grantOf(b []byte) (frame.Grant, error) {
 	if bytes.Equal(b, whole) {
 		return frame.Whole(), nil
@@ -245,8 +213,7 @@ func (s Store) Get(ctx context.Context, key string) (authsession.Session, error)
 		// Which session this is: the row's identifier, of the session kind,
 		// and nothing of the key. `authsession` carries it to the frame
 		// (`frame.Frame.CredentialId`). The one `Mint` hands [Store.Put] is
-		// not kept: a fresh one of `Mint`'s is of no kind, and a terminal's
-		// session ([Store.Adopt]) is never minted at all.
+		// not kept: a fresh one of `Mint`'s is of no kind.
 		CredentialId: v.Id[:],
 	}
 	if v.DateExpired != nil {
@@ -266,34 +233,6 @@ func (s Store) Get(ctx context.Context, key string) (authsession.Session, error)
 func (s Store) Del(ctx context.Context, key string) error {
 	_, err := s.Db.Session.Delete().Where(session.Secret(s.Kept(key))).Exec(ctx)
 	return err
-}
-
-// Adopt makes a session whose key somebody else holds: a terminal that made
-// one up and sent only its SHA-256 (`server/clilogin`), which is kept as
-// `kept` ([Store.KeptSum]). It is the row [Store.Put] writes, for a member,
-// beginning now and good until `idle` and `expires`, narrowed to `grant`
-// ([Grant]; empty is [whole]), and the key is never seen here.
-func (s Store) Adopt(ctx context.Context, member pdid.Id, kept, grant []byte, idle, expires time.Time) error {
-	if len(kept) != sha256.Size {
-		return errors.New("session: a key is kept as an HMAC-SHA-256")
-	}
-	if len(grant) == 0 {
-		grant = whole
-	}
-	if _, err := grantOf(grant); err != nil {
-		return fmt.Errorf("session: what it allows: %w", err)
-	}
-	now := moment.Now()
-	return s.Db.Session.Create().
-		SetId(pdid.New(pd.SessionDomain).Uuid()).
-		SetHolder(member.Uuid()).
-		SetSecret(kept).
-		SetGrant(grant).
-		SetNillableDateIdle(nonzero(idle)).
-		SetNillableDateExpired(nonzero(expires)).
-		SetDateCreated(now).
-		SetDateUpdated(now).
-		Exec(ctx)
 }
 
 // End deletes a member's sessions that began before `before`, or all of them

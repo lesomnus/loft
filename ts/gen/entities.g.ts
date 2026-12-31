@@ -27,8 +27,8 @@ import { LinkSchema, PlacementSchema, StewardshipSchema } from './loft/history_p
 import { LinkRefSchema, LinkSelectSchema, LinkService, PlacementRefSchema, PlacementSelectSchema, PlacementService, StewardshipRefSchema, StewardshipSelectSchema, StewardshipService } from './loft/history_svc_pb.js'
 import { AccessReviewSchema, LegalHoldSchema, NotificationSchema, TenantContractSchema } from './loft/ops_pb.js'
 import { AccessReviewRefSchema, AccessReviewSelectSchema, AccessReviewService, LegalHoldRefSchema, LegalHoldSelectSchema, LegalHoldService, NotificationRefSchema, NotificationSelectSchema, NotificationService, TenantContractRefSchema, TenantContractSelectSchema, TenantContractService } from './loft/ops_svc_pb.js'
-import { CliLoginSchema, PartySchema, SessionSchema, SignInFailureSchema } from './loft/org_pb.js'
-import { CliLoginService, PartyRefSchema, PartySelectSchema, PartyService, SessionService, SignInFailureService } from './loft/org_svc_pb.js'
+import { PartySchema, SessionSchema, SignInFailureSchema } from './loft/org_pb.js'
+import { PartyRefSchema, PartySelectSchema, PartyService, SessionService, SignInFailureService } from './loft/org_svc_pb.js'
 import { AccessSchema } from './loft/payday/access_pb.js'
 import { AccessRefSchema, AccessSelectSchema, AccessService } from './loft/payday/access_svc_pb.js'
 import { ArchivedSchema } from './loft/payday/archived_pb.js'
@@ -189,17 +189,6 @@ export const Bookable = {
 	ref: BookableRefSchema,
 	select: BookableSelectSchema,
 	service: BookableService,
-} as const satisfies EntityDesc
-
-/** loft.CliLogin */
-export const CliLogin = {
-	typeName: 'loft.CliLogin',
-	schema: CliLoginSchema,
-	key: 'id',
-	version: 'dateUpdated',
-	erased: 'dateErased',
-	ids: ['id', 'holder'],
-	service: CliLoginService,
 } as const satisfies EntityDesc
 
 /** loft.CountFinding */
@@ -719,7 +708,6 @@ export const entities = [
 	Attachment,
 	Audit,
 	Bookable,
-	CliLogin,
 	CountFinding,
 	Custody,
 	CustodyLine,

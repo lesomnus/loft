@@ -26,7 +26,6 @@ import (
 	entAttachment "github.com/lesomnus/loft/internal/ent/attachment"
 	entAudit "github.com/lesomnus/loft/internal/ent/audit"
 	entBookable "github.com/lesomnus/loft/internal/ent/bookable"
-	entCliLogin "github.com/lesomnus/loft/internal/ent/clilogin"
 	entCountFinding "github.com/lesomnus/loft/internal/ent/countfinding"
 	entCustody "github.com/lesomnus/loft/internal/ent/custody"
 	entCustodyLine "github.com/lesomnus/loft/internal/ent/custodyline"
@@ -188,7 +187,6 @@ const (
 	AttachmentDomain      pdid.Domain = 19  // "attachment"
 	AuditDomain           pdid.Domain = 3   // "audit"
 	BookableDomain        pdid.Domain = 25  // "bookable"
-	CliLoginDomain        pdid.Domain = 42  // "cli-login"
 	CountFindingDomain    pdid.Domain = 32  // "count-finding"
 	CustodyDomain         pdid.Domain = 21  // "custody"
 	CustodyLineDomain     pdid.Domain = 22  // "custody-line"
@@ -236,7 +234,6 @@ func init() {
 	pdid.Register("loft.Attachment", AttachmentDomain, "attachment")
 	pdid.Register("loft.Audit", AuditDomain, "audit")
 	pdid.Register("loft.Bookable", BookableDomain, "bookable")
-	pdid.Register("loft.CliLogin", CliLoginDomain, "cli-login")
 	pdid.Register("loft.CountFinding", CountFindingDomain, "count-finding")
 	pdid.Register("loft.Custody", CustodyDomain, "custody")
 	pdid.Register("loft.CustodyLine", CustodyLineDomain, "custody-line")
@@ -288,7 +285,6 @@ var Domains = map[string]pdid.Domain{
 	"loft.Attachment":      AttachmentDomain,
 	"loft.Audit":           AuditDomain,
 	"loft.Bookable":        BookableDomain,
-	"loft.CliLogin":        CliLoginDomain,
 	"loft.CountFinding":    CountFindingDomain,
 	"loft.Custody":         CustodyDomain,
 	"loft.CustodyLine":     CustodyLineDomain,
@@ -432,7 +428,6 @@ var Tables = []tables.Table{
 	{Name: "attachment", Domain: AttachmentDomain, Of: tables.OfTenant},
 	{Name: "audit", Domain: AuditDomain, Of: tables.OfPayday},
 	{Name: "bookable", Domain: BookableDomain, Of: tables.OfTenant},
-	{Name: "clilogin", Domain: CliLoginDomain, Of: tables.Global},
 	{Name: "countfinding", Domain: CountFindingDomain, Of: tables.OfTenant},
 	{Name: "custodyline", Domain: CustodyLineDomain, Of: tables.OfTenant},
 	{Name: "custody", Domain: CustodyDomain, Of: tables.OfTenant},
@@ -644,15 +639,6 @@ func (wall) BookableScope(ctx context.Context) (predicate.Bookable, error) {
 	}
 
 	return entBookable.TenantIdIn(vs...), nil
-}
-
-// CliLoginScope: declared `global`, so it is not behind the wall at all.
-func (wall) CliLoginScope(ctx context.Context) (predicate.CliLogin, error) {
-	if _, ok := frame.AccountOf(ctx); ok {
-		return nothing[predicate.CliLogin](), nil
-	}
-
-	return nil, nil
 }
 
 // CountFindingScope: a row belongs to the tenant its "tenant" reaches.
@@ -25979,36 +25965,6 @@ func (relationsScope) BookableScope(ctx context.Context) (predicate.Bookable, er
 	}
 }
 
-func (relationsScope) CliLoginScope(ctx context.Context) (predicate.CliLogin, error) {
-	out, only, limited := pdDecisionOf(ctx).of("loft.CliLogin")
-	// Never the identifier of no row, whatever was decided: it is what a
-	// name of no row is sent on as, so a row that holds it -- written
-	// around the servers, or before pdid.Mint refused it -- would be the
-	// row every such name landed on.
-	ps := []predicate.CliLogin{entCliLogin.IdNEQ(pdid.None(CliLoginDomain).Uuid())}
-	if len(out) > 0 {
-		ks := make([]uuid.UUID, len(out))
-		for i, v := range out {
-			ks[i] = v.Uuid()
-		}
-		ps = append(ps, entCliLogin.IdNotIn(ks...))
-	}
-	if limited {
-		// None is IN () -- FALSE -- and matches nothing.
-		ks := make([]uuid.UUID, len(only))
-		for i, v := range only {
-			ks[i] = v.Uuid()
-		}
-		ps = append(ps, entCliLogin.IdIn(ks...))
-	}
-	switch len(ps) {
-	case 1:
-		return ps[0], nil
-	default:
-		return entCliLogin.And(ps...), nil
-	}
-}
-
 func (relationsScope) CountFindingScope(ctx context.Context) (predicate.CountFinding, error) {
 	out, only, limited := pdDecisionOf(ctx).of("loft.CountFinding")
 	// Never the identifier of no row, whatever was decided: it is what a
@@ -33051,8 +33007,6 @@ func described(key pdid.Id) (protoreflect.MessageDescriptor, []protoreflect.Fiel
 		return describedAudit.md, describedAudit.secret, describedAudit.personal
 	case BookableDomain:
 		return describedBookable.md, describedBookable.secret, describedBookable.personal
-	case CliLoginDomain:
-		return describedCliLogin.md, describedCliLogin.secret, describedCliLogin.personal
 	case CountFindingDomain:
 		return describedCountFinding.md, describedCountFinding.secret, describedCountFinding.personal
 	case CustodyDomain:
@@ -33174,9 +33128,6 @@ var (
 		[]protoreflect.FieldNumber{})
 	describedBookable = describe((*loft.Bookable)(nil),
 		[]protoreflect.FieldNumber{},
-		[]protoreflect.FieldNumber{})
-	describedCliLogin = describe((*loft.CliLogin)(nil),
-		[]protoreflect.FieldNumber{8},
 		[]protoreflect.FieldNumber{})
 	describedCountFinding = describe((*loft.CountFinding)(nil),
 		[]protoreflect.FieldNumber{},
@@ -34327,8 +34278,6 @@ func left(ctx context.Context, s bare.Server, key pdid.Id, image proto.Message) 
 		vs, err = rowsAttachment(ctx, s.Db, entAttachment.IdEQ(uuid.UUID(key)))
 	case BookableDomain:
 		vs, err = rowsBookable(ctx, s.Db, entBookable.IdEQ(uuid.UUID(key)))
-	case CliLoginDomain:
-		vs, err = rowsCliLogin(ctx, s.Db, entCliLogin.IdEQ(uuid.UUID(key)))
 	case CountFindingDomain:
 		vs, err = rowsCountFinding(ctx, s.Db, entCountFinding.IdEQ(uuid.UUID(key)))
 	case CustodyDomain:
@@ -34775,9 +34724,6 @@ func Digests(ctx context.Context, db *ent.Client, d *audit.Digest, p trail.Polic
 	if err := audit.CheckKind(ctx, d, checkedBookable(db), archived, &out); err != nil {
 		return out, fmt.Errorf("bookable: %w", err)
 	}
-	if err := audit.CheckKind(ctx, d, checkedCliLogin(db), archived, &out); err != nil {
-		return out, fmt.Errorf("cli-login: %w", err)
-	}
 	if err := audit.CheckKind(ctx, d, checkedCountFinding(db), archived, &out); err != nil {
 		return out, fmt.Errorf("count-finding: %w", err)
 	}
@@ -35126,52 +35072,6 @@ func checkedBookable(db *ent.Client) audit.Kind {
 			var out map[pdid.Id]*audit.Recorded
 			err := snapshot(ctx, db, func(ctx context.Context, db *ent.Client) error {
 				rows, err := rowsBookable(ctx, db, entBookable.IdIn(uuids(ids)...))
-				if err != nil {
-					return err
-				}
-
-				out, err = goneOf(ctx, db, ids, rows)
-				return err
-			})
-
-			return out, err
-		},
-	}
-}
-
-// checkedCliLogin is what a check of the rows reads of the cli-login kind.
-func checkedCliLogin(db *ent.Client) audit.Kind {
-	read := func(ctx context.Context, ps ...predicate.CliLogin) (audit.Page, error) {
-		var out audit.Page
-		err := snapshot(ctx, db, func(ctx context.Context, db *ent.Client) error {
-			rows, err := rowsCliLogin(ctx, db, ps...)
-			if err != nil {
-				return err
-			}
-
-			recorded, err := newestDigests(ctx, db, objects(rows))
-			out = audit.Page{Rows: rows, Recorded: recorded}
-			return err
-		})
-
-		return out, err
-	}
-
-	return audit.Kind{
-		Domain: CliLoginDomain,
-		After: func(ctx context.Context, after pdid.Id) (audit.Page, error) {
-			return read(ctx, entCliLogin.IdGT(uuid.UUID(after)))
-		},
-		Of: func(ctx context.Context, ids []pdid.Id) (audit.Page, error) {
-			return read(ctx, entCliLogin.IdIn(uuids(ids)...))
-		},
-		Trail: func(ctx context.Context, yield func([]pdid.Id) error) error {
-			return trailObjects(ctx, db, CliLoginDomain, yield)
-		},
-		Gone: func(ctx context.Context, ids []pdid.Id) (map[pdid.Id]*audit.Recorded, error) {
-			var out map[pdid.Id]*audit.Recorded
-			err := snapshot(ctx, db, func(ctx context.Context, db *ent.Client) error {
-				rows, err := rowsCliLogin(ctx, db, entCliLogin.IdIn(uuids(ids)...))
 				if err != nil {
 					return err
 				}
@@ -36533,25 +36433,6 @@ func rowsBookable(ctx context.Context, db *ent.Client, ps ...predicate.Bookable)
 	return out, nil
 }
 
-// rowsCliLogin is the rows `ps` says of the cli-login kind -- every row there is,
-// live or erased softly -- at most a page of them in identifier order, each as
-// a Get reads it.
-func rowsCliLogin(ctx context.Context, db *ent.Client, ps ...predicate.CliLogin) ([]audit.Live, error) {
-	q := db.CliLogin.Query().Where(ps...)
-
-	vs, err := q.Order(entCliLogin.ById()).Limit(audit.RowsPage).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	out := make([]audit.Live, len(vs))
-	for i, v := range vs {
-		out[i] = audit.Live{Object: pdid.Id(v.Id), Row: v.Proto()}
-	}
-
-	return out, nil
-}
-
 // rowsCountFinding is the rows `ps` says of the count-finding kind -- every row there is,
 // live or erased softly -- at most a page of them in identifier order, each as
 // a Get reads it.
@@ -37440,8 +37321,6 @@ func record(ctx context.Context, db *ent.Client, content audit.Contents, action 
 				rows, err = rowsAttachment(ctx, db, entAttachment.IdIn(uuids(page)...))
 			case BookableDomain:
 				rows, err = rowsBookable(ctx, db, entBookable.IdIn(uuids(page)...))
-			case CliLoginDomain:
-				rows, err = rowsCliLogin(ctx, db, entCliLogin.IdIn(uuids(page)...))
 			case CountFindingDomain:
 				rows, err = rowsCountFinding(ctx, db, entCountFinding.IdIn(uuids(page)...))
 			case CustodyDomain:
@@ -37548,11 +37427,6 @@ func unread(ids []pdid.Id, rows []audit.Live) pdid.Id {
 // there, and for no row of a `global` kind, whose lines are filed under
 // whoever wrote them.
 func lastFiled(ctx context.Context, db *ent.Client, ids []pdid.Id) (map[pdid.Id]uuid.UUID, error) {
-	switch ids[0].Domain() {
-	case CliLoginDomain:
-		return nil, nil
-	}
-
 	vs, err := db.Audit.Query().
 		Where(entAudit.ObjectIdIn(uuids(ids)...)).
 		Order(entAudit.ByDateCreated(sql.OrderDesc()), entAudit.ById(sql.OrderDesc())).
@@ -37662,8 +37536,6 @@ func (s trailStore) Carry(ctx context.Context, digest *audit.Digest, d pdid.Doma
 			rows, err = rowsAttachment(ctx, s.db, entAttachment.IdIn(uuids(ids)...))
 		case BookableDomain:
 			rows, err = rowsBookable(ctx, s.db, entBookable.IdIn(uuids(ids)...))
-		case CliLoginDomain:
-			rows, err = rowsCliLogin(ctx, s.db, entCliLogin.IdIn(uuids(ids)...))
 		case CountFindingDomain:
 			rows, err = rowsCountFinding(ctx, s.db, entCountFinding.IdIn(uuids(ids)...))
 		case CustodyDomain:
@@ -40880,9 +40752,6 @@ func (s pastStore) TenantOf(ctx context.Context, ids []pdid.Id) (map[pdid.Id]pdi
 				rows, err = rowsAttachment(ctx, s.db, entAttachment.IdIn(uuids(page)...))
 			case BookableDomain:
 				rows, err = rowsBookable(ctx, s.db, entBookable.IdIn(uuids(page)...))
-			case CliLoginDomain:
-				rows, err = rowsCliLogin(ctx, s.db, entCliLogin.IdIn(uuids(page)...))
-				global = true
 			case CountFindingDomain:
 				rows, err = rowsCountFinding(ctx, s.db, entCountFinding.IdIn(uuids(page)...))
 			case CustodyDomain:
@@ -42366,7 +42235,6 @@ func Resources(w *watch.Watch, project resource.Project, opts ...resource.Option
 		&loft.Attachment{},
 		&loft.Audit{},
 		&loft.Bookable{},
-		&loft.CliLogin{},
 		&loft.CountFinding{},
 		&loft.Custody{},
 		&loft.CustodyLine{},
@@ -42406,9 +42274,6 @@ func Resources(w *watch.Watch, project resource.Project, opts ...resource.Option
 }
 
 var resourceSecrets = map[protoreflect.FullName][]protoreflect.FieldNumber{
-	"loft.CliLogin": {
-		8,
-	},
 	"loft.Session": {
 		9,
 		16,
@@ -44240,7 +44105,6 @@ func Admission(policy admission.Policy, options admission.Options) bare.Option {
 			"loft.AssetType",
 			"loft.Attachment",
 			"loft.Bookable",
-			"loft.CliLogin",
 			"loft.CountFinding",
 			"loft.Custody",
 			"loft.CustodyLine",
@@ -44311,7 +44175,6 @@ func Admission(policy admission.Policy, options admission.Options) bare.Option {
 				&loft.BookableAddRequest{},
 				&loft.BookablePatchRequest{},
 			}},
-			{Row: &loft.CliLogin{}, Requests: []proto.Message{}},
 			{Row: &loft.CountFinding{}, Requests: []proto.Message{
 				&loft.CountFindingRef{},
 				&loft.CountFindingAddRequest{},
@@ -44562,11 +44425,6 @@ var RelationNames = relation.NewNames(
 		Parents: []string{
 			"tenant",
 		},
-	},
-	relation.Name{
-		Entity: "loft.CliLogin",
-		Type:   entCliLogin.Table,
-		Domain: CliLoginDomain,
 	},
 	relation.Name{
 		Entity: "loft.CountFinding",
@@ -44951,7 +44809,6 @@ func NewRelations(checker relation.Checker, o relation.Options) (*relation.Guard
 		"loft.AssetType",
 		"loft.Attachment",
 		"loft.Bookable",
-		"loft.CliLogin",
 		"loft.CountFinding",
 		"loft.Custody",
 		"loft.CustodyLine",

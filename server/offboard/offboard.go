@@ -118,7 +118,7 @@ var Trail = []string{"audit", "archived", "access", "rowseal", "owed"}
 // adds to rather than takes from; so is what levyan is to be told of who
 // pays, which outlives the workspace it is about (design 7.6); and which payday
 // migrated the database is the database's one row (payday's `StoreMark`).
-var Shared = []string{"session", "clilogin", "signinfailure", "searchstale", "levyannotice", "storemark"}
+var Shared = []string{"session", "signinfailure", "searchstale", "levyannotice", "storemark"}
 
 // Tables is every table a tenant has rows in, each before every table it
 // points at, so that deleting in this order leaves no reference dangling. The

@@ -3,8 +3,6 @@ package cmd_test
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -22,7 +20,6 @@ import (
 	"github.com/lesomnus/loft/internal/ent/holder"
 	"github.com/lesomnus/loft/internal/ent/signinfailure"
 	"github.com/lesomnus/loft/internal/identity"
-	"github.com/lesomnus/loft/server/clilogin"
 	"github.com/lesomnus/loft/server/session"
 )
 
@@ -243,51 +240,6 @@ func TestTheFailuresSweepTakesOnlyOldOnes(t *testing.T) {
 		ok, err = f.Ok(ctx, old)
 		x.NoError(err)
 		x.False(ok, "the limit in the window let one more past")
-	})
-}
-
-// TestEveryProcessCountsTheSameCliLogins: how many terminal sign-ins one
-// address may start is counted from the rows, so a deployment of two
-// processes holds an address to twenty in the window whichever one each
-// request reached.
-func TestEveryProcessCountsTheSameCliLogins(t *testing.T) {
-	w := newWorld(t)
-	x := w.x
-	other := w.another(t)
-
-	a, b := http.NewServeMux(), http.NewServeMux()
-	w.s.Logins.Mount(a)
-	other.Logins.Mount(b)
-	start := func(h http.Handler, addr string) int {
-		key := make([]byte, 32)
-		_, _ = rand.Read(key)
-		body, _ := json.Marshal(map[string]string{"secret": base64.RawURLEncoding.EncodeToString(key), "client": "a test"})
-		r := httptest.NewRequest(http.MethodPost, "/cli/logins", bytes.NewReader(body))
-		r.Header.Set("Content-Type", "application/json")
-		r.RemoteAddr = addr + ":1234"
-		rec := httptest.NewRecorder()
-		h.ServeHTTP(rec, r)
-		return rec.Code
-	}
-
-	for i := range clilogin.PerAddress {
-		h := a
-		if i%2 == 1 {
-			h = b
-		}
-		x.Equal(http.StatusCreated, start(h, "10.0.0.20"))
-	}
-	x.Equal(http.StatusTooManyRequests, start(a, "10.0.0.20"))
-	x.Equal(http.StatusTooManyRequests, start(b, "10.0.0.20"), "the other process let the address start more")
-	x.Equal(http.StatusCreated, start(b, "10.0.0.21"), "another address was held to this one's")
-
-	t.Run("and what started before the window is not counted", func(t *testing.T) {
-		x := require.New(t)
-
-		later := time.Now().Add(clilogin.AddressWindow + time.Minute)
-		w.s.Logins.Now = func() time.Time { return later }
-		t.Cleanup(func() { w.s.Logins.Now = nil })
-		x.Equal(http.StatusCreated, start(a, "10.0.0.20"))
 	})
 }
 

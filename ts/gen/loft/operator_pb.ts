@@ -3120,7 +3120,7 @@ export const OperatorAccessService: GenService<{
 /**
  * OperatorAuthService is who the key a call carries is (design 9.16): what
  * `loft auth whoami` asks on an operator's connection, and what `loft auth
- * login --operator` asks before it keeps one.
+ * add --key` asks before it keeps one.
  *
  * @generated from service loft.OperatorAuthService
  */
