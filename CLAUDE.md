@@ -641,8 +641,11 @@ RPCs (`GET /session`) is the browser's, and reads no bearer.
 A terminal may sign in narrowed (`loft auth login --allow METHOD`, D33): it
 ends with a key of roster's that names those methods in full, which the gRPC
 chain holds every call to, so whoever holds the key can do that much and no
-more. A pattern is refused by roster: a key is given what one grant of its
-person's covers, and Loft's roles name methods.
+more. `--allow read` is written out by the command line as every read each role
+Loft ships holds (`policy.Reads`, from the generated services): roster refuses
+a sign-in whole over one method its person does not hold. A pattern is refused
+by roster: a key is given what one grant of its person's covers, and Loft's
+roles name methods.
 
 `loft mcp` is that terminal as an MCP server on stdin and stdout (`cli/mcp.go`,
 D32): Claude Code or Claude Desktop starts it, and every tool is RPCs as the

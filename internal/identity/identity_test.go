@@ -536,7 +536,7 @@ func TestAKeyFromATerminalIsItsPersonOnEitherRoster(t *testing.T) {
 				return token
 			}
 
-			h, err := r.s.Bearer(ctx, "", "")
+			h, err := r.s.Bearer(ctx, "", "", "")
 			x.NoError(err)
 			read := func(token string) (auth.Identity, error) {
 				return h.Handle(metadata.NewIncomingContext(ctx, metadata.Pairs(auth.Header, auth.BearerScheme+" "+token)))

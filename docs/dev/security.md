@@ -27,7 +27,7 @@ SSO 로그인(`auth.sso`)은 payday의 `authoidc.Page` 입니다([사람과 로�
 공개 서버는 세션 쿠키를 읽고, 없으면 `Authorization: Bearer` 를 읽습니다. 읽는 것은 roster의 `relying.Api` 입니다(`identity.Store.Bearer`). 둘을 받습니다.
 
 - **roster가 Loft를 위해 만든 키**(`rt_…`): roster에 물어 그 사람으로 읽고, 키가 적은 메서드만 받습니다. 로그인으로 생긴 키가 아무 메서드도 적지 않았으면 그 사람 그대로이고, 스크립트의 키가 적지 않았으면 아무것도 부르지 못합니다. 다른 앱을 위해 만든 키는 받지 않습니다.
-- **발급자의 액세스 토큰**(`auth.terminal.client_id`·`audience` 를 적은 배포만): 서명, 발급자, 기한, `aud` 를 확인하고 `sub` 를 roster에 비추어 봅니다. ID 토큰은 받지 않습니다. Hydra는 액세스 토큰과 ID 토큰의 형식(`typ`)을 똑같이 적으므로 둘을 가르는 것은 audience입니다. **어느 클라이언트의 토큰인지는 보지 않습니다.** 이 audience를 허락받은 클라이언트는 모두 Loft를 부를 수 있으므로, 발급자에서 이 audience는 터미널의 클라이언트에만 허락합니다.
+- **발급자의 액세스 토큰**(`auth.terminal.client_id`·`audience` 를 적은 배포만): 서명, 발급자, 기한, `aud` 를 확인하고 `sub` 를 roster에 비추어 봅니다. ID 토큰은 받지 않습니다. Hydra는 액세스 토큰과 ID 토큰의 형식(`typ`)을 똑같이 적으므로 둘을 가르는 것은 audience입니다. **터미널의 클라이언트(`client_id`)에 발급한 토큰만 받습니다.** 발급자가 이 audience를 다른 클라이언트에 허락했더라도 그 토큰은 401입니다. 그래도 이 audience는 터미널의 클라이언트에만 허락합니다.
 
 그 밖에는 이렇습니다.
 

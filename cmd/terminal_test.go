@@ -183,6 +183,11 @@ func TestATokenThatIsNotForThisApiIsRefused(t *testing.T) {
 		v, _ := w.tokens(terminalClient, "urn:example:other:api")
 		refused(t, v, codes.Unauthenticated)
 	})
+	t.Run("another client's, for this API", func(t *testing.T) {
+		w.is.Register(oidctest.Client{Id: "some-page", Audiences: []string{apiAudience}})
+		v, _ := w.tokens("some-page", apiAudience)
+		refused(t, v, codes.Unauthenticated)
+	})
 	t.Run("an ID token", func(t *testing.T) {
 		_, v := w.tokens(terminalClient, apiAudience)
 		refused(t, v, codes.Unauthenticated)

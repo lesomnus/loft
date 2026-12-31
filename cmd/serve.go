@@ -462,7 +462,7 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 	if s.Terminal, err = c.Auth.way(); err != nil {
 		return nil, err
 	}
-	bearer, err := people.Bearer(ctx, s.Terminal.Issuer, s.Terminal.Audience)
+	bearer, err := people.Bearer(ctx, s.Terminal.Issuer, s.Terminal.Audience, s.Terminal.ClientId)
 	if err != nil {
 		return nil, fmt.Errorf("auth.terminal: %w", err)
 	}

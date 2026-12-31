@@ -29,6 +29,7 @@ import (
 	"github.com/lesomnus/loft/cli"
 	"github.com/lesomnus/loft/cmd"
 	"github.com/lesomnus/loft/internal/loftest"
+	"github.com/lesomnus/loft/server/policy"
 )
 
 func clientFile(t *testing.T) string {
@@ -360,6 +361,52 @@ func TestATerminalMayBeNarrowed(t *testing.T) {
 	x.NoError(err)
 	x.Contains(out, "signed in\n")
 	x.Contains(run(t, root(), "asset", "ls", "-o", "json"), "NB-1")
+}
+
+// TestATerminalMayBeNarrowedToWhatReads (`--allow read`): a set the command
+// line writes out in full, which whoever works here may ask for, and which is
+// refused whole to somebody whose role is short of one of its methods.
+func TestATerminalMayBeNarrowedToWhatReads(t *testing.T) {
+	s := serveAtRoster(t)
+	x := s.x
+	_, err := s.login("owner")
+	x.NoError(err)
+	run(t, root(), "asset", "add", `{"name": "노트북", "tag": "NB-1"}`)
+
+	for _, who := range []string{"owner", "kim"} {
+		out, err := s.login(who, "--allow", "read")
+		x.NoError(err, who)
+		x.Equal("signed in as "+who+", in @acme\n", out)
+		x.Contains(run(t, root(), "asset", "ls", "-o", "json"), "NB-1")
+		x.Contains(run(t, root(), "asset", "search", "-o", "json", `{"q": "노트북"}`), "NB-1")
+		err = fails(t, root(), "work-order", "add", `{}`)
+		x.ErrorContains(err, "PermissionDenied", "a member's to add, and no read")
+	}
+	var me struct{ Allow []string }
+	s.assistant().call("whoami", nil, &me)
+	x.Equal(policy.Reads(), me.Allow)
+
+	// More beside it, by name.
+	_, err = s.login("owner", "--allow", "read", "--allow", app.AuditService_Recent_FullMethodName)
+	x.NoError(err)
+	run(t, root(), "audit", "recent", `{}`)
+	_, err = s.login("kim", "--allow", "read", "--allow", app.AuditService_Recent_FullMethodName)
+	x.Equal(4, pdcmd.ExitCode(err), "%v", err)
+
+	// Short of one read, they are signed in to none of them.
+	lee := s.e.Person(t, s.e.Acme, "lee")
+	few := slices.DeleteFunc(policy.Reads(), func(m string) bool { return m == app.AssetService_Search_FullMethodName })
+	s.e.Bind(t, s.e.Role(t, "few", few...), lee, nil)
+	_, err = s.login("lee", "--allow", "read")
+	x.Equal(4, pdcmd.ExitCode(err), "%v", err)
+	_, err = s.login("lee", "--allow", app.AssetService_List_FullMethodName)
+	x.NoError(err)
+
+	for _, no := range []string{"write", "Read", "loft.AssetService/Get"} {
+		_, err = s.login("owner", "--allow", no)
+		x.Equal(2, pdcmd.ExitCode(err), "%s: %v", no, err)
+		x.ErrorContains(err, "--allow", no)
+	}
 }
 
 // TestAScriptsKey is one its person made at roster for Loft: in LOFT_TOKEN, over

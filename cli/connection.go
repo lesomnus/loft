@@ -380,7 +380,7 @@ func (c chosen) forget() {
 // LOFT_TOKEN, or one kept, or a sign-in. A connection for one command alone
 // keeps nothing, and is the token's.
 func (c chosen) auth() (*authcmd.Auth, error) {
-	a := &authcmd.Auth{Env: tokenEnv, Who: c.who}
+	a := &authcmd.Auth{Env: tokenEnv, Who: c.who, MethodSets: map[string][]string{"read": policy.Reads()}}
 	if c.Name == "" {
 		return a, nil
 	}

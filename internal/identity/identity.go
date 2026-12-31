@@ -412,18 +412,23 @@ func (s *Store) asAgent(ctx context.Context) (context.Context, error) {
 // whichever way it was made, as whom roster says it is -- roster's
 // `relying.Api`, on this connection and with what is kept of the tenant's
 // people already ([Store.Accounts]): a key of roster's for Loft, held to the
-// methods it names, and an access token of `issuer`'s for `audience`. Both or
-// neither of those two: with neither, keys alone. Nothing is asked of the
-// issuer until a token comes.
-func (s *Store) Bearer(ctx context.Context, issuer, audience string) (auth.Handler, error) {
-	return relying.Api(ctx, relying.ApiConfig{
+// methods it names, and an access token of `issuer`'s for `audience` that it
+// issued to `client`, and to no other client it lets ask for that audience. All
+// three of those or none: with none, keys alone. Nothing is asked of the issuer
+// until a token comes.
+func (s *Store) Bearer(ctx context.Context, issuer, audience, client string) (auth.Handler, error) {
+	c := relying.ApiConfig{
 		Conn:     s.conn,
 		As:       s.asAgent,
 		Accounts: s.accounts,
 		Issuer:   issuer,
 		Audience: audience,
 		Now:      func() time.Time { return s.now() },
-	})
+	}
+	if issuer != "" || client != "" {
+		c.ClientIDs = []string{client}
+	}
+	return relying.Api(ctx, c)
 }
 
 // Reach is what the tenant's people may call, as roster says it -- roster's
