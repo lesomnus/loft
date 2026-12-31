@@ -7,14 +7,14 @@
 | 서비스 | 하는 일 |
 | --- | --- |
 | `postgres` | PostgreSQL 18(공식 이미지). Loft의 데이터베이스(`loft`)와, 사용자가 따로인 roster의 데이터베이스 둘(`roster`, `roster_control`)이 있습니다 |
-| `roster` | 사람, 로그인, 구성원인지가 이것의 것입니다. Loft는 compose 네트워크 안에서 gRPC(50051)로 묻고, 사람 화면(user console)은 Caddy를 거쳐 `ROSTER_DOMAIN`에서 열립니다. roster 운영자의 일은 상자에서 합니다(`docker compose exec roster roster …`) |
+| `roster` | 사람, 로그인, 구성원인지가 이것의 것입니다. Loft는 compose 네트워크 안에서 gRPC(50051)로 묻고, 사람 화면(user console)은 Caddy를 거쳐 `ROSTER_DOMAIN`에서, 터미널이 로그인하는 계정 앱은 `ACCOUNT_DOMAIN`에서 열립니다. roster 운영자의 일은 상자에서 합니다(`docker compose exec roster roster …`) |
 | `migrate` | 이 빌드의 스키마로 테이블을 맞추고 끝납니다(`loft migrate`). 서버는 이것이 끝난 뒤에 뜨고, 스스로는 테이블을 바꾸지 않습니다(`db.migrate: false`) |
 | `loft` ×2 | `loft serve`. 백그라운드 작업은 리스로 한 대만 돌고(`spin.lease: postgres`), 변경 알림은 DB로 주고받습니다(`watch.broker: postgres`) |
 | `loft-admin` | 운영자 진입점. 호스트의 `127.0.0.1:8081`에만 열립니다 |
-| `caddy` | 80/443. Let's Encrypt 인증서를 받고, `LOFT_DOMAIN`은 두 `loft`에, `ROSTER_DOMAIN`은 roster의 화면에 보냅니다 |
+| `caddy` | 80/443. Let's Encrypt 인증서를 받고, `LOFT_DOMAIN`은 두 `loft`에, `ROSTER_DOMAIN`과 `ACCOUNT_DOMAIN`은 roster의 두 화면에 보냅니다 |
 | `opensearch` | 선택. 켜면 검색을 OpenSearch와 한국어 분석기 nori가 답합니다(`compose.search.yaml`, 아래 "검색을 켜려면") |
 
-서버 한 대에 이대로 올릴 수도 있습니다(Let's Encrypt까지 됩니다). 그럴 때 붙일 것은 리눅스 서버 한 대(Docker와 compose), 그 서버를 가리키는 도메인 둘(Loft의 것과 roster 화면의 것, DNS A 레코드), 열린 80/443 포트입니다. 운영의 기준은 `deploy/k8s`입니다.
+서버 한 대에 이대로 올릴 수도 있습니다(Let's Encrypt까지 됩니다). 그럴 때 붙일 것은 리눅스 서버 한 대(Docker와 compose), 그 서버를 가리키는 도메인 셋(Loft의 것, roster 화면의 것, 계정 앱의 것, DNS A 레코드), 열린 80/443 포트입니다. 운영의 기준은 `deploy/k8s`입니다.
 
 ## 채울 값
 
@@ -28,6 +28,7 @@ cp .env.example .env && chmod 600 .env
 | --- | --- | --- |
 | `LOFT_DOMAIN` | 사람들이 여는 주소. 라벨 QR이 이 주소를 담으므로 **라벨을 인쇄하기 전에 정하고 바꾸지 않습니다**(loft#35) | |
 | `ROSTER_DOMAIN` | roster 화면의 주소. 테넌트의 관리자가 여기서 구성원을 넣고 뺍니다. 세션 쿠키가 호스트에만 붙으므로 Loft와 다른 호스트입니다. Loft의 사람 화면이 이리로 갑니다(`auth.roster.console_url`) | |
+| `ACCOUNT_DOMAIN` | roster 계정 앱의 주소. 사람이 터미널에서 로그인할 때(`loft auth login`) 쓰는 곳입니다. 역시 제 호스트입니다. 비우면 계정 앱이 뜨지 않고, 사람은 터미널로 로그인하지 못합니다. 나머지는 그대로입니다 | |
 | `LOFT_PUBLISH_ADDR` | Caddy가 80/443을 여는 이 호스트의 주소 하나. 비우면 모든 주소이고, 사람들이 여는 서버는 비워 둡니다 | |
 | `LOFT_TENANT` | 이 배포가 섬기는 roster 테넌트의 별칭(`auth.roster.tenant`). 그 테넌트가 곧 워크스페이스입니다(D85). roster에 먼저 만들고(아래 "처음 띄우기"), `loft init`이 세웁니다 | |
 | `POSTGRES_PASSWORD` | Loft의 DB 비밀번호. 영숫자만(DB 주소에 그대로 들어갑니다) | `openssl rand -hex 24` |
@@ -58,7 +59,7 @@ chmod 444 secrets/*   # 컨테이너 안의 사용자가 읽게. 디렉터리가
 
 - **감사 기록 보존 기간**(`audit.by`): 정하기 전에는 아무것도 보관소로 옮기거나 지우지 않습니다. 규제에 맞는 값을 고릅니다(plan M5 제안: 구성원 자격은 `pipa`).
 - `app.csp`: `report-only`로 시작합니다([콘텐츠 보안 정책](../../docs/dev/security.md#콘텐츠-보안-정책-csp)).
-- roster는 곁의 `roster` 서비스입니다(`auth.roster.addr: roster:50051`, compose 네트워크 안이라 평문 gRPC). 사람은 roster의 비밀번호로 Loft에 로그인합니다. SSO(roster의 발급자, `auth.sso`)는 이 구성에 없습니다. 그래서 roster에서 2단계 인증을 켠 사람은 Loft에 로그인하지 못하고, 테넌트가 모두에게 요구하면(`config.second_factor`) 아무도 하지 못합니다.
+- roster는 곁의 `roster` 서비스입니다(`auth.roster.addr: roster:50051`, compose 네트워크 안이라 평문 gRPC). 사람은 roster의 비밀번호로 Loft에 로그인합니다. SSO(roster의 발급자, `auth.sso`)는 이 구성에 없습니다. 그래서 roster에서 2단계 인증을 켠 사람은 Loft에 로그인하지 못하고, 테넌트가 모두에게 요구하면(`config.second_factor`) 아무도 하지 못합니다. 계정 앱(`ACCOUNT_DOMAIN`)에서는 누구나 자기 2단계 인증을 켤 수 있으므로 구성원에게 알려 둡니다. 켠 사람은 관리자가 roster에서 지워 줄 때까지 브라우저로는 들어오지 못하고, 터미널의 로그인은 됩니다.
 
 ## 처음 띄우기
 
@@ -72,6 +73,7 @@ roster init                                            # roster 운영자 admin.
 roster --as admin tenant add @acme '{"name": "ACME"}'  # 테넌트(.env의 LOFT_TENANT)와 그 관리자 admin
 roster --as admin vouch reset @acme/admin              # 테넌트 관리자의 비밀번호. 한 번 보여 줍니다
 roster --as admin host add '{"tenant": {"alias": "acme"}, "name": "id.example.com"}'   # ROSTER_DOMAIN이 이 테넌트의 화면
+roster --as admin host add '{"tenant": {"alias": "acme"}, "name": "me.example.com"}'   # ACCOUNT_DOMAIN도
 
 # 2. Loft를 그 테넌트에 앱으로 설치하고, 테넌트의 키를 만듭니다
 roster --as admin app install --tenant acme --file /dev/stdin --administer admin < ../roster/app.yaml
@@ -97,9 +99,19 @@ curl https://$LOFT_DOMAIN/healthz     # ok
 
 ## 터미널에서
 
-**이 구성에서는 사람이 터미널로 로그인하지 못합니다.** `loft auth login` 은 roster의 계정 앱이나 발급자에서 하는데(D98), 여기의 roster가 `ROSTER_DOMAIN` 에 내놓는 것은 user console뿐이고 둘 다 없습니다. 그래서 `auth.terminal` 을 적지 않았고, 명령은 종료 코드 6으로 끝납니다. 켜려면 계정 앱을 제 호스트로 띄우고(roster `docs/operating.md` 의 *One process, or six*, `account.terminal: true`) 그 주소를 `auth.terminal.account` 에 적습니다([터미널](../../docs/dev/identity.md#터미널)).
+사람은 roster의 계정 앱(`https://$ACCOUNT_DOMAIN`)에서 로그인합니다(D98). `loft` 에 Loft의 주소만 주면 됩니다. 어디서 로그인하는지는 Loft가 말해 줍니다.
 
-**스크립트는 됩니다.** roster 운영자가 상자에서 그 사람의 키를 Loft를 위해 만들어 줍니다. 부를 수 있는 메서드를 적고, 그 사람의 역할에 있는 것만 불립니다.
+```sh
+loft auth login --url https://$LOFT_DOMAIN                                       # 주소와 코드를 보여 주고, 브라우저에서 승인
+loft auth login --url https://$LOFT_DOMAIN --user kim --password-file -          # 비밀번호를 표준 입력으로, 아무것도 묻지 않음
+loft auth login --url https://$LOFT_DOMAIN --allow read                          # 읽기만 하는 로그인
+loft auth status                                                                 # 누구인지
+loft auth logout                                                                 # 끝냄. 그 키는 더 쓰이지 않습니다
+```
+
+로그인은 roster가 Loft를 위해 만든 그 사람의 키로 끝나고, 그 사람의 역할만큼 할 수 있습니다([터미널에서 쓰기](../../docs/guide/terminal.md)). `ACCOUNT_DOMAIN` 을 비워 두면 종료 코드 6으로 끝납니다. 이 이름의 `Host` 줄(위의 "처음 띄우기")이 없으면 계정 앱이 어느 테넌트인지 모릅니다.
+
+**스크립트는 키로 합니다.** 사람이 없는 곳에서는 roster 운영자가 상자에서 그 사람의 키를 Loft를 위해 만들어 줍니다. 부를 수 있는 메서드를 적고, 그 사람의 역할에 있는 것만 불립니다.
 
 ```sh
 roster --as admin key add --tenant acme --holder kim --app loft --name report --expires 2160h \
@@ -169,6 +181,13 @@ LOFT_VERSION=$(git describe --tags --always) docker compose up -d --build
 
 설치를 다시 하면 새 판이 roster에 더 묻게 된 것만 테넌트에 더해지고, 더할 것이 없으면 아무것도 바뀌지 않습니다. 키가 모자라면(`does not cover …`) 그 줄이 말하는 명령으로 키를 새로 만들어 `.env`의 `ROSTER_KEY`를 바꾼 뒤 다음 줄로 갑니다([roster에 더 묻는 판으로 올릴 때](../../docs/dev/identity.md#roster에-더-묻는-판으로-올릴-때)).
 
+**계정 앱이 없던 때의 배포**는 그대로 올라갑니다. `.env`에 `ACCOUNT_DOMAIN`이 없으면 계정 앱은 뜨지 않고, 사람이 터미널로 로그인하지 못할 뿐 나머지는 전과 같습니다. 켜려면 이 호스트를 가리키는 DNS를 하나 더 두고, `.env`에 `ACCOUNT_DOMAIN=me.example.com`을 더한 뒤 그 이름을 테넌트의 것으로 적습니다.
+
+```sh
+docker compose up -d
+docker compose exec -T roster /usr/local/bin/roster --as admin host add '{"tenant": {"alias": "acme"}, "name": "me.example.com"}'
+```
+
 `migrate`가 먼저 테이블을 맞추고, 그다음 서버가 새 이미지로 바뀝니다. 이전 서버는 답하던 것을 답하고 멈추므로, 화면이 열려 있으면 5초쯤 걸립니다. 멈출 시간은 `compose.yaml`의 `stop_grace_period`(20초)이고, 그보다 짧게 멈추면(`docker compose stop -t 5`) 접속기록의 마지막 몇 행을 잃을 수 있습니다([멈출 때](../../docs/guide/operator.md#멈출-때)). 바뀌는 동안 잠깐 끊깁니다. 끊김 없는 배포와 되돌리는 방법은 loft#39에서 정합니다.
 
 ## 데이터가 있는 곳
@@ -187,8 +206,8 @@ LOFT_VERSION=$(git describe --tags --always) docker compose up -d --build
 
 ## 이 구성에 없는 것
 
-- roster의 발급자(Hydra와 Login App)를 거치는 SSO(`auth.sso`, 클라이언트의 redirect는 `https://<LOFT_DOMAIN>/oidc/callback`, [SSO](../../docs/dev/identity.md#sso)), 사람의 터미널 로그인(위의 "터미널에서"), roster의 front door(계정 페이지, `auth.roster.account_url`): roster의 `deploy/`와 `docs/operating.md`
-
+- roster의 발급자(Hydra와 Login App)를 거치는 SSO(`auth.sso`, 클라이언트의 redirect는 `https://<LOFT_DOMAIN>/oidc/callback`, [SSO](../../docs/dev/identity.md#sso)): roster의 `deploy/`와 `docs/operating.md`
+- Loft의 화면에서 계정 앱으로 가는 링크(`auth.roster.account_url`). 계정 앱은 떠 있으므로 `https://<ACCOUNT_DOMAIN>/` 을 적으면 "로그인 방법 관리"가 나옵니다. 적지 않은 까닭은, 거기서 2단계 인증을 켠 사람은 SSO가 없는 이 구성에서 Loft의 화면에 로그인하지 못하기 때문입니다
 - 백업과 복구 리허설: loft#37
 - 관측(수집기, 대시보드, 경보): loft#38
 - 스테이징과 배포 절차: loft#39

@@ -356,6 +356,7 @@ jobs:
           cp .env.example .env
           sed -i -e "s/^LOFT_DOMAIN=.*/LOFT_DOMAIN=localhost/" \
             -e "s/^ROSTER_DOMAIN=.*/ROSTER_DOMAIN=id.localhost/" \
+            -e "s/^ACCOUNT_DOMAIN=.*/ACCOUNT_DOMAIN=me.localhost/" \
             -e "s/^LOFT_TENANT=.*/LOFT_TENANT=acme/" \
             -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" \
             -e "s/^ROSTER_DB_PASSWORD=.*/ROSTER_DB_PASSWORD=$(openssl rand -hex 24)/" \
@@ -411,6 +412,7 @@ jobs:
           roster --as admin tenant add @acme '{"name":"ACME"}' > /dev/null
           printf '%s' 'admin-pass-1234' | roster --as admin vouch set --password-stdin @acme/admin
           roster --as admin host add '{"tenant":{"alias":"acme"},"name":"id.localhost"}' > /dev/null
+          roster --as admin host add '{"tenant":{"alias":"acme"},"name":"me.localhost"}' > /dev/null
           roster --as admin app install --tenant acme --file /dev/stdin --administer admin < ../roster/app.yaml
           k=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
           k=${k},/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches,/payday.TokenService/Introspect
@@ -467,6 +469,47 @@ jobs:
           [ "$(asks PartyService/Me me)" = 200 ] || { cat me; exit 1; }
           grep -q '"alias":"admin"' me
           [ "$(asks AssetService/List refused)" = 403 ] || { cat refused; exit 1; }
+      - name: a person signs in from a terminal, and out
+        run: |
+          # As README.md's "터미널에서" goes, with nobody to answer: the
+          # command line of the image on this host, told Loft's address and
+          # no other, and the CA it is served under, which is Caddy's own
+          # here. What it keeps is in a directory of this host's, and is what
+          # every call after it goes out with.
+          mkdir -m 700 terminal
+          docker compose exec -T caddy cat /data/caddy/pki/authorities/local/root.crt > terminal/ca.crt
+          terminal() {
+            docker run --rm -i --network host --user "$(id -u):$(id -g)" -v "${PWD}/terminal:/terminal" \
+              -e HOME=/terminal -e LOFT_CLIENT_CONFIG=/terminal/client.json \
+              --add-host localhost:127.0.0.1 --add-host me.localhost:127.0.0.1 \
+              --entrypoint /usr/local/bin/loft loft:ci "$@"
+          }
+          printf '%s\n' 'admin-pass-1234' | terminal auth login --url https://localhost --ca /terminal/ca.crt --user admin --password-file -
+          terminal asset ls -o json > /dev/null
+          terminal auth status | tee status
+          grep -q 'admin, in @acme' status
+          # The key itself, to ask with once it is given up.
+          key="$(grep -rhoE 'rt_[A-Za-z0-9_-]+' terminal/client.json.sign-ins | head -n1)"
+          [ -n "${key}" ]
+          echo "::add-mask::${key}"
+          asks() {
+            curl -sk -o asked -w '%{http_code}' -H "authorization: Bearer ${key}" \
+              -H 'content-type: application/json' -H 'connect-protocol-version: 1' -d '{}' https://localhost/loft.PartyService/Me
+          }
+          [ "$(asks)" = 200 ] || { cat asked; exit 1; }
+          terminal auth logout
+          # Two `loft serve`, each of which keeps what roster said of a key for
+          # half a minute.
+          for i in $(seq 1 45); do
+            refused=0
+            for each in 1 2 3 4; do [ "$(asks)" = 401 ] && refused=$((refused + 1)); done
+            [ "${refused}" = 4 ] && break
+            sleep 1
+          done
+          [ "${refused}" = 4 ] || { cat asked; exit 1; }
+          code=0
+          terminal asset ls || code=$?
+          [ "${code}" = 4 ]
       - name: the trail's newest checkpoint, as its witness heard it
         run: |
           # Every start runs a pass, which ends in a checkpoint the witnesses

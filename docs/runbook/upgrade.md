@@ -48,7 +48,8 @@ SSO 로그인이 payday의 `authoidc.Page` 로 옮겨 가며(D94) 브라우저�
 
 1. **roster를 먼저 올립니다.** 키가 로그인으로 생긴 것인지 말하는 roster여야 합니다(이 빌드의 `go.mod` 가 가리키는 판부터). `deploy/compose` 는 그 이미지를 이미 고릅니다. 사람 화면의 파일이 이미지에서 `/usr/share/roster/user` 에서 `/usr/share/roster/console` 로 옮겨졌으므로, roster의 설정을 따로 갖고 있으면 `server.console.dir` 도 함께 고칩니다. 그대로 두면 roster가 뜨지 않습니다.
 2. **설치를 다시 하고 키를 새로 만듭니다**(외부 roster). Loft가 roster에 `/payday.TokenService/Introspect` 를 더 묻습니다. [설치 문서](../../deploy/roster/app.yaml)로 같은 설치를 다시 하고, 설치가 말하는 `roster key add` 줄로 Loft의 키를 새로 만들어 바꿉니다([roster에 더 묻는 판으로 올릴 때](../dev/identity.md#roster에-더-묻는-판으로-올릴-때)). 하지 않아도 브라우저는 그대로이고, roster의 키로 부르는 것만 `Unavailable` 입니다.
-3. **터미널이 로그인할 곳을 적습니다**: `auth.terminal`([터미널](../dev/identity.md#터미널)). 적지 않으면 터미널에서 로그인하지 못합니다. 발급자에 터미널의 클라이언트를 등록하거나 계정 앱의 `account.terminal` 을 켜는 것은 그 전에 합니다.
+3. **터미널이 로그인할 곳을 적습니다**: `auth.terminal`([터미널](../dev/identity.md#터미널)). 적지 않으면 터미널에서 로그인하지 못합니다. 발급자에 터미널의 클라이언트를 등록하거나([본](../../deploy/roster/cli.json)) 계정 앱의 `account.terminal` 을 켜는 것은 그 전에 합니다.
+   - **`deploy/compose`** 는 계정 앱을 함께 냅니다. `.env` 에 `ACCOUNT_DOMAIN` 이 없는 배포는 그대로 올라가고, 계정 앱이 뜨지 않아 터미널에서 로그인하지 못할 뿐입니다(종료 코드 6). 켜려면 그 이름의 DNS와 `.env` 의 줄, roster의 `Host` 행을 더합니다([새 버전으로 올리기](../../deploy/compose/README.md#새-버전으로-올리기)).
 4. 서버를 모두 올린 뒤 새 `loft` 를 나눠 줍니다. 이전 `loft` 는 새 서버에서 로그인하지 못합니다. 새 `loft` 는 저장해 둔 세션을 쓰지 않으므로 사람마다 `loft auth login` 을 다시 합니다.
 
 - 이전 `loft` 가 만든 세션은 서버에 남아 그 기한까지(`app.session`, 기본 하루 쓰지 않으면, 길어도 7일) 이전 `loft` 에서 쓰입니다. 바로 끝내려면 roster에서 그 사람을 모든 곳에서 로그아웃시킵니다.

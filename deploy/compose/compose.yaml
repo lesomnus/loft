@@ -1,7 +1,7 @@
 # Loft self-hosted on one host: PostgreSQL; roster beside it, which has the
 # people and the page their administrators manage them on (design 9.10, D87);
 # the migration that runs before anything serves, two `loft serve`, the
-# operator's entry point, and Caddy in front of Loft and of roster's page, with
+# operator's entry point, and Caddy in front of Loft and of roster's pages, with
 # certificates from Let's Encrypt. What to fill in, and in which order to start
 # it -- roster first, since Loft is installed in a tenant there -- is
 # README.md.
@@ -28,6 +28,9 @@ x-loft: &loft
     # roster's own page, where the tenant's administrators add and take
     # away its members (D87): the people screen links to it.
     LOFT_AUTH_ROSTER_CONSOLE_URL: https://${ROSTER_DOMAIN:?}/
+    # roster's account app, where a terminal signs in (`loft auth login`,
+    # D98). Empty without an ACCOUNT_DOMAIN: nobody signs in from one then.
+    LOFT_AUTH_TERMINAL_ACCOUNT: ${ACCOUNT_DOMAIN:+https://${ACCOUNT_DOMAIN}}
     LOFT_APP_PUBLIC_URL: https://${LOFT_DOMAIN:?}
     LOFT_APP_SIGNING_KEY: ${LOFT_SIGNING_KEY:?}
     LOFT_APP_MAIL_HOST: ${LOFT_MAIL_HOST:-}
@@ -84,11 +87,12 @@ services:
   # all, for Loft and for any other app of the same people. Its two planes on
   # databases of their own: the data plane, which Loft calls over gRPC with
   # the tenant's key and which serves the user console at ROSTER_DOMAIN, and
-  # the control plane, of the roster operators. Nothing reaches it from
-  # outside but the page, through Caddy; its operators work at the box
+  # the control plane, of the roster operators; and in the same process the
+  # account app at ACCOUNT_DOMAIN, where a terminal signs in. Nothing reaches
+  # it from outside but the two pages, through Caddy; its operators work at the box
   # (`docker compose exec roster roster ...`, README.md).
   roster:
-    image: ${ROSTER_IMAGE:-ghcr.io/lesomnus/roster:261231-r52992619296@sha256:829174bd5b57a090fdd7aa3da68a54696eb19e8276f48f709eccb784a137b836}
+    image: ${ROSTER_IMAGE:-ghcr.io/lesomnus/roster:261231-r53050029729@sha256:10081fa00133d565c59e89ec5e7c8fba638ad8cb3d72420e5640a942aa5193db}
     environment:
       ROSTER_DB_DRIVER: pgx
       ROSTER_DB_DSN: postgres://roster:${ROSTER_DB_PASSWORD:?}@postgres:5432/roster?sslmode=disable
@@ -112,6 +116,23 @@ services:
       # host-only (`__Host-`).
       ROSTER_SIGN_IN_ENABLED: "true"
       ROSTER_SERVER_CONSOLE_DIR: /usr/share/roster/console
+      # The account app: the tenant's people sign in there, and a terminal
+      # through it (`loft auth login`), at ACCOUNT_DOMAIN, which a `Host` row
+      # says is the tenant's. A host of its own for the console's reason. With
+      # no ACCOUNT_DOMAIN it does not listen. It calls the data plane above
+      # from inside this container, in plaintext. What seals its sessions is
+      # made at each start, so a restart asks for the page's sign-in again; a
+      # terminal's is a key in the database, and stays.
+      ROSTER_ACCOUNT_ADDR: ${ACCOUNT_DOMAIN:+:8090}
+      ROSTER_ACCOUNT_BASE: ${ACCOUNT_DOMAIN:+https://${ACCOUNT_DOMAIN}}
+      ROSTER_ACCOUNT_PAGE_DIR: /usr/share/roster/account
+      ROSTER_ACCOUNT_INSECURE: "true"
+      ROSTER_ACCOUNT_TERMINAL: "true"
+      # How often one address may try, as Caddy says whose it is: it writes
+      # the header itself, and nothing else reaches the port.
+      ROSTER_ACCOUNT_LIMIT_ADDRESS_FROM: X-Forwarded-For
+      ROSTER_ACCOUNT_LIMIT_ADDRESS_BURST: "20"
+      ROSTER_ACCOUNT_LIMIT_ADDRESS_EVERY: 3s
       # What a second factor's seed is sealed under: the same, in the same
       # order, for as long as anybody keeps a factor (roster's
       # docs/operating.md, "Passwords, and what closes an account").
@@ -164,6 +185,8 @@ services:
     environment:
       LOFT_DOMAIN: ${LOFT_DOMAIN:?}
       ROSTER_DOMAIN: ${ROSTER_DOMAIN:?}
+      # A name nobody has, where the account app is off.
+      ACCOUNT_SITE: ${ACCOUNT_DOMAIN:-http://account.invalid}
     # On every address of the host, IPv6's too, unless LOFT_PUBLISH_ADDR names
     # one.
     ports:
