@@ -59,8 +59,8 @@ ts/src/components/          Nox에 없고 여러 영역이 쓰는 것
 | 제목과 버튼 | `PageHeader`. 주된 일 하나만 `variant="solid"` |
 | 묶음 | `Section` + `SectionHeading` |
 | 배치 | `Stack`, `Grid`(좁으면 `below`), `Box`. 화면의 배치에만 씁니다 |
-| 열이 있는 목록 | `ResourceTable` 하나와 이름 칸의 `ResourceLink plain`. `collapseAt={760}` 을 주면 좁을 때 줄마다 목록처럼 그립니다. 첫 줄에 둘 열은 `narrow: 'primary'`, 다른 화면의 내용과 같이 스크롤하면 `fillHeight={false}`. 순서를 고를 수 있는 열은 `sortable` 이고, 무엇을 고를 수 있는지는 서버가 정합니다(`purchases.view.tsx`) |
-| 숫자 열이 많은 표 | 리포트는 `figures`(`reports/figures.tsx`). 줄 안에 둘 두셋이 아니면 `narrow` 에 `'details'` 를 주어 좁을 때 펼쳐 보게 합니다 |
+| 열이 있는 목록 | `ResourceTable` 하나와 이름 칸의 `ResourceLink plain`. `collapseAt={760}` 을 주면 좁을 때 줄마다 목록처럼 그립니다. 첫 줄에 둘 열은 `narrow: 'primary'`, 다른 화면의 내용과 같이 스크롤하면 `fillHeight={false}`. 순서를 고를 수 있는 열은 `sortable`(날짜는 `sortDescendingFirst` 도)이고, 무엇을 고를 수 있는지는 서버가 정합니다(`purchases.view.tsx`) |
+| 숫자 열이 있는 표 | 숫자 열은 `align: 'end'`. 열이 많으면 줄 안에 둘 두셋이 아니면 `narrow` 에 `'details'` 를 주어 좁을 때 펼쳐 보게 합니다 |
 | 열이 없는 목록 | `List` + `ListItem` |
 | 값의 나열 / 수 하나 / 상태 | `DescriptionList` / `Stat`, 여럿이면 `StatGroup` / `Badge` |
 | 탭 / 둘셋 중 하나 | `Tabs` / `SegmentedControl` |
@@ -90,7 +90,7 @@ ts/src/components/          Nox에 없고 여러 영역이 쓰는 것
 
 **좁은 화면**
 
-- 800px보다 좁으면(`useNarrow`) 표는 줄마다 이름과 상태, 그 아래 한 줄에 나머지 값을 그립니다(`collapseAt`). 글자의 크기와 사이의 점은 Nox가 정합니다. 그때는 열 이름이 없으니 값이 스스로 무엇인지 말해야 합니다: `1. 5.까지`, `기준 5`. 폼은 한 열입니다.
+- 800px보다 좁으면(`useNarrow`) 표는 줄마다 이름과 상태, 그 아래 한 줄에 나머지 값을 그립니다(`collapseAt`). 글자의 크기와 사이의 점은 Nox가 정합니다. 그때는 열 이름이 없으니, 값만으로 무엇인지 모를 열에는 `narrowLabel` 을 줍니다(`반납 기한 1. 5.`). 빈 값과 `-` 는 저절로 빠지고, 말할 것이 없는 다른 값은 `narrowEmpty` 로 뺍니다. 칸 안에서 `useNarrow` 로 글을 바꾸지 않습니다: 표는 창이 아니라 자기 너비로 접힙니다. 이름 아래 둘째 줄은 `ResourceLink` 의 `detail` 입니다. 폼은 한 열입니다.
 - 알림은 위에 뜹니다. 엄지로 누르는 것은 아래에 있기 때문입니다. 아래에 늘 있어야 하는 버튼은 `DetailPage` 안에 붙이지 않고 그 아래에 둡니다(`custody.view.tsx`). 안에 두면 스크롤 끝의 흐림에 덮입니다.
 - 화면이 가로로 넘치지 않습니다. 넘쳐야 하는 것(캘린더, 배치도)은 제 상자 안에서 스크롤합니다.
 - 올려 두어야만 보이는 것을 두지 않습니다. `Tooltip` 은 손가락에는 뜨지 않으니, 누르면 열리는 화면에도 있는 말만 둡니다(`week-calendar.tsx`).
