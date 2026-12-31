@@ -7,7 +7,6 @@
 import { Pagination, ResourceTable, SectionHeading, Stack, TableCell, TableRow, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { useNarrow } from '../../../app/hooks.js'
 import type { Loaded } from '../../../app/view.js'
 
 export type AuditViewProps = {
@@ -21,7 +20,6 @@ export type AuditViewProps = {
 }
 
 export default function AuditView(props: AuditViewProps): ReactNode {
-	const narrow = useNarrow()
 	const { writes } = props
 	const rows = writes.data ?? []
 	return (

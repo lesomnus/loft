@@ -107,9 +107,9 @@ export default function CustodiesView(props: CustodiesViewProps): ReactNode {
 			columns={[
 				{ key: 'who', header: '받은 사람', width: 160, grow: true, narrow: 'primary' },
 				{ key: 'kind', header: '구분', width: 70 },
-				{ key: 'issued', header: '건넨 날', width: 110 },
-				{ key: 'due', header: '반납 기한', width: 170 },
-				{ key: 'acknowledged', header: '인수 확인', width: 110 },
+				{ key: 'issued', header: '건넨 날', width: 110, narrowLabel: true },
+				{ key: 'due', header: '반납 기한', width: 170, narrowLabel: true },
+				{ key: 'acknowledged', header: '인수 확인', width: 110, narrowLabel: true },
 				{ key: 'state', header: '상태', width: 100, narrow: 'primary' },
 				{ key: 'desc', header: '메모', width: 160, grow: true },
 			]}
@@ -120,11 +120,11 @@ export default function CustodiesView(props: CustodiesViewProps): ReactNode {
 						<ResourceLink plain href={`/custody/${x.id}`}>{x.who}</ResourceLink>
 					</TableCell>
 					<TableCell>{x.kind}</TableCell>
-					<TableCell>{narrow ? `건넨 날 ${x.issued}` : x.issued}</TableCell>
+					<TableCell>{x.issued}</TableCell>
 					<TableCell>
-						{(!narrow || x.due !== undefined) && <Text color={x.late ? 'danger' : undefined}>{narrow ? `반납 기한 ${x.due}` : (x.due ?? '-')}</Text>}
+						<Text color={x.late ? 'danger' : undefined}>{x.due ?? '-'}</Text>
 					</TableCell>
-					<TableCell>{x.acknowledged === undefined ? <Text color="warning">{narrow ? '인수 확인 대기' : '대기'}</Text> : narrow ? undefined : x.acknowledged}</TableCell>
+					<TableCell>{x.acknowledged === undefined ? <Text color="warning">대기</Text> : x.acknowledged}</TableCell>
 					<TableCell>
 						<Badge tone={x.state.tone}>{x.state.word}</Badge>
 					</TableCell>

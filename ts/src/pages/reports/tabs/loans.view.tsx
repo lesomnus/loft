@@ -7,8 +7,6 @@
 import { Badge, ResourceLink, ResourceTable, TableCell, TableRow, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { useNarrow } from '../../../app/hooks.js'
-import { figures } from '../figures.js'
 
 export type LoanRow = {
 	id: string
@@ -30,7 +28,6 @@ export type LoanRow = {
 export type LoansViewProps = { rows: LoanRow[] }
 
 export default function LoansView(props: LoansViewProps): ReactNode {
-	const narrow = useNarrow()
 	return (
 		<ResourceTable
 			label="나가 있는 것"
@@ -40,11 +37,11 @@ export default function LoansView(props: LoansViewProps): ReactNode {
 				{ key: 'who', header: '받은 사람', width: 100, narrow: 'secondary' },
 				{ key: 'kind', header: '구분', width: 60 },
 				{ key: 'what', header: '무엇', width: 220, grow: true, narrow: 'primary' },
-				figures('quantity', '수량', 64),
-				{ key: 'issued', header: <Text style={{ paddingInlineStart: 16 }}>건넨 날</Text>, label: '건넨 날', width: 124 },
-				{ key: 'due', header: '반납 기한', width: 172 },
-				{ key: 'late', header: '연체', width: 70 },
-				{ key: 'acknowledged', header: '인수 확인', width: 90 },
+				{ key: 'quantity', header: '수량', width: 64, align: 'end', narrowEmpty: '1' },
+				{ key: 'issued', header: '건넨 날', width: 124, narrowLabel: true },
+				{ key: 'due', header: '반납 기한', width: 172, narrowLabel: true },
+				{ key: 'late', header: '연체', width: 70, narrowLabel: true },
+				{ key: 'acknowledged', header: '인수 확인', width: 90, narrowLabel: true, narrowEmpty: '확인' },
 			]}
 		>
 			{props.rows.map((r) => (
@@ -58,13 +55,13 @@ export default function LoansView(props: LoansViewProps): ReactNode {
 					<TableCell>
 						{r.tag !== '' && <Text variant="mono">{r.tag}</Text>} {r.what}
 					</TableCell>
-					<TableCell align="right">{narrow && r.quantity === '1' ? undefined : r.quantity}</TableCell>
-					<TableCell>{narrow ? `${r.issued} 건넴` : <Text style={{ paddingInlineStart: 16 }}>{r.issued}</Text>}</TableCell>
+					<TableCell>{r.quantity}</TableCell>
+					<TableCell>{r.issued}</TableCell>
 					<TableCell>
-						<Text color={r.late === undefined ? undefined : 'danger'}>{narrow ? r.due !== '-' && `${r.due}까지` : r.due}</Text>
+						<Text color={r.late === undefined ? undefined : 'danger'}>{r.due}</Text>
 					</TableCell>
-					<TableCell>{r.late === undefined ? !narrow && '-' : <Badge tone="danger">{narrow ? `연체 ${r.late}` : r.late}</Badge>}</TableCell>
-					<TableCell>{r.acknowledged ? !narrow && '확인' : <Badge tone="warning">{narrow ? '인수 확인 대기' : '대기'}</Badge>}</TableCell>
+					<TableCell>{r.late === undefined ? '-' : <Badge tone="danger">{r.late}</Badge>}</TableCell>
+					<TableCell>{r.acknowledged ? '확인' : <Badge tone="warning">대기</Badge>}</TableCell>
 				</TableRow>
 			))}
 		</ResourceTable>

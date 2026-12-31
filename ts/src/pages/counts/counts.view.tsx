@@ -61,7 +61,7 @@ export default function CountsView(props: CountsViewProps): ReactNode {
 					columns={[
 						{ key: 'name', header: '실사', width: 220, grow: true, narrow: 'primary' },
 						{ key: 'where', header: '범위', width: 180, grow: true },
-						{ key: 'started', header: '시작', width: 120, sortable: true },
+						{ key: 'started', header: '시작', width: 120, sortable: true, sortDescendingFirst: true },
 						{ key: 'state', header: '상태', width: 170, narrow: 'primary' },
 					]}
 				>

@@ -7,8 +7,6 @@
 import { ResourceTable, TableCell, TableRow, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { useNarrow } from '../../../app/hooks.js'
-import { figures } from '../figures.js'
 
 export type CensusRow = {
 	id: string
@@ -33,10 +31,7 @@ export type CensusViewProps = {
 }
 
 export default function CensusView(props: CensusViewProps): ReactNode {
-	const narrow = useNarrow()
 	const { places, statuses, total } = props
-	// On a phone a number has no name over it, and one that is none is not worth a word.
-	const said = (name: string, v: string) => (narrow ? v !== '0' && `${name} ${v}` : v)
 	const row = (r: CensusRow, sum: boolean) => (
 		<TableRow key={r.id}>
 			<TableCell>
@@ -50,13 +45,13 @@ export default function CensusView(props: CensusViewProps): ReactNode {
 				)}
 			</TableCell>
 			{places && <TableCell>{r.tag}</TableCell>}
-			<TableCell align="right">
+			<TableCell>
 				<strong>{r.total}</strong>
 			</TableCell>
-			{places && <TableCell align="right">{said('하위 포함', r.within)}</TableCell>}
+			{places && <TableCell>{r.within}</TableCell>}
 			{r.counts.map((v, i) => (
-				<TableCell key={i} align="right">
-					{said(statuses[i], v)}
+				<TableCell key={i}>
+					{v}
 				</TableCell>
 			))}
 		</TableRow>
@@ -69,9 +64,9 @@ export default function CensusView(props: CensusViewProps): ReactNode {
 			columns={[
 				{ key: 'name', header: places ? '위치' : '유형', width: 200, grow: true, narrow: 'primary' },
 				...(places ? [{ key: 'tag', header: '태그', width: 90 }] : []),
-				figures('total', '합계', 64, 'primary'),
-				...(places ? [figures('within', '하위 포함', 84)] : []),
-				...statuses.map((s) => figures(s, s, 68)),
+				{ key: 'total', header: '합계', width: 64, align: 'end', narrow: 'primary' },
+				...(places ? [{ key: 'within', header: '하위 포함', width: 84, align: 'end', narrowLabel: true, narrowEmpty: '0' } as const] : []),
+				...statuses.map((s) => ({ key: s, header: s, width: 68, align: 'end', narrowLabel: true, narrowEmpty: '0' }) as const),
 			]}
 		>
 			{props.rows.map((r) => row(r, false))}

@@ -7,8 +7,6 @@
 import { ResourceTable, TableCell, TableRow, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { useNarrow } from '../../../app/hooks.js'
-import { figures } from '../figures.js'
 
 export type FlowRow = {
 	id: string
@@ -31,8 +29,6 @@ export type FlowRow = {
 export type FlowViewProps = { rows: FlowRow[] }
 
 export default function FlowView(props: FlowViewProps): ReactNode {
-	const narrow = useNarrow()
-	const said = (name: string, v: string) => (narrow ? `${name} ${v}` : v)
 	return (
 		<ResourceTable
 			label="재고별 입출고"
@@ -41,16 +37,16 @@ export default function FlowView(props: FlowViewProps): ReactNode {
 			columns={[
 				{ key: 'name', header: '재고', width: 170, grow: true, narrow: 'primary' },
 				{ key: 'where', header: '위치', width: 80 },
-				figures('opening', '기초', 56, 'details'),
-				figures('received', '입고', 56),
-				figures('returned', '반납', 56, 'details'),
-				figures('transferredIn', '이동 입고', 78, 'details'),
-				figures('consumed', '사용', 56),
-				figures('issued', '지급', 56, 'details'),
-				figures('transferredOut', '이동 출고', 78, 'details'),
-				figures('converted', '자산 전환', 78, 'details'),
-				figures('adjusted', '조정', 56, 'details'),
-				figures('closing', '기말', 64, 'primary'),
+				{ key: 'opening', header: '기초', width: 56, align: 'end', narrow: 'details' },
+				{ key: 'received', header: '입고', width: 56, align: 'end', narrowLabel: true },
+				{ key: 'returned', header: '반납', width: 56, align: 'end', narrow: 'details' },
+				{ key: 'transferredIn', header: '이동 입고', width: 78, align: 'end', narrow: 'details' },
+				{ key: 'consumed', header: '사용', width: 56, align: 'end', narrowLabel: true },
+				{ key: 'issued', header: '지급', width: 56, align: 'end', narrow: 'details' },
+				{ key: 'transferredOut', header: '이동 출고', width: 78, align: 'end', narrow: 'details' },
+				{ key: 'converted', header: '자산 전환', width: 78, align: 'end', narrow: 'details' },
+				{ key: 'adjusted', header: '조정', width: 56, align: 'end', narrow: 'details' },
+				{ key: 'closing', header: '기말', width: 64, align: 'end', narrowLabel: true },
 			]}
 		>
 			{props.rows.map((r) => (
@@ -59,17 +55,17 @@ export default function FlowView(props: FlowViewProps): ReactNode {
 						{r.name} <Text color="muted">({r.unit})</Text>
 					</TableCell>
 					<TableCell>{r.where}</TableCell>
-					<TableCell align="right">{r.opening}</TableCell>
-					<TableCell align="right">{said('입고', r.received)}</TableCell>
-					<TableCell align="right">{r.returned}</TableCell>
-					<TableCell align="right">{r.transferredIn}</TableCell>
-					<TableCell align="right">{said('사용', r.consumed)}</TableCell>
-					<TableCell align="right">{r.issued}</TableCell>
-					<TableCell align="right">{r.transferredOut}</TableCell>
-					<TableCell align="right">{r.converted}</TableCell>
-					<TableCell align="right">{r.adjusted}</TableCell>
-					<TableCell align="right">
-						<strong>{said('기말', r.closing)}</strong>
+					<TableCell>{r.opening}</TableCell>
+					<TableCell>{r.received}</TableCell>
+					<TableCell>{r.returned}</TableCell>
+					<TableCell>{r.transferredIn}</TableCell>
+					<TableCell>{r.consumed}</TableCell>
+					<TableCell>{r.issued}</TableCell>
+					<TableCell>{r.transferredOut}</TableCell>
+					<TableCell>{r.converted}</TableCell>
+					<TableCell>{r.adjusted}</TableCell>
+					<TableCell>
+						<strong>{r.closing}</strong>
 					</TableCell>
 				</TableRow>
 			))}

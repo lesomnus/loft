@@ -7,7 +7,6 @@
 import { Pagination, ResourceTable, SectionHeading, Stack, TableCell, TableRow, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { useNarrow } from '../../../app/hooks.js'
 import type { Loaded } from '../../../app/view.js'
 
 export type EventsViewProps = {
@@ -21,7 +20,6 @@ export type EventsViewProps = {
 }
 
 export default function EventsView(props: EventsViewProps): ReactNode {
-	const narrow = useNarrow()
 	const { events } = props
 	const rows = events.data ?? []
 	return (
@@ -49,7 +47,7 @@ export default function EventsView(props: EventsViewProps): ReactNode {
 						<TableCell>
 							<Text variant="mono">{e.kind}</Text>
 						</TableCell>
-						<TableCell>{e.what || (narrow ? e.kind : undefined)}</TableCell>
+						<TableCell>{e.what || e.kind}</TableCell>
 						<TableCell>
 							<Text color="muted">{e.why}</Text>
 						</TableCell>

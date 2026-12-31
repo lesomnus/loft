@@ -71,16 +71,8 @@ export default function PurchasesView(props: PurchasesViewProps): ReactNode {
 				{ key: 'name', header: '구매', width: 140, grow: true, narrow: 'primary' },
 				{ key: 'reference', header: '주문 번호', width: 110 },
 				{ key: 'vendor', header: '업체', width: 70, grow: true },
-				{ key: 'ordered', header: '주문일', width: 100, sortable: true },
-				{
-					key: 'total',
-					header: (
-						<Text as="div" align="end" style={{ paddingInlineEnd: 16 }}>
-							금액
-						</Text>
-					),
-					width: 106,
-				},
+				{ key: 'ordered', header: '주문일', width: 100, sortable: true, sortDescendingFirst: true },
+				{ key: 'total', header: '금액', width: 106, align: 'end' },
 				{ key: 'state', header: '상태', width: 72, narrow: 'primary' },
 			]}
 		>
@@ -91,15 +83,13 @@ export default function PurchasesView(props: PurchasesViewProps): ReactNode {
 					</TableCell>
 					<TableCell>
 						<Text color="muted" truncate title={p.reference}>
-							{p.reference || (narrow ? undefined : '-')}
+							{p.reference || '-'}
 						</Text>
 					</TableCell>
-					<TableCell>{p.vendor || (narrow ? undefined : '-')}</TableCell>
+					<TableCell>{p.vendor || '-'}</TableCell>
 					<TableCell>{p.ordered}</TableCell>
 					<TableCell>
-						<Text as="div" align="end" style={{ paddingInlineEnd: 16 }} wrap="nowrap">
-							{p.total}
-						</Text>
+						<Text wrap="nowrap">{p.total}</Text>
 					</TableCell>
 					<TableCell>
 						<Badge tone={p.state.tone}>{p.state.word}</Badge>

@@ -1,7 +1,7 @@
 import { Badge, DateTimeField, Pagination, ResourceLink, ResourceTable, SectionHeading, Stack, TableCell, TableRow } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { useNarrow, usePages } from '../../../app/hooks.js'
+import { usePages } from '../../../app/hooks.js'
 import type { Loaded, Mark } from '../../../app/view.js'
 
 export type Change = { key: string; id: string; tag: string; name: string; what: Mark; field: string; before: string; after: string }
@@ -19,7 +19,6 @@ export type DiffViewProps = {
 
 export default function DiffView(props: DiffViewProps): ReactNode {
 	const { changes } = props
-	const narrow = useNarrow()
 	const { rows, ...pages } = usePages(changes.data ?? [])
 	return (
 		<Stack as="section" gap="sm" aria-busy={props.busy}>

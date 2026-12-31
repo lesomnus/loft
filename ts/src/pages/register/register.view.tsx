@@ -30,7 +30,6 @@ import {
 } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { useNarrow } from '../../app/hooks.js'
 
 export type SheetRow = {
 	/** The line of the sheet it is on. */
@@ -74,7 +73,6 @@ export type RegisterViewProps = {
 }
 
 export default function RegisterView(props: RegisterViewProps): ReactNode {
-	const narrow = useNarrow()
 	const { preview } = props
 	if (!props.may) {
 		return (
@@ -136,7 +134,7 @@ export default function RegisterView(props: RegisterViewProps): ReactNode {
 								{preview.rows.map((r) => (
 									<TableRow key={r.line}>
 										<TableCell>
-											{narrow ? `${r.line}행` : r.line} {r.bad && <Badge tone="danger">문제</Badge>}
+											{r.line}행 {r.bad && <Badge tone="danger">문제</Badge>}
 										</TableCell>
 										<TableCell>
 											<Text variant="mono">{r.tag}</Text>

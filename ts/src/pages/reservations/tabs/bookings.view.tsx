@@ -8,7 +8,6 @@
 import { Badge, ResourceLink, ResourceTable, SectionHeading, Stack, TableCell, TableRow, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { useNarrow } from '../../../app/hooks.js'
 import type { Loaded, Mark } from '../../../app/view.js'
 
 export type BookingRow = {
@@ -29,7 +28,6 @@ export type BookingsViewProps = {
 }
 
 export default function BookingsView(props: BookingsViewProps): ReactNode {
-	const narrow = useNarrow()
 	const { bookings } = props
 	return (
 		<Stack as="section" gap="sm">
@@ -45,7 +43,7 @@ export default function BookingsView(props: BookingsViewProps): ReactNode {
 					{ key: 'what', header: '무엇', width: 110 },
 					{ key: 'name', header: '제목', width: 200, grow: true, narrow: 'primary' },
 					{ key: 'who', header: '누구', width: 70 },
-					{ key: 'state', header: '상태', width: 200, narrow: 'primary' },
+					{ key: 'state', header: '상태', width: 100, narrow: 'primary' },
 				]}
 			>
 				{bookings.data?.map((b) => (
@@ -58,18 +56,18 @@ export default function BookingsView(props: BookingsViewProps): ReactNode {
 							<Text color="muted">{b.what}</Text>
 						</TableCell>
 						<TableCell>
-							<ResourceLink plain aria-haspopup="dialog" onClick={() => props.onOpen(b.id)}>
+							<ResourceLink
+								plain
+								aria-haspopup="dialog"
+								onClick={() => props.onOpen(b.id)}
+								detail={b.wrong !== undefined && <Text color="warning">{b.wrong}</Text>}
+							>
 								{b.name}
 							</ResourceLink>
 						</TableCell>
+						<TableCell>{b.who}</TableCell>
 						<TableCell>
-							{b.who} {narrow && b.wrong !== undefined && <Badge tone="warning">{b.wrong}</Badge>}
-						</TableCell>
-						<TableCell>
-							<Stack direction="row" gap="xs" wrap>
-								<Badge tone={b.state.tone}>{b.state.word}</Badge>
-								{!narrow && b.wrong !== undefined && <Badge tone="warning">{b.wrong}</Badge>}
-							</Stack>
+							<Badge tone={b.state.tone}>{b.state.word}</Badge>
 						</TableCell>
 					</TableRow>
 				))}

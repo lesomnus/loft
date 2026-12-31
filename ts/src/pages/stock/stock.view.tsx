@@ -89,11 +89,6 @@ export default function StockView(props: StockViewProps): ReactNode {
 	}
 	const pager = <Pagination zeroBased page={pages.page} pages={pages.pages} onPageChange={pages.onPage} />
 
-	const end = (text: string) => (
-		<Text as="div" align="end">
-			{text}
-		</Text>
-	)
 	const table = (
 		<ResourceTable
 			label="재고"
@@ -103,9 +98,9 @@ export default function StockView(props: StockViewProps): ReactNode {
 			fillHeight={!narrow}
 			columns={[
 				{ key: 'name', header: '품목', width: 110, grow: true, narrow: 'primary' },
-				{ key: 'quantity', header: end('수량'), width: 110 },
-				{ key: 'threshold', header: end('기준'), width: 44 },
-				{ key: 'where', header: <Text style={{ paddingInlineStart: 16 }}>보관 장소</Text>, width: 100, grow: true },
+				{ key: 'quantity', header: '수량', width: 110, align: 'end' },
+				{ key: 'threshold', header: '기준', width: 44, align: 'end', narrowLabel: true },
+				{ key: 'where', header: '보관 장소', width: 100, grow: true },
 				{ key: 'do', header: '', width: 224, narrow: 'primary' },
 			]}
 		>
@@ -120,18 +115,16 @@ export default function StockView(props: StockViewProps): ReactNode {
 					<TableCell>
 						<Stack direction="row" align="center" justify="end" gap="xs">
 							{s.low && <Badge tone="danger">부족</Badge>}
-							<Text color={s.low ? 'danger' : 'value'} weight={narrow ? 'semibold' : undefined} wrap="nowrap">
+							<Text color={s.low ? 'danger' : 'value'} wrap="nowrap">
 								{s.quantity}
 							</Text>
 						</Stack>
 					</TableCell>
 					<TableCell>
-						<Text as="div" align="end" color="muted">
-							{narrow ? s.threshold && `기준 ${s.threshold}` : s.threshold || '-'}
-						</Text>
+						<Text color="muted">{s.threshold || '-'}</Text>
 					</TableCell>
 					<TableCell>
-						<Text lines={2} style={narrow ? undefined : { paddingInlineStart: 16 }}>{s.where || (narrow ? undefined : '-')}</Text>
+						<Text lines={2}>{s.where || '-'}</Text>
 					</TableCell>
 					<TableCell>{actions(s, narrow ? ['consume'] : ['consume', 'receive', 'history'])}</TableCell>
 				</TableRow>

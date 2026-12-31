@@ -7,8 +7,6 @@
 import { ResourceLink, ResourceTable, TableCell, TableRow, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { useNarrow } from '../../../app/hooks.js'
-import { figures } from '../figures.js'
 
 export type CountRow = {
 	id: string
@@ -31,7 +29,6 @@ export type CountsViewProps = {
 const shown = [0, 2, 7]
 
 export default function CountsView(props: CountsViewProps): ReactNode {
-	const narrow = useNarrow()
 	const { columns } = props
 	return (
 		<ResourceTable
@@ -43,7 +40,7 @@ export default function CountsView(props: CountsViewProps): ReactNode {
 				{ key: 'scope', header: '범위', width: 70 },
 				{ key: 'status', header: '상태', width: 60 },
 				{ key: 'started', header: '시작', width: 104 },
-				...columns.map((c, i) => figures(c, c, 68, shown.includes(i) ? 'secondary' : 'details')),
+				...columns.map((c, i) => ({ key: c, header: c, width: 68, align: 'end', narrow: shown.includes(i) ? 'secondary' : 'details', narrowLabel: true }) as const),
 			]}
 		>
 			{props.rows.map((r) => (
@@ -57,8 +54,8 @@ export default function CountsView(props: CountsViewProps): ReactNode {
 					<TableCell>{r.status}</TableCell>
 					<TableCell>{r.started}</TableCell>
 					{r.numbers.map((v, i) => (
-						<TableCell key={i} align="right">
-							<Text color={v.tone}>{narrow && shown.includes(i) ? `${columns[i]} ${v.value}` : v.value}</Text>
+						<TableCell key={i}>
+							<Text color={v.tone}>{v.value}</Text>
 						</TableCell>
 					))}
 				</TableRow>

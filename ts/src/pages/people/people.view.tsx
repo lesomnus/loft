@@ -9,7 +9,6 @@ import {
 	Actions,
 	Alert,
 	Badge,
-	Button,
 	ButtonAnchor,
 	DetailPage,
 	EmptyState,
@@ -26,7 +25,6 @@ import {
 } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { useNarrow } from '../../app/hooks.js'
 import type { Mark } from '../../app/view.js'
 
 export type PartyRow = {
@@ -65,7 +63,6 @@ export type PeopleViewProps = {
 }
 
 export default function PeopleView(props: PeopleViewProps): ReactNode {
-	const narrow = useNarrow()
 	const { onAdd, teams, loose, vendors, recordless } = props
 	const row = (p: PartyRow) => (
 		<ListItem

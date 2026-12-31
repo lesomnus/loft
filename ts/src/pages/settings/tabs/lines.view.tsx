@@ -9,7 +9,6 @@
 import { ResourceTable, TableCell, TableRow, Text } from '@lesomnus/nox'
 import type { ReactNode } from 'react'
 
-import { useNarrow } from '../../../app/hooks.js'
 
 export type Line = {
 	id: string
@@ -27,16 +26,7 @@ export type Line = {
 
 export type LinesViewProps = { lines: Line[] }
 
-const end = (word: string) => (
-	<Text as="div" align="end">
-		{word}
-	</Text>
-)
-
 export default function LinesView(props: LinesViewProps): ReactNode {
-	const narrow = useNarrow()
-	// On a phone each says what it is, and one that is none is left out.
-	const said = (name: string, v: string) => (narrow ? v !== '-' && `${name} ${v}` : v)
 	const named = (l: Line): string => (l.corrects === undefined ? l.what : `${l.what} (정정: ${l.corrects})`)
 	return (
 		<>
@@ -46,21 +36,21 @@ export default function LinesView(props: LinesViewProps): ReactNode {
 				fillHeight={false}
 				columns={[
 					{ key: 'what', header: '항목', width: 180, grow: true, narrow: 'primary' },
-					{ key: 'used', header: end('사용량'), width: 100 },
-					{ key: 'free', header: end('무료'), width: 100 },
-					{ key: 'pooled', header: end('사용량 크레딧'), width: 110 },
-					{ key: 'paid', header: end('유료'), width: 100 },
-					{ key: 'amount', header: end('금액'), width: 110, narrow: 'primary' },
+					{ key: 'used', header: '사용량', width: 100, align: 'end', narrowLabel: true },
+					{ key: 'free', header: '무료', width: 100, align: 'end', narrowLabel: true },
+					{ key: 'pooled', header: '사용량 크레딧', width: 110, align: 'end', narrowLabel: true },
+					{ key: 'paid', header: '유료', width: 100, align: 'end', narrowLabel: true },
+					{ key: 'amount', header: '금액', width: 110, align: 'end', narrow: 'primary' },
 				]}
 			>
 				{props.lines.map((l) => (
 					<TableRow key={l.id}>
 						<TableCell>{named(l)}</TableCell>
-						<TableCell align="right">{said('사용량', l.used)}</TableCell>
-						<TableCell align="right">{said('무료', l.free)}</TableCell>
-						<TableCell align="right">{said('사용량 크레딧', l.pooled)}</TableCell>
-						<TableCell align="right">{said('유료', l.paid)}</TableCell>
-						<TableCell align="right">{l.amount}</TableCell>
+						<TableCell>{l.used}</TableCell>
+						<TableCell>{l.free}</TableCell>
+						<TableCell>{l.pooled}</TableCell>
+						<TableCell>{l.paid}</TableCell>
+						<TableCell>{l.amount}</TableCell>
 					</TableRow>
 				))}
 			</ResourceTable>

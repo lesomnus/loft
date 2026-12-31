@@ -104,15 +104,12 @@ export default function WorkView(props: WorkViewProps): ReactNode {
 			{rows.map((w) => (
 				<TableRow key={w.id}>
 					<TableCell>
-						{narrow ? [w.kind, ...w.notes].join(' · ') : <Badge>{w.kind}</Badge>}
+						{w.kind}
 					</TableCell>
 					<TableCell>
-						<Stack>
-							<ResourceLink plain aria-haspopup="dialog" onClick={() => props.onOpen(w.id)}>
-								{w.name}
-							</ResourceLink>
-							{!narrow && w.notes.length > 0 && <Text variant="caption">{w.notes.join(' · ')}</Text>}
-						</Stack>
+						<ResourceLink plain aria-haspopup="dialog" onClick={() => props.onOpen(w.id)} detail={w.notes.join(' · ') || undefined}>
+							{w.name}
+						</ResourceLink>
 					</TableCell>
 					<TableCell>
 						{w.asset === undefined ? (
@@ -126,7 +123,7 @@ export default function WorkView(props: WorkViewProps): ReactNode {
 					<TableCell>
 						<Text color={w.planned ? undefined : 'muted'}>{w.when}</Text>
 					</TableCell>
-					<TableCell>{w.cost ?? (narrow ? undefined : '-')}</TableCell>
+					<TableCell>{w.cost ?? '-'}</TableCell>
 					<TableCell>
 						<Badge tone={w.state.tone}>{w.state.word}</Badge>
 					</TableCell>

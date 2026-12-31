@@ -7,8 +7,6 @@
 import { Button, ResourceLink, ResourceTable, Stack, TableCell, TableRow, Text } from '@lesomnus/nox'
 import { useState, type ReactNode } from 'react'
 
-import { useNarrow } from '../../../app/hooks.js'
-import { figures } from '../figures.js'
 
 export type UsageNumbers = {
 	reservations: string
@@ -32,25 +30,22 @@ export type UsageViewProps = { rows: UsageRow[]; total: UsageNumbers }
 const idle = (v: UsageNumbers) => v.reservations === '0' && v.handed === '0'
 
 export default function UsageView(props: UsageViewProps): ReactNode {
-	const narrow = useNarrow()
 	const [whole, setWhole] = useState(false)
 	const { total } = props
 	const hidden = props.rows.filter(idle).length
 	const rows = whole ? props.rows : props.rows.filter((r) => !idle(r))
-	const said = (name: string, v: string) => (narrow ? `${name} ${v}` : v)
-	const hours = (v: string) => (narrow ? `${v}시간` : v)
 	const numbers = (v: UsageNumbers) => (
 		<>
-			<TableCell align="right">{said('예약', v.reservations)}</TableCell>
-			<TableCell align="right">{said('이용', v.used)}</TableCell>
-			<TableCell align="right">
+			<TableCell>{v.reservations}</TableCell>
+			<TableCell>{v.used}</TableCell>
+			<TableCell>
 				<Text color={v.noShows === '0' ? undefined : 'warning'}>{v.noShows}</Text>
 			</TableCell>
-			<TableCell align="right">{hours(v.booked)}</TableCell>
-			<TableCell align="right">{hours(v.usedFor)}</TableCell>
-			<TableCell align="right">{narrow ? v.share !== '-' && `이용률 ${v.share}` : v.share}</TableCell>
-			<TableCell align="right">{narrow ? v.handed !== '0' && `예약 없이 나감 ${v.handed}` : v.handed}</TableCell>
-			<TableCell align="right">{hours(v.handedFor)}</TableCell>
+			<TableCell>{v.booked}</TableCell>
+			<TableCell>{v.usedFor}</TableCell>
+			<TableCell>{v.share}</TableCell>
+			<TableCell>{v.handed}</TableCell>
+			<TableCell>{v.handedFor}</TableCell>
 		</>
 	)
 	return (
@@ -62,24 +57,24 @@ export default function UsageView(props: UsageViewProps): ReactNode {
 				columns={[
 					{ key: 'name', header: '자원', width: 230, grow: true, narrow: 'primary' },
 					{ key: 'kind', header: '종류', width: 60 },
-					figures('reservations', '예약', 56),
-					figures('used', '이용', 56),
-					figures('noShows', '노쇼', 56, 'details'),
-					figures('booked', '예약 시간', 78, 'details'),
-					figures('usedFor', '이용 시간', 78, 'details'),
-					figures('share', '이용률', 68),
-					figures('handed', '예약 없이 나감', 108),
-					{ ...figures('handedFor', '그 시간', 68, 'details'), label: '예약 없이 나간 시간' },
+					{ key: 'reservations', header: '예약', width: 56, align: 'end', narrowLabel: true },
+					{ key: 'used', header: '이용', width: 56, align: 'end', narrowLabel: true },
+					{ key: 'noShows', header: '노쇼', width: 56, align: 'end', narrow: 'details' },
+					{ key: 'booked', header: '예약 시간', width: 78, align: 'end', narrow: 'details' },
+					{ key: 'usedFor', header: '이용 시간', width: 78, align: 'end', narrow: 'details' },
+					{ key: 'share', header: '이용률', width: 68, align: 'end', narrowLabel: true },
+					{ key: 'handed', header: '예약 없이 나감', width: 108, align: 'end', narrowLabel: true, narrowEmpty: '0' },
+					{ key: 'handedFor', header: '그 시간', label: '예약 없이 나간 시간', width: 68, align: 'end', narrow: 'details' },
 				]}
 			>
 				{rows.map((r) => (
 					<TableRow key={r.id}>
 						<TableCell>
 							<ResourceLink plain href={r.href}>
-								{!narrow && <Text variant="mono">{r.tag}</Text>} {r.name} {r.units > 1 && <Text color="muted">×{r.units}</Text>}
+								<Text variant="mono">{r.tag}</Text> {r.name} {r.units > 1 && <Text color="muted">×{r.units}</Text>}
 							</ResourceLink>
 						</TableCell>
-						<TableCell>{narrow ? `${r.tag} · ${r.kind}` : r.kind}</TableCell>
+						<TableCell>{r.kind}</TableCell>
 						{numbers(r)}
 					</TableRow>
 				))}

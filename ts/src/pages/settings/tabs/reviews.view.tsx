@@ -5,10 +5,9 @@
  * @module
  */
 
-import { Button, EmptyState, FormField, ResourceTable, SectionHeading, Stack, TableCell, TableRow, Text } from '@lesomnus/nox'
+import { Button, EmptyState, FormField, ResourceTable, SectionHeading, Stack, TableCell, TableRow } from '@lesomnus/nox'
 import { useState, type ReactNode } from 'react'
 
-import { useNarrow } from '../../../app/hooks.js'
 import type { Loaded } from '../../../app/view.js'
 
 export type ReviewRow = { id: string; period: string; who: string; when: string; calls: number; downloads: number; refused: number; found: string }
@@ -21,16 +20,7 @@ export type ReviewsViewProps = {
 	onReview: (found: string) => Promise<boolean>
 }
 
-// Numbers stand at the end of their column, and off the words of the next.
-const apart = { paddingInlineEnd: 16 }
-const end = (word: string) => (
-	<Text as="div" align="end" style={apart}>
-		{word}
-	</Text>
-)
-
 export default function ReviewsView(props: ReviewsViewProps): ReactNode {
-	const narrow = useNarrow()
 	const [note, setNote] = useState('')
 	const { month, reviews } = props
 	const rows = reviews.data ?? []
@@ -63,9 +53,9 @@ export default function ReviewsView(props: ReviewsViewProps): ReactNode {
 						{ key: 'period', header: '점검한 기간', width: 170, grow: true, narrow: 'primary' },
 						{ key: 'who', header: '점검한 사람', width: 90 },
 						{ key: 'when', header: '기록한 때', width: 140 },
-						{ key: 'calls', header: end('호출'), width: 60 },
-						{ key: 'downloads', header: end('내려받기'), width: 70 },
-						{ key: 'refused', header: end('거부'), width: 60 },
+						{ key: 'calls', header: '호출', width: 60, align: 'end', narrowLabel: true },
+						{ key: 'downloads', header: '내려받기', width: 70, align: 'end', narrowLabel: true },
+						{ key: 'refused', header: '거부', width: 60, align: 'end', narrowLabel: true },
 						{ key: 'found', header: '점검 결과', width: 180, grow: true },
 					]}
 				>
@@ -74,21 +64,9 @@ export default function ReviewsView(props: ReviewsViewProps): ReactNode {
 							<TableCell>{r.period}</TableCell>
 							<TableCell>{r.who}</TableCell>
 							<TableCell>{r.when}</TableCell>
-							<TableCell>
-								<Text as="div" align="end" style={apart}>
-									{narrow ? `호출 ${r.calls}` : r.calls}
-								</Text>
-							</TableCell>
-							<TableCell>
-								<Text as="div" align="end" style={apart}>
-									{narrow ? `내려받기 ${r.downloads}` : r.downloads}
-								</Text>
-							</TableCell>
-							<TableCell>
-								<Text as="div" align="end" style={apart}>
-									{narrow ? `거부 ${r.refused}` : r.refused}
-								</Text>
-							</TableCell>
+							<TableCell>{r.calls}</TableCell>
+							<TableCell>{r.downloads}</TableCell>
+							<TableCell>{r.refused}</TableCell>
 							<TableCell>{r.found}</TableCell>
 						</TableRow>
 					))}
