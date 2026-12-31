@@ -59,15 +59,16 @@ ts/src/components/          Nox에 없고 여러 영역이 쓰는 것
 | 제목과 버튼 | `PageHeader`. 주된 일 하나만 `variant="solid"` |
 | 묶음 | `Section` + `SectionHeading` |
 | 배치 | `Stack`, `Grid`(좁으면 `below`), `Box`. 화면의 배치에만 씁니다 |
-| 열이 있는 목록 | `ResourceTable` 하나와 이름 칸의 `ResourceLink plain`. `collapseAt={760}` 을 주면 좁을 때 줄마다 목록처럼 그립니다. 첫 줄에 둘 열은 `narrow: 'primary'`, 다른 화면의 내용과 같이 스크롤하면 `fillHeight={false}` |
+| 열이 있는 목록 | `ResourceTable` 하나와 이름 칸의 `ResourceLink plain`. `collapseAt={760}` 을 주면 좁을 때 줄마다 목록처럼 그립니다. 첫 줄에 둘 열은 `narrow: 'primary'`, 다른 화면의 내용과 같이 스크롤하면 `fillHeight={false}`. 순서를 고를 수 있는 열은 `sortable` 이고, 무엇을 고를 수 있는지는 서버가 정합니다(`purchases.view.tsx`) |
+| 숫자 열이 많은 표 | 리포트는 `figures`(`reports/figures.tsx`). 줄 안에 둘 두셋이 아니면 `narrow` 에 `'details'` 를 주어 좁을 때 펼쳐 보게 합니다 |
 | 열이 없는 목록 | `List` + `ListItem` |
-| 값의 나열 / 수 하나 / 상태 | `DescriptionList` / `Stat` / `Badge` |
+| 값의 나열 / 수 하나 / 상태 | `DescriptionList` / `Stat`, 여럿이면 `StatGroup` / `Badge` |
 | 탭 / 둘셋 중 하나 | `Tabs` / `SegmentedControl` |
 | 필드 | `NumberField`, `DateField`·`DateTimeField`, `FileField`, `CheckboxField`. 나머지는 `FormField` 안의 브라우저 `input`·`select`·`textarea` |
 | 거르는 값 | `ValueMenu` (많으면 `searchable`). 셋이 넘으면 `FilterBar label="필터"` 안에 두고, 걸린 수를 `active` 로 줍니다 |
 | 기간 | `DatePicker mode="range"`. 누구에게나 같은 글자로 보여야 하는 날짜에 씁니다. `DateField` 는 브라우저의 언어를 따릅니다 |
-| 좁은 화면의 제목 옆 버튼 | 주된 일은 남기고 나머지는 `ActionMenu` 에 |
-| 섹션에 딸린 일이 여럿일 때 | 자주 쓰는 하나만 `SectionHeading` 의 버튼으로, 나머지는 그 옆 `ActionMenu` 에 (`asset.view.tsx`) |
+| 버튼이 둘보다 많을 때 | `Actions`. 자리가 모자라면 뒤의 것부터 저절로 메뉴로 들어가고, `variant: 'solid'` 는 남습니다. 드물게 하는 일은 `menu: true` 로 늘 메뉴에 둡니다 (`asset.view.tsx`) |
+| 긴 설명 | 한 줄은 보이게, 나머지는 `Disclosure` 안에 (`report.view.tsx`) |
 | 혼자 서 있는 버튼 | `variant="outline"`. `PageHeader`·`EmptyState`·`Alert`·다이얼로그의 버튼은 저절로 테두리가 있습니다. 목록의 줄 안의 버튼은 테두리 없이 둡니다 |
 | 비었을 때 / 안 됐을 때 / 기다릴 때 | 목록이면 `List` 나 `ResourceTable` 의 `query`(`Loaded` 를 그대로)와 `empty`. 아니면 `EmptyState` / `Alert tone="danger"` / `Skeleton`, 여럿이면 `SkeletonGroup` 안에. 화면 전체를 기다리면 `Spinner` |
 | 안에 든 것 | `Tree items`. 줄마다 `id` 와 `parentId` 를 줍니다 |
@@ -89,10 +90,10 @@ ts/src/components/          Nox에 없고 여러 영역이 쓰는 것
 
 **좁은 화면**
 
-- 800px보다 좁으면(`useNarrow`) 표는 줄마다 이름과 상태, 그 아래 한 줄에 나머지 값을 그립니다(`collapseAt`, 글자는 `phoneRows`). 그때는 열 이름이 없으니 값이 스스로 무엇인지 말해야 합니다: `1. 5.까지`, `기준 5`. 숫자뿐인 표(리포트의 합계, 사용량)는 숫자마다 이름이 있어야 해서 `List` 로 따로 그립니다. 줄에는 중요한 숫자 두셋만 두고 나머지는 `자세히` 뒤에 둡니다(`reports/figures-row.tsx`). 폼은 한 열입니다.
+- 800px보다 좁으면(`useNarrow`) 표는 줄마다 이름과 상태, 그 아래 한 줄에 나머지 값을 그립니다(`collapseAt`). 글자의 크기와 사이의 점은 Nox가 정합니다. 그때는 열 이름이 없으니 값이 스스로 무엇인지 말해야 합니다: `1. 5.까지`, `기준 5`. 폼은 한 열입니다.
 - 알림은 위에 뜹니다. 엄지로 누르는 것은 아래에 있기 때문입니다. 아래에 늘 있어야 하는 버튼은 `DetailPage` 안에 붙이지 않고 그 아래에 둡니다(`custody.view.tsx`). 안에 두면 스크롤 끝의 흐림에 덮입니다.
 - 화면이 가로로 넘치지 않습니다. 넘쳐야 하는 것(캘린더, 배치도)은 제 상자 안에서 스크롤합니다.
-- 올려 두어야만 보이는 것을 두지 않습니다.
+- 올려 두어야만 보이는 것을 두지 않습니다. `Tooltip` 은 손가락에는 뜨지 않으니, 누르면 열리는 화면에도 있는 말만 둡니다(`week-calendar.tsx`).
 
 **눌리는 것**
 
