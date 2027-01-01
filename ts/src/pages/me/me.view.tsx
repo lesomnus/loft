@@ -143,7 +143,7 @@ export default function MeView(props: MeViewProps): ReactNode {
 						<DangerZone title="계정 탈퇴">
 							<DangerZoneRow
 								label="이 계정을 지웁니다"
-								description="계정을 지우면 이 워크스페이스에서 나가게 됩니다. 지운 뒤 유예 기간 동안은 roster에서 되살릴 수 있고, 그 뒤에는 기록에 남은 이름이 지워집니다. 내가 마지막 소유자이면 워크스페이스는 다른 구성원에게 넘어가고, 아무도 없으면 닫힙니다."
+								description="계정을 지우면 이 워크스페이스에서 나가게 됩니다. 지운 뒤 유예 기간 동안은 roster에서 되살릴 수 있고, 그 뒤에는 기록에 남은 이름이 지워집니다. 내가 마지막 소유자여도 소유자 역할은 누구에게도 넘어가지 않습니다. 남은 구성원이 없으면 워크스페이스가 닫힙니다."
 								action={
 									<ButtonAnchor href={props.leave} variant="outline" danger>
 										roster에서 계정 지우기
