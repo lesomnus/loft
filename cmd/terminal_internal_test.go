@@ -52,18 +52,27 @@ func TestATerminalsBlockThatCannotWorkIsRefused(t *testing.T) {
 	x.NoError(err)
 	x.Equal("https://me.example", w.Account)
 
-	for says, with := range map[string]func(*AuthConfig){
-		"auth.sso.issuer names none":                 func(c *AuthConfig) { c.Sso = sso.Config{} },
-		"auth.terminal.client_id: the issuer has":    func(c *AuthConfig) { c.Terminal.ClientId = "" },
-		"auth.terminal.client_id: is auth.sso":       func(c *AuthConfig) { c.Terminal.ClientId = "loft" },
-		"auth.terminal.audience: a token has":        func(c *AuthConfig) { c.Terminal.Audience = "" },
-		"auth.terminal.audience: is a client's":      func(c *AuthConfig) { c.Terminal.Audience = "loft" },
-		"auth.terminal.audience: is a client's id":   func(c *AuthConfig) { c.Terminal.Audience = "loft-cli" },
-		"auth.terminal.client_id: the issuer":        func(c *AuthConfig) { c.Terminal = TerminalConfig{Scopes: []string{"openid"}} },
-		"auth.terminal.account: \"http://me.example": func(c *AuthConfig) { c.Terminal.Account = "http://me.example" },
-		"auth.terminal.account: an account app":      func(c *AuthConfig) { c.Roster.Addr, c.Terminal.Account = "", "https://me.example" },
+	for _, tc := range []struct {
+		says string
+		with func(*AuthConfig)
+	}{
+		{"issuer, client_id and audience", func(c *AuthConfig) { c.Sso = sso.Config{} }},
+		{"issuer, client_id and audience", func(c *AuthConfig) { c.Terminal.ClientId = "" }},
+		{"issuer, client_id and audience", func(c *AuthConfig) { c.Terminal.Audience = "" }},
+		{"issuer, client_id and audience", func(c *AuthConfig) { c.Terminal = TerminalConfig{Scopes: []string{"openid"}} }},
+		{"other OAuth client IDs", func(c *AuthConfig) { c.Terminal.ClientId = c.Sso.ClientId }},
+		{"other OAuth client IDs", func(c *AuthConfig) { c.Terminal.Audience = c.Sso.ClientId }},
+		{"distinct identifiers", func(c *AuthConfig) { c.Terminal.Audience = c.Terminal.ClientId }},
+		{"without whitespace", func(c *AuthConfig) { c.Terminal.ClientId = "loft cli" }},
+		{"a single OAuth scope", func(c *AuthConfig) { c.Terminal.Scopes = []string{"openid offline_access"} }},
+		{"issuer must be an HTTPS address", func(c *AuthConfig) { c.Sso.Issuer = "https://id.example/#config" }},
+		{"account must be an HTTPS address", func(c *AuthConfig) { c.Terminal.Account = "http://me.example" }},
+		{"account must be an HTTPS address", func(c *AuthConfig) { c.Terminal.Account = "https://me.example/?next=other" }},
+		{"account: an account app", func(c *AuthConfig) { c.Roster.Addr, c.Terminal.Account = "", "https://me.example" }},
 	} {
-		_, err := at(with)
-		x.ErrorContains(err, says)
+		got, err := at(tc.with)
+		x.ErrorContains(err, "auth.terminal")
+		x.ErrorContains(err, tc.says)
+		x.Equal(terminal.Way{}, got)
 	}
 }

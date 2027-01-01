@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"net/url"
 
 	"github.com/lesomnus/otx/log"
 	"github.com/lesomnus/payday/auth"
@@ -59,30 +58,21 @@ type TerminalConfig struct {
 // configuration could not work, or would take a token it should not.
 func (c AuthConfig) way() (terminal.Way, error) {
 	t, w := c.Terminal, terminal.Way{}
-	switch {
-	case t.ClientId == "" && t.Audience == "" && len(t.Scopes) == 0:
-	case !c.Sso.On():
-		return w, errors.New("auth.terminal: client_id, audience and scopes are the issuer's, and auth.sso.issuer names none")
-	case t.ClientId == "":
-		return w, errors.New("auth.terminal.client_id: the issuer has to know the command line as something")
-	case t.ClientId == c.Sso.ClientId:
-		return w, errors.New("auth.terminal.client_id: is auth.sso.client_id, whose secret is this server's; a command line is a public client of its own")
-	case t.Audience == "":
-		return w, errors.New("auth.terminal.audience: a token has to be for this deployment's API, which has to be called something")
-	case t.Audience == t.ClientId, t.Audience == c.Sso.ClientId:
-		return w, errors.New("auth.terminal.audience: is a client's id, so an ID token would be read as an access token; call the API something no client is called, such as urn:example:loft:api")
-	default:
+	// The issuer can serve the browser alone. Only include it when the
+	// deployment supplied terminal settings for that route.
+	if t.ClientId != "" || t.Audience != "" || len(t.Scopes) != 0 {
 		w.Issuer, w.ClientId, w.Audience, w.Scopes = c.Sso.Issuer, t.ClientId, t.Audience, t.Scopes
 	}
 	if t.Account != "" {
 		if c.Roster.Embedded() {
-			return w, errors.New("auth.terminal.account: an account app is in front of a roster of its own, and auth.roster.addr names none")
-		}
-		u, err := url.Parse(t.Account)
-		if err != nil || !terminal.Private(u) {
-			return w, fmt.Errorf("auth.terminal.account: %q is not an https address, which a password is sent to; http is taken for this machine alone", t.Account)
+			return terminal.Way{}, errors.New("auth.terminal.account: an account app is in front of a roster of its own, and auth.roster.addr names none")
 		}
 		w.Account, w.App = t.Account, identity.Agent
+	}
+
+	// Check the browser client for collisions without authorizing it.
+	if err := w.Check(c.Sso.ClientId); err != nil {
+		return terminal.Way{}, fmt.Errorf("auth.%w", err)
 	}
 
 	return w, nil

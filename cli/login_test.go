@@ -316,6 +316,15 @@ func TestATerminalSignsInAtTheAccountApp(t *testing.T) {
 	x.ErrorContains(fails(t, root(), "asset", "ls"), "not signed in")
 }
 
+// An issuer alone cannot make a narrowed key. Asking for read must
+// never fall back to a broader issuer sign-in.
+func TestTheReadSetNeedsTheAccountApp(t *testing.T) {
+	s := serve(t)
+	_, _, err := ranAs(t, cli.NewCmdAuth(), "login", "--url", s.url, "--allow", "read", "--no-wait")
+	s.x.Equal(6, pdcmd.ExitCode(err), "%v", err)
+	s.x.Empty(kept(t))
+}
+
 // TestATerminalMayBeNarrowed to some methods (D33): the key it ends with may
 // call them and nothing else, whatever its member may do, and an assistant on
 // it is told so before anything is put to the person.
