@@ -61,7 +61,8 @@ function peopleIn(name: string, parties: Party[]): string[] {
 
 /**
  * What the workspace is called, its owner's to say (D58): a name of its own,
- * or none -- and then it is called after its owner (D57). The name is kept as
+ * or none -- and then it is called by its address (D89; D57 called it after
+ * its owner). The name is kept as
  * it is wherever its changes are, so the page asks for no person's, and says
  * so of one with somebody of the workspace in it; its address is an
  * operator's to move.
