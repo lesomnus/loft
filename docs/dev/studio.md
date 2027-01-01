@@ -68,7 +68,7 @@ cd ts && LOFT_ADDR=http://localhost:8080 npm run studio
 
 **화면에서 그 안을 고치려면** 아무것도 고르지 않은 채 오른쪽의 **Edit StockView** 를 누릅니다. 주소로 연 파일은 읽고 쓰기만 하고, 그림은 뷰에 있기 때문입니다. 그 화면의 데이터가 그대로 보이고, Preview에서는 버튼도 그 화면의 것이라 정말로 저장하고 지웁니다. 다이얼로그를 여는 버튼은 뷰가 아니라 화면을 열고 누릅니다. 다이얼로그가 화면의 것이기 때문입니다.
 
-탭이 있는 화면(예약, 공간, 리포트)은 오른쪽에 버튼이 둘입니다: 틀을 여는 **Edit ReservationsView** 와 지금 탭의 안을 여는 **Edit CalendarView**. 캔버스를 두 번 누르면 누른 곳의 안쪽 뷰가 열립니다. 다른 탭은 그 탭의 주소(`/reservations?tab=mine`)로 엽니다. 틀을 연 채 새로고침하면 탭의 자리에 `children` 이라는 상자만 남습니다. 나갔다 다시 들어오면 돌아옵니다.
+탭이 있는 화면(예약, 공간, 리포트)은 오른쪽에 버튼이 둘입니다: 틀을 여는 **Edit ReservationsView** 와 지금 탭의 안을 여는 **Edit CalendarView**. 캔버스를 두 번 누르면 누른 곳의 안쪽 뷰가 열립니다. 다른 탭은 그 탭의 주소(`/reservations?tab=mine`)로 엽니다. 틀을 연 채 새로고침하면 탭의 안은 그 탭 뷰의 예시 값으로 그립니다. 나갔다 다시 들어오면 페이지의 것으로 돌아옵니다.
 
 **설정의 탭**은 두 번에 들어갑니다. 탭의 내용을 눌러 고르고 **Edit component**, 이어서 **Edit AuditView**. 탭마다 파일이 따로라 Studio가 한 번에 들어가지 못합니다.
 
@@ -90,7 +90,7 @@ cd ts && LOFT_ADDR=http://localhost:8080 npm run studio
 - `ts/studio/sandbox.ts`: 브라우저 안의 loft를 띄우고 누구로 볼지 정합니다. 서버는 `wasm/main.go`, 데모 데이터는 `wasm/demo` 이고, 둘 다 `scripts/sandbox.sh` 가 `ts/studio/.sandbox/` 에 만듭니다. git에는 넣지 않습니다.
 - Studio의 버전은 `ts/package.json` 에 있습니다. 올리는 법은 [ui.md](ui.md#nox의-버전)에 있습니다.
 
-새 화면이나 뷰를 더해도 이 파일들은 고치지 않습니다. `routes.ts` 와 `examples.ts` 를 모아 갑니다.
+새 화면이나 뷰를 더해도 이 파일들은 고치지 않습니다. `routes.ts` 와 `examples.ts` 를 모아 갑니다. 탭은 예외입니다: 예약, 리포트, 공간, 설정에 탭을 더하면 `ts/studio/frames.ts` 에도 그 탭의 뷰를 적습니다. 빠뜨리면 `npm run check` 가 실패합니다.
 
 ## 브라우저 안의 loft
 

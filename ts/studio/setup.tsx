@@ -9,13 +9,26 @@
 
 import { defineSetup } from '@lesomnus/nox-studio'
 import { ScreenRouter } from '@lesomnus/nox-studio/react-router'
+import { createElement, Fragment, type ComponentType, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 import '../gen/domains.js'
 import type { Examples } from '../src/app/example.js'
 import { Providers } from '../src/app/providers.js'
+import { frames } from './frames.js'
 import { Around, Live } from './live.js'
 
 const areas = import.meta.glob<Examples>('../src/**/examples.ts', { eager: true, import: 'examples' })
+const tabs = import.meta.glob<ComponentType>('../src/pages/*/tabs/*.view.tsx', { eager: true, import: 'default' })
+
+/** What a frame of `frames.ts` has in it: the tab its address names, drawn with its example values. */
+function Tab(props: { area: string; views: Record<string, string[]> }): ReactNode {
+	const [sp] = useSearchParams()
+	const shown = props.views[sp.get('tab') ?? ''] ?? Object.values(props.views)[0]
+	return shown.map((v) => (
+		<Fragment key={v}>{createElement(tabs[`${props.area}/${v}.view.tsx`], areas[`${props.area}/examples.ts`][`./${v}.view.tsx`].props)}</Fragment>
+	))
+}
 
 export default defineSetup({
 	wrapper: ({ children, place }) => (
@@ -36,5 +49,9 @@ export default defineSetup({
 	// `../src/pages/assets/examples.ts` and `./asset.view.tsx` are `src/pages/assets/asset.view.tsx`.
 	screens: Object.fromEntries(
 		Object.entries(areas).flatMap(([at, vs]) => Object.entries(vs).map(([view, v]) => [at.replace(/^\.\.\/|examples\.ts$/g, '') + view.slice(2), v])),
+	),
+	// What a page put into a frame is there until Studio is loaded again.
+	componentExamples: Object.fromEntries(
+		Object.entries(frames).map(([key, views]) => [key, { children: <Tab area={`../${key.slice(0, key.lastIndexOf('/'))}`} views={views} /> }]),
 	),
 })
