@@ -182,7 +182,7 @@ loft retention run                                  # app.retention.apply가 켜
 # 사람 (내장 roster) 과 roster
 loft holder add --login minsu --name 김민수 --role member   # roster에 없으면 만들고 비밀번호를 한 번 출력, 여기서 끝낸 구성원이면 다시 들임
 loft holder password --login admin                  # 새 비밀번호를 한 번 출력, 로그인된 곳은 모두 끝남
-loft identity depart --member minsu                 # 할 일: 누구에게 넘어가는지, 닫히는지 (아무것도 바꾸지 않음)
+loft identity depart --member minsu                 # 할 일: 누가 떠나는지, 워크스페이스가 닫히는지 (아무것도 바꾸지 않음)
 loft identity depart --member minsu --yes           # 지금 떠남
 loft identity reconcile --yes                       # roster에 모든 구성원을 다시 물음
 loft identity link                                  # roster에 없는 구성원(복구한 워크스페이스)을 같은 ID로 roster에 만듦
@@ -217,7 +217,7 @@ loft --reason "소유자의 요청" tenant export --out loft.zip loft   # 닫혀
 ## 계정을 지워 달라는 요청
 
 - 사람을 지우는 것은 roster의 일입니다. roster에서 삭제된 사람은 떠나는 중이 되고, roster의 유예(`holder.forget_after`)가 지나면 떠납니다. Loft는 그만큼 기다리므로(`app.members.forget_after`) 둘을 같게 둡니다.
-- **바로 잊어 달라는 요청**은 `loft identity depart` 입니다. `--yes` 없이는 거기서 일어날 일을 말하고 아무것도 바꾸지 않습니다. 마지막 소유자였으면 누구에게 넘어가는지, 넘겨받을 사람이 없는지, 아무도 남지 않아 닫히는지입니다. `--yes` 를 붙이면 지금 떠나게 합니다. 개인정보 삭제와 같은 일이 일어나고, 마지막 소유자였으면 남은 사람에게 넘깁니다. 내장 roster면 그 사람을 roster에서도 파기합니다. 되돌릴 수 없습니다.
+- **바로 잊어 달라는 요청**은 `loft identity depart` 입니다. `--yes` 없이는 거기서 일어날 일을 말하고 아무것도 바꾸지 않습니다. 누가 떠나는지, 아무도 남지 않아 워크스페이스가 닫히는지입니다. `--yes` 를 붙이면 지금 떠나게 합니다. 개인정보 삭제와 같은 일이 일어납니다. 마지막 소유자였어도 Loft가 다른 사람을 소유자로 정하지 않으므로, roster에서 다른 사람에게 `loft-owner` 를 묶습니다(D89). 내장 roster면 그 사람을 roster에서도 파기합니다. 되돌릴 수 없습니다.
 - **스트림이 놓친 삭제**는 서버가 하루에 한 번(`app.members.reconcile`) roster에 다시 물어 찾아냅니다. `loft identity reconcile` 은 같은 일을 바로 하되 무엇을 할지 먼저 보여 주고, `--yes` 를 붙이면 합니다. roster에 없는 구성원(복구한 뒤 `identity link` 를 하지 않은 사람)도 떠나는 중으로 표시되고, `link` 하면 다음 대조에서 표시가 지워집니다.
 
 ```sh

@@ -15,8 +15,9 @@
 //   - erased: their membership begins to leave (`Holder.date_left`), from
 //     when roster erased them, and once roster's grace is over they leave
 //     the workspace ([Lifecycle.Sweep], [Lifecycle.Depart]): their person
-//     record pseudonymized, their membership ended, the workspace handed on
-//     when they were its last owner.
+//     record pseudonymized, their membership ended, and the workspace closed
+//     when nobody is left in it. It is handed on to nobody: who owns it is
+//     roster's (D89).
 //
 // # Leaving, and not gone
 //
