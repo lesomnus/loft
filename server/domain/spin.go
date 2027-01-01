@@ -345,41 +345,71 @@ func (t *Tx) spacesOnlyOf(rs []*ent.Reservation) (map[uuid.UUID]bool, error) {
 // confirmed`, `workspace: readonly`, D70), and what counts no-shows
 // (`BookableService.Usage`) counts no expiry. Whose it is, is told so by a
 // notice of an expiry, in the words it was told in before.
+//
+// It reads every one, a page after another in the order of their
+// identifiers, as [sweepFinished] does (loft#398): equipment not picked up
+// whose time is not over is passed over, and would otherwise fill the one
+// page read every pass, with a room nobody came to behind it.
 func sweepNoShows(t *Tx) error {
 	grace := t.settings().noShow
 	if grace <= 0 {
 		return nil
 	}
-	rs, err := t.db.Reservation.Query().Where(
-		reservation.TenantId(t.tenant.Uuid()),
-		reservation.Status(resConfirmed),
-		reservation.DateStartLT(t.now.Add(-grace)),
-		reservation.DateCheckedInIsNil(),
-		reservation.DateErasedIsNil(),
-	).Limit(200).All(t.ctx)
-	if err != nil || len(rs) == 0 {
-		return err
-	}
-	while, err := t.while()
-	if err != nil {
-		return err
-	}
-	for _, r := range rs {
-		spaces, err := t.spacesOnly(r.Id)
+	var after *uuid.UUID
+	for {
+		q := t.db.Reservation.Query().Where(
+			reservation.TenantId(t.tenant.Uuid()),
+			reservation.Status(resConfirmed),
+			reservation.DateStartLT(t.now.Add(-grace)),
+			reservation.DateCheckedInIsNil(),
+			reservation.DateErasedIsNil(),
+		)
+		if after != nil {
+			q = q.Where(reservation.IdGT(*after))
+		}
+		rs, err := q.Order(ent.Asc(reservation.FieldId)).Limit(sweepPage).All(t.ctx)
+		if err != nil || len(rs) == 0 {
+			return err
+		}
+		while, err := t.while()
 		if err != nil {
 			return err
 		}
-		if !spaces && r.DateEnd.After(t.now) {
-			// Equipment is picked up through a custody, any time until it is
-			// due back.
-			continue
-		}
-		if while != "" {
-			closed, err := t.closeReservation(r, resExpired, "reservation.expire", app.ReservationReleased_builder{
+		for _, r := range rs {
+			spaces, err := t.spacesOnly(r.Id)
+			if err != nil {
+				return err
+			}
+			if !spaces && r.DateEnd.After(t.now) {
+				// Equipment is picked up through a custody, any time until it is
+				// due back.
+				continue
+			}
+			if while != "" {
+				closed, err := t.closeReservation(r, resExpired, "reservation.expire", app.ReservationReleased_builder{
+					Reservation: pdid.Id(r.Id).Bytes(),
+					Name:        r.Name,
+					From:        resConfirmed,
+					Workspace:   while,
+				}.Build())
+				if err != nil {
+					return err
+				}
+				if !closed {
+					continue
+				}
+				body := "워크스페이스가 읽기 전용이라 수령할 수 없는 동안 기간이 지나 예약이 해제되었습니다"
+				if spaces {
+					body = fmt.Sprintf("워크스페이스가 읽기 전용이라 체크인할 수 없는 동안 시작 후 %d분이 지나 예약이 해제되었습니다", int(grace.Minutes()))
+				}
+				if err := t.notifyParty(r.PartyId, "reservation.expired", "예약 해제: "+r.Name, body, pdid.Id(r.Id), "/reservations"); err != nil {
+					return err
+				}
+				continue
+			}
+			closed, err := t.closeReservation(r, resNoShow, "reservation.no_show", app.ReservationReleased_builder{
 				Reservation: pdid.Id(r.Id).Bytes(),
 				Name:        r.Name,
-				From:        resConfirmed,
-				Workspace:   while,
 			}.Build())
 			if err != nil {
 				return err
@@ -387,35 +417,24 @@ func sweepNoShows(t *Tx) error {
 			if !closed {
 				continue
 			}
-			body := "워크스페이스가 읽기 전용이라 수령할 수 없는 동안 기간이 지나 예약이 해제되었습니다"
-			if spaces {
-				body = fmt.Sprintf("워크스페이스가 읽기 전용이라 체크인할 수 없는 동안 시작 후 %d분이 지나 예약이 해제되었습니다", int(grace.Minutes()))
+			body := fmt.Sprintf("시작 후 %d분 안에 체크인하지 않아 예약이 해제되었습니다", int(grace.Minutes()))
+			if !spaces {
+				body = "기간 안에 수령하지 않아 예약이 해제되었습니다"
 			}
-			if err := t.notifyParty(r.PartyId, "reservation.expired", "예약 해제: "+r.Name, body, pdid.Id(r.Id), "/reservations"); err != nil {
+			if err := t.notifyParty(r.PartyId, "reservation.no_show", "예약 해제: "+r.Name, body, pdid.Id(r.Id), "/reservations"); err != nil {
 				return err
 			}
-			continue
 		}
-		closed, err := t.closeReservation(r, resNoShow, "reservation.no_show", app.ReservationReleased_builder{
-			Reservation: pdid.Id(r.Id).Bytes(),
-			Name:        r.Name,
-		}.Build())
-		if err != nil {
-			return err
+		if len(rs) < sweepPage {
+			return nil
 		}
-		if !closed {
-			continue
-		}
-		body := fmt.Sprintf("시작 후 %d분 안에 체크인하지 않아 예약이 해제되었습니다", int(grace.Minutes()))
-		if !spaces {
-			body = "기간 안에 수령하지 않아 예약이 해제되었습니다"
-		}
-		if err := t.notifyParty(r.PartyId, "reservation.no_show", "예약 해제: "+r.Name, body, pdid.Id(r.Id), "/reservations"); err != nil {
-			return err
-		}
+		after = &rs[len(rs)-1].Id
 	}
-	return nil
 }
+
+// sweepPage is how many rows a sweep that passes some of them over reads at
+// a time ([sweepNoShows], [sweepKits], [sweepLoans], [sweepWork]).
+var sweepPage = 200
 
 // sweepFinished completes room reservations whose time is over. Equipment is
 // completed by its return instead.
@@ -713,30 +732,43 @@ func sweepLoans(t *Tx) error {
 		return err
 	}
 
-	soon, err := t.db.Custody.Query().Where(
-		custody.TenantId(t.tenant.Uuid()),
-		custody.Status("open"),
-		custody.DateDueGTE(t.now),
-		custody.DateDueLT(t.now.Add(24*time.Hour)),
-		custody.DateErasedIsNil(),
-	).Limit(200).All(t.ctx)
-	if err != nil {
-		return err
-	}
-	for _, c := range soon {
-		ok, err := t.noticed("custody.due", c.Id)
-		if err != nil || ok {
-			if err != nil {
-				return err
-			}
-			continue
+	// Every loan due within the day, a page after another in the order of
+	// their identifiers (loft#398): the ones reminded already are passed
+	// over, and would otherwise fill the one page read every pass.
+	var after *uuid.UUID
+	for {
+		q := t.db.Custody.Query().Where(
+			custody.TenantId(t.tenant.Uuid()),
+			custody.Status("open"),
+			custody.DateDueGTE(t.now),
+			custody.DateDueLT(t.now.Add(24*time.Hour)),
+			custody.DateErasedIsNil(),
+		)
+		if after != nil {
+			q = q.Where(custody.IdGT(*after))
 		}
-		if err := t.notifyParty(c.PartyId, "custody.due", "반납 예정 알림",
-			fmt.Sprintf("%s까지 반납해 주세요", t.when(*c.DateDue)), pdid.Id(c.Id), "/custody"); err != nil {
+		soon, err := q.Order(ent.Asc(custody.FieldId)).Limit(sweepPage).All(t.ctx)
+		if err != nil {
 			return err
 		}
+		for _, c := range soon {
+			ok, err := t.noticed("custody.due", c.Id)
+			if err != nil || ok {
+				if err != nil {
+					return err
+				}
+				continue
+			}
+			if err := t.notifyParty(c.PartyId, "custody.due", "반납 예정 알림",
+				fmt.Sprintf("%s까지 반납해 주세요", t.when(*c.DateDue)), pdid.Id(c.Id), "/custody"); err != nil {
+				return err
+			}
+		}
+		if len(soon) < sweepPage {
+			return nil
+		}
+		after = &soon[len(soon)-1].Id
 	}
-	return nil
 }
 
 // overdue records that `c` was found past its due with some of what it lent
@@ -973,34 +1005,49 @@ func (t *Tx) partyName(id uuid.UUID) string {
 // work whose time came while nobody was told, as what it is then: scheduled
 // still, its time past (D68). A read-only workspace is told it once it
 // writes again, and a closed one once it is restored (D67, D68).
+//
+// It reads every one, a page after another in the order of their
+// identifiers (loft#398): work told of already stays scheduled until somebody
+// starts, completes or cancels it, and would otherwise fill the one page read
+// every pass.
 func sweepWork(t *Tx) error {
-	ws, err := t.db.WorkOrder.Query().Where(
-		workorder.TenantId(t.tenant.Uuid()),
-		workorder.Status("scheduled"),
-		workorder.DateStartLT(t.now.Add(24*time.Hour)),
-		workorder.DateErasedIsNil(),
-	).Limit(200).All(t.ctx)
-	if err != nil {
-		return err
-	}
-	for _, w := range ws {
-		ok, err := t.noticed("work.due", w.Id)
+	var after *uuid.UUID
+	for {
+		q := t.db.WorkOrder.Query().Where(
+			workorder.TenantId(t.tenant.Uuid()),
+			workorder.Status("scheduled"),
+			workorder.DateStartLT(t.now.Add(24*time.Hour)),
+			workorder.DateErasedIsNil(),
+		)
+		if after != nil {
+			q = q.Where(workorder.IdGT(*after))
+		}
+		ws, err := q.Order(ent.Asc(workorder.FieldId)).Limit(sweepPage).All(t.ctx)
 		if err != nil {
 			return err
 		}
-		if ok {
-			continue
+		for _, w := range ws {
+			ok, err := t.noticed("work.due", w.Id)
+			if err != nil {
+				return err
+			}
+			if ok {
+				continue
+			}
+			body := "오늘 예정입니다"
+			switch {
+			case w.DateStart != nil && w.DateStart.Before(t.now):
+				body = t.when(*w.DateStart) + " 예정이었고 아직 시작하지 않았습니다"
+			case w.DateStart != nil:
+				body = t.when(*w.DateStart) + " 예정입니다"
+			}
+			if err := t.notifyWhoMay(app.WorkOrderService_Update_FullMethodName, "work.due", "예정된 작업: "+w.Name, body, pdid.Id(w.Id), "/work"); err != nil {
+				return err
+			}
 		}
-		body := "오늘 예정입니다"
-		switch {
-		case w.DateStart != nil && w.DateStart.Before(t.now):
-			body = t.when(*w.DateStart) + " 예정이었고 아직 시작하지 않았습니다"
-		case w.DateStart != nil:
-			body = t.when(*w.DateStart) + " 예정입니다"
+		if len(ws) < sweepPage {
+			return nil
 		}
-		if err := t.notifyWhoMay(app.WorkOrderService_Update_FullMethodName, "work.due", "예정된 작업: "+w.Name, body, pdid.Id(w.Id), "/work"); err != nil {
-			return err
-		}
+		after = &ws[len(ws)-1].Id
 	}
-	return nil
 }
