@@ -20,7 +20,16 @@ const areas = import.meta.glob<Examples>('../src/**/examples.ts', { eager: true,
 export default defineSetup({
 	wrapper: ({ children, place }) => (
 		<Providers>
-			<ScreenRouter place={place}>{place.route ? <Live address={place.path}>{children}</Live> : children}</ScreenRouter>
+			{place.route ? (
+				// Around the router, and so kept from one page to the next: who is
+				// signed in and the catalog are asked once. Another `?as=` is
+				// another query, for which Studio starts all of this anew.
+				<Live address={place.path}>
+					<ScreenRouter place={place}>{children}</ScreenRouter>
+				</Live>
+			) : (
+				<ScreenRouter place={place}>{children}</ScreenRouter>
+			)}
 		</Providers>
 	),
 	shell: ({ children, place }) => (place.route ? <Around>{children}</Around> : children),
