@@ -62,3 +62,28 @@ func TestTheSearchBlockIsPaydays(t *testing.T) {
 	x.Contains(env, "LOFT_SEARCH_ENGINE")
 	x.Contains(env, "LOFT_SEARCH_OPTIONS")
 }
+
+// TestWhereATerminalSignsInIsTheDeploymentsToSay: `auth.terminal` is read from
+// the file and from the environment, as every block is.
+func TestWhereATerminalSignsInIsTheDeploymentsToSay(t *testing.T) {
+	x := require.New(t)
+	p := filepath.Join(t.TempDir(), "loft.yaml")
+	x.NoError(os.WriteFile(p, []byte(`auth:
+  terminal:
+    client_id: loft-cli
+    audience: urn:example:loft:api
+    scopes: [openid, offline_access]
+    account: https://me.example.com
+`), 0o600))
+	c := cmd.Config{}
+	x.NoError(cli.Cmd(&c).Run(t.Context(), []string{"--config", p, "config"}))
+	x.Equal(cmd.TerminalConfig{
+		ClientId: "loft-cli", Audience: "urn:example:loft:api",
+		Scopes: []string{"openid", "offline_access"}, Account: "https://me.example.com",
+	}, c.Auth.Terminal)
+
+	env := run(t, root(), "config", "env")
+	for _, v := range []string{"CLIENT_ID", "AUDIENCE", "SCOPES", "ACCOUNT"} {
+		x.Contains(env, "LOFT_AUTH_TERMINAL_"+v)
+	}
+}

@@ -15,11 +15,15 @@ import (
 	"strings"
 	"time"
 
+	"github.com/lesomnus/roster/signin"
+	spb "google.golang.org/genproto/googleapis/rpc/status"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/anypb"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -37,9 +41,13 @@ import (
 type connectConn struct {
 	base   string
 	client *http.Client
-	// header is sent with every call: a person's session cookie, or an
-	// operator's key.
+	// header is sent with every call: an operator's key, for one.
 	header http.Header
+	// cred is a person's credential, asked for as each call begins and not
+	// once: an access token lasts an hour or so, and is renewed by the asking.
+	// Nil for a connection that has none. A stream keeps the one it was opened
+	// with, and ends with it.
+	cred credentials.PerRPCCredentials
 	// kind is whose connection this is, for what a call that went to the
 	// wrong kind is told ([refusal]); empty tells it nothing more.
 	kind Kind
@@ -70,6 +78,15 @@ func (c *connectConn) request(ctx context.Context, method, contentType string, b
 			}
 		}
 	}
+	if c.cred != nil {
+		md, err := c.cred.GetRequestMetadata(ctx, c.base+method)
+		if err != nil {
+			return nil, unsigned(err)
+		}
+		for k, v := range md {
+			req.Header.Set(k, v)
+		}
+	}
 	req.Header.Set("Content-Type", contentType)
 	req.Header.Set("Connect-Protocol-Version", "1")
 	// The deadline, in the protocol's own header: a server keeps a call to
@@ -80,6 +97,28 @@ func (c *connectConn) request(ctx context.Context, method, contentType string, b
 		}
 	}
 	return req, nil
+}
+
+// unsigned is a credential that could not be had, as the status the call fails
+// with: Unauthenticated, as the server would have said of none and as gRPC has
+// it, unless it says of itself that it may be had if asked again.
+func unsigned(err error) error {
+	if errors.Is(err, signin.ErrNotSignedIn) {
+		return errNoLogin
+	}
+	if _, ok := status.FromError(err); ok {
+		return err
+	}
+	return status.Error(codes.Unauthenticated, err.Error())
+}
+
+// unsent is a request that could not be made: what the credential said
+// ([unsigned]), as it said it, and anything else this program's own.
+func unsent(err error) error {
+	if _, ok := status.FromError(err); ok {
+		return err
+	}
+	return status.Errorf(codes.Internal, "connect: %v", err)
 }
 
 func (c *connectConn) Invoke(ctx context.Context, method string, args, reply any, _ ...grpc.CallOption) error {
@@ -101,7 +140,7 @@ func (c *connectConn) invoke(ctx context.Context, method string, args, reply any
 	}
 	req, err := c.request(ctx, method, "application/proto", bytes.NewReader(body))
 	if err != nil {
-		return status.Errorf(codes.Internal, "connect: %v", err)
+		return unsent(err)
 	}
 	res, err := c.client.Do(req)
 	if err != nil {
@@ -172,7 +211,7 @@ func newClientStream(ctx context.Context, c *connectConn, method string) *client
 		req, err := c.request(ctx, method, "application/connect+proto", r)
 		if err != nil {
 			r.CloseWithError(err)
-			s.answered <- answered{err: status.Errorf(codes.Internal, "connect: %v", err)}
+			s.answered <- answered{err: unsent(err)}
 			return
 		}
 		res, err := c.client.Do(req)
@@ -287,7 +326,7 @@ func (s *serverStream) CloseSend() error {
 	copy(env[5:], s.req)
 	req, err := s.c.request(s.ctx, s.method, "application/connect+proto", bytes.NewReader(env))
 	if err != nil {
-		return status.Errorf(codes.Internal, "connect: %v", err)
+		return unsent(err)
 	}
 	res, err := s.c.client.Do(req)
 	if err != nil {
@@ -363,10 +402,29 @@ func (s *serverStream) finish(err error) {
 type connectError struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
+
+	// Details are gRPC's, each a message by its name and its bytes. The reason
+	// a refusal has is one of them: `auth status` tells a sign-in that ended
+	// from one narrowed by it, and `watch --retry` goes on past the end of a
+	// credential.
+	Details []struct {
+		Type  string `json:"type"`
+		Value string `json:"value"`
+	} `json:"details"`
 }
 
 func (e *connectError) status() error {
-	return status.Error(codeOf(e.Code), e.Message)
+	p := &spb.Status{Code: int32(codeOf(e.Code)), Message: e.Message}
+	for _, d := range e.Details {
+		// Without padding as the protocol writes it, and with, which it has
+		// clients take.
+		b, err := base64.RawStdEncoding.DecodeString(strings.TrimRight(d.Value, "="))
+		if err != nil {
+			continue
+		}
+		p.Details = append(p.Details, &anypb.Any{TypeUrl: "type.googleapis.com/" + d.Type, Value: b})
+	}
+	return status.ErrorProto(p)
 }
 
 // errorOf is a failed unary answer as the status it says.
@@ -420,4 +478,12 @@ func codeOf(v string) codes.Code {
 	return codes.Unknown
 }
 
-var errNoLogin = errors.New("not signed in: `loft auth login --url <the app's address>`")
+// signedOut is nobody signed in here, in words of what to do about it. It is
+// Unauthenticated, which is what the server would have said, so that a command
+// exits with the same code whichever of the two said it.
+type signedOut string
+
+func (e signedOut) Error() string              { return string(e) }
+func (e signedOut) GRPCStatus() *status.Status { return status.New(codes.Unauthenticated, string(e)) }
+
+var errNoLogin error = signedOut("not signed in: `loft auth login`")

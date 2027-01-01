@@ -89,7 +89,7 @@ func Cmd(c *cmd.Config) *xli.Command {
 		Flags: flg.Flags{
 			cfg.ConfigFlag(),
 			&flg.String{Name: "connection", Brief: "the connection to use, by name (`loft auth list`); LOFT_CONNECTION, or the one `loft auth switch` chose"},
-			&flg.String{Name: "url", Brief: "with --key, the operator's entry point for this command alone; LOFT_ADMIN_URL, or http://127.0.0.1:8081"},
+			&flg.String{Name: "url", Brief: "for this command alone: with --key the operator's entry point (LOFT_ADMIN_URL, or http://127.0.0.1:8081), or with a token in LOFT_TOKEN the app's address"},
 			&flg.String{Name: "key", Brief: "the operator's key, as env:NAME or file:PATH -- never the key -- for this command alone; LOFT_ADMIN_KEY"},
 			&flg.String{Name: "reason", Brief: "why this is done, in words: a download -- `tenant export`, `asset export` -- hands people's data out and is refused without one, and the access record keeps it; any other command that changes something has it on its lines of the trail"},
 		},

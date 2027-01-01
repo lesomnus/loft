@@ -3,8 +3,6 @@ package cmd_test
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -16,7 +14,6 @@ import (
 	"github.com/lesomnus/loft/cmd"
 	"github.com/lesomnus/loft/internal/ent/signinfailure"
 	"github.com/lesomnus/loft/server/clientaddr"
-	"github.com/lesomnus/loft/server/clilogin"
 	"github.com/lesomnus/loft/server/session"
 )
 
@@ -82,30 +79,6 @@ func TestAnAddressACallerWritesDoesNotMoveTheLimits(t *testing.T) {
 		x.Equal(session.MaxFailures+1, ra.count(), "a second person behind the proxy was refused for the first one's guesses")
 	})
 
-	t.Run("and a terminal's sign-ins are counted the same way", func(t *testing.T) {
-		x := require.New(t)
-
-		mux := http.NewServeMux()
-		w.s.Logins.Mount(mux)
-		h := clientaddr.Proxies{}.Handler(mux)
-		start := func(xff string) int {
-			key := make([]byte, 32)
-			_, _ = rand.Read(key)
-			body, _ := json.Marshal(map[string]string{"secret": base64.RawURLEncoding.EncodeToString(key), "client": "a test"})
-			r := httptest.NewRequest(http.MethodPost, "/cli/logins", bytes.NewReader(body))
-			r.Header.Set("Content-Type", "application/json")
-			r.Header.Set("X-Forwarded-For", xff)
-			r.RemoteAddr = "203.0.113.6:1234"
-			rec := httptest.NewRecorder()
-			h.ServeHTTP(rec, r)
-			return rec.Code
-		}
-
-		for i := range clilogin.PerAddress {
-			x.Equal(http.StatusCreated, start(fmt.Sprintf("198.51.100.%d", i)))
-		}
-		x.Equal(http.StatusTooManyRequests, start("198.51.100.250"), "a new address written started another sign-in")
-	})
 }
 
 // TestEveryRequestIsToldWhereItCameFrom: what `serve` puts in front of the

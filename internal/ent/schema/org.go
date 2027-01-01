@@ -122,54 +122,6 @@ func (Session) Annotations() []schema.Annotation {
 	}
 }
 
-type CliLogin struct {
-	ent.Schema
-}
-
-func (CliLogin) Fields() []ent.Field {
-	return []ent.Field{
-		field.Uuid("id").
-			Unique().
-			Immutable(),
-		field.Bytes("secret"),
-		field.String("code"),
-		field.String("client"),
-		field.String("origin"),
-		field.String("address"),
-		field.Uuid("holder").
-			Nillable().
-			Optional(),
-		field.Bytes("grant"),
-		field.String("state"),
-		field.Time("date_expired").
-			Optional(),
-		field.Time("date_updated"),
-		field.Time("date_erased").
-			Nillable().
-			Optional(),
-		field.Time("date_created").
-			Immutable().
-			Optional(),
-	}
-}
-
-func (CliLogin) Indexes() []ent.Index {
-	return []ent.Index{
-		index.Fields("code").
-			StorageKey("clilogin_code"),
-		index.Fields("secret").
-			StorageKey("clilogin_secret"),
-		index.Fields("address", "date_created").
-			StorageKey("clilogin_address"),
-	}
-}
-
-func (CliLogin) Annotations() []schema.Annotation {
-	return []schema.Annotation{
-		entsql.Annotation{Table: "clilogin"},
-	}
-}
-
 type SignInFailure struct {
 	ent.Schema
 }

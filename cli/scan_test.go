@@ -16,7 +16,7 @@ func TestAScanReadsALabelInTheWorkspace(t *testing.T) {
 	s := serve(t)
 	x := s.x
 
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	out := run(t, root(), "call", "loft.LabelService.Print", `{"count": 1}`)
 	var printed struct {
 		Labels []struct{ Id, Code string }

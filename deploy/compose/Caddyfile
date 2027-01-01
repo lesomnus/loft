@@ -1,7 +1,7 @@
-# In front of every `loft serve`, and of roster's page: a certificate for
-# LOFT_DOMAIN and ROSTER_DOMAIN from Let's Encrypt (Caddy's own CA for
-# `localhost` and `*.localhost`), and each request to the one it is for. Loft
-# and roster say their own security headers, so nothing here adds any.
+# In front of every `loft serve`, and of roster's two pages: a certificate for
+# LOFT_DOMAIN, ROSTER_DOMAIN and ACCOUNT_DOMAIN from Let's Encrypt (Caddy's own
+# CA for `localhost` and `*.localhost`), and each request to the one it is for.
+# Loft and roster say their own security headers, so nothing here adds any.
 #
 # Loft is called in plaintext, on the compose network: loft.yaml names no
 # `server.tls`. Named there, Loft's port speaks TLS alone, and `reverse_proxy`
@@ -36,4 +36,12 @@
 	reverse_proxy roster:8080 {
 		flush_interval -1
 	}
+}
+
+# roster's account app, where a person signs in from a terminal (`loft auth
+# login`, D98), at ACCOUNT_DOMAIN: on a host of its own, for the console's
+# reason, and which tenant's it is is read from the name, as there.
+{$ACCOUNT_SITE} {
+	encode zstd gzip
+	reverse_proxy roster:8090
 }

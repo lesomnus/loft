@@ -1914,7 +1914,7 @@ const (
 //
 // OperatorAuthService is who the key a call carries is (design 9.16): what
 // `loft auth whoami` asks on an operator's connection, and what `loft auth
-// login --operator` asks before it keeps one.
+// add --key` asks before it keeps one.
 type OperatorAuthServiceClient interface {
 	// Whoami is the operator `admin.keys` names for the key the call carries:
 	// their name, and the identifier the rows name them by. It reads nothing
@@ -1946,7 +1946,7 @@ func (c *operatorAuthServiceClient) Whoami(ctx context.Context, in *OperatorAuth
 //
 // OperatorAuthService is who the key a call carries is (design 9.16): what
 // `loft auth whoami` asks on an operator's connection, and what `loft auth
-// login --operator` asks before it keeps one.
+// add --key` asks before it keeps one.
 type OperatorAuthServiceServer interface {
 	// Whoami is the operator `admin.keys` names for the key the call carries:
 	// their name, and the identifier the rows name them by. It reads nothing

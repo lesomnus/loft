@@ -36,7 +36,7 @@ func tried(t *testing.T, k *xli.Command, args ...string) (string, error) {
 func TestASheetIsRegisteredFromATerminal(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	dir := t.TempDir()
 	count := func() int {
 		n, err := s.s.Ent.Asset.Query().Where(asset.DateErasedIsNil()).Count(t.Context())
@@ -77,7 +77,7 @@ func TestASheetIsRegisteredFromATerminal(t *testing.T) {
 	x.Contains(out, "2행 태그: 태그 NB-1는 이미 있는 자산의 것입니다")
 	x.Equal(before+2, count(), "nothing registered the second time")
 
-	s.signIn("kim", "kim-password")
+	s.signIn("kim")
 	_, err = tried(t, root(), "asset", "add-many", sheet)
 	x.ErrorContains(err, "PermissionDenied", "a member registers nothing")
 }

@@ -2,153 +2,294 @@ package cli
 
 import (
 	"context"
-	"crypto/rand"
-	"crypto/sha256"
-	"encoding/base64"
 	"errors"
 	"fmt"
-	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
-	"time"
 
+	"github.com/lesomnus/payday/pdcmd"
 	"github.com/lesomnus/payday/pdid"
+	"github.com/lesomnus/roster/authcmd"
 	"github.com/lesomnus/xli"
 	"github.com/lesomnus/xli/arg"
 	"github.com/lesomnus/xli/flg"
+	"google.golang.org/grpc/credentials"
 
 	app "github.com/lesomnus/loft"
-	"github.com/lesomnus/loft/server/clilogin"
 )
 
-// NewCmdAuth is `loft auth`: the connections this terminal keeps, a person's
-// or an operator's, and who each is (design 9.16, D75).
+// NewCmdAuth is `loft auth`: a person's signing in, out, and as whom, which
+// are roster's commands (`authcmd`, D98), and beside them the connections this
+// terminal keeps -- a person's, or an operator's (design 9.16, D75) -- of which
+// each person's has a sign-in of its own.
 func NewCmdAuth() *xli.Command {
-	return &xli.Command{
-		Name:  "auth",
-		Brief: "the connections this terminal keeps -- a person's, or an operator's -- and who each is",
-		Commands: xli.Commands{
-			newCmdAuthLogin(),
-			newCmdAuthLogout(),
-			newCmdAuthWhoami(),
-			newCmdAuthList(),
-			newCmdAuthSwitch(),
-		},
-		Handler: xli.RequireSubcommand(),
-	}
+	auth := authcmd.NewCmdAuth(authOf)
+	auth.Brief = "sign in and out, and the connections this terminal keeps -- a person's, or an operator's"
+	atUrl(auth.Commands.Get("login"))
+	auth.Commands = append(auth.Commands,
+		newCmdAuthAdd(),
+		newCmdAuthRemove(),
+		newCmdAuthWhoami(),
+		newCmdAuthList(),
+		newCmdAuthSwitch(),
+	)
+	auth.Handler = xli.RequireSubcommand()
+	return auth
 }
 
-// newCmdAuthLogin is `loft auth login`: a connection kept, and made the one
-// commands use. A person's is this terminal signed in by approving it in a
-// browser where they are signed in already (`server/clilogin`); an
-// operator's is the entry point and where their key is, which the entry
-// point is asked who it is before it is kept.
-func newCmdAuthLogin() *xli.Command {
+// tokenEnv is the variable a person's commands are sent with the token of, over
+// whatever sign-in is kept: a script's key (`LOFT_TOKEN`).
+const tokenEnv = "LOFT_TOKEN"
+
+// signingInto is the connection a `login` is of, which [authOf] finds once
+// roster's command has read its own flags, and [atUrl] keeps after.
+type signingInto struct {
+	cs *connections
+	chosen
+}
+
+type signingKey struct{}
+
+// unreached is what a command exits with that had no answer yet ([pdcmd.ExitCode]).
+const unreached = 7
+
+// atUrl puts where the app is on roster's `login`, and keeps the connection it
+// signed in: a sign-in is of one deployment, and which is what a terminal knows
+// that roster does not.
+func atUrl(login *xli.Command) {
+	login.Flags = append(login.Flags,
+		&flg.String{Name: "url", Brief: "the app's address, e.g. https://loft.example, which is kept as a connection named by its host and made the one in use; the connection in use when left out"},
+		&flg.String{Name: "ca", Brief: "a file of the CA the address's certificate is signed by, in PEM, for one the system does not know; kept with the connection"},
+	)
+	run := login.Handler
+	login.Handler = xli.Handle(func(ctx context.Context, self *xli.Command, next xli.Next) error {
+		into := &signingInto{}
+		err := run.Handle(context.WithValue(ctx, signingKey{}, into), self, next)
+		if into.Connection == nil {
+			return err
+		}
+		if err != nil {
+			// Exit 7 is a sign-in that is still to be approved, or one the
+			// server could not be asked about: both are kept, and gone on with
+			// here (`--wait`, `auth status`). Anything else signed nobody in,
+			// and leaves the connections as they were.
+			if pdcmd.ExitCode(err) != unreached || !into.holds() {
+				return err
+			}
+		}
+		into.cs.Connections[into.Name] = into.Connection
+		into.cs.Current = into.Name
+		return errors.Join(err, into.cs.save())
+	})
+}
+
+// authOf is the connection in use as roster's commands have it: where its
+// server is, and where its sign-in is kept.
+func authOf(ctx context.Context) (*authcmd.Auth, error) {
+	self := xli.From(ctx)
+	into, login := ctx.Value(signingKey{}).(*signingInto)
+	if login {
+		cs, c, err := signInto(ctx, flag(self, "url"), flag(self, "ca"))
+		if err != nil {
+			return nil, err
+		}
+		into.cs, into.chosen = cs, c
+		return c.auth()
+	}
+
+	_, c, err := chooseFor(ctx)
+	if errors.Is(err, errNoConnection) && os.Getenv(tokenEnv) == "" {
+		// Nobody is signed in anywhere, which `status` and `logout` say
+		// themselves.
+		return &authcmd.Auth{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if c.Kind == Operator {
+		return nil, fmt.Errorf("%s is a person's, and this is an operator's connection, which is its key: `loft auth whoami` says whose, and `loft auth remove` forgets it", called(self))
+	}
+	return c.auth()
+}
+
+// signInto is the connection a sign-in is made for: the one at `at`, kept or
+// new, or the one in use where no address is given.
+func signInto(ctx context.Context, at, ca string) (*connections, chosen, error) {
+	no := chosen{}
+	cs, err := loadConnections()
+	if err != nil {
+		return nil, no, err
+	}
+	c := no
+	if at = strings.TrimSuffix(strings.TrimSpace(at), "/"); at == "" {
+		c, err = cs.choose(choiceOf(ctx), os.Getenv)
+		switch {
+		case errors.Is(err, errNoConnection):
+			return nil, no, errors.New("which deployment: --url https://loft.example")
+		case err != nil:
+			return nil, no, err
+		case c.Kind == Operator:
+			return nil, no, errors.New("the connection in use is an operator's, which is its key: --url https://loft.example, or a person's by --connection")
+		case c.Name == "":
+			return nil, no, errors.New("--url goes with the command that signs in: `loft auth login --url https://loft.example`")
+		}
+	} else if c, err = cs.at(at, choiceOf(ctx).Name); err != nil {
+		return nil, no, err
+	}
+
+	// A copy: what is kept is as it was until the sign-in is made.
+	v := *c.Connection
+	c.Connection = &v
+	if ca != "" {
+		// Read from wherever a command is run.
+		if v.Ca, err = filepath.Abs(ca); err != nil {
+			return nil, no, fmt.Errorf("--ca: %w", err)
+		}
+	}
+	return cs, c, nil
+}
+
+// at is the person's connection to an address: the one called `named` where it
+// is given, or else one that is kept, or else a new one called by its host.
+func (cs *connections) at(u, named string) (chosen, error) {
+	if named == "" {
+		if c, ok := cs.Connections[cs.Current]; ok && c.Kind == Person && c.Url == u {
+			return chosen{Name: cs.Current, Connection: c}, nil
+		}
+		for _, name := range cs.names() {
+			if c := cs.Connections[name]; c.Kind == Person && c.Url == u {
+				return chosen{Name: name, Connection: c}, nil
+			}
+		}
+		named = hostOf(u)
+	}
+	if c, ok := cs.Connections[named]; ok {
+		if c.Kind != Person || c.Url != u {
+			return chosen{}, fmt.Errorf("%q is another connection, %s at %s: `loft auth add --url %s NAME`, and sign in with `loft --connection NAME auth login`", named, c.Kind, c.Url, u)
+		}
+		return chosen{Name: named, Connection: c}, nil
+	}
+	c := &Connection{Kind: Person, Url: u}
+	if err := c.valid(); err != nil {
+		return chosen{}, err
+	}
+	return chosen{Name: named, Connection: c}, nil
+}
+
+// who is what the app calls whoever a credential is, asked of the connection:
+// their name in the workspace the deployment serves.
+func (c *Connection) who(ctx context.Context, cred credentials.PerRPCCredentials) (string, error) {
+	conn, err := c.dialAs(cred)
+	if err != nil {
+		return "", err
+	}
+	me, err := app.NewPartyServiceClient(conn).Me(ctx, &app.PartyMeRequest{})
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%s, in @%s", me.GetHolder().GetAlias(), me.GetTenant().GetAlias()), nil
+}
+
+// newCmdAuthAdd is `loft auth add`: a connection kept by a name of its own, and
+// made the one commands use. A person's is where the app is, and is signed in
+// with `loft auth login`; an operator's is the entry point and where their key
+// is, which the entry point is asked who it is before it is kept.
+func newCmdAuthAdd() *xli.Command {
 	return &xli.Command{
-		Name:  "login",
-		Brief: "keep a connection: a person's, approved in a browser, or with --operator the entry point's and where its key is",
+		Name:  "add",
+		Brief: "keep a connection by a name: the app's, to sign in to, or with --key an operator's, to the entry point",
+		Args:  arg.Args{&arg.String{Name: "CONNECTION", Brief: "what it is called"}},
 		Flags: flg.Flags{
-			&flg.String{Name: "url", Brief: "the app's address, e.g. https://loft.example, or with --operator the entry point's; the connection in use's when left out, and for an operator's then http://127.0.0.1:8081"},
-			&flg.String{Name: "name", Brief: "what the connection is called; the address's host by default"},
-			&flg.String{Name: "ca", Brief: "a file of the CA the address's certificate is signed by, in PEM, for one the system does not know; kept with the connection"},
-			&flg.Switch{Name: "operator", Brief: "the operator's entry point, opened with --key"},
-			&flg.String{Name: "key", Brief: "with --operator, where the key is: env:NAME or file:PATH, never the key"},
-			&flg.Switch{Name: "no-browser", Brief: "print the address to open rather than opening it"},
-			&flg.Strings{Name: "allow", Brief: "a person's, only this method or pattern (/loft.ReservationService/*, /loft.*/Get), again for more; `read` is every method that only reads"},
+			&flg.String{Name: "url", Brief: "the app's address, e.g. https://loft.example, or with --key the entry point's; http://127.0.0.1:8081 for an operator's left out"},
+			&flg.String{Name: "key", Brief: "an operator's: where the key is, env:NAME or file:PATH, never the key"},
+			&flg.String{Name: "ca", Brief: "a file of the CA the address's certificate is signed by, in PEM, for one the system does not know"},
 		},
 		Handler: xli.OnRun(func(ctx context.Context, self *xli.Command, next xli.Next) error {
+			name, _ := arg.Get[string](self, "CONNECTION")
+			if name = strings.TrimSpace(name); name == "" {
+				return errors.New("CONNECTION: what it is called")
+			}
+			c := &Connection{Kind: Person, Url: strings.TrimSuffix(strings.TrimSpace(flag(self, "url")), "/"), Key: flag(self, "key")}
+			if c.Key != "" {
+				c.Kind = Operator
+				if c.Url == "" {
+					c.Url = defaultEntryPoint
+				}
+			}
+			if c.Url == "" {
+				return errors.New("which deployment: --url https://loft.example")
+			}
+			if err := c.valid(); err != nil {
+				return err
+			}
+			if ca := flag(self, "ca"); ca != "" {
+				// Kept, and read from wherever a command is run.
+				v, err := filepath.Abs(ca)
+				if err != nil {
+					return fmt.Errorf("--ca: %w", err)
+				}
+				c.Ca = v
+			}
 			cs, err := loadConnections()
 			if err != nil {
 				return err
 			}
-			operator, _ := flg.Find[bool](self, "operator")
-			base := strings.TrimSuffix(strings.TrimSpace(flag(self, "url")), "/")
-			name := flag(self, "name")
-			ca := flag(self, "ca")
-			if ca != "" {
-				// Kept, and read from wherever a command is run.
-				if ca, err = filepath.Abs(ca); err != nil {
-					return fmt.Errorf("--ca: %w", err)
-				}
+			// The name is where its sign-in is kept too, so another deployment
+			// is another connection.
+			if was, ok := cs.Connections[name]; ok && (was.Kind != c.Kind || was.Url != c.Url) {
+				return fmt.Errorf("%q is a connection already, %s at %s: another name, or `loft auth remove %s` first", name, was.Kind, was.Url, name)
 			}
-			if base == "" {
-				// Signing in again: the connection in use, where it is and
-				// by its name, when it is of the kind asked for.
-				if c, err := cs.choose(choiceOf(ctx), os.Getenv); err == nil && c.Name != "" && (c.Kind == Operator) == operator {
-					base = c.Url
-					if name == "" {
-						name = c.Name
-					}
-					if ca == "" {
-						ca = c.Ca
-					}
-				}
-			}
-			if operator && base == "" {
-				base = defaultEntryPoint
-			}
-			if base == "" {
-				return errors.New("which deployment: --url https://loft.example")
-			}
-			if _, err := url.Parse(base); err != nil {
-				return fmt.Errorf("--url: %w", err)
-			}
-			if name == "" {
-				name = hostOf(base)
-			}
-			kind := Person
-			if operator {
-				kind = Operator
-			}
-			if was, ok := cs.Connections[name]; ok && was.Kind != kind {
-				return fmt.Errorf("%q is a connection of another kind (%s): --name another", name, was.Kind)
-			}
-
-			var c *Connection
-			if operator {
-				if allow, _ := flg.Find[[]string](self, "allow"); len(allow) > 0 {
-					return errors.New("--allow narrows a person's session; an operator's key holds the entry point's table")
-				}
-				ref := flag(self, "key")
-				if ref == "" {
-					return errors.New("--key: where the operator's key is, env:NAME or file:PATH")
-				}
-				if !isKeyRef(ref) {
-					return fmt.Errorf("--key: %w", errLiteralKey)
-				}
-				c = &Connection{Kind: Operator, Url: base, Ca: ca, Key: ref}
+			if c.Kind == Operator {
 				who, err := whoOperator(ctx, c)
 				if err != nil {
 					return err
 				}
-				self.Printf("signed in as %s, an operator, at %s\n", who.GetName(), base)
-			} else {
-				if flag(self, "key") != "" {
-					return errors.New("--key opens the operator's entry point: with --operator")
-				}
-				quiet, _ := flg.Find[bool](self, "no-browser")
-				allow, _ := flg.Find[[]string](self, "allow")
-				c, err = approve(ctx, self, base, ca, !quiet, expand(allow))
-				if err != nil {
-					return err
-				}
+				self.Printf("%s, an operator, at %s\n", who.GetName(), c.Url)
 			}
 			cs.Connections[name] = c
 			cs.Current = name
 			if err := cs.save(); err != nil {
 				return err
 			}
-			if c.Kind == Person {
-				var me sessionSaid
-				if _, err := c.do(ctx, http.MethodGet, "/session", nil, &me); err == nil {
-					self.Printf("signed in as %s, in @%s\n", me.Login, me.Workspace.Alias)
-				} else {
-					self.Printf("signed in\n")
-				}
+			self.Printf("using %s, %s at %s\n", name, c.Kind, c.Url)
+			return next(ctx)
+		}),
+	}
+}
+
+// newCmdAuthRemove is `loft auth remove`: a connection forgotten. A person's
+// is signed out first, which ends the sign-in where it was made; an operator's
+// key is `admin.keys`'s, and nothing here ends it.
+func newCmdAuthRemove() *xli.Command {
+	return &xli.Command{
+		Name:  "remove",
+		Brief: "forget a connection; a person's is signed out first (`loft auth logout`)",
+		Args:  arg.Args{&arg.String{Name: "CONNECTION", Brief: "by name (`loft auth list`)"}},
+		Handler: xli.OnRun(func(ctx context.Context, self *xli.Command, next xli.Next) error {
+			named, _ := arg.Get[string](self, "CONNECTION")
+			cs, err := loadConnections()
+			if err != nil {
+				return err
 			}
+			c, ok := cs.Connections[named]
+			if !ok {
+				return fmt.Errorf("no connection %q (`loft auth list`)", named)
+			}
+			if c.Kind == Person && (chosen{Name: named, Connection: c}).holds() {
+				return fmt.Errorf("%q is signed in: `loft --connection %s auth logout` first", named, named)
+			}
+			if c.Kind == Person {
+				(chosen{Name: named, Connection: c}).forget()
+			}
+			delete(cs.Connections, named)
+			if cs.Current == named {
+				cs.Current = ""
+			}
+			if err := cs.save(); err != nil {
+				return err
+			}
+			self.Printf("forgot %s\n", named)
 			return next(ctx)
 		}),
 	}
@@ -157,165 +298,36 @@ func newCmdAuthLogin() *xli.Command {
 // whoOperator is who the entry point says the key of `c` is, refused when it
 // is nobody's.
 func whoOperator(ctx context.Context, c *Connection) (*app.OperatorAuthWhoamiResponse, error) {
-	conn, err := c.dial()
+	conn, err := (chosen{Connection: c}).dial()
 	if err != nil {
 		return nil, err
 	}
 	return app.NewOperatorAuthServiceClient(conn).Whoami(ctx, &app.OperatorAuthWhoamiRequest{})
 }
 
-// approve is a person's session, made up here and approved in a browser:
-// the terminal sends only the key's hash, and is the session once somebody
-// signed in at the app approves it (D33).
-func approve(ctx context.Context, self *xli.Command, base, ca string, browser bool, allow []string) (*Connection, error) {
-	raw := make([]byte, 32)
-	if _, err := rand.Read(raw); err != nil {
-		return nil, err
-	}
-	key := base64.RawURLEncoding.EncodeToString(raw)
-	sum := sha256.Sum256([]byte(key))
-	secret := base64.RawURLEncoding.EncodeToString(sum[:])
-
-	host, _ := os.Hostname()
-	c := &Connection{Kind: Person, Url: base, Ca: ca}
-	var started clilogin.Started
-	if _, err := c.do(ctx, http.MethodPost, "/cli/logins", map[string]any{
-		"secret": secret,
-		"client": fmt.Sprintf("loft CLI on %s (%s/%s)", host, runtime.GOOS, runtime.GOARCH),
-		"allow":  allow,
-	}, &started); err != nil {
-		return nil, err
-	}
-	if len(allow) > 0 {
-		self.Printf("Asking to be allowed only:\n  %s\n\n", strings.Join(allow, "\n  "))
-	}
-	self.Printf("Open this address signed in, and approve it if it shows %s:\n\n  %s\n\n", started.Code, started.Approve)
-	if browser {
-		openBrowser(started.Approve)
-	}
-
-	every := time.Duration(max(started.Interval, 1)) * time.Second
-	for {
-		select {
-		case <-ctx.Done():
-			return nil, ctx.Err()
-		case <-time.After(every):
-		}
-		var got struct {
-			State string `json:"state"`
-		}
-		if _, err := c.do(ctx, http.MethodPost, "/cli/logins/"+started.Id+"/poll", map[string]string{"secret": secret}, &got); err != nil {
-			return nil, err
-		}
-		switch got.State {
-		case "pending":
-			continue
-		case "approved":
-			c.Cookie, c.Key = started.Cookie, key
-			return c, nil
-		case "denied":
-			return nil, errors.New("turned away in the browser")
-		default:
-			return nil, errors.New("nobody approved it in time; `loft auth login` again")
-		}
-	}
-}
-
-// newCmdAuthLogout is `loft auth logout`: a connection forgotten -- a
-// person's session ended where it lives first. An operator's key is
-// `admin.keys`'s, and nothing here ends it.
-func newCmdAuthLogout() *xli.Command {
-	return &xli.Command{
-		Name:  "logout",
-		Brief: "forget a connection, ending a person's session at the app first",
-		Args:  arg.Args{&arg.String{Name: "CONNECTION", Brief: "by name; the one in use by default", Optional: true}},
-		Handler: xli.OnRun(func(ctx context.Context, self *xli.Command, next xli.Next) error {
-			named, _ := arg.Get[string](self, "CONNECTION")
-			cs, err := loadConnections()
-			if err != nil {
-				return err
-			}
-			c := chosen{Name: named, Connection: cs.Connections[named]}
-			if named == "" {
-				if c, err = cs.choose(choiceOf(ctx), os.Getenv); err != nil {
-					return err
-				}
-				if c.Name == "" {
-					return errors.New("nothing to forget: this connection is the command line's, or the environment's")
-				}
-			} else if c.Connection == nil {
-				return fmt.Errorf("no connection %q (`loft auth list`)", named)
-			}
-			if c.signedIn() {
-				if _, err := c.do(ctx, http.MethodDelete, "/session", nil, nil); err != nil {
-					self.Printf("the deployment did not answer (%v); forgotten here anyway\n", err)
-				}
-			}
-			delete(cs.Connections, c.Name)
-			if cs.Current == c.Name {
-				cs.Current = ""
-			}
-			if err := cs.save(); err != nil {
-				return err
-			}
-			self.Printf("signed out of %s\n", c.Name)
-			return next(ctx)
-		}),
-	}
-}
-
-// newCmdAuthWhoami is `loft auth whoami`: who the connection in use is -- a
-// member of the workspace the deployment serves, or the operator the entry
-// point says its key is.
+// newCmdAuthWhoami is `loft auth whoami`: the operator the entry point says the
+// key of the connection in use is. Who a person is, `loft auth status` says.
 func newCmdAuthWhoami() *xli.Command {
 	return &xli.Command{
 		Name:  "whoami",
-		Brief: "who the connection in use is: a member of the deployment's workspace, or the operator its key is",
+		Brief: "the operator the key of the connection in use is; a person's is `loft auth status`",
 		Handler: xli.OnRun(func(ctx context.Context, self *xli.Command, next xli.Next) error {
-			return whoami(ctx, self)
+			_, c, err := chooseFor(ctx)
+			if err != nil {
+				return err
+			}
+			if c.Kind != Operator {
+				return errors.New("this is a person's connection: `loft auth status` says who is signed in")
+			}
+			who, err := whoOperator(ctx, c.Connection)
+			if err != nil {
+				return err
+			}
+			id, _ := pdid.From(who.GetId())
+			self.Printf("%s, an operator (%s), at %s\n", who.GetName(), id, c.Url)
+			return next(ctx)
 		}),
 	}
-}
-
-func whoami(ctx context.Context, self *xli.Command) error {
-	_, c, err := chooseFor(ctx)
-	if err != nil {
-		return err
-	}
-	if c.Kind == Operator {
-		who, err := whoOperator(ctx, c.Connection)
-		if err != nil {
-			return err
-		}
-		id, _ := pdid.From(who.GetId())
-		self.Printf("%s, an operator (%s), at %s\n", who.GetName(), id, c.Url)
-		return nil
-	}
-	if !c.signedIn() {
-		return errNoLogin
-	}
-	var me sessionSaid
-	if _, err := c.do(ctx, http.MethodGet, "/session", nil, &me); err != nil {
-		return err
-	}
-	self.Printf("%s (%s) at %s, in @%s\t%s\n", me.Login, me.Name, c.Url, me.Workspace.Alias, me.Workspace.Name)
-	if len(me.Allow) > 0 {
-		self.Printf("  allowed only: %s\n", strings.Join(me.Allow, ", "))
-	}
-	return nil
-}
-
-// sessionSaid is what `GET /session` says of a person's session: who they
-// are, and the workspace (`session.Answer`).
-type sessionSaid struct {
-	Id        string   `json:"id"`
-	Login     string   `json:"login"`
-	Name      string   `json:"name"`
-	Allow     []string `json:"allow"`
-	Workspace struct {
-		Alias string `json:"alias"`
-		Name  string `json:"name"`
-	} `json:"workspace"`
 }
 
 // newCmdAuthList is `loft auth list`: the connections the file keeps, the
@@ -338,7 +350,7 @@ func newCmdAuthList() *xli.Command {
 				self.Printf("%s %s\t%s\t%s\n", mark, name, c.Kind, c.Url)
 			}
 			if len(cs.Connections) == 0 {
-				self.Printf("none: `loft auth login`\n")
+				self.Printf("none: `loft auth login --url https://loft.example`\n")
 			}
 			return next(ctx)
 		}),

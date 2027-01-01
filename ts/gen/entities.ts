@@ -72,13 +72,6 @@ export const Bookable = {
 	domain: 25,
 } as const satisfies EntityDesc
 
-/** loft.CliLogin, as the store holds it. */
-export const CliLogin = {
-	...orm.CliLogin,
-	domain: 42,
-	secrets: ['secret'],
-} as const satisfies EntityDesc
-
 /** loft.CountFinding, as the store holds it. */
 export const CountFinding = {
 	...orm.CountFinding,
@@ -294,5 +287,5 @@ export const WorkOrder = {
 } as const satisfies EntityDesc
 
 /** Every entity of this app, which is what a store is opened over. */
-export const entities = [Access, AccessReview, Allocation, Archived, Asset, AssetType, Attachment, Audit, Bookable, CliLogin, CountFinding, Custody, CustodyLine, Entitlement, Event, Fact, Holder, InventoryCount, ItemModel, Label, LegalHold, LevyanNotice, Link, Notification, Outbox, Owed, Party, Placement, Purchase, PurchaseLine, Reservation, ReservationItem, RowSeal, SearchStale, Session, SignInFailure, Stewardship, Stock, StockMovement, StoreMark, TagCounter, Tenant, TenantContract, TreeLock, WorkOrder] as const
+export const entities = [Access, AccessReview, Allocation, Archived, Asset, AssetType, Attachment, Audit, Bookable, CountFinding, Custody, CustodyLine, Entitlement, Event, Fact, Holder, InventoryCount, ItemModel, Label, LegalHold, LevyanNotice, Link, Notification, Outbox, Owed, Party, Placement, Purchase, PurchaseLine, Reservation, ReservationItem, RowSeal, SearchStale, Session, SignInFailure, Stewardship, Stock, StockMovement, StoreMark, TagCounter, Tenant, TenantContract, TreeLock, WorkOrder] as const
 

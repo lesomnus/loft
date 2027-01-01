@@ -6,6 +6,6 @@ package loft
 // schema it was generated against. `pd doctor`, in an app that links this
 // package, reads them to say whether it fits the payday that app links.
 const (
-	paydayGenerated = "v0.2.2-0.20261231132437-e9a8ad19a59b"
+	paydayGenerated = "v0.3.0"
 	paydaySchema    = 1
 )

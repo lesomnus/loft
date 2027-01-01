@@ -35,3 +35,6 @@ releases:
       - /roster.BindingService/Add
     serves:
       - /loft.*/*
+  # Whose a key sent from a terminal is (`loft auth login`, a script's key).
+  - allow:
+      - /payday.TokenService/Introspect

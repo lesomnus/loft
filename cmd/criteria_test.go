@@ -2,14 +2,10 @@ package cmd_test
 
 import (
 	"context"
-	"crypto/rand"
-	"crypto/sha256"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
-	"net/http"
 	"regexp"
 	"slices"
 	"sort"
@@ -31,10 +27,8 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	app "github.com/lesomnus/loft"
-	"github.com/lesomnus/loft/cli"
 	"github.com/lesomnus/loft/cmd"
 	"github.com/lesomnus/loft/internal/ent/migrate"
-	"github.com/lesomnus/loft/server/clilogin"
 	"github.com/lesomnus/loft/server/policy"
 )
 
@@ -214,9 +208,8 @@ func secretsIn(tables []*schema.Table, known map[string]string) []string {
 func TestNoPasswordIsKeptHere(t *testing.T) {
 	x := require.New(t)
 	known := map[string]string{
-		"session.secret":      "an HMAC, under a key the database does not hold, of the digest of a session key this deployment made for a browser, or a terminal made and sent the digest of",
+		"session.secret":      "an HMAC, under a key the database does not hold, of the digest of a session key this deployment made for a browser",
 		"session.held":        "the ID token an issuer handed over, given back to it at signing out",
-		"clilogin.secret":     "the session key a terminal made up and sent the digest of, kept as a session's is",
 		"archived.digest":     "the checksum of a chunk of the trail's archive",
 		"audit.digest":        "a keyed digest of the row a write left, which says whether a live row is still that row (payday#102)",
 		"audit.digest_fields": "the numbers of the fields that digest covers",
@@ -244,8 +237,8 @@ func TestNoPasswordIsKeptHere(t *testing.T) {
 // TestNoOtherDoorTakesAPassword is the rest of `auth.sso_only` (D28): beside
 // `POST /session`, which TestAPasswordIsNoWayInWhereTheIssuerIsTheOnlyOne
 // refuses, nothing here signs anybody in on a password -- not a header on a
-// call, not a terminal, which is a session only once somebody signed in at the
-// page approves it -- and the requests that carry a password set one: for a
+// call; a terminal signs in at roster and comes with what it was given there
+// (`auth.terminal`) -- and the requests that carry a password set one: for a
 // session that is there already, or at the operator's entry point, which
 // this server does not serve, for an operator's key.
 func TestNoOtherDoorTakesAPassword(t *testing.T) {
@@ -264,39 +257,6 @@ func TestNoOtherDoorTakesAPassword(t *testing.T) {
 		md := metadata.AppendToOutgoingContext(ctx, "authorization", h)
 		_, err := app.NewPartyServiceClient(w.conn).Me(md, &app.PartyMeRequest{})
 		x.Equal(codes.Unauthenticated, status.Code(err), "a password in a header: %s", h)
-	}
-
-	// A terminal asks with a key it made up -- a password beside it is
-	// nothing -- and its key is no session until the page approves it.
-	raw := make([]byte, 32)
-	_, err = rand.Read(raw)
-	x.NoError(err)
-	key := base64.RawURLEncoding.EncodeToString(raw)
-	sum := sha256.Sum256([]byte(key))
-	secret := base64.RawURLEncoding.EncodeToString(sum[:])
-	post := func(path, body string) (int, string) {
-		res, err := w.browser().Post(w.app.URL+path, "application/json", strings.NewReader(body))
-		x.NoError(err)
-		defer res.Body.Close()
-		b, _ := io.ReadAll(res.Body)
-		return res.StatusCode, string(b)
-	}
-	n, body := post("/cli/logins", `{"secret":"`+secret+`","client":"loft-cli","login":"park","password":"correct horse"}`)
-	x.Equal(http.StatusCreated, n, body)
-	var started clilogin.Started
-	x.NoError(json.Unmarshal([]byte(body), &started))
-	n, _ = post("/cli/logins/approve", `{"code":"`+started.Code+`","login":"park","password":"correct horse"}`)
-	x.Equal(http.StatusUnauthorized, n, "approved by a password rather than a page's session")
-	n, body = post("/cli/logins/"+started.Id+"/poll", `{"secret":"`+secret+`"}`)
-	x.Equal(http.StatusOK, n)
-	x.JSONEq(`{"state":"pending"}`, body)
-	as := metadata.AppendToOutgoingContext(ctx, "cookie", started.Cookie+"="+key)
-	_, err = app.NewPartyServiceClient(w.conn).Me(as, &app.PartyMeRequest{})
-	x.Equal(codes.Unauthenticated, status.Code(err), "a terminal nobody approved")
-	login := cli.NewCmdAuth().Commands.Get("login")
-	x.NotNil(login)
-	for _, f := range login.Flags {
-		x.NotContains(strings.ToLower(f.Info().Name), "pass", "`loft auth login` takes a password")
 	}
 
 	// What carries a password, of every call this app serves: none -- who

@@ -208,7 +208,7 @@ func TestNothingBeyondTheWallMayBeGiven(t *testing.T) {
 		return true
 	})
 	sort.Strings(global)
-	// Sessions, terminal sign-ins, sign-in failures, the search index's
+	// Sessions, sign-in failures, the search index's
 	// queue, what levyan is to be told, and payday's outbox and archive
 	// manifest: if this
 	// is shorter, the registry was read before the schema was linked, and the

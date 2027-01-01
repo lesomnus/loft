@@ -65,27 +65,6 @@ func (e *Session) Proto() *loft.Session {
 	x.SetDateCreated(timestamppb.New(e.DateCreated))
 	return x
 }
-func (e *CliLogin) Proto() *loft.CliLogin {
-	x := &loft.CliLogin{}
-	x.SetId(e.Id[:])
-	x.SetSecret(e.Secret)
-	x.SetCode(e.Code)
-	x.SetClient(e.Client)
-	x.SetOrigin(e.Origin)
-	x.SetAddress(e.Address)
-	if e.Holder != nil {
-		x.SetHolder(e.Holder[:])
-	}
-	x.SetGrant(e.Grant)
-	x.SetState(e.State)
-	x.SetDateExpired(timestamppb.New(e.DateExpired))
-	x.SetDateUpdated(timestamppb.New(e.DateUpdated))
-	if e.DateErased != nil {
-		x.SetDateErased(timestamppb.New(*e.DateErased))
-	}
-	x.SetDateCreated(timestamppb.New(e.DateCreated))
-	return x
-}
 func (e *SignInFailure) Proto() *loft.SignInFailure {
 	x := &loft.SignInFailure{}
 	x.SetId(e.Id[:])

@@ -6,8 +6,8 @@
 
 | 항목 | 결과 | 어디서 지키나 |
 | --- | --- | --- |
-| `auth.Plain`을 아무도 닿는 곳에 두지 않는다 | 문제없음 | 공개 서버는 세션 쿠키로 읽습니다(`cmd.Build`가 `Server.Auth`를 채움). Plain은 내장 roster를 프로세스 안에서(bufconn) 부를 때만 씁니다(`internal/identity`) |
-| 벽 밖(`global: {}`)의 엔티티 목록을 읽는다 | 7개, 모두 RPC로 열려 있지 않음 | Session, CliLogin, SignInFailure, SearchStale(payday의 검색 큐), Outbox, Archived, StoreMark(payday가 이 DB를 어느 판으로 옮겼는지 적은 한 행)(Consent는 roster의 동의 원장으로 가며 지웠고, 약관 동의는 D84가, 주소 보류 AliasHold는 D86이 걷어냈습니다). 어느 역할에도 이들의 RPC를 줄 수 없고(`policy.Grantable`), 처음 역할에 넣으면 `TestNothingBeyondTheWallMayBeGiven` 이 실패합니다 |
+| `auth.Plain`을 아무도 닿는 곳에 두지 않는다 | 문제없음 | 공개 서버는 세션 쿠키로, 없으면 roster의 `relying.Api`가 bearer(roster의 키, 발급자의 액세스 토큰)로 읽습니다(`cmd.Build`가 `Server.Auth`를 채움. [터미널의 자격증명](dev/security.md#터미널의-자격증명)). Plain은 내장 roster를 프로세스 안에서(bufconn) 부를 때만 씁니다(`internal/identity`) |
+| 벽 밖(`global: {}`)의 엔티티 목록을 읽는다 | 6개, 모두 RPC로 열려 있지 않음 | Session, SignInFailure, SearchStale(payday의 검색 큐), Outbox, Archived, StoreMark(payday가 이 DB를 어느 판으로 옮겼는지 적은 한 행)(Consent는 roster의 동의 원장으로 가며 지웠고, 약관 동의는 D84가, 주소 보류 AliasHold는 D86이, 터미널 로그인 CliLogin은 D98이 걷어냈습니다). 어느 역할에도 이들의 RPC를 줄 수 없고(`policy.Grantable`), 처음 역할에 넣으면 `TestNothingBeyondTheWallMayBeGiven` 이 실패합니다 |
 | 서빙하는 서버는 벽이 있는 것이고, 벽 없는 것은 서빙하지 않는다 | 문제없음 | `app.RegisterServer(g, s.Walled)`(`cmd/serve.go`) |
 | `gate.Interceptor`가 `auth.Interceptor` 뒤에 있다 | 문제없음 | `Server.Grpc`의 순서: auth → 호출 제한 → gate → watch → 닫힌 워크스페이스 |
 | 정책이 gate에, 그리고 `ResourceService`를 서빙한다면 그 Guard에도 간다 | 문제없음 | `gate.Interceptor(s.Policy)`. 행을 보내는 `ResourceService`는 서빙하지 않아 Guard가 갈 곳이 없고, 엔티티의 Watch는 RPC라 gate를 지납니다. 서빙되는 스택이 표대로인지는 `TestEveryMethodIsAsTheTableSaysForEveryRole`이 봅니다 |
@@ -27,7 +27,7 @@
 | 운영자마다 키가 따로 있다 | 문제없음 | `admin.keys`, 32자 이상(`admin.MinKey`) |
 | 공개 바이너리에 운영자 코드가 없다 | 문제없음 | `TestThePublicBinaryLinksNoOperatorCode`(새로)가 `go list -deps`로 확인합니다 |
 | 보안 헤더와 CSP | 문제없음 | 아래 "보안 헤더와 CSP" 참고 |
-| 로그인과 터미널 로그인 제한 | 문제없음 | 아래 "로그인 제한" 참고 |
+| 로그인 제한 | 문제없음 | 아래 "로그인 제한" 참고 |
 | 검색 클러스터(OpenSearch)에 가는 것 | 문제없음 | 아래 "검색 색인" 참고 |
 
 - **운영자 진입점.**
@@ -38,7 +38,7 @@
   - 인그레스를 거친 응답에 붙는지는 `scripts/cluster.sh`가 봅니다.
   - CSP를 enforce로 바꾸는 것은 운영에서 들어오는 보고를 본 뒤입니다(loft#35).
 - **로그인 제한.**
-  - 같은 주소에서 같은 아이디로 15분에 10번, 한 주소에서 터미널 로그인은 10분에 20번까지입니다. DB에서 세므로 서버가 여러 대여도 한 번에 셉니다(`cmd/limits_test.go`).
+  - 같은 주소에서 같은 아이디로 15분에 10번까지입니다. DB에서 세므로 서버가 여러 대여도 한 번에 셉니다(`cmd/limits_test.go`).
   - 계정 잠금은 roster가 합니다.
   - 이 제한은 `app.trusted_proxies`가 맞아야 맞게 셉니다(`deploy/k8s/README.md`).
 
@@ -53,7 +53,7 @@
 1. **로그인 CSRF.** `POST /session`이 Content-Type을 보지 않았습니다.
    - 위험: 다른 사이트의 폼이 `text/plain`으로 JSON 본문을 보내면, 방문자의 브라우저가 공격자가 고른 계정으로 로그인됩니다. 그 사람이 이어서 넣는 것은 공격자의 것이 됩니다.
    - 고침: 이제 JSON만 받습니다(415). 다른 사이트는 이 서버의 허락(CORS) 없이 JSON을 보낼 수 없습니다(`TestASignInAFormOfAnotherSiteCouldPostIsRefused`).
-   - 다른 쓰기는 이미 막혀 있었습니다. 쿠키로 인증하는 쓰기는 쿠키가 `SameSite=Lax`라 다른 사이트의 POST에 실리지 않고, `/cli`는 원래 JSON만 받았습니다.
+   - 다른 쓰기는 이미 막혀 있었습니다. 쿠키로 인증하는 쓰기는 쿠키가 `SameSite=Lax`라 다른 사이트의 POST에 실리지 않습니다.
 2. **공개 주소가 없는 배포.** 여러 프로세스로 도는데 `app.public_url`이 없으면 `http://localhost:8080`으로 동작했습니다. 세션 쿠키에 Secure가 빠지고, 링크와 라벨도 아무도 열지 않는 주소를 가리켰습니다. 이제 서버가 시작하지 않습니다(`TestADeploymentIsToldWhereItIs`).
 3. **의존성 취약점** (govulncheck, 이 코드가 실제로 부르는 것): 19개에서 0개로 줄었습니다.
    - Go 1.27.2: 표준 라이브러리 12개. HTTP/2 서버 크래시와 메모리 고갈, 요청 해석 어긋남, Range 헤더, MIME, TLS, html/template입니다. `go.mod`의 `toolchain`과 `Dockerfile`이 같은 릴리스를 가리킵니다.
@@ -75,7 +75,7 @@
   - 보여 줄 형식만 inline이고, SVG는 내려받기입니다.
 - **세션 쿠키.** `__Host-` 접두사, Secure(https일 때), HttpOnly, `SameSite=Lax`입니다.
 - **CORS.** `server.http.origins`가 비어 있어서 다른 출처의 페이지는 API를 부를 수 없습니다.
-- **요청 크기.** gRPC는 32 MiB, 로그인·계정·터미널 로그인 JSON은 4 KiB까지입니다.
+- **요청 크기.** gRPC는 32 MiB, 로그인 JSON은 4 KiB까지입니다.
 - **로그.** 비밀값을 남기는 곳이 없습니다. CSP 보고는 쿼리 없이, 분당 30줄까지 남깁니다.
 - **TypeScript 의존성.** `npm audit` 결과 0개입니다(개발 의존성 포함).
 

@@ -325,7 +325,7 @@ StockMovement(id, tenant, stock, delta, reason, ref_id?, date_occurred)
     - **이벤트**: 새 past 종류·메시지·필드는 없다. 삭제는 이미 `asset.void`이고 알림은 `Notification` 행이다.
 - **예약의 이력**(2026-10-26, D45). 예약 창이 그 예약에 일어난 일을 최근 것부터 보여 준다. 예약에 일어난 일은 Event로 남았지만 `EventService`로만 읽혔다.
   - 아래는 모두 구현한 에이전트가 정했다.
-  - **읽는 RPC**는 `ReservationService.Timeline`이다. `AssetService.Timeline`처럼 도메인이 Event를 읽어 문장으로 말하고, 항목도 같은 `TimelineEntry`다(`kind`는 늘 `event`). `EventService.List`는 문장을 말하지 않고 원인도 읽지 않으며, `Recent`는 워크스페이스 전체의 피드라서 쓰지 않았다. 터미널에서는 `loft reservation timeline`이고, `loft auth login --allow read`에 들어간다.
+  - **읽는 RPC**는 `ReservationService.Timeline`이다. `AssetService.Timeline`처럼 도메인이 Event를 읽어 문장으로 말하고, 항목도 같은 `TimelineEntry`다(`kind`는 늘 `event`). `EventService.List`는 문장을 말하지 않고 원인도 읽지 않으며, `Recent`는 워크스페이스 전체의 피드라서 쓰지 않았다. 터미널에서는 `loft reservation timeline`이다.
   - **무엇이 들어가나**: 예약이 주 대상인 Event 전부(예약, 확정, 승인, 거절, 취소, 체크인, 완료, 만료, 노쇼, 그리고 D39의 잡힘·대기·확보·빠짐)와, 그 예약을 이행한 지급·대여(`Custody.reservation_id`)의 Event(수령인 `custody.issue`, 인수 확인, 기한 연장, 반납)다. 예약과 지급은 다른 엔터티이지만(위) 수령과 반납이 예약을 이용 중과 완료로 옮기므로 예약의 이력이다. 그것을 찾으려고 `Custody`에 `reservation_id` 인덱스(`custody_reservation`)를 더했다. 예약과 지급이 자산마다 남긴 자식 Event는 그 자산의 이력이라 넣지 않는다.
   - **말하는 법**: 문장은 `say.go`의 것이고, 시각은 워크스페이스의 시간대, 사람은 지금 불리는 이름이며 같은 이름이 또 있으면 목록처럼 가른다(8.2절, D80). 문장 속 사람과 행위자의 이름은 그 호출의 접속기록에 남고(`access.Saw`), 사유는 payday의 past가 읽으면서 남긴다.
   - **원인 아래에**: 여러 대상에 걸친 작업이 그 예약에 한 일(키트 구성 변경이 잡게 한 구성품 등)은 그 작업의 Event를 `cause_id`로, 그 문장을 `cause`로 말한다. 예약 창은 한 작업이 남긴 항목을 그 작업의 문장 아래에 묶는다. 작업과 같은 말을 하는 항목은 `cause`를 비우고 따로 보인다. `TimelineEntry.cause_id`는 자산의 이력에도 채운다.
@@ -527,7 +527,7 @@ levyan은 워크스페이스마다 무엇을 할 수 있는지를 Grant로 준�
 - **막지 않는 것**: 읽기, 내보내기와 다운로드, 지급·반납, 예약, 이동, 상태·속성 바꾸기(늘어나지 않는 것), 처분·분실·삭제(줄이는 것), 재고 입고와 재고로 받는 구매, 이력을 줄이거나 그대로 두는 것과 늘지 않는 설정, 개인정보 삭제, 닫기와 복구(운영자의 것, D83), 그리고 결제에 관한 모든 것. 새 구성원(`loft.members`)은 roster가 넣고, 그 사람의 처음 로그인은 막지 않는다(D85). 로그인 발급(`PartyService.Invite`)과 초대(`InvitationService.Add`·`Accept`)의 줄은 그 문과 함께 D87이 걷어냈다. 유예 중에 줄인 기간을 다시 늘리는 것은 적용 중인 기간을 늘리지 않으므로 막지 않는다.
 - **어디서 막는가**: 메서드 키는 작업이 시작될 때, 곧 `Tx.begin`이 그 작업의 Event를 시작한 직후에 막는다. gRPC가 그 호출의 메서드를 아는 모든 문이 여기로 온다. RPC, Connect로 부르는 화면(HTTP), `loft asset move`와 `loft asset add-many` 같은 터미널, 비서의 `apply`다. 같은 작업 ID로 다시 온 호출은 그 전에 처음 결과로 답하므로, 제한되기 전에 한 작업은 그대로 답한다. 첨부는 그보다 먼저, 파일을 보관하기 전에 막는다. 트랜잭션이 거둬도 파일은 남기 때문이다. 경우 키는 도메인 레이어가 늘어나는 것을 보는 곳에서 막는다(구현에서 정한 것).
 - **거절**은 `FailedPrecondition`이다. 화면이 그대로 보일 문장 "이 워크스페이스는 제한되어 자산을 새로 등록할 수 없습니다. 결제를 정리하면 다시 할 수 있습니다"와, 화면이 다른 거절과 구별할 `errdetails.ErrorInfo`(reason `RESTRICTED`, domain `loft`, metadata `entitlement`·`refused`)를 함께 보낸다. 배너는 다음 판(D)이다(구현에서 정한 것).
-- **HTTP의 문**: RPC 옆의 HTTP(`/session`, `/sso`, `/oidc/*`, `/cli/logins/*`)에는 워크스페이스를 늘리는 문이 없다. 화면의 첨부 올리기는 Connect로 부르는 `AttachmentService.Upload`이고, `GET /files/`는 다운로드다.
+- **HTTP의 문**: RPC 옆의 HTTP(`/session`, `/sso`, `/oidc/*`, `/.well-known/roster-terminal`)에는 워크스페이스를 늘리는 문이 없다. 화면의 첨부 올리기는 Connect로 부르는 `AttachmentService.Upload`이고, `GET /files/`는 다운로드다.
 - **운영자는 막지 않는다**(Claude). 운영자의 명령은 배포로서 쓰고 워크스페이스의 정책을 거치지 않는다(진입점의 일도 그렇다, D74). 진입점으로 온 호출은 gRPC의 메서드가 있으므로, 도메인 레이어는 메서드가 아니라 문맥에 실린 운영자(`operator.From`)로 그것을 안다(D83). `loft holder add`, `loft init`, `loft tenant import`, sweep 같은 배포 자신의 일이 그렇다. `loft holder add`도 막지 않는다. Claude의 처음 지시는 이것을 막는 목록에 넣었지만, 운영자의 문이고 운영자의 명령은 막지 않는다는 규칙과 맞지 않는다. 화면의 문(`PartyService.Invite`, `InvitationService.Add`, `Accept`)만 막았다(구현에서 정한 것. Claude가 확인해 처음 지시를 대신한다). D87이 그 문을 걷어내, 구성원을 만드는 Loft의 문은 운영자의 것만 남았다. roster가 따로 있는 배포에서는 `loft holder add`가 어차피 돌지 않는다.
 - **작업을 시작하지 않는 쓰기**: 생성된 Erase 셋(`AssetTypeService`, `ItemModelService`, `AttachmentService`)은 `Tx.begin`을 거치지 않는다. 줄이는 쓰기라 이 표와는 상관이 없다. 읽기 전용(7.10절)은 이것들을 도메인 레이어의 트랜잭션 안에서 부르게 하고 막는다.
 
@@ -672,7 +672,7 @@ levyan은 워크스페이스를 두 단계로 막는다(levyan#11, levyan의 `do
 - **초대**는 없다(D87). 읽기 전용인 워크스페이스로 오는 초대를 막던 판단은 이 절의 이전 판(loft 5e6038e)에 있다.
 - **알림과 점검의 기록**(구현에서 정한 것). 접속기록을 점검했다는 기록(`AccessReviewService.Add`)은 사람이 아니라 의무의 기록이고 그 워크스페이스의 행을 늘리므로, levyan의 다섯 가지에 맞추어 막는다. 접속기록을 읽는 것(`AccessService.Review`)은 된다. 처음에는 알림을 읽음으로 표시하는 것과 메일로 받을지도 막았다가(levyan#42의 `docs/apps.md` 3장에 맞추어), 그래서 배포의 일(반납 기한이 지났다는 알림 같은 sweep)이 보내는 메일을 구성원이 끄지 못했다. 그 둘은 7.13절(D67)에서 되는 것(`Own`)으로 옮겼다.
 - **개인정보 삭제**(구현에서 정한 것). levyan의 다섯 가지의 가장자리라 이유를 적는다. 비밀번호를 바꾸는 것도 같은 까닭(roster의 것이라 워크스페이스의 쓰기가 아니다)으로 되는 것이었는데, D87이 걷어냈다. 개인정보 삭제는 구성원이면 떠나는 것이고, 누구에게든 지워 달라는 요청에 답하는 법의 일이라 파기처럼 청구를 기다리지 않는다(D59).
-- **HTTP의 문**: 첨부의 다운로드(`GET /files/`), 로그인과 세션(`/session`, `/sso`, `/oidc/*`, `/cli/logins/*`)은 gRPC의 메서드가 없고, 읽기이거나 사람의 일(roster의 것)이다. 읽기 전용은 이것들을 막지 않는다. 계정의 메서드(D73)는 D85가 걷어냈다. 워크스페이스 전부의 내보내기(`TenantService.Export`)는 운영자의 것이라 막지 않는다(D83). 시험이 읽기 전용인 워크스페이스에서 다운로드와 CSV가 되고, 운영자가 닫고 내보내고 되돌리는 것을 본다. 첨부 올리기는 화면도 Connect로 부르는 `AttachmentService.Upload`라서 막히고, 파일을 보관하기 전에 막는다.
+- **HTTP의 문**: 첨부의 다운로드(`GET /files/`), 로그인과 세션(`/session`, `/sso`, `/oidc/*`, `/.well-known/roster-terminal`)은 gRPC의 메서드가 없고, 읽기이거나 사람의 일(roster의 것)이다. 읽기 전용은 이것들을 막지 않는다. 계정의 메서드(D73)는 D85가 걷어냈다. 워크스페이스 전부의 내보내기(`TenantService.Export`)는 운영자의 것이라 막지 않는다(D83). 시험이 읽기 전용인 워크스페이스에서 다운로드와 CSV가 되고, 운영자가 닫고 내보내고 되돌리는 것을 본다. 첨부 올리기는 화면도 Connect로 부르는 `AttachmentService.Upload`라서 막히고, 파일을 보관하기 전에 막는다.
 - **일반 쓰기**(`Patch`, `Apply`)는 어떤 호출자도 부를 수 없다(payday의 `grpcx.Closed`). 정책 표에 있는 `TenantService.Patch`도 그렇다. 그래서 표가 가르지 않는다.
 
 **어디서 막는가**
@@ -1003,7 +1003,6 @@ levyan의 운영자는 워크스페이스와 결제 계정에 혜택을 준다(l
   | `Attachment.name` | 올린 파일의 이름 | 아님. 파일의 이름이다 |
   | `CustodyLine.condition_out·condition_in` | 건넬 때와 돌려받을 때의 상태(양호·손상·고장) | 아님 |
   | `StockMovement.reason` | 이름은 사유지만 정해진 값(입고·소모 등) | 아님 |
-  | `CliLogin.client·origin` | 배포의 것. 터미널이 스스로 말하는 것 | 아님 |
   | `TenantContract.name·desc`, `LegalHold.name·desc` | 운영자가 쓰는 배포의 기록. 계약의 이름과 조건, 법적 보존의 사건 | 아님. 운영자가 고객 조직과의 계약과 법적 의무를 적은 것이다. 법적 보존은 그 자체가 증거라 무엇 때문이었는지 trail에 남아야 하고, 삭제 요청보다 앞선다(위). 사건은 사람 이름보다 사건 번호로 적는다 |
   | `Party`, `Holder`, `Notification.name·desc`, `Event.reason` | 이미 personal | 그대로 |
   | `Tenant.alias·name·desc·labels` | payday의 Tenant 필드(4~7). 워크스페이스의 주소, 이름, 설명, 라벨이다. 이름이 없으면 읽을 때 주소로 부른다(D89, 9.11절). 이름은 소유자가 바꾸며, 바꾸는 화면은 사람의 이름을 넣지 말라고 한다(D58) | 아님. 워크스페이스가 무엇이라 불리는지와 무엇인지다. overlay는 payday의 필드를 선언할 수 없어, payday가 `personal: false`로 선언한다(payday#180). 그 전에는 `pd doctor`가 묻는 것을 `scripts/doctor.sh`가 알려진 것으로 두었다 |
@@ -1336,20 +1335,19 @@ Loft     테넌트 @acme(같은 ID) = 워크스페이스   admin(owner), kim(mem
 
 - **로그인은 한 곳에서 한다.** 앱의 로그인 화면에서 비밀번호로(roster의 `VouchService.Verify`), 외부 roster의 issuer가 있으면 그 버튼(Google·Microsoft·GitHub 등)으로도 들어온다(`auth.sso`). 흐름은 roster의 issuer와 그 IdP의 화면을 잠깐 거쳐 앱으로 돌아온다. `auth.sso_only`는 비밀번호를 끈다. 기업 IdP는 Phase 3에서 roster의 `Connection`·`MailDomain`·SCIM으로 붙인다.
 - **`GET /session`**: 화면이 가장 먼저 묻는다(`session.Who`). 세션이 누구인지(구성원의 ID와 아이디, 이름), 좁혀진 메서드, 결제를 다루는 배포인지, 워크스페이스(ID, 주소, 이름, 시간대, 닫혔으면 닫힌 때와 지워질 때)를 말한다. 닫힌 워크스페이스는 RPC를 받지 않으므로 그 안내는 이것으로 그린다. 이름은 저장된 이름이거나 주소다.
-- **터미널도 같은 사람이다.** 모든 기능은 API이고 터미널에서도 쓴다(`loft <엔터티> <작업>`, 9.16절). 터미널은 브라우저와 같은 주소로 붙고, 로그인은 이미 로그인한 브라우저에서 승인한다(`loft auth login`). 터미널이 세션 키를 스스로 만들어 해시만 보내고, 승인하면 그 해시로 그 구성원의 세션이 생긴다. 그래서 키는 서버에 남지 않고, 세션은 브라우저의 것과 똑같이 권한 표·roster 확인·유지 시간을 따른다. 자동화용 토큰은 나중이다.
-- **세션의 키.** 세션 행에는 키가 아니라 키의 SHA-256에 대한 HMAC이 남는다(`session.Store.Kept`). 브라우저의 세션, 터미널의 세션, 승인을 기다리는 터미널(`CliLogin.secret`)이 모두 그렇다.
+- **터미널도 같은 사람이다.** 모든 기능은 API이고 터미널에서도 쓴다(`loft <엔터티> <작업>`, 9.16절). 터미널은 브라우저와 같은 주소로 붙고, 로그인은 roster에서 한다(`loft auth login`, D98). 발급자의 토큰이나 roster의 키로 끝나고, 서버는 그것을 호출마다 roster에 비추어 그 구성원으로 읽는다. 권한 표와 벽은 브라우저와 같다. 자동화는 그 사람이 roster에서 Loft를 위해 만든 키로 한다(`LOFT_TOKEN`).
+- **세션의 키.** 세션 행에는 키가 아니라 키의 SHA-256에 대한 HMAC이 남는다(`session.Store.Kept`). 터미널은 세션을 갖지 않는다(D98).
   - HMAC의 키는 `app.signing_key`에서 이 용도만의 이름으로 만든다(HKDF, `session.KeyFrom`).
   - 왜 이 키인가: 세션은 감사 기록에 남지 않는 종류다(아이들 시계가 요청마다 움직인다). 그래서 DB에 쓸 수 있는 사람, 곧 감사 기록이 막으려는 사람이 자기가 아는 키로 행을 넣으면 누구로든 들어올 수 있었고, 아무것도 그것을 적지 않았다. HMAC의 키는 DB가 갖지 않아야 한다. `app.signing_key`는 이미 모든 프로세스가 같은 값으로 갖고 DB에는 없다. 새 비밀을 하나 더 늘리지 않고, 용도는 HKDF의 이름으로 다운로드 링크 서명과 갈라 놓는다.
   - 감사 기록의 지문 키(`audit.digest.key`)는 쓰지 않는다. 그 키는 이력의 무결성이 오래 기대는 키라 함부로 바꿀 수 없고, 세션의 키는 바꾸면 모두 로그아웃될 뿐이다. 둘의 수명이 다르다.
-  - 터미널은 키의 SHA-256만 보내므로, 먼저 SHA-256을 하고 그 위에 HMAC을 한다. 그래서 `loft auth login`은 그대로다.
   - `app.signing_key`를 바꾸면 모두 로그아웃된다.
   - `pd doctor`는 이 종류들이 트레일 밖에서 비밀을 지닌다고 계속 알린다. 스키마만 읽기 때문이다. 알림은 그대로 둔다.
-- **터미널은 좁혀서 로그인할 수 있다**(D33). `loft auth login --allow`로 부를 RPC를 적으면, 승인 화면이 그 목록을 보여 주고 세션이 그 목록만 허락한다(`Session.grant`, payday `frame.Grant`). 권한 표가 정한 것을 더 좁힐 뿐 넓히지 않고, 서버가 모든 호출에서 검사하므로 세션 키를 가진 누구도 목록 밖은 하지 못한다. 좁힌 세션은 RPC 옆의 HTTP에서 자기가 누구인지(`GET /session`)만 읽는다. 다른 터미널을 승인하면 좁힌 것이 소용없기 때문이다. `--allow read`는 읽는 메서드들이고, 내보내기는 담지 않는다.
+- **터미널은 좁혀서 로그인할 수 있다**(D33). `loft auth login --allow`로 부를 RPC를 이름 전부로 적으면, roster의 키로 끝나고 그 키가 그 목록만 허락한다(D98). 권한 표가 정한 것을 더 좁힐 뿐 넓히지 않고, 서버가 모든 호출에서 검사하므로 키를 가진 누구도 목록 밖은 하지 못한다. 묶음은 `read` 하나다(`policy.Reads`): 스키마의 메서드 가운데 읽기만 하고 Loft가 내는 역할 모두가 가진 것이며, `loft`가 이름 전부로 풀어 청한다. 패턴(`/loft.*/Get`)은 되지 않는다. roster는 그 사람이 가진 것 하나가 덮는 것만 키에 주는데, Loft의 역할은 메서드를 하나씩 적는다. 가지지 않은 것이 하나라도 있으면 전부 거부하므로, 관리자와 감사자만 읽는 것(감사 기록, 작업 기록)은 `read`에 넣지 않고 이름으로 더하게 한다.
 - **약관 동의는 없다**(D84). 처음에는 배포가 문서마다 시행 중인 버전과 게시 주소를 정하고(`app.consent`) 계정이 처음 들어올 때와 버전이 바뀔 때 동의 화면을 보았으며, 기록은 roster의 동의 원장에 두었다(2026-10-12 결정, D37). 서비스 약관은 포털이 받으므로 D84가 걷어냈다(loft#327의 결정 14). 그 설계는 이 절의 이전 판(loft 30119c1)에 있다.
 - **이름이 없는 워크스페이스는 주소로 부른다**(D89. D57은 소유자의 이름으로 불렀다).
   - `loft init`이 이름 없이(`--name`도, roster 테넌트의 이름도 없이) 세운 워크스페이스에는 이름이 없다. 사람의 이름을 지어 행에 쓰면 아무의 것도 아닌 필드(`Tenant.name`, 8.2절)에 사람의 이름이 들어가 trail에 값으로 남고, 그 사람을 잊어도 거기서는 지워지지 않는다.
   - **읽을 때 부른다**(`tenancy.Names`). 이름이 있으면 그 이름이고, 없으면 주소다. 누가 소유자인지는 roster의 역할이라 Loft가 모르므로, 소유자의 이름으로 부르지 않는다. 그래서 누구의 정보도 보이지 않고 접속기록도 남지 않는다.
-  - **부르는 곳**: 워크스페이스 안의 화면(`PartyService.Me`의 `workspace_name`: 화면 위의 이름, 대시보드, 내 정보, 라벨 인쇄, 설정), 알림 메일, 비서의 `whoami`, `loft auth whoami`다. 닫을 때 운영자는 주소를 입력한다.
+  - **부르는 곳**: 워크스페이스 안의 화면(`PartyService.Me`의 `workspace_name`: 화면 위의 이름, 대시보드, 내 정보, 라벨 인쇄, 설정), 알림 메일, 비서의 `whoami`다. 닫을 때 운영자는 주소를 입력한다.
   - **운영자는 저장된 대로 본다.** 운영자 진입점(`loft tenant ls|show`)은 저장된 이름(없으면 빈칸)과 주소를 보이고, 워크스페이스를 주소로 말한다.
   - **이름은 소유자가 바꾸고 지운다**(D58). `loft init`은 만들 때 이름을 받고(`--name`, 비우면 roster 테넌트의 이름), 그 뒤로는 소유자가 `TenantService.Configure`의 `name`으로 바꾼다(설정 › 워크스페이스, `loft tenant configure`). 그 일은 작업 기록(`workspace.configure`)에 남는다. 지우면 다시 주소로 부른다. 이름은 누구의 정보도 아니어서 trail과 작업 기록에 값으로 남으므로, 설정 화면은 사람의 이름을 넣지 말라고 하고 그 워크스페이스 사람의 이름이 들어 있으면 경고한다. 관리자와 운영자는 바꾸지 않는다. 생성된 `TenantService.Patch`는 호출자에게 닫혀 있고, 도메인도 이름을 거절한다.
 - **alias**: roster 테넌트의 alias다(D86). `loft init`이 roster의 것으로 세우고, 복구는 roster의 것으로 넣으며(`offboard.Deployment.Serves`), 서버가 시작할 때마다 roster에 다시 읽어 다르면 따른다(`Server.Follow`, `tenancy.Follow`, 배포의 일로 trail에 남는다). 주소에 쓰이지 않으므로 운영자가 워크스페이스를 부르는 이름이고, 이름이 없는 워크스페이스의 닫힌 안내와 내보내기 파일의 이름에 쓰인다. Loft에서는 아무도 바꾸지 않는다. 사용자에게는 `TenantService.Patch`가 닫혀 있고 도메인도 거절하며, 운영자의 명령(`loft tenant move`)과 주소 보류(`AliasHold`), 예약어, 무작위 주소는 D86이 걷어냈다. roster에서 테넌트의 주소를 바꾸면 다음 시작부터 따르고, 그동안의 로그인도 된다. Loft가 roster에 비밀번호를 물을 때 테넌트를 주소로 말하지 않기 때문이다(그 테넌트의 holder로 묻는다). 라벨은 alias를 쓰지 않는다(9.9절).
@@ -1359,7 +1357,7 @@ Loft     테넌트 @acme(같은 ID) = 워크스페이스   admin(owner), kim(mem
 
 - **비서는 터미널 명령으로 붙는다.** `loft mcp`는 표준 입출력으로 말하는 MCP 서버다. Claude Code나 Claude Desktop 같은 클라이언트가 이 명령을 띄운다(`cli/mcp.go`).
 - **로그인한 사람으로 읽는다.**
-  - 도구는 `loft`의 명령처럼 `loft auth login`의 세션으로, 브라우저와 같은 주소에 RPC를 부른다.
+  - 도구는 `loft`의 명령처럼 `loft auth login`의 로그인으로, 브라우저와 같은 주소에 RPC를 부른다.
   - 권한 표와 벽이 그대로 걸린다. 비서는 그 사람이 볼 수 있는 것만 본다.
   - 서버는 MCP를 모르고, 새 입구도 새 인증도 없다.
   - 로그인은 호출마다 다시 읽는다. 다른 계정으로 로그인하면 다음 호출부터 그 계정이다.
@@ -1652,7 +1650,7 @@ Loft     테넌트 @acme(같은 ID) = 워크스페이스   admin(owner), kim(mem
 - **겹침.** 한 수준에서 두 명령이 같은 낱말에 답하면 `Mount`와 `Alias`가 거절한다. 피하는 법은 다음과 같다.
   - `holder add`: 생성된 `HolderService.Add`를 운영자의 `OperatorHolderService.Add`로 바꾼다. 앞의 것은 어느 역할도 부르지 않고 진입점도 내지 않는다.
   - `access list`: 생성된 `AccessService.List`를 `OperatorAccessService.List`로 바꾼다. 앞의 것은 어느 역할에도 없다. 워크스페이스의 점검은 `access review`(`AccessService.Review`)다.
-  - `auth whoami`: `OperatorAuthService.Whoami`의 자리에 연결마다 다르게 묻는 손으로 쓴 명령을 둔다.
+  - `auth whoami`: `OperatorAuthService.Whoami`의 자리에 손으로 쓴 명령을 둔다. 사람이 누구인지는 `auth status`다(D98).
   - `tenant list|close|restore|export`, `event redact`, `access-review list`: 생성된 것을 같은 RPC를 부르는 손으로 쓴 것으로 바꾼다. `tenant list`와 `access-review list`는 두 연결이 같이 쓴다. `tenant close|restore|export`는 D83부터 운영자의 것이다.
   - `tenant/configure`의 별칭 `config`는 루트의 `config`와 수준이 다르다.
   - 유틸리티의 이름은 엔터티의 이름과 겹치지 않는다.
@@ -1674,13 +1672,13 @@ Loft     테넌트 @acme(같은 ID) = 워크스페이스   admin(owner), kim(mem
 {
   "current": "loft.example",
   "connections": {
-    "loft.example": {"kind": "person", "url": "https://loft.example", "cookie": "…", "key": "…", "workspace": "acme"},
+    "loft.example": {"kind": "person", "url": "https://loft.example"},
     "127.0.0.1:8081": {"kind": "operator", "url": "http://127.0.0.1:8081", "key": "file:/home/me/.loft/operator.key"}
   }
 }
 ```
 
-- **사람**(`person`): 공개 주소, `loft auth login`이 받은 세션(쿠키의 이름과 터미널이 만든 키).
+- **사람**(`person`): 공개 주소다. 로그인은 연결마다 따로 둔 파일(`client.json.sign-ins/`)에 있다(D98).
 - **운영자**(`operator`): 진입점의 주소와 키의 참조(`env:NAME`, `file:PATH`)다. 키 자체는 어디에도 쓰지 않는다. `--key`, `LOFT_ADMIN_KEY`, 설정의 `key`에 키를 바로 쓰면 거절한다. 그래야 키가 셸의 기록, 프로세스 목록, 파일에 남지 않는다.
 - **고르기.** 위에서부터 처음 것을 쓴다.
   1. `--connection NAME` 또는 `--key REF`(주소는 `--url`, `LOFT_ADMIN_URL`, 아니면 `http://127.0.0.1:8081`)
@@ -1688,18 +1686,17 @@ Loft     테넌트 @acme(같은 ID) = 워크스페이스   admin(owner), kim(mem
   3. 설정의 `current`
 
   같은 수준에서 둘을 함께 주면 거절한다.
-- **주소의 CA**(`ca`): 배포가 사설 CA의 인증서로 직접 TLS를 하면(`server.tls`) `loft auth login --ca 파일`로 알려 준다. 두 종류 모두 가질 수 있고, 파일의 자리만 적어 부를 때마다 읽으며, 시스템의 CA에 더해 믿는다.
-- **설정 파일 없이.** 운영자는 플래그나 환경으로 그때만의 연결을 만든다. `loft --url http://127.0.0.1:8081 --key file:/run/secrets/admin_key trail verify`이고, `LOFT_ADMIN_URL`, `LOFT_ADMIN_KEY`로 줘도 된다. CI, `kubectl exec`, `scripts/*.sh`, staging이 이렇게 부른다. 사람의 연결은 `auth login`이 승인받은 세션이라 플래그로 만들지 않는다. 시험과 스크립트는 `LOFT_CLIENT_CONFIG`로 제 파일을 준다.
-- 옛 모양의 파일(`{url, cookie, key}`)은 읽지 않고 `loft auth login`을 다시 하라고 말한다. 출시 전이라 호환을 두지 않는다.
+- **주소의 CA**(`ca`): 배포가 사설 CA의 인증서로 직접 TLS를 하면(`server.tls`) `--ca 파일`로 알려 준다(`loft auth login`, `loft auth add`). 두 종류 모두 가질 수 있고, 파일의 자리만 적어 부를 때마다 읽으며, 시스템의 CA에 더해 믿는다.
+- **설정 파일 없이.** 운영자는 플래그나 환경으로 그때만의 연결을 만든다. `loft --url http://127.0.0.1:8081 --key file:/run/secrets/admin_key trail verify`이고, `LOFT_ADMIN_URL`, `LOFT_ADMIN_KEY`로 줘도 된다. CI, `kubectl exec`, `scripts/*.sh`, staging이 이렇게 부른다. 사람의 것은 `LOFT_TOKEN`에 토큰을 두고 `--url`로 주소를 준다(D98). 시험과 스크립트는 `LOFT_CLIENT_CONFIG`로 제 파일을 준다.
 - 운영자는 명령마다 워크스페이스를 주소로 준다. 사람의 명령은 워크스페이스를 말하지 않는다(D85).
 
 **`loft auth`.**
 
 - `login`
-  - 사람: 지금의 터미널 로그인이다. 이미 로그인한 사람이 브라우저에서 승인하고(`server/clilogin`), `--allow`(D33)도 그대로다.
-  - 운영자: `--operator --url URL --key REF`로, 키를 `Whoami`로 확인한 뒤 연결로 둔다.
+  - 사람의 것이고 roster의 명령이다(`authcmd`, D98). `--url`이 어느 배포인지 말하고, 로그인하면 연결로 둔다.
+  - 운영자의 것은 `add --url URL --key REF NAME`으로, 키를 `Whoami`로 확인한 뒤 연결로 둔다.
   - 이름은 `--name`이고, 기본은 주소의 호스트다. 둔 연결이 `current`가 된다.
-- `logout [NAME]`: 사람은 서버의 세션을 끝내고 잊는다. 운영자는 연결을 잊는다(키는 `admin.keys`의 것이다).
+- `logout`, `status`: roster의 명령이다. 로그인한 곳(발급자, 계정 앱)에서 끝낸다. 연결을 잊는 것은 `remove NAME`이다.
 - `whoami`
   - 사람: 구성원과 그 워크스페이스(`GET /session`)를 말한다.
   - 운영자: 진입점에 새로 두는 `OperatorAuthService.Whoami`(표에 읽기로)를 묻는다. 키가 말하는 운영자의 이름과 식별자다.
@@ -1905,3 +1902,4 @@ Loft     테넌트 @acme(같은 ID) = 워크스페이스   admin(owner), kim(mem
 | D95 | roster에 붙는 일은 roster가 앱에 내놓은 패키지로 한다. **무엇으로**: 프로세스 안의 roster는 `embedded`(열기, 마이그레이션, 앱 설치, 테넌트와 첫 사람, 잊기, 루프), 밖의 roster는 `tenancy`(TLS와 살아 있는지 확인하는 연결, 키의 테넌트, 그 키로 부르는 맥락), 둘 다에서 `standing`과 `reach`, API는 `rstr`, 테스트가 띄우는 밖의 roster는 `rostertest`다. roster의 `cmd`·`cli`·`server`는 부르지 않는다. 패키지에 없는 것은 roster에 더하고 Loft에 베껴 두지 않는다. 지금 남은 것은 하나로, 2단계 인증의 키(`vouch.keys`)를 가진 roster를 띄우는 테스트(`second_factor_test.go`)다. **키의 테넌트**: 한 번 읽어 두고, 읽지 못했으면 5초 동안은 그 답을 돌려준 뒤 다시 묻는다. **평문과 CA**: `auth.roster.insecure`와 `ca`를 함께 적으면 `tenancy`가 거절하고 Loft는 시작하지 않는다. 전에는 `ca`를 말없이 버렸다. **잊은 사람과 없던 사람**: 프로세스 안의 roster의 감사 기록에 그 ID의 줄이 있는지로 가른다. 잊어도 줄은 남고, 이 roster는 기록을 보관 기간으로 지우지 않는다. **`identity link`**: 사람을 만들고 비밀번호를 주지 못하면 만든 것을 되돌리지 않고, 로그인할 방법이 없는 사람으로 남겨 다음 실행이 비밀번호를 준다. 설정, 운영자가 치는 명령, 저장된 행의 모양은 그대로라 호환 세대도 11 그대로다. **누가 정했는지**: 최신 roster를 반영하는 것은 대표의 말이다(2026-12-22). 패키지로 옮기는 것과 없는 것을 roster에 더하는 것, 평문과 CA를 함께 거절하는 것(지킬 호환이 없다는 대표의 말에 따라)은 Claude(리드)가, 감사 기록으로 가르는 것과 `link`가 이어서 하는 것은 Claude가 구현에서 정했다 | 앱이 roster의 속을 부르면 roster가 속을 바꿀 때마다 앱이 깨지고, 앱마다 같은 것을 다르게 쓴다. 만든 행을 되돌리려면 roster가 다시 쓰지 못하게 하는 ID를 지워야 하고, 그 사이에 프로세스가 죽으면 되돌리지도 못한다. 남겨 두고 이어서 하면 어디서 끊겨도 같다 |
 | D96 | Loft는 두 roster에서 **앱 문서** 하나로 설치된다(roster#714, D92의 "같은 목록으로"를 바꾼다). **문서**: 판마다 그 판이 더한 것을 적는다. `allow`는 Loft가 roster에 묻는 것(`identity.AllowMethods`), `itself`는 자기 역할에 대해 부르는 동사, `serves`는 `/loft.*/*`다. 판 1은 지금까지 설치하던 목록 그대로다. **두 벌**: 운영자의 파일 `deploy/roster/app.yaml`과 프로세스 안의 roster가 쓰는 `internal/identity/document.go`다. Loft가 도는 곳에는 그 파일이 없다. 둘이 같은지, 판을 모두 더한 것이 코드가 묻는 것과 같은지는 테스트가 본다. 목록은 roster의 패키지에서 계산하지 않고 글자로 적는다. **판**: 새로 묻는 메서드는 끝에 판을 더하고, 나간 판은 출시 전에도 고치지 않는다. 테넌트는 마지막으로 받은 판을 Loft의 holder에 적어 두고(`roster.app.release`), 설치를 다시 하면 받지 않은 판이 더한 것만 받는다. **내장**: Loft가 `loft-app`을 다시 읽어 빠진 것을 채우던 일은 없앤다. 그래서 `loft-app`에서 뺀 메서드는 Loft를 다시 시작해도 돌아오지 않는다. 목록으로 설치한 테넌트는 판 1을 받은 것으로 적히고 아무것도 받지 않는다. 판 1이 그 목록이라 모자란 것이 없고, 호환 세대는 11 그대로다. **외부**: 운영자는 판을 올리기 전에 새 판의 파일로 설치를 다시 하고, `--administer`는 처음에만 적는다. 다시 적으면 테넌트가 거둔 바인딩이 돌아온다. 파일은 표준 입력(`--file /dev/stdin`)으로 준다. **키**: 설치는 키를 만들지도 넓히지도 않고, 모자란 키와 새로 만들 명령을 말한다. 키가 하나도 없을 때 roster가 말하는 것은 배포 키의 명령이라 Loft에 맞지 않으므로, 처음 만들 키의 목록은 문서에 적어 두고 테스트로 지킨다. **하지 않은 것**: Loft가 내는 역할(`policy.Roles`)은 문서에 넣지 않는다. 지금처럼 Loft가 쓰고 넓힌다(D90). 넣으면 누가 언제 그 역할을 쓰는지가 바뀌므로 대표가 정할 일이다. **누가 정했는지**: 최신 roster를 반영하는 것은 대표의 말이다(2026-12-22). 문서를 목록에만 쓰고 역할은 두는 것, 판을 출시 전에도 고치지 않는 것은 Claude(리드)가, 표준 입력으로 주는 것과 다시 할 때 `--administer`를 적지 않는 것, 키의 목록을 남기는 것은 Claude가 구현에서 정했다 | 목록을 명령에 베껴 적으면 roster에 더 묻게 될 때마다 운영자가 다시 베껴야 하고, 역할을 지금 목록과 비교해 채우면 테넌트가 뺀 것이 되살아난다. 더한 것만 판마다 적으면 새로 생긴 것과 뺀 것이 갈린다. roster가 Loft의 원장(D90)에서 가져온 규칙이다 |
 | D97 | Nox Studio는 서버 없이 브라우저 안의 Loft로 화면을 보인다(payday의 sandbox, roster#915). **무엇이 도나**: `wasm/main.go`가 `loft serve`와 같은 `cmd.Build`·`Server.Chain`을 js/wasm으로 띄운다. 부르는 사람은 `auth.Plain`으로 그대로 믿는다. 페이지가 자기 서버를 돌리므로 막을 사람이 없고, 이 패키지 말고는 어디에도 연결하지 않는다. **나누는 것**: 프로세스에서만 되는 것(ent의 migrate, SQLite·PostgreSQL 드라이버, OTLP)은 `!js`로 나누거나 `cli`에 둔다. 첨부는 메모리(`storage.Memory`)에 두고 메일·결제·SSO·검색 엔진은 없다. **데모**: `loft init --demo`의 코드를 `internal/setup`으로 옮겨 같이 쓴다. 프로세스에서 만들어 SQL로 적고(`wasm/demo`) 페이지가 한 번에 넣는다. **roster**: 브라우저에서는 메모리에만 있으므로 시작할 때마다 Loft의 행에서 사람과 역할을 다시 만든다(`setup.Again`). **남는 것**: 데이터는 브라우저에 남고, `npm run studio`를 다시 띄우면 새로 시작한다. **나가지 않는 것**: 결과는 `ts/studio/.sandbox`에 두고 앱의 빌드와 이미지에 넣지 않는다. `LOFT_ADDR`를 적으면 전처럼 그 서버를 본다. 서버 없이 Studio를 띄우는 것은 대표의 요청이고, 나머지는 Claude가 구현에서 정했다(2026-12-31) | 디자이너가 화면을 고치는 데 서버와 로그인이 필요하지 않다. 예시 값만으로는 화면끼리 이어진 모습과 저장한 뒤의 모습을 볼 수 없다. 브라우저에서 데모를 하나씩 만들면 쓰기마다 디스크를 기다려 4분 가까이 걸리고, SQL로 넣으면 3초다 |
+| D98 | 터미널의 로그인은 roster의 것이다. **명령**: `loft auth login·logout·status`는 roster의 `authcmd`이고, Loft의 것은 어느 배포인지(연결)와 누구라고 부르는지(`PartyService.Me`)뿐이다. **어디서**: 배포가 `auth.terminal`에 적은 대로 `GET /.well-known/roster-terminal`이 말한다. roster의 발급자이거나 계정 앱이고, 적지 않으면 404다. **받는 것**: 공개 서버는 쿠키가 없으면 bearer를 roster의 `relying.Api`로 읽는다. roster가 Loft를 위해 만든 키는 어느 배포나, 발급자의 액세스 토큰은 `auth.terminal`에 클라이언트와 audience를 적은 배포만, 그 클라이언트에 발급한 것만 받는다. 이를 위해 Loft가 roster에 `/payday.TokenService/Introspect`를 더 묻는다(설치 문서의 둘째 판). **비밀번호를 받지 않는 배포**(`auth.sso_only`)는 계정 앱(`auth.terminal.account`)을 함께 적었으면 시작할 때 roster에 그 테넌트가 비밀번호를 받는지 묻고, 받으면 시작하지 않는다. 테넌트의 `config.password: false`가 그것을 끈다. 시작할 때 한 번 보는 것이고 그 뒤의 보장은 아니다. roster 운영자는 Loft가 도는 동안 비밀번호를 다시 켤 수 있고 Loft는 막지 않는다. roster에 물을 수 없으면 워크스페이스의 주소(D86)처럼 경고하고 그대로 시작한다. 그래서 `sso_only`가 말하는 것은 Loft의 화면이 비밀번호를 받지 않는다는 것과, roster의 것도 받지 않음을 시작할 때 한 번 확인했다는 것까지다. **처음 오는 사람**은 브라우저에서처럼 구성원이 된다(D85). **끝낸 자격**은 토큰이나 키가 되살리지 않는다. 다시 들이기(D88)는 사람이 브라우저에서 하는 로그인의 일이다. **좁히기**(D33)는 roster의 키이고, 메서드를 이름 전부로 적는다. `--allow read`는 `loft`가 그 이름들로 푸는 묶음이고(roster의 `MethodSets`), 역할 모두가 가진 읽기만 담는다. **걷어낸 것**: 앱에서 승인하는 로그인(`server/clilogin`, `CliLogin`, 화면 `/cli`), `--operator`, `--allow`의 패턴. 저장된 것 가운데 깨지는 것이 없어 호환 세대는 그대로 11이다. **종료 코드**: `loft`의 모든 명령이 `pdcmd.ExitCode`를 따른다. **self-hosted**: `deploy/compose`의 roster가 계정 앱을 제 호스트(`ACCOUNT_DOMAIN`)로 함께 내고, 비우면 끈다. **남는 것**: 내장 roster에는 계정 앱도 발급자도 없어 체크아웃에서는 터미널로 로그인하지 못한다 | 로그인하는 길(비밀번호, 2단계 인증, 다른 기기, 사람이 없는 곳)과 그 자격을 거두는 일은 앱마다 같고, roster가 사람을 안다. 앱이 저마다 세션을 만들면 roster에서 거둔 것이 그 앱에 남는다. 끝낸 자격을 토큰이 되살리면 켜 둔 터미널이 사람 없이 관리자의 결정을 뒤집는다 |

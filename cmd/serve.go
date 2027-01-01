@@ -39,13 +39,13 @@ import (
 	"github.com/lesomnus/payday/trail"
 	"github.com/lesomnus/payday/watch"
 	"github.com/lesomnus/payday/web"
+	"github.com/lesomnus/roster/terminal"
 
 	app "github.com/lesomnus/loft"
 	"github.com/lesomnus/loft/internal/ent"
 	"github.com/lesomnus/loft/internal/identity"
 	"github.com/lesomnus/loft/server/bare"
 	"github.com/lesomnus/loft/server/clientaddr"
-	"github.com/lesomnus/loft/server/clilogin"
 	"github.com/lesomnus/loft/server/closing"
 	"github.com/lesomnus/loft/server/csp"
 	"github.com/lesomnus/loft/server/domain"
@@ -131,9 +131,9 @@ type Server struct {
 	// sessions ended, their membership leaving (`server/lifecycle`).
 	Lifecycle lifecycle.Lifecycle
 
-	// Logins is a terminal signed in by somebody approving it in a browser
-	// (`loft auth login`, `server/clilogin`).
-	Logins *clilogin.Logins
+	// Terminal is where somebody signs in to this deployment from a terminal,
+	// answered at [terminal.WayPath] (`auth.terminal`, D98).
+	Terminal terminal.Way
 
 	// Members is how somebody roster vouched for comes to be a member here:
 	// the first time they sign in (`tenancy.Members`, D85).
@@ -455,17 +455,19 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 		opts2 = append(opts2, authsession.Insecure())
 	}
 	s.Sessions = authsession.New(store, opts2...)
-	s.Auth = s.Sessions.Handler()
+	// And from a terminal a bearer: a key of roster's for Loft, or an access
+	// token of the issuer's (`auth.terminal`, D98). The cookie is asked first,
+	// so that a browser's call is read as it was whatever a proxy in front
+	// adds to it.
+	if s.Terminal, err = c.Auth.way(); err != nil {
+		return nil, err
+	}
+	bearer, err := people.Bearer(ctx, s.Terminal.Issuer, s.Terminal.Audience, s.Terminal.ClientId)
+	if err != nil {
+		return nil, fmt.Errorf("auth.terminal: %w", err)
+	}
+	s.Auth = auth.Seq(s.Sessions.Handler(), bearers{of: bearer, db: client, people: people, members: s.Members})
 	s.Policy = policy.Policy{Reach: people.Reach()}
-	cookie := authsession.DefaultCookie
-	if c.App.Public().Scheme != "https" {
-		cookie = authsession.InsecureCookie
-	}
-	s.Logins = &clilogin.Logins{
-		Db: client, Sessions: s.Sessions, Store: store, Cookie: cookie,
-		Idle: or(c.App.Session.Idle, 24*time.Hour), Lifetime: or(c.App.Session.Lifetime, 7*24*time.Hour),
-		App: c.App.App(), Audit: content,
-	}
 	s.Lifecycle = lifecycle.Lifecycle{
 		Db: client, Sessions: store, Base: base,
 		People: people, Deps: deps, Drv: drv, Grace: c.App.Members.Grace(),
@@ -498,7 +500,6 @@ func Build(ctx context.Context, c Config) (*Server, error) {
 		domain.Mailer{Drv: drv, Deps: deps},
 		spinEvery("loft.sessions", time.Hour, store.Sweep),
 		spinEvery("loft.sign-in-failures", session.Window, session.Failures{Db: client}.Sweep),
-		spinEvery("loft.cli-logins", time.Hour, s.Logins.Sweep),
 		// Closed workspaces whose window is over, destroyed unless held.
 		// Read when it runs: s.Closing is put together after the trail.
 		spinEvery("loft.closing", or(c.App.Workspaces.Every, time.Hour), func(ctx context.Context) error { return s.Closing.Sweep(ctx) }),
@@ -1135,9 +1136,9 @@ func (s *Server) Routes(mux *http.ServeMux, c Config) {
 		Billing: c.App.Billing.Levyan.On(),
 	})
 
-	// A terminal signed in by somebody approving it here; see
-	// `server/clilogin`.
-	s.Logins.Mount(mux)
+	// Where a terminal signs in, which `loft auth login` asks: 404 where that
+	// is nowhere, and never the page. HEAD comes with GET.
+	mux.Handle("GET "+terminal.WayPath, s.Terminal.Handler())
 
 	// Through roster's issuer, and what the sign-in page is told about the
 	// ways in; see `server/sso`.

@@ -19,7 +19,7 @@ func TestHowAWorkspaceIsPaidForIsCommandsToo(t *testing.T) {
 		c.App.Billing.Levyan = fake.Config()
 	})
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 
 	var verbs []string
 	for _, c := range root().Commands.Get("payment").Commands {
@@ -34,7 +34,7 @@ func TestHowAWorkspaceIsPaidForIsCommandsToo(t *testing.T) {
 
 	// The workspace's is its owner's and administrators': a member is told
 	// no, as the page is.
-	s.signIn("kim", "kim-password")
+	s.signIn("kim")
 	err := root().Run(context.Background(), []string{"payment", "get-payer"})
 	x.ErrorContains(err, "PermissionDenied")
 }

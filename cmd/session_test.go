@@ -2,19 +2,24 @@ package cmd_test
 
 import (
 	"context"
-	"crypto/sha256"
 	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
 
+	"github.com/lesomnus/payday/auth"
 	"github.com/lesomnus/payday/auth/authsession"
+	"github.com/lesomnus/payday/frame"
 	"github.com/lesomnus/payday/pdid"
 	"github.com/lesomnus/z"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
 
 	app "github.com/lesomnus/loft"
 	"github.com/lesomnus/loft/cmd"
+	entsession "github.com/lesomnus/loft/internal/ent/session"
 	"github.com/lesomnus/loft/internal/identity"
 	"github.com/lesomnus/loft/internal/moment"
 	"github.com/lesomnus/loft/server/session"
@@ -70,7 +75,6 @@ func TestASessionIsToldWhoItIsAndItsWorkspace(t *testing.T) {
 	x.Equal(idString(owner.GetId()), got.Id, "the member, which is the holder at roster")
 	x.Equal("owner", got.Login)
 	x.NotEmpty(got.Identity)
-	x.Empty(got.Allow)
 	x.False(got.Billing)
 	x.Equal(idString(w.tenant.GetId()), got.Workspace.Id)
 	x.Equal("acme", got.Workspace.Alias)
@@ -107,35 +111,37 @@ func TestASessionIsToldWhoItIsAndItsWorkspace(t *testing.T) {
 	})
 }
 
-// TestASessionNarrowedIsToldWhatItMayCall: a terminal's sign-in narrowed to
-// some methods (D33) is told what they are, and nobody is told anything
-// without a session, or of a membership ended since.
-func TestASessionNarrowedIsToldWhatItMayCall(t *testing.T) {
+// TestASessionIsHeldToWhatItsRowAllows: a row that names methods is held to
+// them -- a terminal's before D98 -- whatever else no longer writes one; and
+// nobody is told who they are without a session, or of a membership ended
+// since.
+func TestASessionIsHeldToWhatItsRowAllows(t *testing.T) {
 	w := newWorld(t)
 	x := w.x
 	kim := w.holder("kim", "member")
-	// A terminal's session, which kept its key and sent its SHA-256, as
-	// `loft auth login --allow` makes one.
-	key := "a-terminal-key-of-a-good-length-0123456789"
-	sum := sha256.Sum256([]byte(key))
-	g, err := session.Grant([]string{"/loft.AssetService/Get"})
+	cookie := cookieOf(w.session(kim))
+	as := metadata.AppendToOutgoingContext(t.Context(), "cookie", cookie)
+	parties, assets := app.NewPartyServiceClient(w.conn), app.NewAssetServiceClient(w.conn)
+	_, err := assets.Search(as, app.AssetSearchRequest_builder{}.Build())
 	x.NoError(err)
-	l := w.s.Logins
-	x.NoError(l.Store.Adopt(t.Context(), w.memberId(kim), l.Store.KeptSum(sum[:]), g, time.Now().Add(time.Hour), time.Now().Add(time.Hour)))
-	narrowed := metadata.AppendToOutgoingContext(t.Context(), "cookie", l.Cookie+"="+key)
-	rec := w.page(narrowed, http.MethodGet, "/session")
-	x.Equal(http.StatusOK, rec.Code, rec.Body.String())
-	var got session.Answer
-	x.NoError(json.Unmarshal(rec.Body.Bytes(), &got))
-	x.Equal([]string{"/loft.AssetService/Get"}, got.Allow)
-	x.Equal("kim", got.Login)
+
+	v, err := auth.Introspection(auth.Identity{Grant: frame.Whole().To(app.PartyService_Me_FullMethodName)})
+	x.NoError(err)
+	b, err := proto.Marshal(v.GetGrant())
+	x.NoError(err)
+	x.NoError(w.s.Ent.Session.Update().Where(entsession.Holder(w.memberId(kim).Uuid())).SetGrant(b).Exec(t.Context()))
+	_, err = parties.Me(as, &app.PartyMeRequest{})
+	x.NoError(err)
+	_, err = assets.Search(as, app.AssetSearchRequest_builder{}.Build())
+	x.Equal(codes.PermissionDenied, status.Code(err), "%v", err)
+	x.Equal(http.StatusOK, w.page(as, http.MethodGet, "/session").Code)
 
 	x.Equal(http.StatusUnauthorized, w.page(t.Context(), http.MethodGet, "/session").Code, "nobody signed in")
 
 	id, err := pdid.From(kim.GetId())
 	x.NoError(err)
 	x.NoError(w.s.Ent.Holder.UpdateOneId(id.Uuid()).SetDateErased(time.Now()).Exec(t.Context()))
-	x.Equal(http.StatusUnauthorized, w.page(narrowed, http.MethodGet, "/session").Code, "a membership ended here is nobody's session")
+	x.Equal(http.StatusUnauthorized, w.page(as, http.MethodGet, "/session").Code, "a membership ended here is nobody's session")
 }
 
 // TestARenewalMovesTheIdleClockAndBringsNoSessionBack: the idle clock is moved

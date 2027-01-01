@@ -127,7 +127,7 @@ resources:
     - 키가 없거나 `lvk_`로 시작하지 않으면 서버가 뜨지 않습니다. levyan이 답하지 않으면 서버는 그대로 돌고, 그 값을 다시 보냅니다. 그동안 복구 기간이 지난 워크스페이스는 마지막 측정 없이 파기되고, 경고 로그에 남습니다(design 7.3).
 12. **roster.** 사람과 로그인, 구성원을 넣고 빼는 화면이 roster의 것입니다. 다른 앱(levyan 등)도 같은 사람을 물을 수 있습니다([roster를 따로 운영할 때](../../docs/dev/identity.md#roster를-따로-운영할-때)).
     - **roster의 배포.** roster의 참조 배포(roster의 `deploy/`)를 커밋으로 고정해 오버레이로 띄웁니다. 데이터 플레인과 컨트롤 플레인의 DB, Secret, 호스트는 그 오버레이의 것입니다(roster의 `deploy/README.md`). roster의 커밋은 Loft가 링크한 것(Loft의 `go.mod`)이거나 그 뒤의 것으로 고릅니다.
-    - **사람 화면(user console).** roster의 설정에서 켭니다: `sign_in.enabled: true`, `server.console.dir: /usr/share/roster/user`(이미지에 들어 있습니다). 화면은 데이터 플레인의 HTTP 리스너(Service `roster-data`의 `http`, 8081)에서 열리므로, 인그레스가 화면만의 호스트(예: `id.example.com`)를 그리로 보냅니다. Loft와 다른 호스트입니다. 세션 쿠키(`__Host-`)가 호스트에만 붙고, roster는 브라우저가 연 이름(`X-Forwarded-Host`)으로 어느 테넌트인지 압니다.
+    - **사람 화면(user console).** roster의 설정에서 켭니다: `sign_in.enabled: true`, `server.console.dir: /usr/share/roster/console`(이미지에 들어 있습니다). 화면은 데이터 플레인의 HTTP 리스너(Service `roster-data`의 `http`, 8081)에서 열리므로, 인그레스가 화면만의 호스트(예: `id.example.com`)를 그리로 보냅니다. Loft와 다른 호스트입니다. 세션 쿠키(`__Host-`)가 호스트에만 붙고, roster는 브라우저가 연 이름(`X-Forwarded-Host`)으로 어느 테넌트인지 압니다.
     - **roster에서 할 일**은 roster 운영자가 roster의 상자에서, 자기 이름으로(`--as`) 합니다. Loft는 테넌트에 앱으로 설치됩니다. 설치할 것은 Loft의 저장소에 있는 문서 [`deploy/roster/app.yaml`](../roster/app.yaml)이 말하고, 올릴 이미지와 같은 커밋의 파일을 표준 입력으로 줍니다. 아래는 저장소의 뿌리에서 하는 것입니다. `--administer` 는 Loft를 관리할 사람이고, `k` 는 키가 부를 수 있는 것 전부(문서의 `allow` 와 `itself`)입니다. 설치가 끝에 말하는 `roster control key add --narrowed loft` 는 따르지 않습니다. 무엇이 무엇을 주는지는 [`deploy/compose`의 처음 띄우기](../compose/README.md#처음-띄우기)와 같습니다. 테넌트의 첫 관리자 `admin` 을 이름 대면 그 사람이 Loft가 역할에 줄 수 있게 한 메서드를 모두 부르고 roster에서 Loft의 역할을 사람에게 묶습니다. 다른 사람을 이름 대도 됩니다.
 
       ```sh
@@ -138,7 +138,7 @@ resources:
       r --as admin host add '{"tenant": {"alias": "acme"}, "name": "id.example.com"}'
       r --as admin app install --tenant acme --file /dev/stdin --administer admin < deploy/roster/app.yaml
       k=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
-      k=$k,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches
+      k=$k,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches,/payday.TokenService/Introspect
       k=$k,/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
       r --as admin key add --tenant acme --holder loft --name loft --allow "$k"   # rt_… → Secret loft-roster-key의 key
       ```
@@ -156,6 +156,9 @@ resources:
           console_url: https://id.example.com/
       ```
 
+    - **터미널의 로그인(선택).** `loft auth login` 을 켜려면 `config.yaml` 의 `terminal` 주석을 풀고, 적은 길을 roster에 준비합니다. 둘 중 하나나 둘 다입니다.
+      - **발급자로**(`client_id`, `audience`): roster의 Hydra에 터미널의 클라이언트를 등록합니다. 본은 [`deploy/roster/cli.json`](../roster/cli.json)이고, `client_id` 와 `audience`, 그리고 `redirect_uris` 의 호스트를 이 배포의 것으로 바꿉니다. 브라우저의 클라이언트(`auth.sso`)에 더해 하나 더이고, 비밀이 없습니다. **`audience` 는 어느 클라이언트의 이름과도 달라야 합니다**(ID 토큰이 액세스 토큰으로 읽힙니다). 필드마다 무엇인지는 [발급자에 등록할 클라이언트](../../docs/dev/identity.md#발급자에-등록할-클라이언트)에 있습니다.
+      - **계정 앱으로**(`account`): roster의 계정 앱에 `account.terminal: true` 를 켜고, 그 호스트를 테넌트의 `Host` 행에 적습니다. `--allow` 로 좁힌 로그인은 이 길에만 있습니다.
     - **내장 roster로 써 볼 때**는 `auth.roster`에 `db:`만 두고(Secret `loft`의 `roster-db-dsn`), `loft init`이 테넌트와 소유자까지 만듭니다. 사람을 넣고 빼는 화면이 없으므로 시험과 써 보기용입니다. `scripts/cluster/`가 그 예입니다.
     - **내장 roster에서 옮길 때**는 이 순서로 합니다. 사람과 비밀번호가 내장 roster의 DB에 있으므로, 그 DB가 그대로 외부 roster의 것이 됩니다.
       1. **같은 데이터베이스.** `roster-db-dsn`이 가리키던 DB를 그대로 씁니다. 옮기거나 복사하지 않습니다. 사람과 비밀번호, 테넌트(따로 적지 않았다면 `loft`), 내장 roster가 Loft를 앱으로 설치하며 만든 홀더 `loft`와 역할 `loft-app`·`loft-everything`, 그 바인딩이 모두 그대로 있습니다.

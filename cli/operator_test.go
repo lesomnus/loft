@@ -328,7 +328,7 @@ func TestAnOperatorsCommandWantsAnOperatorsConnection(t *testing.T) {
 	_, err := ran(t, root(), "--url", ep, "--key", "file:"+nobodys, "tenant", "ls")
 	x.ErrorContains(err, "who is asking")
 
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	for _, args := range [][]string{
 		{"tenant", "show", "acme"},
 		{"trail", "verify"},

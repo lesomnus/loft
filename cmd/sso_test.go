@@ -489,11 +489,13 @@ func TestASignInIsHeldByTheBrowserAndNothingHere(t *testing.T) {
 		return res
 	}
 
-	// A path no cookie could bring back is not begun at all: the browser would
-	// drop the cookie, and come back from the issuer to nothing.
-	res := begin("/" + strings.Repeat("a", 32<<10))
-	x.Equal(http.StatusSeeOther, res.Code)
-	x.NotContains(res.Header().Get("Location"), w.is.URL, "a sign-in that could not end was sent to the issuer")
+	// A path no cookie could bring back is not begun at all (payday's
+	// `authoidc.ErrPageFlowTooLarge`): the browser would drop the cookie, and
+	// come back from the issuer to nothing.
+	over := begin("/" + strings.Repeat("a", 32<<10))
+	x.Equal(http.StatusSeeOther, over.Code)
+	x.Equal("/?signin=failed", over.Header().Get("Location"), "a sign-in that could not end was sent to the issuer")
+	x.Empty(over.Result().Cookies())
 
 	// As long as one that is may be, near enough.
 	const n = 16 << 10

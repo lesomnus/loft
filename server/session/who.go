@@ -10,7 +10,6 @@ import (
 	"github.com/lesomnus/otx/log"
 	"github.com/lesomnus/payday/auth"
 	"github.com/lesomnus/payday/auth/authsession"
-	"github.com/lesomnus/payday/frame"
 	"github.com/lesomnus/payday/pdid"
 
 	"github.com/lesomnus/loft/internal/ent"
@@ -27,9 +26,6 @@ type Answer struct {
 	Id    string `json:"id"`
 	Login string `json:"login"`
 	Name  string `json:"name"`
-	// Allow is the methods the session asking is narrowed to (`loft auth
-	// login --allow`, D33); absent is all that the member may do.
-	Allow []string `json:"allow,omitempty"`
 	// Billing says the deployment bills its workspace, by levyan: the page
 	// offers its billing (design 7.9). Absent for one that bills nobody.
 	Billing bool `json:"billing,omitempty"`
@@ -93,9 +89,6 @@ func (a Who) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if v.Workspace.Timezone == "" && a.Zone != nil {
 		v.Workspace.Timezone = a.Zone.String()
 	}
-	if !s.Grant.AnyAction() {
-		v.Allow = s.Grant.Actions()
-	}
 	if t.DateClosed != nil {
 		v.Workspace.Closed, v.Workspace.Destroy = t.DateClosed, t.DateDestroyed
 	}
@@ -109,35 +102,8 @@ func or(v, otherwise string) string {
 	return v
 }
 
-// SignedIn is the member the request's session names, with their workspace,
-// or false with the answer written: what every HTTP route beside the RPCs
-// asks first.
-//
-// A session narrowed to some methods (`loft auth login --allow`, D33) is
-// refused. What is served beside the RPCs is no method a grant names, and what
-// a route there does -- approve another terminal -- is not what a terminal
-// that may do less than its member asked for: one that could approve a
-// terminal for all of it would have been narrowed to nothing. The few that
-// only read who the session is ask [Reading] instead.
-func SignedIn(w http.ResponseWriter, r *http.Request, sessions *authsession.Sessions, db *ent.Client) (*ent.Holder, bool) {
-	h, g, ok := Reading(w, r, sessions, db)
-	if !ok {
-		return nil, false
-	}
-	if !g.IsWhole() {
-		http.Error(w, "this sign-in may only do what `loft auth login --allow` named, and this is not that: sign in without it", http.StatusForbidden)
-		return nil, false
-	}
-	return h, true
-}
-
-// Reading is [SignedIn] for a route that only reads who the session is, which
-// any session may ask, however narrowed; and the grant it is narrowed by.
-func Reading(w http.ResponseWriter, r *http.Request, sessions *authsession.Sessions, db *ent.Client) (*ent.Holder, frame.Grant, bool) {
-	h, v, ok := reading(w, r, sessions, db)
-	return h, v.Grant, ok
-}
-
+// reading is the member the request's session names, with their workspace, and
+// the session, or false with the answer written.
 func reading(w http.ResponseWriter, r *http.Request, sessions *authsession.Sessions, db *ent.Client) (*ent.Holder, authsession.Session, bool) {
 	ctx := r.Context()
 	key := sessions.KeyOf(r.Header.Values("Cookie"))

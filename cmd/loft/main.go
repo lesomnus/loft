@@ -14,6 +14,8 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/lesomnus/payday/pdcmd"
+
 	"github.com/lesomnus/loft/cli"
 	"github.com/lesomnus/loft/cmd"
 )
@@ -29,6 +31,8 @@ func main() {
 	var c cmd.Config
 	if err := cli.Cmd(&c).Run(ctx, os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, "loft:", err)
-		os.Exit(1)
+		// What was refused is told from what is down, as every payday command
+		// line tells it (4 and 7 among them), for a script and for an agent.
+		os.Exit(pdcmd.ExitCode(err))
 	}
 }

@@ -14,37 +14,62 @@ go install ./cmd/loft
 
 ## 로그인
 
-터미널의 로그인은 이미 로그인한 브라우저에서 승인해서 합니다. SSO만 쓰는 배포에서도 그대로 됩니다.
+터미널은 배포가 말하는 곳에서 로그인합니다(D98). roster의 발급자이거나 roster의 계정 앱이고, 어느 쪽인지 사람이 고르지 않습니다. 로그인의 명령과 그 플래그는 roster의 것입니다(roster `docs/usage/command-line.md`).
 
 ```sh
-loft auth login --url http://localhost:8080   # 주소와 코드가 나오면, 로그인한 브라우저에서 열고 승인
-loft auth login --no-browser                  # 브라우저를 열지 않고 주소만 출력 (--url을 빼면 지금 쓰는 연결의 주소)
+loft auth login --url https://loft.example       # 어떻게 로그인할지 터미널에서 묻습니다
+loft auth login --user kim                       # 비밀번호를 여기서 입력 (--url을 빼면 지금 쓰는 연결의 주소)
+loft auth login --browser                        # 이 컴퓨터의 브라우저로 (--no-browser: 주소만 출력)
+loft auth login --device                         # 다른 기기에서 열 주소와 코드로
 loft auth login --url https://loft.internal --ca ca.pem   # 주소의 인증서를 사설 CA가 서명했을 때
-loft auth whoami                              # 누구로, 어느 워크스페이스에 붙었는지
-loft auth logout
+loft auth status                                 # 누구로, 어느 워크스페이스에, 언제까지
+loft auth logout                                 # 여기서, 그리고 로그인한 곳에서 끝냄
 ```
 
-- 승인 화면(`/cli?code=…`)은 요청한 터미널과 위치를 보여 줍니다. **내 터미널에서 방금 `loft auth login` 을 실행했고 같은 코드가 보일 때만 승인하세요.**
-- 승인하면 그 사람의 세션이 터미널에 생깁니다. 브라우저와 같은 권한(roster의 역할)을 따르고, 유지 시간도 같으며, roster에서 그 사람이 중지·삭제되면 함께 끝납니다.
-- 로그인은 연결(아래)로 `~/.config/loft/client.json` 에 주인만 읽을 수 있게 저장됩니다. 세션 키가 들어 있습니다. 다른 곳에 두려면 `LOFT_CLIENT_CONFIG` 에 경로를 줍니다. 연결이 생기기 전에 만든 파일은 읽지 않으니, `loft auth login` 을 다시 합니다.
-- `--ca` 는 시스템이 모르는 CA의 PEM 파일입니다. 시스템의 CA에 더해 믿고, 연결에 파일의 자리로 남아 그 연결의 모든 명령과 `loft mcp` 가 부를 때마다 읽습니다. 운영자의 연결에도 줄 수 있습니다.
+- **배포가 터미널의 로그인을 켜 두어야 합니다**(`auth.terminal`). 켜지 않은 배포와, 계정 앱도 발급자도 없는 내장 roster의 배포에서는 `loft auth login` 이 종료 코드 6으로 끝납니다.
+- 배포의 주소는 `https` 여야 합니다. `http` 는 이 컴퓨터의 주소(`localhost`, 루프백 IP)만 됩니다.
+- 브라우저와 같은 권한(roster의 역할)을 따릅니다. roster에서 그 사람이 중지·삭제되거나 모든 곳에서 로그아웃하면 터미널도 끝납니다(30초 안에. 발급자로 한 로그인은 [보안](../dev/security.md#터미널의-자격증명)의 예외를 봅니다).
+- 처음 오는 사람은 브라우저에서 처음 로그인할 때처럼 구성원이 됩니다. **Loft에서 구성원 자격이 끝난 사람은** 터미널로 되돌아오지 못합니다. 브라우저로 한 번 로그인한 뒤 터미널에서 다시 로그인합니다.
+- 로그인은 `~/.config/loft/client.json.sign-ins/` 에 연결마다 따로, 주인만 읽을 수 있게 저장됩니다. 연결(아래)은 `~/.config/loft/client.json` 이고 비밀이 없습니다. 다른 곳에 두려면 `LOFT_CLIENT_CONFIG` 에 경로를 줍니다.
+- `--ca` 는 시스템이 모르는 CA의 PEM 파일입니다. 시스템의 CA에 더해 믿고, 연결에 파일의 자리로 남아 그 연결의 모든 명령과 `loft mcp` 가 부를 때마다 읽습니다.
 - 배포는 워크스페이스 하나를 섬기므로(D85) 명령은 워크스페이스를 밝히지 않습니다.
-- 한 주소에서 하는 터미널 로그인은 10분에 20번까지입니다.
+
+### 사람이 없는 곳에서
+
+```sh
+loft auth login --user kim --password-file 비밀번호파일        # 아무것도 묻지 않음 (-: 표준 입력)
+loft auth login --no-wait --json                              # 주소와 코드만 받고 끝남
+loft auth login --wait 60 --json                              # 이어서 승인을 기다림 (아직이면 7)
+
+LOFT_TOKEN=rt_… loft --url https://loft.example asset ls      # 스크립트: roster에서 만든 키로
+loft auth login --with-token < 키파일                          # 또는 그 키를 연결에 저장
+```
+
+- 스크립트의 키는 그 사람이 roster의 계정 앱에서 Loft를 위해 만든 것(`rt_…`)입니다. 부를 수 있는 메서드를 적어 만들고, 적지 않은 키로는 아무것도 부르지 못합니다.
+- 명령이 쓰는 자격증명은 `LOFT_TOKEN`, 저장한 키, 로그인의 순서로 처음 것입니다. `LOFT_TOKEN` 이 있으면 `loft auth login` 은 거부됩니다.
+- 발급자로 로그인하는 배포에서 `--password-file` 을 쓰려면 `--agree` 를 함께 줍니다.
 
 ### 좁혀서 로그인하기 (`--allow`)
 
-터미널이 부를 수 있는 작업만 적어서 로그인할 수 있습니다(D33). 비서에게 맡기는 터미널이 그 정도만 하게 하려는 것입니다.
+터미널이 부를 수 있는 메서드만 적어서 로그인할 수 있습니다(D33). 비서에게 맡기는 터미널이 그 정도만 하게 하려는 것입니다.
 
 ```sh
-loft auth login --allow read                                          # 읽기만: 조회, 검색, 이력
-loft auth login --allow read --allow '/loft.ReservationService/*'     # 읽기와 예약
-loft auth login --allow '/loft.AssetService/Move'                     # 메서드 하나
+loft auth login --allow read                                           # 읽기만: 조회, 검색, 이력
+loft auth login --allow read --allow /loft.ReservationService/Add      # 읽기와 예약
+loft auth login --allow /loft.AssetService/Search --allow /loft.PartyService/Me
 ```
 
-- 패턴은 `/패키지.서비스/메서드` 이고, 어느 부분이든 `*` 로 쓸 수 있습니다(`/loft.*/Get`). `read` 는 읽기만 하는 메서드 모두입니다.
-- 승인 화면에 그 목록이 나오고, 세션에 그대로 적힙니다. 서버가 모든 호출에서 지키므로, 세션 키를 가진 누구도 목록 밖은 하지 못합니다(`this credential is not for that`).
-- 좁힌 세션은 RPC 옆의 HTTP 중 자기가 누구인지(`GET /session`)만 읽습니다. 다른 터미널 승인과 데이터 내보내기는 거부됩니다.
-- `loft auth whoami` 가 그 목록을 보여 줍니다. 넓히려면 `--allow` 없이 다시 로그인합니다.
+- `read` 는 읽기만 하는 메서드 가운데 Loft가 내는 모든 역할이 가진 것입니다. 구성원이면 누구나 씁니다. `loft` 가 메서드의 이름으로 하나씩 풀어 적고, 무엇을 청하는지 로그인하기 전에 stderr에 보여 줍니다. 감사 기록, 작업 기록, 리포트처럼 일부 역할만 읽는 것은 들어 있지 않으므로 이름으로 더합니다(`--allow read --allow /loft.AuditService/Recent`).
+- 그 밖의 메서드는 하나씩, 이름 전부로 적습니다. 묶음은 `read` 하나이고, 모르는 이름은 종료 코드 2입니다.
+- **적은 것 모두가 자기 역할에 있어야 합니다.** 하나라도 없으면 roster가 전부 거부합니다(종료 코드 4). 테넌트가 역할을 좁혀 `read` 의 것이 빠진 사람은 가진 것을 이름으로 적습니다.
+- 이미 만든 키는 Loft가 읽기 메서드를 더해도 넓어지지 않습니다. 다시 로그인하면 새 목록입니다.
+- 발급자가 있는 배포에서도 roster의 계정 앱에서 만든 키로 끝나므로, 배포가 계정 앱(`auth.terminal.account`)을 말해야 합니다. 말하지 않으면 종료 코드 6입니다. 비밀번호를 받지 않는 배포(`auth.sso_only`)는 roster의 테넌트도 비밀번호를 받지 않을 때(`config.password: false`)만 계정 앱을 말하고, 그때는 계정 앱이 내놓는 다른 방법으로 로그인합니다. Loft는 그것을 시작할 때 한 번 확인합니다. 그 뒤에 roster 운영자가 비밀번호를 다시 켜는 것은 막지 않습니다. 계정 앱을 말하지 않는 배포의 좁힌 키는 roster 운영자가 만들어 줄 수 있습니다(`roster key add --app loft --allow …`).
+- 서버가 모든 호출에서 지키므로, 키를 가진 누구도 목록 밖은 하지 못합니다. 키는 90일이고(`--days`) 저절로 이어지지 않습니다.
+- `loft auth status` 가 그 목록을 보여 줍니다. 넓히려면 `--allow` 없이 다시 로그인합니다. `/loft.PartyService/Me` 가 없으면 누구인지는 보이지 않습니다.
+
+### 종료 코드
+
+`loft` 의 모든 명령이 같습니다: 0 됨, 2 잘못 쓴 명령이나 요청, 4 로그인하지 않았거나 할 수 없는 일, 5 없음, 6 지금 상태로는 안 됨, 7 서버가 답하지 않거나 아직 승인 전(다시 해 봅니다), 1 그 밖.
 
 ## 연결: 누구로 부르는지
 
@@ -54,15 +79,16 @@ loft auth login --allow '/loft.AssetService/Move'                     # 메서�
 loft auth list                          # 연결들과 지금 쓰는 것(*)
 loft auth switch <이름>                  # 명령이 쓸 연결을 바꿈
 loft --connection <이름> asset ls        # 이 명령만 다른 연결로
-loft auth logout <이름>                  # 연결을 잊음 (사람의 것은 서버의 세션도 끝냄)
+loft auth add --url https://loft.example <이름>   # 연결을 이름 붙여 둠
+loft auth remove <이름>                  # 연결을 잊음 (사람의 것은 먼저 `loft auth logout`)
 ```
 
-- 연결의 이름은 `loft auth login --name` 으로 주고, 주지 않으면 주소의 호스트(`localhost:8080`)입니다. 로그인한 연결이 지금 쓰는 연결이 됩니다.
+- `loft auth login --url` 로 로그인하면 연결이 주소의 호스트를 이름으로 생기고, 지금 쓰는 연결이 됩니다. 로그인하지 못했으면 아무것도 남기지 않습니다. 한 주소에 두 사람으로 로그인하려면 `loft auth add` 로 이름을 붙이고 `loft --connection <이름> auth login` 으로 로그인합니다.
 - 명령이 쓰는 연결은 위에서부터 처음 것입니다. 같은 수준에서 둘을 주면 거부됩니다.
-  1. 명령 앞의 `--connection 이름`, 또는 운영자의 `--key`(주소는 `--url`)
+  1. 명령 앞의 `--connection 이름`, 또는 운영자의 `--key`(주소는 `--url`), 또는 `LOFT_TOKEN` 과 함께 주는 `--url`
   2. 환경의 `LOFT_CONNECTION`, 또는 `LOFT_ADMIN_KEY`(주소는 `LOFT_ADMIN_URL`)
   3. `loft auth switch` 로 고른 것
-- 운영자의 연결은 `loft auth login --operator --url http://127.0.0.1:8081 --key file:/경로/키` 로 둡니다. 키 자체가 아니라 키가 있는 곳(`env:이름`, `file:경로`)만 받고 그것만 저장하며, 두기 전에 진입점에 그 키가 누구인지 묻습니다. 파일에 두지 않고 그 명령만 부를 때는 `loft --url http://127.0.0.1:8081 --key file:/경로/키 <명령>` 입니다.
+- 운영자의 연결은 `loft auth add --url http://127.0.0.1:8081 --key file:/경로/키 <이름>` 으로 두고, `loft auth whoami` 가 그 키가 누구인지 말합니다. 키 자체가 아니라 키가 있는 곳(`env:이름`, `file:경로`)만 받고 그것만 저장하며, 두기 전에 진입점에 그 키가 누구인지 묻습니다. 파일에 두지 않고 그 명령만 부를 때는 `loft --url http://127.0.0.1:8081 --key file:/경로/키 <명령>` 입니다.
 - 운영자는 명령마다 워크스페이스를 주소로 줍니다.
 - 사람의 일인 `loft mcp` 는 운영자의 연결로는 거부됩니다. 다른 종류의 연결로 부른 작업은 어느 연결을 쓰라고 말합니다(`… is a person's, and this is an operator's connection: use a person's`).
 
@@ -140,7 +166,7 @@ loft call /loft.PartyService/Me
 워크스페이스는 `tenant` 의 작업입니다. `loft workspace`, `loft ws` 도 같습니다.
 
 ```sh
-loft auth whoami                                              # 붙어 있는 워크스페이스
+loft auth status                                              # 붙어 있는 워크스페이스
 loft tenant configure @<주소> '{"name": "연구지원팀 장비"}'       # 소유자: 워크스페이스의 이름 ("" 이면 주소로 부름)
 ```
 
@@ -197,7 +223,7 @@ Claude Desktop은 설정 파일(`claude_desktop_config.json`)의 `mcpServers` �
   - 사람이 그 문장을 보고 "예"라고 하면, 비서가 `apply` 에 토큰과 그 문장을 그대로 넘겨 실행합니다. 문장이 `apply` 의 인자라서, 클라이언트가 실행 전에 묻는 승인 창에도 그 문장이 보입니다.
   - 토큰은 10분 동안, 한 번만 쓰입니다. 같은 작업을 다시 보내도 서버는 한 번으로 처리합니다.
   - 이력에는 그 사람이 한 것으로 남습니다.
-- **비서가 할 수 있는 것을 좁히려면** 그 터미널을 `loft auth login --allow` 로 로그인합니다. 예를 들어 `--allow read` 면 읽기만 하고, 미리보기 단계에서 거부됩니다.
+- **비서가 할 수 있는 것을 좁히려면** 그 터미널을 `loft auth login --allow` 로 로그인합니다. 보기만 하게 하려면 `--allow read` 입니다. 목록에 없는 쓰기는 미리보기 단계에서 거부됩니다.
 - 브라우저와 같은 권한(roster의 역할)과 벽을 따르므로, 비서는 그 사람이 볼 수 있는 것만 봅니다. 서버는 MCP를 모르고, 새로 여는 것도 없습니다.
 - 로그인은 부를 때마다 다시 읽습니다. `loft auth login` 은 비서를 다시 띄우지 않아도 다음 호출부터 적용됩니다.
 - 도구의 답(자산과 사람의 이름 등)은 비서를 제공하는 쪽으로 갑니다. 그래서 사람의 이메일과 전화번호는 답에 넣지 않습니다.

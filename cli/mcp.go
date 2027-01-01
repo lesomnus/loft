@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
-	"net/http"
 	"strings"
 	"sync"
 	"time"
@@ -308,7 +307,7 @@ func (t mcpTools) call(ctx context.Context) (*mcpCall, error) {
 	// An assistant speaks as a person, and only as one: an operator's
 	// powers handed to an assistant are the owner's to decide on, later
 	// (design 9.16).
-	_, c, err := signedInFor(ctx, "`loft mcp`")
+	_, c, err := personFor(ctx, "`loft mcp`")
 	if err != nil {
 		return nil, err
 	}
@@ -318,7 +317,7 @@ func (t mcpTools) call(ctx context.Context) (*mcpCall, error) {
 	}
 	return &mcpCall{
 		ctx:     ctx,
-		client:  c.Connection,
+		from:    c,
 		conn:    conn,
 		assets:  map[pdid.Id]*app.Asset{},
 		parties: map[pdid.Id]string{},
@@ -330,14 +329,11 @@ func (t mcpTools) call(ctx context.Context) (*mcpCall, error) {
 }
 
 type mcpCall struct {
-	ctx    context.Context
-	client *Connection
-	conn   grpc.ClientConnInterface
+	ctx  context.Context
+	from chosen
+	conn grpc.ClientConnInterface
 
 	me *app.PartyMeResponse
-	// allow is what GET /session said the sign-in is narrowed to, once asked:
-	// empty for nothing.
-	allow []string
 
 	mu      sync.Mutex
 	assets  map[pdid.Id]*app.Asset
@@ -632,7 +628,7 @@ type mcpWhoami struct {
 	Workspace  *mcpWorkspace `json:"workspace,omitempty" jsonschema:"the workspace these tools read: the one the deployment serves"`
 	Person     *mcpRef       `json:"person,omitempty" jsonschema:"the person record of who is signed in, in the workspace"`
 	History    string        `json:"history" jsonschema:"how far back the workspace keeps its history"`
-	Allow      []string      `json:"allow,omitempty" jsonschema:"the only methods this terminal's sign-in may call (loft auth login --allow); absent is all that the member may do"`
+	Allow      []string      `json:"allow,omitempty" jsonschema:"the only methods this terminal's sign-in may call (loft auth login --allow); absent is all that the member may do, or a token made elsewhere, whose own list the server holds it to"`
 }
 
 func (t mcpTools) whoami(ctx context.Context, _ *mcp.CallToolRequest, _ mcpWhoamiIn) (*mcp.CallToolResult, mcpWhoami, error) {
@@ -641,14 +637,12 @@ func (t mcpTools) whoami(ctx context.Context, _ *mcp.CallToolRequest, _ mcpWhoam
 	if err != nil {
 		return nil, out, err
 	}
-	var said sessionSaid
-	if _, err := c.client.do(ctx, http.MethodGet, "/session", nil, &said); err != nil {
-		return nil, out, err
-	}
-	out.Deployment, out.Login, out.Name, out.Allow = c.client.Url, said.Login, said.Name, said.Allow
-
 	me, err := c.whom()
 	if err != nil {
+		return nil, out, err
+	}
+	out.Deployment, out.Login, out.Name = c.from.Url, me.GetHolder().GetAlias(), me.GetHolder().GetName()
+	if out.Allow, err = c.from.allow(); err != nil {
 		return nil, out, err
 	}
 	out.Workspace = &mcpWorkspace{Alias: me.GetTenant().GetAlias(), Name: me.GetWorkspaceName(), May: me.GetMethods()}

@@ -114,7 +114,10 @@ spin:
 # `<app_url>` is `app.app_url`, or `app.public_url`, and with the issuer it is
 # HTTPS, or HTTP on a loopback IP (127.0.0.1, not `localhost`) for a checkout.
 # `sso_only` turns the password form off, which is what a deployment whose
-# people all arrive that way says.
+# people all arrive that way says. Beside `terminal.account`, Loft asks roster as
+# it starts whether the tenant takes a password there, and does not start where
+# it does (the tenant's `config.password: false` turns it off). That is asked
+# once: what roster's operator turns on again later is not noticed.
 #
 # auth:
 #   sso:
@@ -126,6 +129,22 @@ spin:
 #       - { connection: microsoft, label: Microsoft, mark: microsoft }
 #       - { connection: github, label: GitHub, mark: github }
 #   sso_only: true
+#
+# `terminal` is where somebody signs in from a terminal (`loft auth login`,
+# D98), which is answered at `/.well-known/roster-terminal` to anybody who
+# asks: through `sso.issuer`, as a public client of the command line's own with
+# the device grant and loopback redirects, and for an audience no client is
+# called; or at roster's account app, with `account.terminal` on there, which is
+# also what a sign-in narrowed with `--allow` needs. Either, or both. With
+# neither nobody signs in from a terminal here, and a key of roster's for Loft
+# (`LOFT_TOKEN`) is still taken.
+#
+# auth:
+#   terminal:
+#     client_id: loft-cli
+#     audience: urn:example:loft:api
+#     # scopes: [openid, offline_access]
+#     account: https://me.example.com
 
 # loft's own.
 #

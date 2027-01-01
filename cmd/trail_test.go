@@ -3,10 +3,7 @@ package cmd_test
 import (
 	"bytes"
 	"context"
-	"crypto/rand"
 	"encoding/base64"
-	"encoding/json"
-	"net/http"
 	"testing"
 
 	"github.com/lesomnus/payday/audit"
@@ -17,16 +14,14 @@ import (
 	"github.com/lesomnus/loft/cmd"
 	"github.com/lesomnus/loft/internal/ent"
 	entaudit "github.com/lesomnus/loft/internal/ent/audit"
-	"github.com/lesomnus/loft/internal/ent/holder"
 	"github.com/lesomnus/loft/internal/identity"
-	"github.com/lesomnus/loft/server/clilogin"
 	"github.com/lesomnus/loft/server/pd"
 	"github.com/lesomnus/loft/server/tenancy"
 )
 
-// What Loft writes past its servers -- a terminal's sign-in -- is on the trail
-// as the act it is (payday#108), so a check of the rows finds nothing after
-// it, and finds a row changed past it.
+// What Loft writes past its servers is on the trail as the act it is
+// (payday#108), so a check of the rows finds nothing after it, and finds a row
+// changed past it.
 
 var digestKey = bytes.Repeat([]byte{7}, 32)
 
@@ -68,48 +63,6 @@ func (w *world) acts(t *testing.T, id pdid.Id) []*ent.Audit {
 	require.NoError(t, err)
 
 	return vs
-}
-
-func TestATerminalsSignInIsOnTheTrail(t *testing.T) {
-	w, d := digestWorld(t, nil)
-	x := w.x
-	ctx := context.Background()
-	h, err := w.s.Ent.Holder.Query().Where(holder.Alias("owner")).First(ctx)
-	x.NoError(err)
-	owner := pdid.Id(h.Id)
-
-	ask := func() clilogin.Started {
-		key := make([]byte, 32)
-		_, _ = rand.Read(key)
-		res := w.post(ctx, "/cli/logins", `{"secret":"`+base64.RawURLEncoding.EncodeToString(key)+`","client":"a test"}`)
-		x.Equal(http.StatusCreated, res.Code, res.Body.String())
-
-		var v clilogin.Started
-		x.NoError(json.Unmarshal(res.Body.Bytes(), &v))
-		return v
-	}
-	actions := func(v clilogin.Started) []string {
-		id, err := pdid.Parse(v.Id)
-		x.NoError(err)
-		out := []string{}
-		for _, a := range w.acts(t, id) {
-			out = append(out, a.Action)
-		}
-		return out
-	}
-
-	approved := ask()
-	x.Equal(http.StatusNoContent, w.post(w.owner, "/cli/logins/approve", `{"code":"`+approved.Code+`"}`).Code)
-	x.Equal([]string{clilogin.Asked, clilogin.Approved}, actions(approved))
-	id, _ := pdid.Parse(approved.Id)
-	x.Equal(owner.Uuid(), w.acts(t, id)[1].ActorId, "answered by the member at the page")
-
-	denied := ask()
-	x.Equal(http.StatusNoContent, w.post(w.owner, "/cli/logins/deny", `{"code":"`+denied.Code+`"}`).Code)
-	x.Equal([]string{clilogin.Asked, clilogin.Denied}, actions(denied))
-
-	got := w.check(t, d)
-	x.True(got.Ok(), "%+v", got)
 }
 
 // TestTheAddressFollowedIsOnTheTrail (D86): the workspace taking the tenant's

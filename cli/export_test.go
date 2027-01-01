@@ -18,7 +18,7 @@ func TestAWorkspacesEndIsTheOperatorsFromATerminal(t *testing.T) {
 	x := s.x
 	dir := t.TempDir()
 
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	x.Contains(run(t, root(), "tenant", "ls"), "@acme\t", "the workspaces an owner sees")
 	for _, args := range [][]string{
 		{"tenant", "close", "--yes", "acme"},

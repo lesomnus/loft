@@ -108,6 +108,16 @@ auth:
   #   client_secret: file:/run/secrets/loft-sso/secret
   #   providers:
   #     - { connection: google, label: Google, mark: google }
+  # Signing in from a terminal (`loft auth login`, D98), for an overlay that
+  # turns it on: through that issuer, as a public client of the command line's
+  # own at roster's Hydra, for an audience no client is called; or at roster's
+  # account app with `account.terminal` on; or both. None of it is a secret.
+  # `account` beside `sso_only` needs the tenant to take no password at roster
+  # either (its `config.password: false`): asked once, as Loft starts.
+  # terminal:
+  #   client_id: loft-cli
+  #   audience: urn:example:loft:api
+  #   account: https://me.example.com
 
 app:
   # Where people open it, and what a label's QR code carries: decided before

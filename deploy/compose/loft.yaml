@@ -37,6 +37,9 @@ auth:
     #   roster this deployment serves, which is its workspace.
     # console_url: LOFT_AUTH_ROSTER_CONSOLE_URL, https://<ROSTER_DOMAIN>/ --
     #   roster's page, which the people screen links to (D87).
+  # terminal:
+  #   account: LOFT_AUTH_TERMINAL_ACCOUNT, https://<ACCOUNT_DOMAIN> -- roster's
+  #     account app, where `loft auth login` signs somebody in (D98).
 
 app:
   # public_url: LOFT_APP_PUBLIC_URL, https://<LOFT_DOMAIN>, from .env.

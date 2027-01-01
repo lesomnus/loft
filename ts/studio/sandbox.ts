@@ -98,7 +98,5 @@ export function signInAs(address: string): void {
 		signIn: elsewhere,
 		signInThrough: elsewhere,
 		signOutThrough: elsewhere,
-		terminal: elsewhere,
-		answerTerminal: elsewhere,
 	})
 }

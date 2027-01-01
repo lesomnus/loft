@@ -118,9 +118,16 @@ type AuthConfig struct {
 	// 9.10). Empty is no single sign-on.
 	Sso sso.Config `yaml:"sso"`
 
-	// SsoOnly turns signing in with a password off, which is what a
+	// SsoOnly turns signing in with a password off, on the page and from a
+	// terminal (Terminal.Account is refused beside it while the tenant takes
+	// one at roster, [Server.CheckPasswords]), which is what a
 	// deployment whose people all arrive through Sso says (D28).
 	SsoOnly bool `yaml:"sso_only"`
+
+	// Terminal is where somebody signs in from a terminal (`loft auth login`):
+	// through Sso's issuer, at roster's account app, or both (D98). Empty is
+	// nobody, and a key of roster's for Loft is read either way.
+	Terminal TerminalConfig `yaml:"terminal"`
 }
 
 // StateDir is the directory this deployment's SQLite file is in, which is

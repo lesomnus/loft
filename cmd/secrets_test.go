@@ -3,11 +3,6 @@ package cmd_test
 import (
 	"context"
 	"crypto/sha256"
-	"encoding/base64"
-	"encoding/json"
-	"net/http"
-	"net/http/httptest"
-	"strings"
 	"testing"
 	"time"
 
@@ -18,17 +13,14 @@ import (
 	"google.golang.org/grpc/status"
 
 	app "github.com/lesomnus/loft"
-	entclilogin "github.com/lesomnus/loft/internal/ent/clilogin"
 	"github.com/lesomnus/loft/server/pd"
 )
 
-// TestARowPutPastTheServersSignsNobodyIn: a session's key and a terminal's
-// are kept as an HMAC under a key the database does not hold
+// TestARowPutPastTheServersSignsNobodyIn: a session's key is kept as
+// an HMAC under a key the database does not hold
 // (`session.KeyFrom`, of `app.signing_key`). So a row somebody who may only
 // write the database puts there for a key of their own -- its SHA-256, as rows
-// were kept before -- signs nobody in, and neither does a terminal's sign-in
-// whose secret they rewrote before somebody approved it; a row the servers
-// made does.
+// were kept before -- signs nobody in; a row the servers made does.
 func TestARowPutPastTheServersSignsNobodyIn(t *testing.T) {
 	w := newHosted(t)
 	x := w.x
@@ -66,32 +58,4 @@ func TestARowPutPastTheServersSignsNobodyIn(t *testing.T) {
 	known2 := sha256.Sum256([]byte(known))
 	row(known, known2[:])
 	x.Equal(codes.Unauthenticated, me(authsession.DefaultCookie+"="+known), "a row kept as the SHA-256 of a known key")
-
-	// A terminal's sign-in whose secret was rewritten before it was approved:
-	// the session approving it makes is for no key the rewrite knew.
-	ask := func(secret []byte) (id, code string) {
-		body, err := json.Marshal(map[string]string{"secret": base64.RawURLEncoding.EncodeToString(secret)})
-		x.NoError(err)
-		r := httptest.NewRequest(http.MethodPost, "/cli/logins", strings.NewReader(string(body)))
-		r.Header.Set("Content-Type", "application/json")
-		rec := httptest.NewRecorder()
-		w.h.ServeHTTP(rec, r)
-		x.Equal(http.StatusCreated, rec.Code, rec.Body.String())
-		var v struct{ Id, Code string }
-		x.NoError(json.Unmarshal(rec.Body.Bytes(), &v))
-		return v.Id, v.Code
-	}
-	terminal := "a key a terminal made up"
-	terminalSum := sha256.Sum256([]byte(terminal))
-	_, code := ask(terminalSum[:])
-	rewritten := sha256.Sum256([]byte(known))
-	x.NoError(w.s.Ent.CliLogin.Update().Where(entclilogin.Code(code)).SetSecret(rewritten[:]).Exec(ctx))
-	r := httptest.NewRequest(http.MethodPost, "/cli/logins/approve", strings.NewReader(`{"code":"`+code+`"}`))
-	r.Header.Set("Content-Type", "application/json")
-	r.Header.Set("Cookie", cookieOf(w.session(h)))
-	rec := httptest.NewRecorder()
-	w.h.ServeHTTP(rec, r)
-	x.Equal(http.StatusNoContent, rec.Code, rec.Body.String())
-	x.Equal(codes.Unauthenticated, me(authsession.DefaultCookie+"="+known), "the key the rewrite named")
-	x.Equal(codes.Unauthenticated, me(authsession.DefaultCookie+"="+terminal), "nor the terminal's, whose secret was rewritten")
 }

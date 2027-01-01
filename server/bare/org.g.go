@@ -26,7 +26,6 @@ import (
 )
 
 import (
-	entCliLogin "github.com/lesomnus/loft/internal/ent/clilogin"
 	entParty "github.com/lesomnus/loft/internal/ent/party"
 	entSession "github.com/lesomnus/loft/internal/ent/session"
 	entSignInFailure "github.com/lesomnus/loft/internal/ent/signinfailure"
@@ -856,68 +855,6 @@ func SessionNarrow(ctx context.Context, scope Scope, p predicate.Session) (predi
 // narrow is [SessionNarrow] with this server's own scope.
 func (s SessionServiceServer) narrow(ctx context.Context, p predicate.Session) (predicate.Session, error) {
 	return SessionNarrow(ctx, s.Scope, p)
-}
-
-type CliLoginServiceServer struct {
-	Store
-
-	loft.UnimplementedCliLoginServiceServer
-}
-
-// NewCliLoginServiceServer answers with a server that runs its queries with `db`.
-//
-// It takes the options of [Server] so that what is built here can be told
-// where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything. An invalid option panics; use NewServer
-// to handle configuration errors before constructing individual services.
-func NewCliLoginServiceServer(db *ent.Client, opts ...Option) loft.CliLoginServiceServer {
-	s := Server{Store: Store{Db: db}}
-	for _, opt := range opts {
-		if err := opt(&s); err != nil {
-			panic(err)
-		}
-	}
-	return CliLoginServiceServer{Store: s.Store}
-}
-
-// CliLoginNarrow answers with `p` and everything else that narrows a
-// read of a CliLogin: the rows that have not been erased, and whatever
-// `scope` says of those.
-//
-// Every read this package makes goes through it, and a read written by
-// hand should too -- a List is the one read nothing generates, and so the
-// one that would otherwise answer with rows nobody should be given.
-func CliLoginNarrow(ctx context.Context, scope Scope, p predicate.CliLogin) (predicate.CliLogin, error) {
-	ps := make([]predicate.CliLogin, 0, 3)
-
-	// A row that was erased is not a row a read answers with.
-	ps = append(ps, entCliLogin.DateErasedIsNil())
-	if p != nil {
-		ps = append(ps, p)
-	}
-	if scope != nil {
-		q, err := scope.CliLoginScope(ctx)
-		if err != nil {
-			return nil, err
-		}
-		if q != nil {
-			ps = append(ps, q)
-		}
-	}
-
-	switch len(ps) {
-	case 0:
-		return nil, nil
-	case 1:
-		return ps[0], nil
-	default:
-		return entCliLogin.And(ps...), nil
-	}
-}
-
-// narrow is [CliLoginNarrow] with this server's own scope.
-func (s CliLoginServiceServer) narrow(ctx context.Context, p predicate.CliLogin) (predicate.CliLogin, error) {
-	return CliLoginNarrow(ctx, s.Scope, p)
 }
 
 type SignInFailureServiceServer struct {

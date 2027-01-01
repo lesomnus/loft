@@ -118,7 +118,7 @@ type answered struct {
 func TestAnAssistantReadsTheWorkspaceAsItsPerson(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 
 	building := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "본관", "kind": "space", "tag": "B-1"}`))
 	room := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "3층 창고", "kind": "space", "tag": "R-3", "to": {"id": "`+building+`"}}`))
@@ -370,7 +370,7 @@ func TestAnAssistantReadsTheWorkspaceAsItsPerson(t *testing.T) {
 func TestAnAssistantReadsWhatAnEventHeld(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 
 	room := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "3층 창고", "kind": "space", "tag": "R-3"}`))
 	laptop := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "개발용 노트북", "kind": "item", "tag": "NB-1", "to": {"id": "`+room+`"}}`))
@@ -426,7 +426,7 @@ func TestAnAssistantReadsAMemoAsThePersonReadsIt(t *testing.T) {
 	s := serve(t)
 	x := s.x
 	ctx := context.Background()
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 
 	const memo = "출장용, 박지민 씨 요청"
 	laptop := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "개발용 노트북", "kind": "item", "tag": "NB-1"}`))
@@ -482,7 +482,7 @@ func TestAnAssistantSeesWhatItsPersonMay(t *testing.T) {
 	s := serve(t)
 	x := s.x
 	ctx := context.Background()
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	run(t, root(), "asset", "add", "-o", "json", `{"name": "공용 프린터", "kind": "item", "tag": "PR-1"}`)
 	// A workspace put back from elsewhere, with a printer of the same tag.
 	lab := cli.Elsewhere(t, s.c, "lab", "boss", false)
@@ -512,17 +512,14 @@ func TestAnAssistantSeesWhatItsPersonMay(t *testing.T) {
 	s.assistant().call("whoami", nil, &me)
 	x.Equal("acme", me.Workspace.Alias)
 
-	// Signed in again, as somebody in one of them and narrowed to reading:
-	// the next call is theirs, and says so.
+	// Signed in again, as somebody else: the next call is theirs.
 	a := s.assistant()
-	s.signIn("kim", "kim-password", "read")
+	s.signIn("kim")
 	a.call("search_assets", map[string]any{"query": "프린터"}, &v)
 	x.Equal([]string{"공용 프린터"}, names(v), "a member reads the register of the workspace they are in")
-	var narrowed struct {
-		Allow []string `json:"allow"`
-	}
-	a.call("whoami", nil, &narrowed)
-	x.Contains(narrowed.Allow, "/loft.*/Search")
+	var kim struct{ Login string }
+	a.call("whoami", nil, &kim)
+	x.Equal("kim", kim.Login)
 
 	run(t, cli.NewCmdAuth(), "logout")
 	x.Contains(a.refused("search_assets", map[string]any{"query": "프린터"}), "loft auth login")
@@ -537,7 +534,7 @@ func TestAnAssistantReadsTheWorkLogAsWhoeverRunsTheWorkspaceOrAuditsIt(t *testin
 	s := serve(t)
 	x := s.x
 	loftest.Member(t, s.s, "acme", "lee", "auditor", "lee-password")
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	room := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "3층 창고", "kind": "space", "tag": "R-3"}`))
 	laptop := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "개발용 노트북", "kind": "item", "tag": "NB-1"}`))
 	run(t, root(), "asset", "move", laptop, `{"to": {"id": "`+room+`"}, "reason": "자리 배치"}`)
@@ -549,15 +546,15 @@ func TestAnAssistantReadsTheWorkLogAsWhoeverRunsTheWorkspaceOrAuditsIt(t *testin
 			Why       string `json:"why"`
 		} `json:"items"`
 	}
-	for _, who := range [][2]string{{"owner", "owner1234"}, {"lee", "lee-password"}} {
-		s.signIn(who[0], who[1])
+	for _, who := range []string{"owner", "lee"} {
+		s.signIn(who)
 		var v feed
 		a.call("recent_events", map[string]any{"kind": "asset.move"}, &v)
-		x.Len(v.Items, 1, who[0])
-		x.Equal("자리 배치", v.Items[0].Why, who[0])
+		x.Len(v.Items, 1, who)
+		x.Equal("자리 배치", v.Items[0].Why, who)
 	}
 
-	s.signIn("kim", "kim-password")
+	s.signIn("kim")
 	refused := a.refused("recent_events", nil)
 	x.Contains(refused, "PermissionDenied")
 	x.Contains(refused, "roster에서 받은 역할로는 할 수 없는 작업입니다 (/loft.EventService/Recent)", "what roster binds them is why")
@@ -619,7 +616,7 @@ func (a *assistant) where(tag string) []string {
 func TestAnAssistantChangesTheRegisterOnceThePersonSaysYes(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	building := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "본관", "kind": "space", "tag": "B-1"}`))
 	made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "3층 창고", "kind": "space", "tag": "R-3", "to": {"id": "`+building+`"}}`))
 	room := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "4층 회의실", "kind": "space", "tag": "R-4", "to": {"id": "`+building+`"}}`))
@@ -787,16 +784,11 @@ func TestAnAssistantChangesTheRegisterOnceThePersonSaysYes(t *testing.T) {
 
 	// A member may plan what they may not do; the server says no when it
 	// is applied.
-	s.signIn("kim", "kim-password")
+	s.signIn("kim")
 	p = a.plan("plan_asset", map[string]any{"action": "move", "asset": "NB-1", "to": "R-4"})
 	x.Contains(a.refused("apply", map[string]any{"token": p.Token, "summary": p.Summary}), "PermissionDenied")
 	// Nor read the history of somebody else's reservation.
 	x.Contains(a.refused("reservation_history", map[string]any{"reservation": cal.Items[0].Id}), "PermissionDenied")
-
-	// A terminal narrowed to reading is told so before anything is put to
-	// the person.
-	s.signIn("owner", "owner1234", "read")
-	x.Contains(a.refused("plan_asset", map[string]any{"action": "move", "asset": "NB-1", "to": "R-4"}), "may not call /loft.AssetService/Move")
 }
 
 // TestAnAssistantTakesWhatGoesOutOfUseOutOfItsKits: a plan that puts an
@@ -806,7 +798,7 @@ func TestAnAssistantChangesTheRegisterOnceThePersonSaysYes(t *testing.T) {
 func TestAnAssistantTakesWhatGoesOutOfUseOutOfItsKits(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	room := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "장비실", "kind": "space", "tag": "S-1"}`))
 	kit := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "촬영 키트", "kind": "kit", "tag": "K-1"}`))
 	for _, v := range []string{`{"name": "카메라", "kind": "item", "tag": "CM-1"}`, `{"name": "렌즈", "kind": "item", "tag": "LN-1", "to": {"id": "` + room + `"}}`} {
@@ -874,7 +866,7 @@ func TestAnAssistantTakesWhatGoesOutOfUseOutOfItsKits(t *testing.T) {
 func TestAnAssistantSaysWhatABookingTakesIsOutOfUse(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	kit := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "촬영 키트", "kind": "kit", "tag": "K-1"}`))
 	run(t, root(), "bookable", "add", "-o", "json", `{"asset": {"id": "`+kit+`"}, "enabled": true}`)
 	battery := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "배터리", "kind": "item", "tag": "BT-1"}`))
@@ -913,7 +905,7 @@ func TestAnAssistantSaysWhatABookingTakesIsOutOfUse(t *testing.T) {
 func TestAnAssistantSaysWhatABookingTakesIsOut(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	camera := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "카메라", "kind": "item", "tag": "CM-1"}`))
 	run(t, root(), "bookable", "add", "-o", "json", `{"asset": {"id": "`+camera+`"}, "enabled": true}`)
 	kim := made(t, run(t, root(), "party", "add", "-o", "json", `{"name": "김민준", "kind": "person"}`))
@@ -963,7 +955,7 @@ func TestAnAssistantSaysWhatABookingTakesIsOut(t *testing.T) {
 func TestAnAssistantIsToldWhatIsOutOfUseIsNotBooked(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	room := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "회의실", "kind": "space", "tag": "R-1"}`))
 	run(t, root(), "bookable", "add", "-o", "json", `{"asset": {"id": "`+room+`"}, "enabled": true, "approval": true}`)
 	battery := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "배터리", "kind": "item", "tag": "BT-1"}`))
@@ -1025,7 +1017,7 @@ func TestAnAssistantIsToldWhatIsOutOfUseIsNotBooked(t *testing.T) {
 func TestAnAssistantIsToldWhatWasDeletedIsOutOfUse(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	pool := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "카메라 풀", "kind": "group", "tag": "G-1"}`))
 	camera := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "카메라", "kind": "item", "tag": "CM-1"}`))
 	run(t, root(), "asset", "relate", camera, `{"target": {"id": "`+pool+`"}, "kind": "member_of"}`)
@@ -1060,7 +1052,7 @@ func TestAnAssistantIsToldWhatWasDeletedIsOutOfUse(t *testing.T) {
 func TestAnAssistantSaysWhetherAKitTakesAMember(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	for _, v := range []string{
 		`{"name": "촬영 키트", "kind": "kit", "tag": "K-1"}`,
 		`{"name": "카메라 풀", "kind": "group", "tag": "G-1"}`,
@@ -1138,7 +1130,7 @@ func (a *assistant) applied(p planned) []string {
 func TestAnAssistantKeepsTheRestOfTheRegister(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	building := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "본관", "kind": "space", "tag": "B-1"}`))
 	store := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "창고", "kind": "space", "tag": "S-1", "to": {"id": "`+building+`"}}`))
 	made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "2층 창고", "kind": "space", "tag": "S-2", "to": {"id": "`+building+`"}}`))
@@ -1318,7 +1310,7 @@ func TestAnAssistantKeepsTheRestOfTheRegister(t *testing.T) {
 func TestAnAssistantReadsTheReports(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	room := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "3층 창고", "kind": "space", "tag": "R-3"}`))
 	laptop := made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "개발용 노트북", "kind": "item", "tag": "NB-1", "to": {"id": "`+room+`"}}`))
 	made(t, run(t, root(), "asset", "add", "-o", "json", `{"name": "회의실 의자", "kind": "item", "tag": "CH-1", "to": {"id": "`+room+`"}}`))
@@ -1390,6 +1382,6 @@ func TestAnAssistantReadsTheReports(t *testing.T) {
 	a.call("report", map[string]any{"report": "counts"}, &v)
 	x.Contains(a.refused("report", map[string]any{"report": "sales"}), "sales")
 
-	s.signIn("kim", "kim-password")
+	s.signIn("kim")
 	x.Contains(a.refused("report", map[string]any{"report": "loans"}), "PermissionDenied")
 }

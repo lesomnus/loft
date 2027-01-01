@@ -93,7 +93,7 @@ func TestTheTreeIsTheSchemasWords(t *testing.T) {
 func TestAHiddenRowRunsByName(t *testing.T) {
 	s := serve(t)
 	x := s.x
-	s.signIn("owner", "owner1234")
+	s.signIn("owner")
 	reaches := func(args ...string) {
 		t.Helper()
 		k := root()

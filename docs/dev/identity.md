@@ -33,7 +33,7 @@ roster --as admin vouch reset @acme/admin                     # 그 관리자의
 roster --as admin host add '{"tenant": {"alias": "acme"}, "name": "id.example.com"}'   # 사람 화면의 호스트
 roster --as admin app install --tenant acme --file /dev/stdin --administer admin < deploy/roster/app.yaml   # Loft의 저장소의 파일
 k=/roster.VouchService/Verify,/roster.HolderService/Get,/roster.TenantService/Get,/roster.MeService/Get
-k=$k,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches
+k=$k,/roster.EmailService/List,/roster.EmailService/Get,/roster.SyncService/Watch,/roster.HolderService/Reaches,/payday.TokenService/Introspect
 k=$k,/roster.RoleService/Add,/roster.RoleService/Get,/roster.RoleService/Widen,/roster.BindingService/Add
 roster --as admin key add --tenant acme --holder loft --name loft --allow "$k"   # rt_… 출력
 
@@ -47,7 +47,7 @@ loft serve
 - Loft는 테넌트의 **앱**으로 설치됩니다(roster `docs/apps.md` 의 *Installing one*). 무엇으로 설치할지는 Loft가 내는 문서 [`deploy/roster/app.yaml`](../../deploy/roster/app.yaml)이 말합니다. roster의 상자에 파일을 둘 수 있으면 그 경로를, 아니면 표준 입력(`--file /dev/stdin`)으로 줍니다. 문서의 `allow` 는 Loft가 roster에 묻는 것이고, 설치가 이것으로 roster의 역할 `loft-app` 을 써서 Loft에 묶습니다. `serves` 는 Loft 자신의 메서드(`/loft.*/*`)이고, 설치가 그것을 Loft의 역할 `loft-everything` 으로 써서 Loft와 `--administer` 가 이름 댄 사람에게 묶습니다. 같은 이들에게 roster의 `app-administrator` 를 Loft의 것으로 묶습니다. Loft의 것인 역할과 그 묶음에 대한 roster의 동사이고, Loft가 처음 역할을 쓰고 넓히고 첫 소유자에게 묶는 것이 이것으로 됩니다(D89). 그 가운데 Loft가 부르는 것이 문서의 `itself` 입니다. Loft가 테넌트에 쓰는 역할(`loft-owner` 등)은 문서에 없습니다. Loft가 씁니다(D90).
 - **`--administer admin`** 은 테넌트의 첫 관리자 `admin` 을 Loft의 관리자로 둡니다. 그 사람은 Loft가 역할에 줄 수 있게 한 메서드(`policy.Grantable`)를 모두 부를 수 있고, roster에서 Loft의 역할을 사람에게 묶을 수 있습니다. 다른 사람을 이름 대도 됩니다(별칭, 쉼표로 여럿). 이름 대지 않은 테넌트 관리자는 Loft에서 아무것도 쥐지 않고, Loft의 역할을 묶지도 못합니다.
 - 목록 `k` 는 키가 부를 수 있는 것, 곧 Loft가 roster에서 부르는 것 전부이고(`identity.AgentMethods`), 문서의 `allow` 와 `itself` 를 더한 것입니다. 키는 허용한 메서드로도 좁혀집니다. 처음 설치가 끝에 말하는 `loft has no key yet: roster control key add --narrowed loft` 는 여러 테넌트를 섬기는 앱의 키이므로 따르지 않습니다. Loft는 테넌트의 키만 받습니다.
-- 사람 화면은 roster의 설정에서 켭니다: `sign_in.enabled: true`, `server.console.dir: /usr/share/roster/user`. 데이터 플레인의 HTTP 리스너(`server.http`)가 그 화면을 내고, 앞의 프록시가 화면만의 호스트를 그리로 보냅니다. Loft와 다른 호스트입니다. 세션 쿠키(`__Host-`)가 호스트에만 붙고, roster는 그 이름으로 어느 테넌트인지 압니다(roster `docs/operating.md` 의 *The user console*).
+- 사람 화면은 roster의 설정에서 켭니다: `sign_in.enabled: true`, `server.console.dir: /usr/share/roster/console`. 데이터 플레인의 HTTP 리스너(`server.http`)가 그 화면을 내고, 앞의 프록시가 화면만의 호스트를 그리로 보냅니다. Loft와 다른 호스트입니다. 세션 쿠키(`__Host-`)가 호스트에만 붙고, roster는 그 이름으로 어느 테넌트인지 압니다(roster `docs/operating.md` 의 *The user console*).
 
 - 키는 그 테넌트의 키(`rt_…`)입니다(roster `docs/apps.md` 의 C 모양). 키 하나가 테넌트 하나에만 닿습니다. `auth.roster.tenant` 는 비워 두면 키의 테넌트이고, 적으면 그것과 맞아야 합니다.
 - `loft init` 은 그 테넌트를 같은 ID와 주소로 워크스페이스로 세우고, Loft의 처음 역할 다섯을 roster에 쓰고(아래 *Loft의 역할*), `--login` 의 사람(기본은 roster가 테넌트를 만들 때 넣는 `admin`)에게 `loft-owner` 를 묶어 소유자로 둡니다. 그 사람은 테넌트의 관리자가 roster에서 미리 비밀번호나 로그인 방법을 줍니다. `--password` 와 `--demo` 는 받지 않습니다.
@@ -63,6 +63,7 @@ loft serve
 - `HolderService/Reaches`: 부르는 사람이 무엇을 부를 수 있는지 묻습니다(D89, roster의 `reach`). 이것이 없으면 아무 요청도 받지 못합니다.
 - `RoleService/Add`·`Get`, `BindingService/Add`: `loft init` 이 처음 역할을 쓰고 첫 소유자에게 묶습니다. `RoleService/Widen` 은 다음 판이 처음 역할에 더한 메서드를 이미 쓴 역할에 더하는 데 씁니다. Loft가 쓰는 역할은 Loft의 것(`Role.app`)이고, 사람이나 Loft의 그룹에 묶이며 팀에는 담기지 않습니다.
 - `/loft.*/*`(`loft-everything`): Loft가 쓰는 역할이 담는 메서드입니다. 역할과 바인딩은 자기가 가진 것만 남에게 줄 수 있어서 Loft도 이것을 갖습니다. Loft는 자기로서 불리는 일이 없으므로 이것으로 할 수 있게 되는 것은 없습니다.
+- `TokenService/Introspect`(payday의 것): 터미널이나 스크립트가 낸 키(`rt_…`)가 누구의 것이고 무엇을 허용하는지 묻습니다. 이것이 없으면 그 키로 부르는 것만 되지 않습니다.
 - `EmailService` 의 두 권한은 roster가 확인한 주소를 읽습니다. 처음 로그인한 사람의 사람 기록을 그 주소로 찾습니다.
 - `SyncService/Watch` 는 roster의 동기화 스트림입니다. roster가 사람을 중지·삭제하거나 모든 곳에서 로그아웃시키면 Loft가 그 자리에서 세션을 끝내고, 삭제된 사람을 떠나는 중으로 표시합니다. 사람에게 묶은 역할이나 그 역할의 메서드가 바뀌면 Loft가 그 사람에 대해 기억한 답을 버리고 다음 요청에서 다시 묻습니다(모든 프로세스가 따릅니다). roster가 테넌트를 닫으면(`roster tenant close`, roster#105) 모든 사람의 세션이 끝나고, 닫혀 있는 동안은 아무도 로그인하지 못합니다. 아무것도 지우지 않으므로 테넌트를 복구하면 다시 로그인할 수 있습니다.
 
@@ -126,8 +127,8 @@ Loft가 roster에 새 메서드를 묻게 하는 변경은 `deploy/roster/app.ya
 - **사람 기록은 손으로도 잇습니다**(D88). 관리자는 사람 기록을 열어 **구성원과 잇기**로 구성원을 고릅니다(`PartyService.LinkMember`). 다른 기록과 이어져 있던 구성원은 이 기록으로 옮겨 오고, 원래 기록은 이력을 지닌 채 로그인 없는 기록이 됩니다. **구성원 연결 끊기**(`UnlinkMember`)는 기록에서 구성원을 떼고, 그 구성원은 다른 기록과 이을 때까지 사람 기록이 없습니다. 로그인해도 기록을 다시 찾지 않습니다(같은 주소로 같은 기록을 다시 찾을 것이기 때문입니다). 사람 화면이 그런 구성원을 따로 보여 줍니다. 개인정보를 삭제한 기록에는 잇지 않습니다. 둘 다 작업 기록(`party.link`, `party.unlink`)에 남습니다.
 - `loft init` 전이라 워크스페이스가 없으면 로그인은 503입니다.
 - 로그인한 사람이 roster에서 중지·삭제되거나 "모든 곳에서 로그아웃"되면 Loft의 세션도 끝납니다. 외부 roster면 roster가 말하는 즉시(roster의 동기화 스트림), 그렇지 않아도 30초 안에 끝납니다. roster에 물을 수 없으면 로그인과 세션이 거부됩니다(503).
-- 화면이 가장 먼저 묻는 것은 `GET /session` 입니다(`session.Who`). 세션이 누구인지(구성원의 ID, 아이디, 이름), `--allow` 로 좁힌 메서드, 결제를 다루는 배포인지, 워크스페이스(ID, 주소, 이름, 시간대, 닫혔으면 닫힌 때와 지워질 때)를 답합니다. 닫힌 워크스페이스는 RPC를 받지 않으므로 그 안내는 이것으로 그립니다.
-- 터미널의 로그인(`loft auth login`)은 브라우저에서 승인하는 같은 구성원의 세션입니다([터미널과 비서](../guide/terminal.md)). 로그인 실패와 터미널 로그인의 제한은 [보안](security.md#로그인-제한)에 있습니다.
+- 화면이 가장 먼저 묻는 것은 `GET /session` 입니다(`session.Who`). 세션이 누구인지(구성원의 ID, 아이디, 이름), 결제를 다루는 배포인지, 워크스페이스(ID, 주소, 이름, 시간대, 닫혔으면 닫힌 때와 지워질 때)를 답합니다. 닫힌 워크스페이스는 RPC를 받지 않으므로 그 안내는 이것으로 그립니다.
+- 터미널의 로그인(`loft auth login`)은 roster의 발급자나 계정 앱에서 하고, 세션이 아니라 거기서 받은 자격증명으로 부릅니다(아래의 *터미널*). 로그인 실패의 제한은 [보안](security.md#로그인-제한)에 있습니다.
 
 ## SSO
 
@@ -160,7 +161,7 @@ Loft의 relying party는 payday의 `authoidc.Page` 이고(`server/sso`), Loft의
 - **로그아웃은 Loft의 화면이 보내는 POST뿐입니다.** 브라우저가 말하는 `Origin`(없으면 `Sec-Fetch-Site: same-origin`)이 이 배포의 주소가 아니면 403이고, 세션도 쿠키도 issuer의 세션도 건드리지 않습니다. 화면의 로그아웃 버튼은 이 주소의 폼입니다.
 - **`sub` 는 이 테넌트의 사람이고 Loft의 역할이 있어야 합니다.** roster에 없는 사람은 `?signin=failed`, Loft의 역할이 없는 사람은 `?signin=norole`, IdP에서 거절한 사람은 `?signin=refused`, issuer나 roster에 물을 수 없으면 `?signin=unavailable` 로 로그인 화면에 돌아옵니다. 왜 실패했는지는 서버 로그에만 남습니다(`authoidc: a sign-in did not complete`).
 - **issuer와 이 배포의 주소는 https입니다.** 체크아웃에서는 루프백 IP의 http(`http://127.0.0.1:…`)도 됩니다. `localhost` 라는 이름은 루프백으로 치지 않으므로, SSO를 켜고 체크아웃을 돌릴 때는 `app.public_url`(그리고 `npm run dev` 면 `app.app_url`)을 `127.0.0.1` 로 씁니다.
-- `auth.sso_only` 면 `POST /session` 은 403입니다.
+- `auth.sso_only` 면 `POST /session` 은 403이고, `auth.terminal.account` 를 함께 적었으면 roster의 테넌트도 비밀번호를 받지 않아야 서버가 시작합니다(아래의 *터미널*).
 
 roster 쪽에 필요한 것:
 
@@ -169,6 +170,54 @@ roster 쪽에 필요한 것:
 - **테넌트의 연결** `google`·`microsoft`·`github`: roster `docs/operating.md` 의 *GitHub*, *Any Microsoft account*. 버튼이 이름 붙인 연결로 Login App이 바로 보내는 것은 roster#103부터이고, 테넌트에 없는 이름이면 roster의 로그인 화면이 나옵니다.
 
 Go 테스트는 payday의 `auth/authoidc/oidctest` 로, 브라우저 테스트는 `internal/oidctest` 를 따로 띄운 issuer로 로그인합니다([테스트](testing.md)).
+
+## 터미널
+
+`loft auth login` 은 배포에 어디서 로그인하는지 묻고(`GET /.well-known/roster-terminal`), 배포는 `auth.terminal` 에 적힌 대로 답합니다(D98). 로그인 자체는 roster의 일입니다(`authcmd`, `signin`).
+
+```yaml
+auth:
+  terminal:
+    # roster의 발급자로. issuer는 auth.sso.issuer
+    client_id: loft-cli                  # 터미널의 클라이언트. auth.sso.client_id가 아님
+    audience: urn:example:loft:api       # 이 API의 이름. 어느 클라이언트의 이름과도 다르게
+    # scopes: [openid, offline_access]
+    # roster의 계정 앱으로. --allow로 좁힌 로그인은 발급자가 있어도 여기서 합니다
+    account: https://me.example.com
+```
+
+- 둘 중 하나만 적어도, 둘 다 적어도 됩니다. **아무것도 적지 않으면** 그 주소는 404이고 터미널에서 로그인하지 못합니다. 반만 적었거나 맞지 않으면(발급자 없는 `client_id`, 클라이언트의 이름과 같은 `audience`) 서버가 시작하지 않습니다.
+- 발급자 쪽에 필요한 것은 터미널의 클라이언트입니다(아래의 *발급자에 등록할 클라이언트*).
+- 계정 앱 쪽에 필요한 것은 `account.terminal` 이 켜져 있는 것입니다.
+- **`auth.sso_only` 와 `account` 를 함께 적으면 roster의 테넌트도 비밀번호를 받지 않아야 합니다.** 계정 앱에서 무엇으로 로그인하는지는 roster가 정하므로, `loft serve` 가 시작할 때 테넌트의 `config.password` 를 roster에 묻습니다(Loft의 키가 이미 부르는 `TenantService/Get`). 받으면(적지 않은 테넌트는 받는 것입니다) 시작하지 않고, roster에서 `config.password: false` 로 끄거나 `account` 를 빼라고 말합니다. 받지 않으면 시작하고, 터미널은 계정 앱에서 roster가 내놓는 다른 방법으로 로그인합니다.
+  - **시작할 때 한 번 보는 것이고 그 뒤의 보장은 아닙니다.** roster 운영자는 Loft가 도는 동안 비밀번호를 다시 켤 수 있고, Loft는 막지 않습니다.
+  - roster에 물을 수 없으면 경고하고 그대로 시작합니다. 워크스페이스의 주소를 roster에서 다시 읽을 때와 같습니다. 다음에 시작할 때 다시 묻습니다.
+  - `account` 를 빼면 터미널은 발급자에서만 로그인하고, `--allow` 로 좁힌 로그인은 되지 않습니다. 스크립트의 좁힌 키는 roster 운영자가 만들 수 있습니다(`roster --as <운영자> key add --tenant <테넌트> --holder <사람> --app loft --allow …`).
+- **내장 roster에는 계정 앱도 발급자도 없습니다.** `account` 를 적으면 시작하지 않고, 터미널의 로그인은 다른 발급자를 `auth.sso` 에 적은 때만 됩니다.
+- roster에서 Loft를 위해 만든 키(`rt_…`)는 `auth.terminal` 과 상관없이 받습니다. 키가 누구의 것인지 roster에 물으므로(`/payday.TokenService/Introspect`) 테넌트가 설치 문서의 둘째 판을 받았고 Loft의 키가 그 메서드를 허용해야 합니다. 아니면 키로 부른 것은 `Unavailable` 입니다.
+- 서버가 무엇을 받고 거절하는지는 [보안](security.md#터미널의-자격증명)에 있습니다.
+
+### 발급자에 등록할 클라이언트
+
+터미널이 **발급자로** 로그인하는 배포(`auth.terminal.client_id` 와 `audience` 를 적은 배포)만 필요합니다. 계정 앱만 쓰는 배포(`deploy/compose`)와 내장 roster는 등록할 것이 없습니다. 브라우저의 클라이언트(위의 [SSO](#sso))와는 따로입니다. 본은 [`deploy/roster/cli.json`](../../deploy/roster/cli.json)이고, 이름과 호스트를 배포의 것으로 바꿔 발급자에 넣습니다.
+
+```sh
+hydra import client --endpoint <Hydra의 관리 주소> cli.json    # 또는 관리 API에 POST /admin/clients
+```
+
+| 필드 | 무엇 |
+| --- | --- |
+| `client_id` | `auth.terminal.client_id` 에 적는 이름. Loft는 이 클라이언트에 발급한 토큰만 받습니다 |
+| `token_endpoint_auth_method: none` | 비밀이 없는(public) 클라이언트. 사람들의 컴퓨터에 놓이는 프로그램은 비밀을 지키지 못합니다. 코드를 바꾸는 것이 같은 `loft` 인지는 PKCE가 지킵니다 |
+| `grant_types` | `authorization_code` 는 이 컴퓨터의 브라우저로, `…:device_code` 는 다른 기기의 브라우저로 로그인할 때(`--device`), `refresh_token` 은 로그인이 액세스 토큰보다 오래가게 합니다. 로그아웃은 refresh token을 거둡니다 |
+| `scope` | `openid` 와, refresh token을 청하는 말 둘. `offline_access` 는 표준의 말이고 `loft` 가 기본으로 청하는 것이며, `offline` 은 Hydra의 말입니다. 하나만 있으면 다른 말로 청하는 터미널이 `invalid_scope` 를 받습니다 |
+| `audience` | `auth.terminal.audience` 에 적는 이 API의 이름. 이 클라이언트가 청할 수 있어야 토큰이 이 API의 것이 됩니다 |
+| `redirect_uris` 의 루프백 둘 | `loft` 가 로그인하는 동안 여는 주소. 포트는 견주지 않습니다. `127.0.0.1` 과 `[::1]` 은 따로 등록하고, `localhost` 는 루프백으로 치지 않습니다 |
+| `redirect_uris` 의 배포의 호스트 | 아무것도 이리로 돌아오지 않습니다. 루프백은 어느 테넌트인지 말하지 않으므로, Login App이 이 호스트로 테넌트를 찾습니다. 테넌트의 `Host` 행에 있는 이름이어야 합니다(SSO를 켠 배포에는 이미 있습니다) |
+
+- **`audience` 는 어느 클라이언트의 `client_id` 와도 달라야 합니다.** ID 토큰의 `aud` 는 클라이언트의 이름입니다. API를 클라이언트의 이름으로 부르면 그 클라이언트의 ID 토큰이 이 API의 액세스 토큰으로 읽힙니다. Loft는 자기가 아는 두 클라이언트(`auth.sso.client_id`, `auth.terminal.client_id`)와 같으면 시작하지 않지만, 발급자의 다른 클라이언트는 모르므로 `urn:` 으로 이름 짓습니다.
+- 이 audience는 터미널의 클라이언트에만 허락합니다.
+- 등록한 것은 `roster login doctor` 가 봅니다. 까닭은 roster `docs/login.md` 의 *A command line* 에 있습니다.
 
 ## 구성원 들이기
 

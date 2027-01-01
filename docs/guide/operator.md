@@ -145,7 +145,7 @@ LOFT_ADMIN_KEYS='{"alice": "env:ALICE_KEY"}' loft-admin serve
 
 # 운영자의 컴퓨터에서: 진입점 주소와 자기 키가 있는 곳 (--url, --key로 줘도 됨)
 export LOFT_ADMIN_URL=http://127.0.0.1:8081 LOFT_ADMIN_KEY=env:ALICE_KEY
-# 또는 연결로 두기: loft auth login --operator --url http://127.0.0.1:8081 --key env:ALICE_KEY
+# 또는 연결로 두기: loft auth add --url http://127.0.0.1:8081 --key env:ALICE_KEY ops
 loft auth whoami                                 # 키가 누구인지 진입점에 물음
 loft tenant ls --q 우리                          # 주소·이름의 일부로 찾기 (--closed: 닫힌 것만)
 loft tenant show loft                            # 구성원, 보관 기간과 줄어든 기간의 기한, 계약, hold

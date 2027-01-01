@@ -273,7 +273,6 @@ var Withheld = map[string]string{
 	"rowseal":       "the rows' seals: MACs of what people are, kept in this database alone, and made again by a restore",
 	"owed":          "the trail's erasures owed and not yet paid: the deployment's, every tenant's at once",
 	"session":       "who is signed in",
-	"clilogin":      "a terminal waiting to be signed in, which is nobody's yet",
 	"signinfailure": "the deployment's: how often an address got a sign-in wrong lately",
 	"searchstale":   "the deployment's queue of what the search index has yet to hear of",
 	"levyannotice":  "the deployment's: what levyan was told, and is to be told, of who pays for a workspace",

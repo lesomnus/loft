@@ -52,13 +52,7 @@ go run ./cmd/loft serve
 
 <http://localhost:8080> 에서 `admin` / `admin1234` 로 로그인합니다. `--demo` 로 만든 사람들은 모두 비밀번호 `demo1234` 로 로그인할 수 있고, `init` 이 역할별 예시 아이디를 출력합니다(예: 매니저 `minjun-kim`, 관리자 `gunwoo-lee`, 감사자 `naeun-park`, 구성원 `haeun-lee`). 처음부터 다시 하려면 `data/` 디렉터리를 지웁니다.
 
-터미널에서도 써 봅니다.
-
-```sh
-go install ./cmd/loft
-loft auth login --url http://localhost:8080     # 나온 주소를 로그인한 브라우저에서 열고 승인
-loft asset search -o wide '{"q": "노트북"}'
-```
+터미널의 로그인(`loft auth login`)은 roster의 계정 앱이나 발급자가 있는 배포에서 됩니다. 이렇게 혼자 띄운 Loft에는 둘 다 없습니다([터미널과 비서](docs/guide/terminal.md#로그인)).
 
 설정, UI 개발, 휴대폰에서 써 보기는 [로컬에서 실행하기](docs/dev/running.md)에 있습니다. 여기의 roster는 Loft 프로세스 안에서 함께 뜨는 **내장 roster**이고, 시험과 개발, 써 보기용입니다. 사람을 넣고 빼는 화면이 없습니다.
 

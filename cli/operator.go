@@ -43,7 +43,7 @@ func operatorFor(ctx context.Context, self *xli.Command) (grpc.ClientConnInterfa
 		return nil, err
 	}
 	if c.Kind != Operator {
-		return nil, status.Errorf(codes.PermissionDenied, "%s is the operator's, and this is a person's connection: use an operator's (--key, or `loft auth login --operator`)", called(self))
+		return nil, status.Errorf(codes.PermissionDenied, "%s is the operator's, and this is a person's connection: use an operator's (--key, or `loft auth add`)", called(self))
 	}
 	return c.dial()
 }
