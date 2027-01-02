@@ -143,6 +143,66 @@ func TestLoansGoLate(t *testing.T) {
 	x.Equal(2, count("custody.overdue"), "extended and late again is a second notice")
 }
 
+// TestALoanExtendedIsRemindedOfItsNewDue (D99): a reminder is of the due it
+// was written for, so one extended after it is reminded again the day before
+// the due it has then, and once.
+func TestALoanExtendedIsRemindedOfItsNewDue(t *testing.T) {
+	e := newEnv(t)
+	x := e.x
+	kimCtx, kim := e.person("member")
+	c := e.lend(kim, e.now.Add(20*time.Hour), e.item("업무폰", "PH-1", nil, day))
+	extend := func(to time.Duration) {
+		t.Helper()
+		_, err := e.app().Custody().Extend(e.owner, app.CustodyExtendRequest_builder{Ref: ref[app.CustodyRef](c.GetId()), DateDue: e.in(to)}.Build())
+		x.NoError(err)
+		e.sweep()
+	}
+	e.sweep()
+	x.Len(e.notices(kimCtx, "custody.due"), 1)
+
+	// By an hour: within the day it was told in, the same reminder stands.
+	extend(21 * time.Hour)
+	x.Len(e.notices(kimCtx, "custody.due"), 1, "told within the day of this due already")
+
+	extend(7 * day)
+	x.Len(e.notices(kimCtx, "custody.due"), 1, "a week away")
+	e.now = e.now.Add(6*day + time.Hour)
+	e.sweep()
+	e.sweep()
+	due := e.notices(kimCtx, "custody.due")
+	x.Len(due, 2, "the day before the new one, once")
+	x.NotEqual(due[0].GetDesc(), due[1].GetDesc(), "each says its due")
+}
+
+// TestWorkMovedIsToldOfItsNewStart (D99): the same of work given another time.
+func TestWorkMovedIsToldOfItsNewStart(t *testing.T) {
+	e := newEnv(t)
+	x := e.x
+	w, err := e.app().WorkOrder().Add(e.owner, app.WorkOrderAddRequest_builder{
+		Asset: assetRef(e.item("드릴", "DR-1", nil, day)), Kind: "inspection", Name: "드릴 점검",
+		DateStart: e.in(5 * time.Hour), DateEnd: e.in(6 * time.Hour),
+	}.Build())
+	x.NoError(err)
+	e.sweep()
+	x.Len(e.notices(e.owner, "work.due"), 1)
+
+	_, err = e.app().WorkOrder().Update(e.owner, app.WorkOrderUpdateRequest_builder{
+		Ref: ref[app.WorkOrderRef](w.GetId()), DateStart: e.in(7 * day), DateEnd: e.in(7*day + time.Hour),
+	}.Build())
+	x.NoError(err)
+	e.sweep()
+	x.Len(e.notices(e.owner, "work.due"), 1, "a week away")
+	e.now = e.now.Add(6*day + time.Hour)
+	e.sweep()
+	e.sweep()
+	x.Len(e.notices(e.owner, "work.due"), 2, "the day before the new start, once")
+
+	// Left past its time it is told no more of it.
+	e.now = e.now.Add(3 * day)
+	e.sweep()
+	x.Len(e.notices(e.owner, "work.due"), 2)
+}
+
 func TestStockNeverNegative(t *testing.T) {
 	e := newEnv(t)
 	x := e.x
