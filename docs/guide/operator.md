@@ -46,7 +46,7 @@ loft init --name "우리 회사" --password admin1234 --demo
 2. [판을 올릴 때 한 번 할 일](../runbook/upgrade.md)에서 넘는 판이 있는지 봅니다. 되돌릴 수 없는 판이면 DB를 백업합니다.
 3. roster를 곁에 둔 배포면, 새 판의 `deploy/roster/app.yaml` 로 roster에 설치를 다시 합니다. 더할 것이 없으면 아무것도 바뀌지 않습니다([roster에 더 묻는 판으로 올릴 때](../dev/identity.md#roster에-더-묻는-판으로-올릴-때)).
 4. 마이그레이션을 돌립니다. 운영에서는 서버가 테이블을 직접 바꾸지 않습니다(`db.migrate: false`). 새 빌드를 띄우기 전에 `loft migrate` 로 테이블을 맞추고, 모양이 다르면 `serve` 는 시작하지 않습니다. compose와 Kubernetes는 이것을 서버보다 먼저 도는 `migrate` 로 합니다.
-5. 서버를 새 빌드로 바꾸고 `healthz`, 로그인, 바꾼 기능을 확인합니다.
+5. 서버를 새 빌드로 바꾸고 `/readyz`(DB에 닿는지), 로그인, 바꾼 기능을 확인합니다.
 
 ```sh
 loft migrate          # "the database is in this build's shape"

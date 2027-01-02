@@ -85,7 +85,7 @@ docker compose up -d --build
 docker compose ps                     # migrate는 Exited (0), 나머지는 running
 docker compose run --rm loft --config /etc/loft/loft.yaml init --name "ACME"
 
-curl https://$LOFT_DOMAIN/healthz     # ok
+curl https://$LOFT_DOMAIN/readyz      # ok
 ```
 
 - **Loft의 설치 문서** [`deploy/roster/app.yaml`](../roster/app.yaml)에 Loft가 roster에 묻는 것, 자기 역할에 대해 부르는 동사, Loft 자신의 메서드가 판마다 적혀 있습니다. 파일은 roster 컨테이너에 없으므로 표준 입력으로 줍니다(`--file /dev/stdin`). `--dry-run` 을 붙이면 무엇을 쓸지 말하기만 합니다. 설치는 묻는 것으로 roster의 역할 `loft-app` 을, Loft 자신의 메서드(`/loft.*/*`)로 Loft의 역할 `loft-everything` 을 씁니다. `loft-app` 은 Loft에만, `loft-everything` 은 Loft와 `--administer` 가 이름 댄 사람에게 묶습니다. 같은 이들에게 roster의 `app-administrator` 도 Loft의 것으로 묶습니다. Loft의 것인 역할과 그 묶음에 대한 roster의 동사이고, Loft가 테넌트에 처음 역할을 쓰고 넓히고 첫 소유자에게 묶는 것이 이것으로 됩니다(D89, roster `docs/apps.md` 의 *Installing one*).

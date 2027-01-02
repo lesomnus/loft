@@ -62,7 +62,7 @@ self.addEventListener('fetch', (e) => {
 
 /** Whether an address is the app's, rather than something the server answers itself. */
 function page(path) {
-	return !/^\/(sso|oidc|session|files|l|healthz)(\/|$)/.test(path)
+	return !/^\/(sso|oidc|session|files|l|healthz|readyz)(\/|$)/.test(path)
 }
 
 async function navigate(req) {
