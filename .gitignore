@@ -11,6 +11,7 @@ playwright-report/
 # A deployment's own, never committed (deploy/compose/README.md).
 deploy/compose/.env
 deploy/compose/secrets/
+deploy/compose/backup-*/
 
 # A key the trail's archive is signed with, which `loft init` writes beside an
 # archive that names none. A key that signs is never committed.

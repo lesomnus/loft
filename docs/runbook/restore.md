@@ -1,6 +1,6 @@
 # 백업과 복구 (운영자)
 
-Kubernetes 참조 배포(`deploy/k8s`)를 무엇으로 백업하고, 잃었을 때 어떤 순서로 되살리고, 되살린 것을 어떻게 확인하는지입니다. 예는 PostgreSQL을 CloudNativePG(CNPG)로, 백업을 S3 호환 저장소로 하는 구성입니다. 다른 도구를 써도 순서와 확인은 같습니다.
+Kubernetes 참조 배포(`deploy/k8s`)를 무엇으로 백업하고, 잃었을 때 어떤 순서로 되살리고, 되살린 것을 어떻게 확인하는지입니다. 예는 PostgreSQL을 CloudNativePG(CNPG)로, 백업을 S3 호환 저장소로 하는 구성입니다. 다른 도구를 써도 순서와 확인은 같습니다. `deploy/compose` 로 한 대에 띄운 배포의 명령은 그 [README](../../deploy/compose/README.md#백업)에 있습니다.
 
 목표는 design 1.2절에 있습니다: **RPO 1시간, RTO 4시간, 분기마다 복구 리허설.** 리허설에서 잰 값도 그 절에 적습니다.
 
