@@ -151,3 +151,41 @@ func TestAMemberFreedIsTakenHoweverManyStillWait(t *testing.T) {
 		x.Equal("waiting", e.allocation(r, light).Kind, "under repair still")
 	}
 }
+
+// TestWhatCameFreeAtOnceIsTakenAPageAPass: more came free than a page holds,
+// and a pass takes a page of it, the longest waited for first, so that it
+// holds no more than that. The rest is the next pass's.
+func TestWhatCameFreeAtOnceIsTakenAPageAPass(t *testing.T) {
+	e := newEnv(t)
+	x := e.x
+	domain.SetSweepPage(t, 2)
+	kit := e.kit("촬영 키트")
+	kim, _ := e.person("member")
+	r, err := e.reserve(kim, kit, e.tomorrow(9, 0), e.tomorrow(12, 0), nil)
+	x.NoError(err)
+
+	batteries := []*app.Asset{}
+	for i := range 3 {
+		batteries = append(batteries, e.item(fmt.Sprintf("배터리 %d", i+1), fmt.Sprintf("BT-%d", i+1), nil, day))
+	}
+	other, err := e.reserve(e.owner, e.kit("예비 키트", batteries...), e.tomorrow(8, 0), e.tomorrow(10, 0), nil)
+	x.NoError(err)
+	for _, b := range batteries {
+		e.now = e.now.Add(time.Minute)
+		e.relate(b, kit, true)
+		x.Equal("waiting", e.allocation(r, b).Kind)
+	}
+	e.cancel(e.owner, other)
+
+	kinds := func() []string {
+		vs := []string{}
+		for _, b := range batteries {
+			vs = append(vs, e.allocation(r, b).Kind)
+		}
+		return vs
+	}
+	e.sweep()
+	x.Equal([]string{"reservation", "reservation", "waiting"}, kinds())
+	e.sweep()
+	x.Equal([]string{"reservation", "reservation", "reservation"}, kinds())
+}

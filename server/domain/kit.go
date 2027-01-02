@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"bytes"
 	"fmt"
 	"slices"
 	"strings"
@@ -740,9 +741,7 @@ func sweepKits(t *Tx) error {
 	// Every one that waits is read, a page after another in the order of
 	// their identifiers (loft#398): the ones nothing is free for yet are
 	// passed over, and would otherwise fill the one page read every pass.
-	members := []uuid.UUID{}
-	ids := []uuid.UUID{}
-	refs := []uuid.UUID{}
+	frees := []*ent.Allocation{}
 	var after *uuid.UUID
 	for {
 		q := t.db.Allocation.Query().Where(
@@ -783,9 +782,7 @@ func sweepKits(t *Tx) error {
 				return err
 			}
 			if free {
-				members = append(members, w.ResourceId)
-				ids = append(ids, w.Id)
-				refs = append(refs, *w.RefId)
+				frees = append(frees, w)
 			}
 		}
 		if len(ws) < sweepPage {
@@ -793,8 +790,27 @@ func sweepKits(t *Tx) error {
 		}
 		after = &ws[len(ws)-1].Id
 	}
-	if len(ids) == 0 {
+	if len(frees) == 0 {
 		return nil
+	}
+	// The ones that have waited longest, a page of them: what a pass holds,
+	// and names in one query, is no more than that however much came free at
+	// once. The rest is the next pass's. They cannot stall behind these as
+	// behind what is passed over, since what is taken waits no more.
+	slices.SortFunc(frees, func(a, b *ent.Allocation) int {
+		if c := a.DateCreated.Compare(b.DateCreated); c != 0 {
+			return c
+		}
+		return bytes.Compare(a.Id[:], b.Id[:])
+	})
+	frees = frees[:min(len(frees), sweepPage)]
+	members := []uuid.UUID{}
+	ids := []uuid.UUID{}
+	refs := []uuid.UUID{}
+	for _, w := range frees {
+		members = append(members, w.ResourceId)
+		ids = append(ids, w.Id)
+		refs = append(refs, *w.RefId)
 	}
 
 	// Each reservation held, then each member's schedule: the order every
