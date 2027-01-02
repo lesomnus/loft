@@ -157,6 +157,35 @@ LOFT_VERSION=$(git describe --tags --always) docker compose up -d --build
 
 `migrate`가 먼저 테이블을 맞추고, 그다음 서버가 새 이미지로 바뀝니다. 이전 서버는 답하던 것을 답하고 멈추므로, 화면이 열려 있으면 5초쯤 걸립니다. 멈출 시간은 `compose.yaml`의 `stop_grace_period`(20초)이고, 그보다 짧게 멈추면(`docker compose stop -t 5`) 접속기록의 마지막 몇 행을 잃을 수 있습니다([멈출 때](../../docs/guide/operator.md#멈출-때)). 바뀌는 동안 잠깐 끊깁니다. 이 구성에는 끊김 없이 바꾸는 방법이 없습니다.
 
+**PostgreSQL의 메이저가 바뀌는 판이면** 위의 명령으로 올리지 않습니다. 먼저 봅니다: `git diff HEAD..<올릴 커밋> -- deploy/compose/compose.yaml`에서 `postgres:`의 숫자가 바뀌었는지입니다. 새 메이저는 이전 메이저의 볼륨 위에서 뜨지 않습니다. `there appears to be PostgreSQL data in`이라고 하고 다시 뜨기를 되풀이하고, 그동안 Loft와 roster는 멈춥니다. 데이터는 그대로이므로 이전 태그로 되돌리면 다시 뜹니다. 넘는 법은 덤프하고 복원하는 것입니다.
+
+1. 쓰는 것을 모두 멈춥니다: `docker compose stop loft loft-admin roster`. 이때부터 끝날 때까지 끊깁니다.
+2. 아직 이전 메이저인 데이터베이스를 덤프하고, 덤프를 다른 곳에도 둡니다. 다음 단계가 원본을 지웁니다.
+
+   ```sh
+   set -e; umask 077
+   b=postgres-major; mkdir "$b"
+   for db in loft roster roster_control; do
+     docker compose exec -T postgres pg_dump -U loft -Fc "$db" > "$b/$db.dump"
+     docker compose exec -T postgres pg_restore -f - < "$b/$db.dump" > /dev/null   # 끝까지 읽히는지
+   done
+   ```
+
+3. `postgres`의 볼륨만 지우고, 새 판에서 새 메이저로 다시 만듭니다. 다른 볼륨은 그대로 씁니다.
+
+   ```sh
+   set -e
+   docker compose rm -sf postgres
+   docker volume rm loft_postgres                      # 이름은 docker volume ls 로 봅니다
+   git pull                                            # 또는 올릴 태그로
+   docker compose up -d --wait postgres
+   for db in loft roster roster_control; do
+     docker compose exec -T postgres pg_restore -U loft -d "$db" --exit-on-error --single-transaction < postgres-major/"$db.dump"
+   done
+   ```
+
+4. 위의 명령을 `git pull` 다음 줄부터 이어서 합니다. 로그인과 데이터를 확인한 뒤 덤프를 지웁니다.
+
 **되돌리려면** 올리기 전의 커밋으로 돌아가 같은 명령을 합니다. 테이블은 되돌리지 않습니다. 이전 빌드는 새 빌드가 더한 테이블과 열을 무시하고 뜨지만, 열의 모양이 바뀌었으면 뜨지 않습니다([Kubernetes의 되돌리기](../k8s/README.md#되돌리기)와 같은 규칙입니다). 그때는 올리기 전의 백업으로 복구합니다. 그래서 올리기 전에 백업합니다.
 
 ```sh

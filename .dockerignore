@@ -12,3 +12,4 @@ ts/playwright-report
 deploy/compose/.env
 deploy/compose/secrets
 deploy/compose/backup-*/
+deploy/compose/postgres-major/

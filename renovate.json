@@ -23,6 +23,20 @@
       "datasourceTemplate": "docker",
       "versioningTemplate": "docker",
       "autoReplaceStringTemplate": "image={{{depName}}}:{{{newValue}}}@{{{newDigest}}}"
+    },
+    {
+      "customType": "regex",
+      "description": "The PostgreSQL the tests, the cluster's rig and the docs run, which Renovate reads in no other way: it saw compose.yaml's alone, and moved it alone (loft#397).",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/ci\\.yaml$/",
+        "/^scripts/cluster\\.sh$/",
+        "/^docs/dev/(testing|postgres)\\.md$/"
+      ],
+      "matchStrings": [
+        "\\s(?<depName>postgres):(?<currentValue>[0-9]+(?:\\.[0-9]+)?)"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
     }
   ],
   "packageRules": [
@@ -31,6 +45,18 @@
       "matchManagers": ["gomod"],
       "matchPackageNames": ["github.com/lesomnus/roster", "github.com/lesomnus/roster/**"],
       "enabled": false
+    },
+    {
+      "description": "PostgreSQL moves in every file at once, and a major only when somebody asks for it on the dashboard: a deployment's data is dumped and restored across one (deploy/compose/README.md), so it is a decision and not an update.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres"],
+      "groupName": "postgres"
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
     }
   ],
   "vulnerabilityAlerts": {
