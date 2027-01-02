@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"bytes"
 	"fmt"
 	"slices"
 	"strings"
@@ -732,52 +733,84 @@ func (t *Tx) takeWaiting(resources []uuid.UUID, a *ent.Allocation) error {
 // some of a pool, what the pool has to give again that nothing gave them: a
 // unit of it that a booking of its own let go of (pool.go).
 func sweepKits(t *Tx) error {
-	ws, err := t.db.Allocation.Query().Where(
-		allocation.TenantId(t.tenant.Uuid()),
-		allocation.Kind(allocWaiting),
-		allocation.DateEndGT(t.now),
-		allocation.RefIdNotNil(),
-	).Order(allocation.ByDateCreated(), allocation.ById()).Limit(200).All(t.ctx)
-	if err != nil || len(ws) == 0 {
-		return err
-	}
-	refs := []uuid.UUID{}
-	for _, w := range ws {
-		refs = append(refs, *w.RefId)
-	}
-	rs, err := t.db.Reservation.Query().Where(
-		reservation.TenantId(t.tenant.Uuid()),
-		reservation.IdIn(refs...),
-		reservation.StatusIn(resHeld, resRequested, resConfirmed),
-		reservation.DateEndGT(t.now),
-	).Ids(t.ctx)
-	if err != nil || len(rs) == 0 {
-		return err
-	}
-
 	// What looks free now, read before anything is held: a pass that finds
 	// nothing to take holds nothing and writes nothing, however long what
 	// waits waits -- a pool's reservations may wait for days. What looks free
 	// is read again once it is held, before it is taken ([Tx.take]).
-	members := []uuid.UUID{}
-	ids := []uuid.UUID{}
-	refs = refs[:0]
-	for _, w := range ws {
-		if !slices.Contains(rs, *w.RefId) {
-			continue
+	//
+	// Every one that waits is read, a page after another in the order of
+	// their identifiers (loft#398): the ones nothing is free for yet are
+	// passed over, and would otherwise fill the one page read every pass.
+	frees := []*ent.Allocation{}
+	var after *uuid.UUID
+	for {
+		q := t.db.Allocation.Query().Where(
+			allocation.TenantId(t.tenant.Uuid()),
+			allocation.Kind(allocWaiting),
+			allocation.DateEndGT(t.now),
+			allocation.RefIdNotNil(),
+		)
+		if after != nil {
+			q = q.Where(allocation.IdGT(*after))
 		}
-		free, err := t.free(w)
+		ws, err := q.Order(ent.Asc(allocation.FieldId)).Limit(sweepPage).All(t.ctx)
 		if err != nil {
 			return err
 		}
-		if free {
-			members = append(members, w.ResourceId)
-			ids = append(ids, w.Id)
-			refs = append(refs, *w.RefId)
+		of := []uuid.UUID{}
+		for _, w := range ws {
+			of = append(of, *w.RefId)
 		}
+		rs := []uuid.UUID{}
+		if len(of) > 0 {
+			rs, err = t.db.Reservation.Query().Where(
+				reservation.TenantId(t.tenant.Uuid()),
+				reservation.IdIn(of...),
+				reservation.StatusIn(resHeld, resRequested, resConfirmed),
+				reservation.DateEndGT(t.now),
+			).Ids(t.ctx)
+			if err != nil {
+				return err
+			}
+		}
+		for _, w := range ws {
+			if !slices.Contains(rs, *w.RefId) {
+				continue
+			}
+			free, err := t.free(w)
+			if err != nil {
+				return err
+			}
+			if free {
+				frees = append(frees, w)
+			}
+		}
+		if len(ws) < sweepPage {
+			break
+		}
+		after = &ws[len(ws)-1].Id
 	}
-	if len(ids) == 0 {
+	if len(frees) == 0 {
 		return nil
+	}
+	// The ones that have waited longest, a page of them: what a pass holds,
+	// and names in one query, is no more than that however much came free at
+	// once. The rest is the next pass's. They cannot stall behind these as
+	// behind what is passed over, since what is taken waits no more.
+	slices.SortFunc(frees, func(a, b *ent.Allocation) int {
+		if c := a.DateCreated.Compare(b.DateCreated); c != 0 {
+			return c
+		}
+		return bytes.Compare(a.Id[:], b.Id[:])
+	})
+	frees = frees[:min(len(frees), sweepPage)]
+	members := []uuid.UUID{}
+	ids := []uuid.UUID{}
+	refs := []uuid.UUID{}
+	for _, w := range frees {
+		members = append(members, w.ResourceId)
+		ids = append(ids, w.Id)
+		refs = append(refs, *w.RefId)
 	}
 
 	// Each reservation held, then each member's schedule: the order every
@@ -799,7 +832,7 @@ func sweepKits(t *Tx) error {
 	}
 
 	// What still waits, now that nothing changes it.
-	ws, err = t.db.Allocation.Query().Where(allocation.TenantId(t.tenant.Uuid()), allocation.IdIn(ids...), allocation.Kind(allocWaiting)).
+	ws, err := t.db.Allocation.Query().Where(allocation.TenantId(t.tenant.Uuid()), allocation.IdIn(ids...), allocation.Kind(allocWaiting)).
 		Order(allocation.ByDateCreated(), allocation.ById()).All(t.ctx)
 	if err != nil {
 		return err
