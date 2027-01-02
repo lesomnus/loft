@@ -936,6 +936,12 @@ func (s *Server) listenHttp(ctx context.Context, c Config, g *grpc.Server) ([]se
 	// an ordinary route cannot collide with one.
 	s.Routes(h.ServeMux, c)
 
+	// Whether to send this process calls (D100): its database answers, and it
+	// is not stopping. roster is not asked -- who is signed in works on while
+	// it is away, and it would take every process out at once. Here and not
+	// in [Server.Routes], since it is of this listener and ends with it.
+	h.ServeMux.Handle("GET /readyz", serve.Ready(ctx, s.Db.PingContext))
+
 	front, err := Front(c, h)
 	if err != nil {
 		return nil, err
@@ -1156,6 +1162,9 @@ func (s *Server) Routes(mux *http.ServeMux, c Config) {
 		http.Redirect(w, r, page+"/scan/"+url.PathEscape(r.PathValue("code")), http.StatusFound)
 	})
 
+	// That the process answers, and nothing of whether it can work, which is
+	// `/readyz`'s to say: what asks this starts the process again, and that
+	// mends no database.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("ok"))
 	})

@@ -432,7 +432,7 @@ jobs:
       - run: docker compose up -d --build
       - name: it answers through the proxy
         run: |
-          for i in $(seq 1 90); do curl -skf https://localhost/healthz && exit 0; sleep 2; done
+          for i in $(seq 1 90); do curl -skf https://localhost/readyz && exit 0; sleep 2; done
           exit 1
       - name: a workspace, signed in to and asked
         run: |

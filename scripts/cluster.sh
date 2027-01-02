@@ -299,6 +299,7 @@ said "this build's shape" "the init container did not migrate" \
 echo "== through the ingress"
 reachable
 said "ok" "healthz did not answer" web https://loft.localhost/healthz
+said "ok" "readyz did not answer" web https://loft.localhost/readyz
 headers="$(web -o /dev/null -D - https://loft.localhost/ | tr 'A-Z' 'a-z')"
 for h in "strict-transport-security" "content-security-policy-report-only" "x-frame-options: deny" "x-content-type-options: nosniff"; do
 	said "${h}" "the page is served without ${h}" printf '%s' "${headers}"
