@@ -347,4 +347,4 @@ loft retention run                  # 실제로 지움 — app.retention.apply �
 
 ## 백업
 
-무엇을 백업하고 어떤 순서로 되살리는지, 되살린 것을 어떻게 확인하는지는 [백업과 복구](../runbook/restore.md)에 있습니다. compose의 볼륨과 비밀은 `deploy/compose/README.md` 의 "데이터가 있는 곳"에 있습니다. 감사 기록의 서명 키와 지문의 키는 잃으면 이전 기록을 검증할 수 없으니 백업에 함께 넣되, DB 백업과는 따로 둡니다.
+무엇을 백업하고 어떤 순서로 되살리는지, 되살린 것을 어떻게 확인하는지는 [백업과 복구](../runbook/restore.md)에 있습니다. 그 문서는 Kubernetes 배포의 것이고, compose 배포의 명령은 `deploy/compose/README.md` 의 [백업](../../deploy/compose/README.md#백업)과 [복구](../../deploy/compose/README.md#복구)에 있습니다. 감사 기록의 서명 키와 지문의 키는 잃으면 이전 기록을 검증할 수 없으니 백업에 함께 넣되, DB 백업과는 따로 둡니다.

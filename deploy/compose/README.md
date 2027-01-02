@@ -155,7 +155,14 @@ LOFT_VERSION=$(git describe --tags --always) docker compose up -d --build
 
 설치를 다시 하면 새 판이 roster에 더 묻게 된 것만 테넌트에 더해지고, 더할 것이 없으면 아무것도 바뀌지 않습니다. 키가 모자라면(`does not cover …`) 그 줄이 말하는 명령으로 키를 새로 만들어 `.env`의 `ROSTER_KEY`를 바꾼 뒤 다음 줄로 갑니다([roster에 더 묻는 판으로 올릴 때](../../docs/dev/identity.md#roster에-더-묻는-판으로-올릴-때)).
 
-`migrate`가 먼저 테이블을 맞추고, 그다음 서버가 새 이미지로 바뀝니다. 이전 서버는 답하던 것을 답하고 멈추므로, 화면이 열려 있으면 5초쯤 걸립니다. 멈출 시간은 `compose.yaml`의 `stop_grace_period`(20초)이고, 그보다 짧게 멈추면(`docker compose stop -t 5`) 접속기록의 마지막 몇 행을 잃을 수 있습니다([멈출 때](../../docs/guide/operator.md#멈출-때)). 바뀌는 동안 잠깐 끊깁니다. 끊김 없는 배포와 되돌리는 방법은 loft#39에서 정합니다.
+`migrate`가 먼저 테이블을 맞추고, 그다음 서버가 새 이미지로 바뀝니다. 이전 서버는 답하던 것을 답하고 멈추므로, 화면이 열려 있으면 5초쯤 걸립니다. 멈출 시간은 `compose.yaml`의 `stop_grace_period`(20초)이고, 그보다 짧게 멈추면(`docker compose stop -t 5`) 접속기록의 마지막 몇 행을 잃을 수 있습니다([멈출 때](../../docs/guide/operator.md#멈출-때)). 바뀌는 동안 잠깐 끊깁니다. 이 구성에는 끊김 없이 바꾸는 방법이 없습니다.
+
+**되돌리려면** 올리기 전의 커밋으로 돌아가 같은 명령을 합니다. 테이블은 되돌리지 않습니다. 이전 빌드는 새 빌드가 더한 테이블과 열을 무시하고 뜨지만, 열의 모양이 바뀌었으면 뜨지 않습니다([Kubernetes의 되돌리기](../k8s/README.md#되돌리기)와 같은 규칙입니다). 그때는 올리기 전의 백업으로 복구합니다. 그래서 올리기 전에 백업합니다.
+
+```sh
+git checkout <올리기 전의 커밋>
+LOFT_VERSION=$(git describe --tags --always) docker compose up -d --build
+```
 
 ## 데이터가 있는 곳
 
@@ -169,13 +176,66 @@ LOFT_VERSION=$(git describe --tags --always) docker compose up -d --build
 | `caddy_data` | 인증서 |
 | `opensearch` | 검색 색인. 켰을 때만 있고, DB로 다시 만들 수 있어서 백업하지 않아도 됩니다 |
 
-백업할 것은 이 볼륨들과 `.env`(roster의 `ROSTER_VOUCH_KEY`까지), `secrets/`입니다. PostgreSQL 시점 복원, 백업을 다른 장소로 보내기, 복구 리허설은 loft#37입니다. DB를 백업에서 복원한 뒤에는 런북의 "DB를 백업에서 복원했을 때"를 따릅니다.
+## 백업
+
+명령은 모두 이 디렉터리(`deploy/compose`)에서, 떠 있는 채로 합니다. `postgres` 볼륨은 돌고 있는 데이터베이스라 파일째 복사하지 않고 덤프합니다. 아래를 스크립트로 두고 돌립니다. 하나라도 실패하면 거기서 멈추고, 그 백업은 쓰지 않습니다.
+
+```sh
+set -e; umask 077
+b=backup-$(date -u +%Y%m%dT%H%M%SZ); mkdir "$b"
+git rev-parse HEAD > "$b/commit"
+for db in loft roster roster_control; do
+  docker compose exec -T postgres pg_dump -U loft -Fc "$db" > "$b/$db.dump"
+done
+docker run --rm --volumes-from "$(docker compose ps -q loft | head -1):ro" alpine:3 \
+  tar -C /var/lib/loft -cf - files audit checkpoints witness > "$b/loft.tar"
+```
+
+- **순서대로 합니다.** 볼륨이 데이터베이스보다 나중이라 DB에 있는 첨부의 파일은 사본에도 있습니다. roster가 `loft`보다 나중이라 Loft의 구성원은 roster의 사본에도 있습니다.
+- **다른 장소로 보냅니다.** 이 디렉터리에 남은 백업은 서버와 함께 사라집니다. 보내는 일과 오래된 것을 지우는 일은 이 구성에 없으니 cron이나 systemd timer로 둡니다.
+- **열쇠는 따로 둡니다.** `.env`와 `secrets/`는 백업에 들어 있지 않습니다. 비밀 금고에 따로 두고, 바꿀 때마다 다시 넣습니다. 특히 셋은 다시 만들 수 없습니다.
+  - `secrets/checkpoints.pem`, `secrets/digest.key`: 잃으면 이전 감사 기록을 검증할 수 없습니다. 백업을 쓸 수 있는 사람이 서명 키까지 가지면 기록을 새로 지어 서명할 수 있으므로 백업과 다른 곳에 둡니다.
+  - `.env`의 `ROSTER_VOUCH_KEY`: 잃으면 2단계 인증을 쓰는 사람이 그것으로 로그인하지 못합니다.
+- **백업하지 않는 것**: `caddy_data`(인증서는 Caddy가 다시 받습니다), `opensearch`(색인은 DB로 다시 만듭니다).
+
+**잃을 수 있는 양(RPO)은 백업의 간격입니다.** 하루에 한 번이면 하루치를 잃을 수 있습니다. 이 구성은 WAL을 보관하지 않아 시점 복원을 하지 못하고, design 1.2절의 목표(RPO 1시간)는 이 구성의 것이 아닙니다. 그 목표가 필요하면 Kubernetes 배포를 씁니다([백업과 복구](../../docs/runbook/restore.md)).
+
+## 복구
+
+빈 서버나 볼륨을 잃은 서버에서, **데이터베이스, 볼륨, 그다음에 Loft** 순서로 합니다. 볼륨이 남아 있으면 먼저 지웁니다: `docker compose down -v`. 되돌릴 수 없으니 백업의 파일 넷이 다 있는지 보고 합니다.
+
+1. 저장소를 백업한 커밋으로 맞춥니다: `git checkout "$(cat "$b/commit")"`. 데이터베이스는 그 빌드의 모양입니다.
+2. `.env`와 `secrets/`를 금고에서 제자리에 되돌립니다(`chmod 600 .env`, `chmod 700 secrets`, `chmod 444 secrets/*`).
+3. 되살립니다. `b`는 백업한 디렉터리이고, 이것도 스크립트로 돌립니다.
+
+   ```sh
+   set -e
+   docker compose up -d --wait postgres    # 빈 데이터베이스 셋과 roster의 사용자를 만듭니다
+   for db in loft roster roster_control; do
+     docker compose exec -T postgres pg_restore -U loft -d "$db" --exit-on-error --single-transaction < "$b/$db.dump"
+   done
+   docker compose build migrate
+   docker compose create loft              # 볼륨만 만들고 띄우지 않습니다
+   docker run --rm -i --volumes-from "$(docker compose ps -aq loft | head -1)" alpine:3 \
+     tar -C /var/lib/loft -xf - < "$b/loft.tar"
+   docker compose up -d
+   ```
+
+   데이터베이스를 채우기 전에 `roster`나 `loft`를 띄우지 않습니다. 빈 데이터베이스에 스스로 테이블을 만들어 `pg_restore`가 멈춥니다. 볼륨을 채우기 전에 `loft`를 띄우면 시작할 때 도는 보존 패스가 자기 체크포인트를 남깁니다.
+4. 확인합니다.
+   - `docker compose ps -a`에서 `migrate`가 `Exited (0)`이고 나머지는 `running`입니다.
+   - 로그인이 되고, 백업하기 직전에 쓴 것이 보이고, 첨부 하나가 내려받아집니다. roster의 화면에도 로그인됩니다.
+   - 감사 기록이 맞습니다. 덤프와 볼륨의 복사 사이에 보존 패스(하루에 한 번과 시작할 때)가 돌았으면 `behind`나 `unaccounted`가 나올 수 있습니다. 그때는 [DB를 백업에서 복원했을 때](../../docs/runbook/trail-integrity.md#db를-백업에서-복원했을-때)를 따릅니다.
+
+     ```sh
+     docker compose exec loft-admin /usr/local/bin/loft --url http://127.0.0.1:8081 --key file:/run/secrets/admin_key trail verify --full
+     ```
 
 ## 이 구성에 없는 것
 
 - roster의 발급자(Hydra와 Login App)를 거치는 SSO(`auth.sso`, 클라이언트의 redirect는 `https://<LOFT_DOMAIN>/oidc/callback`, [SSO](../../docs/dev/identity.md#sso)), roster의 front door(계정 페이지, `auth.roster.account_url`): roster의 `deploy/`와 `docs/operating.md`
 
-- 백업과 복구 리허설: loft#37
-- 관측(수집기, 대시보드, 경보): loft#38
-- 스테이징과 배포 절차: loft#39
-- 보안 점검과 서버 하드닝: loft#40
+- 시점 복원, 백업을 다른 장소로 보내기와 일정: 위의 "백업". 분기마다 하는 복구 리허설도 직접 합니다. 순서는 [백업과 복구](../../docs/runbook/restore.md#리허설-분기마다)의 것과 같습니다
+- 관측(수집기, 대시보드, 경보): loft#38. Kubernetes 배포의 것은 [`deploy/observe`](../observe/README.md)에 있습니다
+- 끊김 없는 배포와 스테이징: [`deploy/k8s`](../k8s/README.md#새-버전-올리기)
+- 서버 하드닝(방화벽, OS 업데이트, 디스크 암호화)
