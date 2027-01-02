@@ -648,13 +648,20 @@ func (t *Tx) expireClosed(rs []*ent.Reservation) error {
 	return nil
 }
 
-// noticed answers whether a notice of this kind about this subject was left
-// already, which is how a reminder is said once without a column for it.
-func (t *Tx) noticed(kind string, subject uuid.UUID) (bool, error) {
+// ahead is how long before a loan is due, or work is to start, it is told.
+const ahead = 24 * time.Hour
+
+// noticedOf says whether a notice of `kind` was written about `subject` for
+// `due`: since that came within [ahead], which is when a sweep tells it. One
+// written before was of a due it had then (D99): a loan extended and work
+// moved are told again, of the one they have now. A due moved by less than
+// what was left of the day it was told in is told once, for both.
+func (t *Tx) noticedOf(kind string, subject uuid.UUID, due time.Time) (bool, error) {
 	return t.db.Notification.Query().Where(
 		notification.TenantId(t.tenant.Uuid()),
 		notification.Kind(kind),
 		notification.SubjectId(subject),
+		notification.DateCreatedGTE(due.Add(-ahead)),
 	).Exist(t.ctx)
 }
 
@@ -741,7 +748,7 @@ func sweepLoans(t *Tx) error {
 			custody.TenantId(t.tenant.Uuid()),
 			custody.Status("open"),
 			custody.DateDueGTE(t.now),
-			custody.DateDueLT(t.now.Add(24*time.Hour)),
+			custody.DateDueLT(t.now.Add(ahead)),
 			custody.DateErasedIsNil(),
 		)
 		if after != nil {
@@ -752,7 +759,7 @@ func sweepLoans(t *Tx) error {
 			return err
 		}
 		for _, c := range soon {
-			ok, err := t.noticed("custody.due", c.Id)
+			ok, err := t.noticedOf("custody.due", c.Id, *c.DateDue)
 			if err != nil || ok {
 				if err != nil {
 					return err
@@ -1016,7 +1023,7 @@ func sweepWork(t *Tx) error {
 		q := t.db.WorkOrder.Query().Where(
 			workorder.TenantId(t.tenant.Uuid()),
 			workorder.Status("scheduled"),
-			workorder.DateStartLT(t.now.Add(24*time.Hour)),
+			workorder.DateStartLT(t.now.Add(ahead)),
 			workorder.DateErasedIsNil(),
 		)
 		if after != nil {
@@ -1027,7 +1034,7 @@ func sweepWork(t *Tx) error {
 			return err
 		}
 		for _, w := range ws {
-			ok, err := t.noticed("work.due", w.Id)
+			ok, err := t.noticedOf("work.due", w.Id, *w.DateStart)
 			if err != nil {
 				return err
 			}
